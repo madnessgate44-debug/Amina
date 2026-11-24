@@ -51,24 +51,24 @@ export function buildLessonExplanations(
     hook:
       dynamic[`${lesson.id}_hook`] ||
       (isArabic
-        ? `عارفة يا ${studentName}، ورا درس «${title}» سر ممتع جداً! تخيلي لو واجهتي موقف في حياتك ومحتاجة تفهمي إزاي تتصرفي بذكاء؛ الدرس ده في ${book} بيعلمنا القاعدة الذهبية اللي هتخليكي متميزة وتفهمي اللي بيدور حواليكي بسهولة!`
+        ? `يلا نبدأ درس «${title}» من ${book} يا ${studentName}.`
         : isFrench
-        ? `Sais-tu ${studentName}, derrière la leçon «${title}», il y a une énigme captivante! Ce chapitre du manuel ${book} nous montre concrètement comment observer et résoudre des défis avec brio!`
-        : `Did you know, ${studentName}, there is a fascinating secret behind "${title}"? This lesson from ${book} teaches us the golden principle to solve problems and understand our world with confidence!`),
+        ? `On commence la leçon «${title}» du manuel ${book}, ${studentName}.`
+        : `Let's start "${title}" from ${book}, ${studentName}.`),
     chalkboard:
       dynamic[`${lesson.id}_core`] ||
       (isArabic
-        ? `بصي معايا على السبورة يا ${studentName}: المحور الأساسي لدرسنا هو: ${textSnippet}. أهم حاجة ترتبي أفكارك: قراءة نص الدرس بهدوء، فهم معنى الكلمات الجديدة، وتطبيق القاعدة خطوة بخطوة في تمارين الوزارة.`
+        ? `ده مقتطف من الكتاب يا ${studentName}: ${textSnippet}`
         : isFrench
-        ? `Regarde le tableau avec moi, ${studentName}: Le point central est: ${textSnippet}. L'essentiel est de lire posément et d'appliquer la règle méthodiquement dans les exercices du manuel.`
-        : `Look at the blackboard with me, ${studentName}: The core topic is: ${textSnippet}. The key is to break down the concept into simple steps and apply it to each practice exercise.`),
+        ? `Voici un extrait du livre, ${studentName} : ${textSnippet}`
+        : `Here is an excerpt from the book, ${studentName}: ${textSnippet}`),
     analogy:
       dynamic[`${lesson.id}_analogy`] ||
       (isArabic
-        ? `تعالي نشبه درس «${title}» بمثال من بيتنا ويومنا يا ${studentName}! تخيلي لو بنلعب لعبة تركيب مكعبات أو بنقسم حاجة حلوة مع أصحابنا؛ كل جزء لازم يتحط في مكانه بالظبط عشان الرسمة تطلع مظبوطة، وده بالظبط نفس منطق درس النهاردة!`
+        ? `جرّبي تفكري في مثال من يومك يشبه «${title}» يا ${studentName}.`
         : isFrench
-        ? `Comparons «${title}» à la vie de tous les jours, ${studentName}! Comme lorsqu'on assemble des briques de jeu ou qu'on partage un goûter: chaque élément a sa place précise pour que tout fonctionne à merveille!`
-        : `Let's relate "${title}" to everyday life, ${studentName}! Just like fitting puzzle pieces together or sharing a favorite snack with friends, each step has its exact place so everything works smoothly!`),
+        ? `Essaie de penser à un exemple de ta journée qui ressemble à «${title}», ${studentName}.`
+        : `Try to think of an example from your day that looks like "${title}", ${studentName}.`),
     discussion:
       dynamic[`${lesson.id}_discussion`] ||
       (isArabic
