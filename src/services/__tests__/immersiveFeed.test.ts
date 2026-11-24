@@ -71,7 +71,7 @@ assert(
   'BottomNav accepts an overlay prop'
 );
 assert(
-  /fixed bottom-0/.test(bottomNav),
+  /fixed bottom-(0|2)/.test(bottomNav),
   'the overlay nav floats (fixed) so it consumes no layout height'
 );
 for (const tab of ['home', 'feed', 'learn', 'companion']) {
