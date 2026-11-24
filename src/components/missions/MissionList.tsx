@@ -42,12 +42,12 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
         </div>
         <div>
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            {isAr ? 'لا توجد مهام مجدولة بعد' : 'No missions planned yet'}
+            {isAr ? 'لا توجد مهام مجدولة بعد' : language === 'fr' ? 'Aucune mission prévue pour le moment' : 'No missions planned yet'}
           </h3>
           <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
             {isAr
               ? 'قم بتأكيد ملخص يومك المدرسي أو حدد وقتك لنقوم بجدولة مهامك تلقائياً.'
-              : 'Confirm your school day record or pick your study time to generate daily missions.'}
+              : language === 'fr' ? 'Confirme ta journée d’école ou choisis ton heure d’étude pour créer les missions du jour.' : 'Confirm your school day record or pick your study time to generate daily missions.'}
           </p>
         </div>
       </div>

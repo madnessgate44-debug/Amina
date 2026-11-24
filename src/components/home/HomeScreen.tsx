@@ -79,7 +79,8 @@ export const HomeScreen: React.FC = () => {
   const [showEditModal, setShowEditModal] = useState(false);
 
   const studentName = student?.name || '';
-  const gradeLabel = student?.grade || (isArabic ? 'الصف الخامس الابتدائي 🇪🇬' : 'Grade 5 Primary 🇪🇬');
+  const isGrade5 = !student?.grade || /الخامس|Grade 5/.test(student.grade);
+  const gradeLabel = !isGrade5 ? student!.grade : (isArabic ? 'الصف الخامس الابتدائي' : isFrench ? '5e année primaire' : 'Grade 5 Primary');
 
   // Determine current day of week
   const currentDayIndex = new Date().getDay();
@@ -369,7 +370,7 @@ export const HomeScreen: React.FC = () => {
               className="py-3 px-6 rounded-2xl bg-white text-emerald-950 font-black text-xs shadow-md hover:bg-emerald-50 transition-all inline-flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4 text-emerald-600" />
-              <span>{isArabic ? 'افتحي المراجعة الهادئة لليوم (Calm Review)' : 'Open Calm Daily Review'}</span>
+              <span>{isArabic ? 'افتحي المراجعة الهادئة لليوم (Calm Review)' : isFrench ? 'Ouvrir la révision calme du jour' : 'Open Calm Daily Review'}</span>
             </button>
           </div>
         )}
@@ -406,7 +407,7 @@ export const HomeScreen: React.FC = () => {
                 {isArabic ? 'مدرستي — كتبي المدرسية' : isFrench ? 'Mon école — Manuels' : 'My School — Textbooks'}
               </h3>
               <p className="text-xs text-slate-500">
-                {isArabic ? 'جميع كتب وزارة التربية والتعليم الرسمية والداعمة' : 'All official & supplementary curriculum books'}
+                {isArabic ? 'جميع كتب وزارة التربية والتعليم الرسمية والداعمة' : isFrench ? 'Tous les manuels officiels et complémentaires' : 'All official & supplementary curriculum books'}
               </p>
             </div>
           </div>
@@ -416,7 +417,7 @@ export const HomeScreen: React.FC = () => {
             onClick={() => setActiveTab('learn')}
             className="min-h-[44px] px-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
           >
-            <span>{isArabic ? 'تصفح الرف كاملاً' : 'View Shelf'}</span>
+            <span>{isArabic ? 'تصفح الرف كاملاً' : isFrench ? 'Voir toute l’étagère' : 'View Shelf'}</span>
             <span>←</span>
           </button>
         </div>
@@ -445,7 +446,7 @@ export const HomeScreen: React.FC = () => {
               </div>
 
               <div className="pt-2 mt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                <span>{isArabic ? 'افتحي الكتاب' : 'Open'}</span>
+                <span>{isArabic ? 'افتحي الكتاب' : isFrench ? 'Ouvrir' : 'Open'}</span>
                 <span>←</span>
               </div>
             </div>
