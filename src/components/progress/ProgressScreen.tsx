@@ -174,24 +174,19 @@ export const ProgressScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-indigo-600" />
-            <span>{isAr ? 'لوحة التقدم والإنجاز الفردي' : tr(language, 'Personal Progress & Mastery')}</span>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {isAr
-              ? 'متابعة مسارك الخاص دون مقارنات أو تصنيفات تنافسية.'
-              : tr(language, 'Track your personal learning trajectory without competitive peer rankings.')}
-          </p>
+      {/* Noor-led header: her own words, no ranking. */}
+      <div className="relative overflow-hidden rounded-[1.25rem] border border-[#EADFC9] bg-[#FBF4E6] min-h-[116px]" dir={isAr ? 'rtl' : 'ltr'}>
+        <img src="/noor/cut/normal.png" alt={isAr ? 'نور' : 'Miss Noor'} draggable={false} className="absolute bottom-0 end-0 h-[124px] w-auto max-w-none" style={{ transform: isAr ? 'translateX(-4px)' : 'translateX(4px)' }} />
+        <div className="relative p-4 pe-[116px] space-y-1.5">
+          <h1 className="text-[17px] font-extrabold text-[#12403F]">{isAr ? 'لوحة التقدم والإنجاز الفردي' : tr(language, 'Personal Progress & Mastery')}</h1>
+          <p className="text-[13px] font-bold text-[#12403F] leading-snug" lang={isAr ? 'ar' : 'fr'}>{isAr ? 'دي رحلتك إنتي، بالراحة.' : language === 'fr' ? 'Voilà où tu en es. À ton rythme.' : 'Here is where you are. At your own pace.'}</p>
+          <p className="text-[11px] text-[#5E7A76] leading-snug">{isAr ? 'متابعة مسارك الخاص دون مقارنات أو تصنيفات تنافسية.' : tr(language, 'Track your personal learning trajectory without competitive peer rankings.')}</p>
         </div>
         <button
           type="button"
           onClick={exportProgressData}
           title={isAr ? 'تصدير البيانات بصيغة JSON' : tr(language, 'Export Data (JSON)')}
-          className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          className="absolute bottom-2 start-2 z-10 p-2 rounded-xl bg-white/80 text-[#12403F] text-xs font-bold flex items-center gap-1.5 transition-colors"
         >
           <Download className="w-4 h-4" />
           <span className="hidden sm:inline">{isAr ? 'تصدير' : tr(language, 'Export')}</span>
@@ -286,7 +281,7 @@ export const ProgressScreen: React.FC = () => {
         <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1">
           <span>{isAr ? 'الهدف: الاستمرارية المريحة والتعلم المستدام.' : tr(language, 'Goal: Sustainable learning at your own pace.')}</span>
           <span className="font-bold text-indigo-600">
-            {gamification?.streak.currentDays || 1} {isAr ? 'أيام نشطة (سلسلة متسامحة)' : tr(language, 'active days (forgiving)')}
+            {gamification?.streak.currentDays || 1} {isAr ? 'أيام نشطة (سلسلة متسامحة)' : (language === 'fr' && (gamification?.streak.currentDays || 1) < 2 ? 'jour actif (sans stress)' : tr(language, 'active days (forgiving)'))}
           </span>
         </div>
       </div>
