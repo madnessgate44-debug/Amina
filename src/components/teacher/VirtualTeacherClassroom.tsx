@@ -1255,16 +1255,16 @@ export const VirtualTeacherClassroom: React.FC = () => {
       dir={isArabic ? 'rtl' : 'ltr'}
     >
       {/* 1. TOP CLASSROOM BANNER: TEACHER BADGE, STARS JAR, AUDIO TEST & BELL */}
-      <div className="flex items-center justify-between bg-white dark:bg-slate-800/95 rounded-2xl p-2.5 px-3 shadow-xs border border-slate-200 dark:border-slate-700">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-xs"><BookOpen className="w-4 h-4" aria-hidden="true" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-800/95 rounded-2xl p-2.5 px-3 shadow-xs border border-slate-200 dark:border-slate-700">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 shrink-0 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-xs"><BookOpen className="w-4 h-4" aria-hidden="true" /></div>
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
                 {isArabic ? 'فصل مضموزيل نور' : isFrench ? 'Classe de Maîtresse Noor' : "Miss Noor's Classroom"}
               </h2>
               <span className="px-1.5 py-0.5 rounded-md text-xs font-black bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                {isArabic ? 'الصف الخامس' : 'Grade 5'}
+                {isArabic ? 'الصف الخامس' : isFrench ? '5e année' : 'Grade 5'}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1274,7 +1274,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
         </div>
 
         {/* Right side controls: Sound test, Star jar, Bell, Audio mute */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 ms-auto">
           {/* Quick Voice Sound Test Button */}
           <button
             type="button"
@@ -1283,7 +1283,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
             title={isArabic ? 'اختبار صوت مضموزيل نور' : "Test Miss Noor's Voice"}
           >
             <Headphones className="w-3 h-3" />
-            <span>{isArabic ? 'صوت' : 'Audio'}</span>
+            <span>{isArabic ? 'صوت' : isFrench ? 'Audio' : 'Audio'}</span>
           </button>
 
           {/* Star Jar */}
