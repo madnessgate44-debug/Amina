@@ -7,7 +7,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { BottomNav } from './BottomNav';
 import { ChildTopMenu } from './ChildTopMenu';
-import { HomeScreen } from '../home/HomeScreen';
+import { NoorSessionScreen } from '../session/NoorSessionScreen';
 import { TimetableScreen } from '../timetable/TimetableScreen';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { CurriculumBrowser } from '../curriculum/CurriculumBrowser';
@@ -95,7 +95,7 @@ export const AppShell: React.FC = () => {
             <OnboardingFlow />
           ) : (
             <>
-              {activeTab === 'home' && <HomeScreen />}
+              {activeTab === 'home' && <NoorSessionScreen />}
               {activeTab === 'feed' && <FeedScreen />}
               {activeTab === 'learn' && <CurriculumBrowser />}
               {activeTab === 'companion' && <VirtualTeacherClassroom />}
