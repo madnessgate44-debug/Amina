@@ -9,6 +9,8 @@ import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { NourCharacter } from '../stage/NourCharacter';
 import { NoorSession } from '../session/NoorSessionScreen';
+import { ConceptB } from '../session/concepts/ConceptB';
+import { ConceptC } from '../session/concepts/ConceptC';
 import { NoorTeacherLesson } from '../session/NoorTeacherLesson';
 import { NoorCheckIn } from './NoorCheckIn';
 import { TodayTrail } from './TodayTrail';
@@ -117,7 +119,7 @@ export const HomeScreen: React.FC = () => {
       {noorSessionOpen && (
         <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#0b2a36] h-[calc(100dvh-3rem)]">
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : <NoorTeacherLesson />}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : <NoorTeacherLesson />}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
