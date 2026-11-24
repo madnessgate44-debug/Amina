@@ -69,6 +69,7 @@ import {
   Square,
   Bookmark,
 } from 'lucide-react';
+import { NoorCheckIn } from '../home/NoorCheckIn';
 import {
   buildNormalizedTeacherContext,
   NormalizedTeacherContext,
@@ -344,6 +345,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
 
   // Start with a teacher-led explanation. Diagnosis is a supporting step,
   // not the learner's default first experience.
+  const [checkInDone, setCheckInDone] = useState(false);
   const [activeStation, setActiveStation] = useState<'diagnostic' | 'chalkboard' | 'recheck' | 'quiz' | 'vocab' | 'ask'>('chalkboard');
 
   // Chalkboard Deep Explanation Sub-Tab: 'hook' | 'chalkboard' | 'analogy' | 'discussion'
@@ -1317,6 +1319,19 @@ export const VirtualTeacherClassroom: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {!checkInDone && (
+        <div className="rounded-2xl bg-linear-to-br from-indigo-800 to-purple-900 p-2 text-white" data-testid="noor-tab-checkin">
+          <NoorCheckIn
+            lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
+            onGo={(a) => {
+              setCheckInDone(true);
+              if (a === 'feed') setActiveTab('feed');
+              else setActiveStation('ask');
+            }}
+          />
+        </div>
+      )}
 
       {/* 2. ACTIVE LESSON SELECTOR STRIP: BUTTON TO CHANGE SUBJECT OR LESSON */}
       <div className="bg-linear-to-r from-indigo-700 via-indigo-800 to-purple-800 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-between gap-2">
