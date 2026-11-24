@@ -135,9 +135,10 @@ export const HomeScreen: React.FC = () => {
         </div>
         <div className="relative -mt-10 px-4 sm:px-5 space-y-3">
           <div className="rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-lg shadow-teal-950/10 space-y-3">
-            <h1 className="text-xl font-black leading-tight text-slate-900">
-              {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}<bdi>{studentName}</bdi>{isArabic ? '، أنا مضموزيل نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
-            </h1>
+            <div>
+              <h1 className="text-xl font-black leading-tight text-slate-900">{isArabic ? 'أهلاً ' : isFrench ? 'Bonjour, ' : 'Hello, '}<bdi>{studentName}</bdi>{isFrench ? ' !' : isArabic ? '' : '!'}</h1>
+              <p className="mt-0.5 text-[13px] font-bold text-slate-600">{isArabic ? 'أنا مضموزيل نور، معلمتك.' : isFrench ? 'Je suis Mademoiselle Noor, ta maîtresse.' : "I'm Miss Noor, your teacher."}</p>
+            </div>
             <NoorCheckIn variant="light" lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'} onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />
           </div>
           {todaySchedule?.periods?.filter((period) => !period.isBreak).length ? (
