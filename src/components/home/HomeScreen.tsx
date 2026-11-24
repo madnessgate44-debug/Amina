@@ -11,6 +11,7 @@ import { NoorSession } from '../session/NoorSessionScreen';
 import { ConceptB } from '../session/concepts/ConceptB';
 import { ConceptC } from '../session/concepts/ConceptC';
 import { NoorTeacherLesson } from '../session/NoorTeacherLesson';
+import { NoorRoundingLesson } from '../session/NoorRoundingLesson';
 import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from '../../data/curriculum/scienceFrCurriculum2026';
@@ -82,7 +83,7 @@ export const HomeScreen: React.FC = () => {
   const isFrench = language === 'fr';
 
   const [noorSessionOpen, setNoorSessionOpen] = useState(false);
-  const [lessonPick, setLessonPick] = useState<'muscles' | 'os' | 'graines'>('muscles');
+  const [lessonPick, setLessonPick] = useState<'muscles' | 'os' | 'graines' | 'arrondi'>('muscles');
   const lessonSpecs = React.useMemo(() => {
     const mk = (lid: string) => { const l: any = SCIENCE_FR_CURRICULUM_2026_LESSONS.find((x: any) => x.id === lid); const c = l?.concepts?.[0]; return c ? buildPassageSpec(lid, c.titleFr || c.titleEn, c.sourceTextFr || c.sourceText, c.keyPointsFr || c.keyPoints || []) : null; };
     return { os: mk('off_scifr_2026_u1_l2'), graines: mk('off_scifr_2026_u3_l5') } as Record<string, ReturnType<typeof buildPassageSpec>>;
@@ -126,12 +127,12 @@ export const HomeScreen: React.FC = () => {
       {noorSessionOpen && (
         <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
           <div className="absolute top-2 end-2 z-50 flex gap-1.5" dir={isArabic ? 'rtl' : 'ltr'}>
-            {([['muscles', isArabic ? 'العضلات' : 'Muscles'], ['os', isArabic ? 'العظام' : 'Les os'], ['graines', isArabic ? 'البذور' : 'Graines']] as const).filter(([k]) => k === 'muscles' || lessonSpecs[k]).map(([k, label]) => (
+            {([['muscles', isArabic ? 'العضلات' : 'Muscles'], ['os', isArabic ? 'العظام' : 'Les os'], ['graines', isArabic ? 'البذور' : 'Graines'], ['arrondi', isArabic ? 'التقريب' : 'Arrondir']] as const).filter(([k]) => k === 'muscles' || k === 'arrondi' || lessonSpecs[k]).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-1.5 rounded-full text-[11px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
             ))}
           </div>
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : (lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : (lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
@@ -454,7 +455,7 @@ export const HomeScreen: React.FC = () => {
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl group-hover:scale-110 transition-transform">{b.icon}</span>
+                  <span className="text-2xl group-hover:scale-110 transition-transform"><BookOpen className="w-6 h-6" aria-hidden /></span>
                   <span className="text-xs font-bold px-1.5 py-0.2 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-2xs">
                     {b.availableLessons} {isArabic ? 'دروس' : isFrench ? 'leçons' : 'lessons'}
                   </span>
