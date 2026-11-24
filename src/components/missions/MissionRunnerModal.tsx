@@ -193,7 +193,7 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
                         </div>
                         {selectedCheckAnswers[idx] && step.checkQuestion.explanation && (
                           <div className="mt-2 p-2 rounded-lg bg-white/90 dark:bg-slate-900/90 text-[11px] text-slate-700 dark:text-slate-300 border border-indigo-100 dark:border-indigo-900">
-                            💡 {step.checkQuestion.explanation}
+                            {step.checkQuestion.explanation}
                           </div>
                         )}
                       </div>

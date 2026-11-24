@@ -44,7 +44,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ overlay = false }) => {
               }`}
             >
               {item.icon}
-              <span className="text-[11px] font-black tracking-tight mt-0.5 leading-tight">{item.label}</span>
+              <span className="text-xs font-black tracking-tight mt-0.5 leading-tight">{item.label}</span>
             </button>
           );
         })}

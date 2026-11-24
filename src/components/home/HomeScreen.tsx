@@ -9,6 +9,7 @@ import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { NourCharacter } from '../stage/NourCharacter';
 import { NoorCheckIn } from './NoorCheckIn';
+import { TodayTrail } from './TodayTrail';
 import { DayRecordFlowModal } from '../dayRecord/DayRecordFlowModal';
 import { EditDayRecordModal } from '../dayRecord/EditDayRecordModal';
 import { ConfirmedDayRecordCard } from '../dayRecord/ConfirmedDayRecordCard';
@@ -178,6 +179,8 @@ export const HomeScreen: React.FC = () => {
         </div>
       </section>
 
+      <TodayTrail missions={missionsForToday} lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'} onStart={startMission} />
+
       {/* Phase 5d: Today with Noor + parent-entered exam countdown */}
       <section className="space-y-2">
         {nextExam && (
@@ -219,7 +222,7 @@ export const HomeScreen: React.FC = () => {
 
         {/* STATE A: Need School Day Reconstruction */}
         {isPostSchool && !hasConfirmedDayRecord && (
-          <div className="rounded-3xl bg-amber-500 text-slate-950 p-4 sm:p-5 shadow-lg relative overflow-hidden space-y-3 border-2 border-amber-300/60">
+          <div className="rounded-3xl bg-amber-100 text-slate-950 p-4 sm:p-5 shadow-sm relative overflow-hidden space-y-3 border-2 border-amber-300">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-slate-950 text-amber-400 rounded-2xl shadow-md">
@@ -245,7 +248,7 @@ export const HomeScreen: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-950/80 font-medium">
-              💡 {isArabic ? 'السبب: عشان أفهم يومك وأجهز لك خطة مذاكرة ذكية مخصصة ليكي توفر وقتك.' : 'Why: So I can build your personalized study plan and save your time.'}
+              {isArabic ? 'السبب: عشان أفهم يومك وأجهز لك خطة مذاكرة ذكية مخصصة ليكي توفر وقتك.' : 'Why: So I can build your personalized study plan and save your time.'}
             </p>
 
             <button
@@ -254,7 +257,7 @@ export const HomeScreen: React.FC = () => {
               className="w-full py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-slate-900 active:scale-[0.99] text-amber-400 font-black text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{isArabic ? 'سجلي يومك مع نور صوتياً أو كتابةً 🎙️' : 'Report My Day with Noor (Voice/Text) 🎙️'}</span>
+              <span>{isArabic ? 'سجلي يومك مع نور صوتياً أو كتابةً ' : 'Report My Day with Noor (Voice/Text) '}</span>
               {isArabic ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
             </button>
           </div>
@@ -269,10 +272,10 @@ export const HomeScreen: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400 text-slate-950 shadow-xs">
                   {nextPendingMission.type === 'homework'
-                    ? (isArabic ? '✍️ واجب اليوم' : isFrench ? '✍️ Devoirs du jour' : "✍️ Today's homework")
+                    ? (isArabic ? 'واجب اليوم' : isFrench ? 'Devoirs du jour' : "Today's homework")
                     : nextPendingMission.type === 'understand_lesson'
-                    ? (isArabic ? '👩‍🏫 شرح درس' : isFrench ? '👩‍🏫 Explication de leçon' : '👩‍🏫 Lesson explanation')
-                    : (isArabic ? '🎯 تطبيق وتدريب' : isFrench ? '🎯 Pratique et entraînement' : '🎯 Practice and drill')}
+                    ? (isArabic ? 'شرح درس' : isFrench ? 'Explication de leçon' : 'Lesson explanation')
+                    : (isArabic ? 'تطبيق وتدريب' : isFrench ? 'Pratique et entraînement' : 'Practice and drill')}
                 </span>
                 <span className="text-xs font-bold text-indigo-200">
                   {nextPendingMission.subject}
@@ -295,9 +298,9 @@ export const HomeScreen: React.FC = () => {
                 </h3>
                 <p className="text-xs text-indigo-200 leading-snug">
                   {nextPendingMission.whyNow ? (
-                    <span>💡 {isArabic ? 'لماذا الآن؟ ' : 'Why now? '}{nextPendingMission.whyNow}</span>
+                    <span>{isArabic ? 'لماذا الآن؟ ' : 'Why now? '}{nextPendingMission.whyNow}</span>
                   ) : (
-                    <span>💡 {nextPendingMission.type === 'homework'
+                    <span>{nextPendingMission.type === 'homework'
                       ? (isArabic ? 'واجب تم تسجيله اليوم ويجب إنهاؤه لتفادي التراكم.' : 'Homework due soon to keep your progress clear.')
                       : (isArabic ? 'تثبيت هذا المفهوم خطوة حاسمة لفهم الدروس القادمة.' : 'Mastering this concept unlocks upcoming topics.')}
                     </span>
@@ -314,7 +317,7 @@ export const HomeScreen: React.FC = () => {
                 className="flex-1 py-3.5 px-4 rounded-2xl bg-amber-400 hover:from-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-slate-950" />
-                <span>{isArabic ? 'ابدئي هذه المهمة الآن 🚀' : 'Start This Mission Now 🚀'}</span>
+                <span>{isArabic ? 'ابدئي هذه المهمة الآن ' : 'Start This Mission Now '}</span>
               </button>
 
               <button
@@ -352,7 +355,7 @@ export const HomeScreen: React.FC = () => {
             </div>
             <div className="space-y-1">
               <h3 className="text-base font-black">
-                {isArabic ? `أحسنتِ يا بطلة يا ${studentName}! 🌟` : `Awesome Job ${studentName}! 🌟`}
+                {isArabic ? `أحسنتِ يا بطلة يا ${studentName}! ` : `Awesome Job ${studentName}! `}
               </h3>
               <p className="text-xs text-emerald-100 max-w-sm mx-auto">
                 {isArabic
@@ -397,7 +400,7 @@ export const HomeScreen: React.FC = () => {
       <section className="p-4 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl">📚</span>
+            <span className="text-xl"></span>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
                 {isArabic ? 'مدرستي — كتبي المدرسية' : isFrench ? 'Mon école — Manuels' : 'My School — Textbooks'}
