@@ -142,10 +142,10 @@ export const ImportBookSheet: React.FC<{
 
         <p className="text-[11px] text-slate-500 leading-relaxed">
           {isAr
-            ? 'الكتاب بيتخزن على جهازك ومش بيتترفع وقت الإضافة. شرح الصفحات بالذكاء الاصطناعي مقفول في النسخة التجريبية، فمفيش صفحة بتخرج من الجهاز.'
+            ? 'الكتاب بيتخزن على جهازك ومش بيتترفع وقت الإضافة. شرح الصفحات بالذكاء الاصطناعي مش متاح في النسخة التجريبية.'
             : language === 'fr'
-            ? 'Le livre est gardé sur ton appareil et n’est pas envoyé à l’ajout. L’explication des pages par l’IA est désactivée dans ce prototype : aucune page ne quitte l’appareil.'
-            : 'The book is stored on your device and is not uploaded when you add it. AI explanation of pages is switched off in this prototype, so no page leaves the device.'}
+            ? 'Le livre est stocké sur ton appareil et n’est pas envoyé à l’ajout. L’explication des pages par l’IA n’est pas disponible dans ce prototype.'
+            : 'The book is stored on your device and is not uploaded when you add it. AI explanation of pages is not available in this prototype.'}
         </p>
 
         {error && <p className="text-[11px] text-rose-600 font-bold">{error}</p>}

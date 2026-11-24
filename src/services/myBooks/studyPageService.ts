@@ -10,6 +10,7 @@
  * on the device.
  */
 
+import { aiRoutesEnabled } from '../../utils/aiGate';
 import { ImportedBook } from '../../types';
 import { resolveStudiedPage } from './pageContent';
 import { PdfDocumentLike } from './pdfService';
@@ -68,6 +69,13 @@ export async function requestStudyPage(req: StudyPageRequest): Promise<StudyPage
 
   if (!content) {
     return { cards: [], pageNumber: req.pageNumber, degraded: true };
+  }
+
+  // Client-side guard: while AI explanation is off (the default in this prototype), build
+  // nothing and send nothing. The server also refuses, but that is after the bytes would
+  // already have left the browser. Tests inject fetchImpl and are unaffected.
+  if (!req.fetchImpl && !aiRoutesEnabled()) {
+    return { cards: [], pageNumber: content.pageNumber, degraded: true };
   }
 
   const body: Record<string, unknown> = {
