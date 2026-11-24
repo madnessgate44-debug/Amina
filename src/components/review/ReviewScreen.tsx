@@ -82,20 +82,22 @@ export const ReviewScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4">
-      {/* Screen Header */}
-      <div className="space-y-1">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-indigo-600" />
-            <span>{isAr ? 'المراجعة والحفظ الذكي' : tr(language, 'Review & Smart Saves')}</span>
-          </h1>
-          <Badge variant="demo">{tr(language, 'Phase 7 Active')}</Badge>
+      {/* Noor-led header: she says what is waiting, in one line. No phase badge, no counters-as-pressure. */}
+      <div className="relative overflow-hidden rounded-[1.25rem] border border-[#EADFC9] bg-[#FBF4E6] min-h-[116px]" dir={isAr ? 'rtl' : 'ltr'}>
+        <img src={`/noor/cut/${allReviewSchedules.dueCount > 0 ? 'encouraging' : 'proud'}.png`} alt={isAr ? 'نور' : 'Miss Noor'} draggable={false} className="absolute bottom-0 end-0 h-[124px] w-auto max-w-none" style={{ transform: isAr ? 'translateX(-4px)' : 'translateX(4px)' }} />
+        <div className="relative p-4 pe-[116px] space-y-1.5">
+          <h1 className="text-[17px] font-extrabold text-[#12403F]">{isAr ? 'المراجعة والحفظ الذكي' : tr(language, 'Review & Smart Saves')}</h1>
+          <p className="text-[13px] font-bold text-[#12403F] leading-snug" lang={isAr ? 'ar' : 'fr'}>
+            {allReviewSchedules.dueCount > 0
+              ? (isAr ? `عندك ${allReviewSchedules.dueCount} حاجة نراجعها سوا، بالراحة.` : language === 'fr' ? `Tu as ${allReviewSchedules.dueCount} notion${allReviewSchedules.dueCount > 1 ? 's' : ''} à revoir. On y va doucement.` : `You have ${allReviewSchedules.dueCount} to revisit. We'll go gently.`)
+              : (isAr ? 'مفيش حاجة للمراجعة دلوقتي. برافو!' : language === 'fr' ? 'Rien à revoir pour le moment. Bravo !' : 'Nothing to review right now. Well done!')}
+          </p>
+          <p className="text-[11px] text-[#5E7A76] leading-snug">
+            {isAr
+              ? 'مراجعة متباعدة تكيفية، محفوظاتك الخاصة، وتقارير أسبوعية خالية من الضغوط.'
+              : tr(language, 'Adaptive spaced revision, private collections, and guilt-free weekly reviews.')}
+          </p>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {isAr
-            ? 'مراجعة متباعدة تكيفية، محفوظاتك الخاصة، وتقارير أسبوعية خالية من الضغوط.'
-            : tr(language, 'Adaptive spaced revision, private collections, and guilt-free weekly reviews.')}
-        </p>
       </div>
 
       {/* Sub-Tab Navigation Bar */}
