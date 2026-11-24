@@ -150,7 +150,9 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       {/* Noor: she teaches from the top of the room. Breathing while explaining, leaning in while she asks. */}
       <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: asking ? 'noorLean 2.2s ease-in-out infinite' : 'noorBreath 5s ease-in-out infinite' }}>
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
-        <img src="/noor/cut/portrait.png" alt={ar ? 'نور' : 'Miss Noor'} draggable={false} className="absolute bottom-0 left-1/2 h-[250px] w-auto max-w-none" style={{ transform: 'translateX(-50%) translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
+        {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
+          <img key={f} src={f === 'normal' ? '/noor/cut/portrait.png' : `/noor/cut/${f}.png`} alt={f === face ? (ar ? 'نور' : 'Miss Noor') : ''} aria-hidden={f !== face} draggable={false} className="absolute bottom-0 left-1/2 w-auto max-w-none" style={{ height: 250, opacity: f === face ? 1 : 0, transition: 'opacity .35s ease', transform: 'translateX(-50%) translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
+        ))}
       </div>
       <div className="absolute inset-x-0 top-0 h-[250px] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%), linear-gradient(180deg, transparent 88%, #FBF4E6 100%)' }} />
 
