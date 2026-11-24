@@ -13,6 +13,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PlayCard } from './PlayCard';
+import { OFFICIAL_CURRICULUM_LESSONS } from '../../data/officialCurriculum';
 import { buildPlayBreak, shouldBreakAfter } from '../../services/play/playBreaks';
 import { useApp } from '../../context/AppContext';
 import { curriculumService } from '../../services/curriculum/curriculumService';
@@ -289,7 +290,7 @@ export const FeedScreen: React.FC = () => {
         {playOpen ? (
           <PlayCard
             key={`play-${playSlot}`}
-            card={buildPlayBreak(playSlot, isAr ? 'ar' : isFr ? 'fr' : 'en')}
+            card={buildPlayBreak(playSlot, isAr ? 'ar' : isFr ? 'fr' : 'en', OFFICIAL_CURRICULUM_LESSONS)}
             lang={isAr ? 'ar' : isFr ? 'fr' : 'en'}
             onDone={() => {
               setPlayOpen(false);

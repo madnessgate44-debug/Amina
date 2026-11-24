@@ -37,7 +37,8 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
         {card.kind === 'maths' && (
           <>
-            <p className="text-4xl font-black text-center" dir="ltr">{card.prompt}</p>
+            {card.source && <p className="text-[12px] text-slate-300 text-center">{card.source}</p>}
+            <p className={`${(card.prompt || '').length > 18 ? 'text-xl leading-snug' : 'text-4xl'} font-black text-center`} dir="ltr">{card.prompt}</p>
             <div className="space-y-2.5 pe-16">
               {card.options!.map((o, i) => (
                 <button
@@ -82,6 +83,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
         {(card.kind === 'hunt' || card.kind === 'voice_repeat') && (
           <>
+            {card.source && <p className="text-[12px] text-slate-300">{card.source}</p>}
             <p className="text-xl font-bold leading-relaxed">{card.text}</p>
             {card.kind === 'hunt' && <p className="text-[12px] text-slate-300">{t.huntNote}</p>}
             {card.kind === 'voice_repeat' && <p className="text-[12px] text-slate-300">{t.voiceNote}</p>}

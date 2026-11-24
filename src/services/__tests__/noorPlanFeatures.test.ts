@@ -183,6 +183,24 @@ async function openSample(name: string): Promise<any> {
   return mod.getDocument({ data, isEvalSupported: false }).promise;
 }
 
+test('curriculum-linked maths and hunt cards use real lesson data', async () => {
+  const { OFFICIAL_CURRICULUM_LESSONS: L } = await import('../../data/officialCurriculum');
+  const { buildPlayBreak: build, curriculumMathsPool } = await import('../play/playBreaks');
+  assert.ok(curriculumMathsPool(L).length > 10);
+  for (const lang of ['ar', 'fr', 'en'] as const) {
+    for (let slot = 0; slot < 40; slot++) {
+      const c = build(slot, lang, L);
+      if (c.kind === 'maths') {
+        assert.ok(c.source && c.options![c.answerIndex!] !== undefined, 'maths has source and valid answer');
+        const hit = curriculumMathsPool(L).find((x) => x.ex.question === c.prompt);
+        assert.ok(hit && hit.ex.expectedAnswer === c.options![c.answerIndex!], 'answer equals the curriculum expectedAnswer');
+      }
+      if (c.kind === 'hunt' && c.source) assert.ok(/\d/.test(c.text!), 'hunt names a real page');
+    }
+  }
+  assert.strictEqual(build(1, 'en').source, undefined, 'without lessons it stays the generic sample');
+});
+
 test('real Arabic PDF (glyph-per-item, presentation forms): blocks come out in reading order', async () => {
   const doc = await openSample('arabic_sample.pdf');
   const b1 = await getPageBlocks(doc, 1);

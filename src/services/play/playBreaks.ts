@@ -17,6 +17,8 @@ export interface PlayBreak {
   /** Joke / hunt / voice text. */
   text?: string;
   punchline?: string;
+  /** Where a curriculum-linked card comes from, in the UI language (subject, lesson, page). */
+  source?: string;
 }
 
 export type PlayLang = 'ar' | 'fr' | 'en';
@@ -87,7 +89,75 @@ const SEQ_EN = [['Seed', 'Small plant', 'Tree', 'Fruit'], ['Morning', 'Noon', 'A
 const VOICE_FR = ['Dis à voix haute : « 7 × 8 = 56 ».', 'Dis à voix haute : « Les muscles tirent sur les os, ils ne les poussent pas ».', "Dis à voix haute le nom d'un jour de la semaine."];
 const VOICE_EN = ['Say out loud: "7 × 8 = 56".', 'Say out loud: "Muscles pull on bones, they do not push them".', 'Say out loud the name of a day of the week.'];
 
-export function buildPlayBreak(slot: number, lang: PlayLang = 'ar'): PlayBreak {
+type LessonLike = import('../../types/teachingSession').OfficialCurriculumLesson;
+
+const isMaths = (l: LessonLike) => l.subjectId === 'subj_math';
+
+function lessonLabel(l: LessonLike, lang: PlayLang): string {
+  const subject = lang === 'ar' ? l.subjectNameAr : lang === 'fr' ? l.subjectNameFr || l.subjectNameEn : l.subjectNameEn;
+  const title = lang === 'ar' ? l.titleAr : lang === 'fr' ? l.titleFr || l.titleEn : l.titleEn;
+  const page = l.sourceRef?.page;
+  const p = lang === 'ar' ? 'ص' : 'p.';
+  return `${subject} · ${title}${page !== undefined && page !== '' ? ` · ${p} ${page}` : ''}`;
+}
+
+/** Real multiple-choice exercises from the registered curriculum, answer present in the options. */
+export function curriculumMathsPool(lessons: LessonLike[]): { lesson: LessonLike; ex: NonNullable<LessonLike['exercises'][number]> }[] {
+  const out: { lesson: LessonLike; ex: LessonLike['exercises'][number] }[] = [];
+  for (const lesson of lessons) {
+    if (!isMaths(lesson) || lesson.isAvailable === false) continue;
+    for (const ex of lesson.exercises) {
+      if (ex.type === 'multiple_choice' && ex.options && ex.options.length >= 2 && ex.expectedAnswer && ex.options.includes(ex.expectedAnswer)) {
+        out.push({ lesson, ex });
+      }
+    }
+  }
+  return out;
+}
+
+/** Lessons with a vocabulary word and a numeric book page, for a find-it-in-your-book hunt. */
+export function curriculumHuntPool(lessons: LessonLike[]): { lesson: LessonLike; word: string }[] {
+  const out: { lesson: LessonLike; word: string }[] = [];
+  for (const lesson of lessons) {
+    if (lesson.isAvailable === false) continue;
+    const page = Number(lesson.sourceRef?.page);
+    if (!Number.isFinite(page) || page <= 0) continue;
+    const v = lesson.vocabulary?.[0];
+    if (v?.word) out.push({ lesson, word: v.word.replace(/\s*\(.*\)\s*$/, '').trim() });
+  }
+  return out;
+}
+
+export function buildPlayBreak(slot: number, lang: PlayLang = 'ar', lessons?: LessonLike[]): PlayBreak {
+  const base = buildGenericBreak(slot, lang);
+  if (!lessons || lessons.length === 0) return base;
+  if (base.kind === 'maths') {
+    const pool = curriculumMathsPool(lessons);
+    if (pool.length) {
+      const { lesson, ex } = pool[(slot * 7 + 3) % pool.length];
+      const options = ex.options!;
+      return { id: `${base.id}_cur`, kind: 'maths', prompt: ex.question, options, answerIndex: options.indexOf(ex.expectedAnswer!), source: lessonLabel(lesson, lang) };
+    }
+  }
+  if (base.kind === 'hunt') {
+    const pool = curriculumHuntPool(lessons);
+    if (pool.length) {
+      const { lesson, word } = pool[(slot * 5 + 1) % pool.length];
+      const subject = lang === 'ar' ? lesson.subjectNameAr : lang === 'fr' ? lesson.subjectNameFr || lesson.subjectNameEn : lesson.subjectNameEn;
+      const page = lesson.sourceRef.page;
+      const text =
+        lang === 'ar'
+          ? `افتحي كتاب ${subject} على صفحة ${page} (${lesson.titleAr}). دوري على كلمة «${word}» واقريها بصوت عالي. لقيتيها؟`
+          : lang === 'fr'
+            ? `Ouvre ton livre de ${subject} à la page ${page} (${lesson.titleFr || lesson.titleEn}). Cherche le mot « ${word} » et lis-le à voix haute. Tu l'as trouvé ?`
+            : `Open your ${subject} book at page ${page} (${lesson.titleEn}). Find the word "${word}" and read it aloud. Found it?`;
+      return { id: `${base.id}_cur`, kind: 'hunt', text, source: lessonLabel(lesson, lang) };
+    }
+  }
+  return base;
+}
+
+function buildGenericBreak(slot: number, lang: PlayLang): PlayBreak {
   const JOKES = lang === 'fr' ? JOKES_FR : lang === 'en' ? JOKES_EN : JOKES_AR;
   const HUNTS = lang === 'fr' ? HUNTS_FR : lang === 'en' ? HUNTS_EN : HUNTS_AR;
   const SEQUENCES = lang === 'fr' ? SEQ_FR : lang === 'en' ? SEQ_EN : SEQUENCES_AR;
