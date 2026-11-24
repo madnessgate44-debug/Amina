@@ -554,14 +554,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       [conceptId]: updatedRecord,
     }));
 
+    // The percentage is a learning-model internal. Children see a plain confirmation; the number is dev-only.
     const deltaSign = newEntry.deltaApplied >= 0 ? '+' : '';
-    const deltaDisplay = `${deltaSign}${(newEntry.deltaApplied * 100).toFixed(1)}%`;
+    const deltaSuffix = isDevMode() ? ` (${deltaSign}${(newEntry.deltaApplied * 100).toFixed(1)}%)` : '';
     showToast(
       settings.language === 'ar'
-        ? `تم تسجيل الدليل بنجاح (${deltaDisplay})`
+        ? `تم حفظ إجابتك${deltaSuffix}`
         : settings.language === 'fr'
-        ? `Réponse enregistrée (${deltaDisplay})`
-        : `Evidence recorded (${deltaDisplay})`
+        ? `Réponse enregistrée${deltaSuffix}`
+        : `Answer saved${deltaSuffix}`
     );
 
     return updatedRecord;
