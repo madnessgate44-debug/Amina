@@ -19,10 +19,10 @@ type Seg = { id: string; ms: number; face: 'normal' | 'curious' | 'proud' | 'enc
 
 const P = (i: number) => MUSCLE_STEPS[i].pose;
 const SEGS: Seg[] = [
-  { id: 'hello', ms: 5000, face: 'normal', pose: P(0), fr: 'Regarde le tableau avec moi : ton bras bouge grâce à deux muscles.', ar: 'بصّي معايا على السبورة: دراعك بيتحرك بفضل عضلتين.' },
-  { id: 'flex', ms: 9000, face: 'normal', pose: P(1), fr: 'Quand je plie le coude, le fléchisseur, devant, se contracte.', ar: 'لما أثني الكوع، المثنية اللي قدام بتتقلص.' },
-  { id: 'ext', ms: 9000, face: 'encouraging', pose: P(3), fr: 'Et quand je tends le bras, c’est l’extenseur, derrière.', ar: 'ولما أفرد الدراع، الباسطة اللي ورا هي اللي بتتقلص.' },
-  { id: 'ask', ms: 6000, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
+  { id: 'hello', ms: 3605, face: 'normal', pose: P(0), fr: 'Regarde le tableau avec moi : ton bras bouge grâce à deux muscles.', ar: 'بصّي معايا على السبورة: دراعك بيتحرك بفضل عضلتين.' },
+  { id: 'flex', ms: 3371, face: 'normal', pose: P(1), fr: 'Quand je plie le coude, le fléchisseur, devant, se contracte.', ar: 'لما أثني الكوع، المثنية اللي قدام بتتقلص.' },
+  { id: 'ext', ms: 2624, face: 'encouraging', pose: P(3), fr: 'Et quand je tends le bras, c’est l’extenseur, derrière.', ar: 'ولما أفرد الدراع، الباسطة اللي ورا هي اللي بتتقلص.' },
+  { id: 'ask', ms: 3093, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
 ];
 
 export const NoorTeacherLesson: React.FC = () => {
@@ -31,22 +31,40 @@ export const NoorTeacherLesson: React.FC = () => {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [mic, setMic] = useState(false);
-  const t0 = useRef(performance.now());
+  const [started, setStarted] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasAudio = !ar;
   const [t, setT] = useState(0);
   const seg = SEGS[i];
   const total = SEGS.reduce((a, s) => a + s.ms, 0);
 
+  // Audio mode (fr): the audio element's currentTime drives the picture. Starts only after a tap.
   useEffect(() => {
-    if (!playing || seg.listen) return;
+    if (!hasAudio || !started) return;
+    const a = new Audio(`/noor-audio-proto/fr_${seg.id}.wav`);
+    audioRef.current = a;
+    a.ontimeupdate = () => setT(Math.round(a.currentTime * 1000));
+    a.onended = () => setT(seg.ms);
+    if (playing) a.play().catch(() => setPlaying(false));
+    return () => { a.pause(); audioRef.current = null; };
+  }, [i, started, hasAudio]);
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (playing && !seg.listen && !a.ended) a.play().catch(() => {}); else if (!playing) a.pause();
+  }, [playing]);
+  // Clock mode (ar, no audio in this build)
+  useEffect(() => {
+    if (hasAudio || !playing || seg.listen) return;
     const id = window.setInterval(() => setT((x) => x + 100), 100);
     return () => window.clearInterval(id);
-  }, [playing, seg.listen]);
+  }, [playing, seg.listen, hasAudio]);
   useEffect(() => {
-    if (t >= seg.ms && i < SEGS.length - 1) { setI(i + 1); setT(0); }
+    if (t >= seg.ms - (hasAudio ? 40 : 0) && i < SEGS.length - 1 && (!hasAudio || audioRef.current?.ended)) { setI(i + 1); setT(0); }
   }, [t, i, seg.ms]);
 
   const elapsed = SEGS.slice(0, i).reduce((a, s) => a + s.ms, 0) + Math.min(t, seg.ms);
-  const speaking = playing && !seg.listen && !mic;
+  const speaking = playing && !seg.listen && !mic && (!hasAudio || started);
   const line = ar ? seg.ar : seg.fr;
   const status = mic ? (ar ? 'نور بتسمعك…' : 'Noor t’écoute…') : seg.listen ? (ar ? 'دورك: اتكلمي مع نور' : 'À toi de répondre') : speaking ? (ar ? 'نور بتشرح' : 'Noor explique') : (ar ? 'متوقف' : 'En pause');
 
@@ -70,10 +88,13 @@ export const NoorTeacherLesson: React.FC = () => {
             ))}
           </div>
           <p className="text-[14px] font-black" role="status">{status}</p>
-          <span className="ms-auto text-[10px] font-bold px-2 py-1 rounded-full bg-white/15">{ar ? 'نموذج بصري · بدون صوت' : 'Maquette visuelle · pas de voix'}</span>
+          <span className="ms-auto text-[10px] font-bold px-2 py-1 rounded-full bg-white/15">{ar ? 'نموذج بصري · بدون صوت' : 'Test : voix pré-enregistrée · pas d’IA'}</span>
         </div>
 
         <div className="mt-auto space-y-2">
+          {hasAudio && !started && (
+            <button type="button" onClick={() => setStarted(true)} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Play className="w-5 h-5" />Écouter Noor</button>
+          )}
           {seg.listen && !mic && (
             <button type="button" onClick={() => setMic(true)} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Mic className="w-5 h-5" />{ar ? 'اتكلمي مع نور' : 'Parle à Noor'}</button>
           )}
