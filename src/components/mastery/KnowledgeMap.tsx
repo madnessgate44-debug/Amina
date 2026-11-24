@@ -4,6 +4,7 @@
  */
 
 import { SubjectGlyph } from '../ui/SubjectGlyph';
+import { isDevMode } from '../../utils/devMode';
 import React, { useState, useMemo } from 'react';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { FlatCurriculumConcept, MasteryThreshold, ConfidenceBand } from '../../types';
@@ -172,6 +173,7 @@ export const KnowledgeMap: React.FC = () => {
           </div>
         </div>
 
+        {isDevMode() && (<>
         {/* Model Anti-Slop Rule Card */}
         <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/40 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-800 leading-relaxed">
           <span className="font-bold text-slate-700 dark:text-slate-200">
@@ -181,8 +183,10 @@ export const KnowledgeMap: React.FC = () => {
             ? 'لا يعرض النظام نسبة مئوية مجردة أبداً. الدرجة العالية ذات اليقين المنخفض لا تُصنف كمتقن، وتنجرف نحو 0.5 بمرور الوقت دون مراجعة.'
             : 'The UI never shows a naked percentage. High score with low confidence is NOT mastered and decays toward 0.5 without review.'}
         </p>
+        </>)}
       </div>
 
+      {isDevMode() && (<>
       {/* Time Decay Simulator Header Banner */}
       <div className="p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800/60 space-y-2">
         <div className="flex items-center justify-between">
@@ -226,6 +230,7 @@ export const KnowledgeMap: React.FC = () => {
           )}
         </div>
       </div>
+      </>)}
 
       {/* Filter by Subject */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">

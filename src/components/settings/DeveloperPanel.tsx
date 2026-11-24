@@ -129,7 +129,7 @@ export const DeveloperPanel: React.FC<DeveloperPanelProps> = ({ language }) => {
           </div>
         </div>
 
-        <Badge variant="demo">Telemetry v1.0</Badge>
+        <Badge variant="demo">Dev only: simulated numbers, not live metrics</Badge>
       </div>
 
       {/* Target Compliance Overview */}
@@ -163,7 +163,7 @@ export const DeveloperPanel: React.FC<DeveloperPanelProps> = ({ language }) => {
             <span className="text-sm font-extrabold text-indigo-400">
               {todaySummary.endpointBreakdown['/api/chat']?.avgLatencyMs || '~1850'}ms
             </span>
-            <span className="text-[10px] text-emerald-400">✓ PASS</span>
+            <span className="text-[10px] text-emerald-400">(not measured)</span>
           </div>
           <span className="text-[9px] text-slate-500 block">P95: {todaySummary.p95LatencyMs || '~2100'}ms</span>
         </div>
@@ -175,7 +175,7 @@ export const DeveloperPanel: React.FC<DeveloperPanelProps> = ({ language }) => {
           </span>
           <div className="flex items-baseline gap-1">
             <span className="text-sm font-extrabold text-emerald-400">~15ms</span>
-            <span className="text-[10px] text-emerald-400">✓ PASS</span>
+            <span className="text-[10px] text-emerald-400">(not measured)</span>
           </div>
           <span className="text-[9px] text-slate-500 block">{isAr ? 'تقييم محلي فوري' : 'Instant client eval'}</span>
         </div>
@@ -186,8 +186,8 @@ export const DeveloperPanel: React.FC<DeveloperPanelProps> = ({ language }) => {
             {isAr ? 'تحميل الشاشة (الهدف ≤ 2 ث)' : 'Home Load (Target ≤ 2s)'}
           </span>
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-extrabold text-emerald-400">~120ms</span>
-            <span className="text-[10px] text-emerald-400">✓ PASS</span>
+            <span className="text-sm font-extrabold text-emerald-400">~120ms (static placeholder)</span>
+            <span className="text-[10px] text-emerald-400">(not measured)</span>
           </div>
           <span className="text-[9px] text-slate-500 block">{isAr ? 'محلي أولاً IndexedDB' : 'Local-first IndexedDB'}</span>
         </div>

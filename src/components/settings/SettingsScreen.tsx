@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { isDevMode } from '../../utils/devMode';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
 import { voiceService } from '../../services/voice/voiceService';
@@ -418,7 +419,7 @@ export const SettingsScreen: React.FC = () => {
       </div>
 
       {/* Developer Panel (Hidden by default / Telemetry) */}
-      <div className="pt-1">
+      <div className="pt-1" hidden={!isDevMode()}>
         <button
           type="button"
           onClick={() => setShowDevPanel(!showDevPanel)}

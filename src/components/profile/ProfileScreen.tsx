@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { isDevMode } from '../../utils/devMode';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
 import { ParentAuthModal } from '../parent/ParentAuthModal';
@@ -387,7 +388,7 @@ export const ProfileScreen: React.FC = () => {
       </div>
 
       {/* 6. Developer Panel (Hidden by default / Telemetry) */}
-      <div className="pt-1">
+      <div className="pt-1" hidden={!isDevMode()}>
         <button
           type="button"
           onClick={() => setShowDevPanel(!showDevPanel)}
