@@ -37,7 +37,7 @@ const T = {
     wrong: 'Pas tout à fait. Regarde encore : le fléchisseur est devant le bras, et c’est lui qui se contracte quand on plie. Essaie encore.',
     right: 'Oui ! Quand on plie le coude, le fléchisseur se contracte et l’extenseur se relâche.',
     retry: 'Réessayer',
-    closeLine: 'Bravo, tu as compris le mouvement du bras. Prochaine étape : une autre leçon ou un mini-défi.',
+    closeLine: 'Bravo, tu as compris le mouvement du bras. Pour t’entraîner en t’amusant, va voir les mini-défis du Fil sur les muscles et les os.',
     again: 'Revoir au tableau',
     old: 'Ancien accueil',
     next: 'Autre leçon',
@@ -57,7 +57,7 @@ const T = {
     wrong: 'قريب. بصي تاني: المثنية قدام الدراع، وهي اللي بتتقلص لما بنثني. جرّبي تاني.',
     right: 'أيوه! لما بنثني الكوع المثنية بتتقلص والباسطة بتسترخي.',
     retry: 'جرّبي تاني',
-    closeLine: 'برافو، فهمتي حركة الدراع. الخطوة الجاية: درس تاني أو تحدٍّ صغير.',
+    closeLine: 'برافو، فهمتي حركة الدراع. عشان تتمرني وتتسلي، روحي لتحديات الموجز عن العضلات والعظام.',
     again: 'نشوفها على السبورة تاني',
     old: 'الرئيسية القديمة',
     next: 'درس تاني',
@@ -140,24 +140,17 @@ export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }
 
   return (
     <div className="flex-1 min-h-0 relative overflow-hidden text-white" dir={L === 'ar' ? 'rtl' : 'ltr'} style={{ background: 'linear-gradient(180deg,#0f4c5c,#0b2a36)' }}>
-      <img
-        key={face}
-        src={`/noor/${face}.webp`}
-        alt=""
-        draggable={false}
-        className="absolute inset-x-0 top-0 mx-auto h-[56%] w-full max-w-md object-cover object-top"
-        style={{ WebkitMaskImage: 'linear-gradient(#000 70%, transparent)', maskImage: 'linear-gradient(#000 70%, transparent)', animation: 'feedFade .5s ease both' }}
-      />
-
-      <div className="absolute inset-x-0 bottom-0 z-10 max-w-md mx-auto px-4 pb-24 pt-2 space-y-3 max-h-[58%] overflow-y-auto">
-        <div className="rounded-3xl bg-white text-slate-900 px-4 py-3 shadow-2xl">
-          <p className="text-[16px] font-bold leading-snug" lang={L}>{line}</p>
-          <div className="mt-1 flex items-center gap-2">
-            <p className="flex-1 text-[11px] font-bold text-slate-500">{voiceNote || t.scripted}</p>
-            <button type="button" aria-label={muted ? 'son' : 'muet'} onClick={() => { setTalk(true); setMuted((m) => !m); }} className="p-2 rounded-full bg-slate-100 text-slate-800">{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+      <div className="relative z-10 max-w-md mx-auto h-full flex flex-col px-3 pt-12 pb-24 gap-3 overflow-y-auto">
+        <div className="flex items-end gap-3">
+          <img key={face} src={`/noor/${face}.webp`} alt="" draggable={false} className="w-28 shrink-0 rounded-2xl object-contain bg-[#1b2750]" style={{ animation: 'feedFade .5s ease both' }} />
+          <div className="relative flex-1 rounded-3xl bg-white text-slate-900 px-4 py-3 shadow-2xl">
+            <p className="text-[16px] font-bold leading-snug" lang={L}>{line}</p>
+            <div className="mt-1 flex items-center gap-2">
+              <p className="flex-1 text-[11px] font-bold text-slate-500">{voiceNote || t.scripted}</p>
+              <button type="button" aria-label={muted ? 'son' : 'muet'} onClick={() => { setTalk(true); setMuted((m) => !m); }} className="p-2 rounded-full bg-slate-100 text-slate-800">{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+            </div>
           </div>
         </div>
-
         {phase === 'open' && (
           <div className="space-y-2.5">
             <button type="button" className={btn} onClick={() => { setTalk(true); setPhase('teach'); }}>
@@ -192,8 +185,8 @@ export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }
         )}
         {phase === 'close' && (
           <div className="space-y-2.5">
+            <button type="button" className={`${btn} !bg-teal-600 !text-white`} onClick={() => setActiveTab('feed')}>{t.feed}</button>
             <button type="button" className={btn} onClick={() => setActiveTab('learn')}>{t.library}</button>
-            <button type="button" className={btn} onClick={() => setActiveTab('feed')}>{t.feed}</button>
             <button type="button" className={btn} onClick={() => setPhase('open')}>{t.old.includes('Ancien') ? 'Recommencer' : 'من الأول'}</button>
           </div>
         )}
