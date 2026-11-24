@@ -1694,7 +1694,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   </span>
                   <button
                     type="button"
-                    onClick={() => speakText(targeted.coreExplanationAr, 'talking')}
+                    onClick={() => speakText(isArabic ? targeted.coreExplanationAr : isFrench ? targeted.coreExplanationFr : targeted.coreExplanationEn, 'talking')}
                     className="px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
@@ -1702,6 +1702,15 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   </button>
                 </div>
 
+                {targeted.isGenericTemplate && (
+                  <p className="text-[11px] font-bold text-amber-900 bg-amber-100 rounded-lg px-2 py-1">
+                    {isArabic
+                      ? 'نموذج عام (نسخة تجريبية): الجملة من الكتاب بلغتها الأصلية، والباقي عبارات جاهزة، مش شرح مخصوص للدرس.'
+                      : isFrench
+                      ? 'Modèle générique (maquette) : la phrase vient du livre dans sa langue d’origine, le reste est un texte type, pas une explication propre à la leçon.'
+                      : 'Generic template (prototype): the sentence comes from the book in its original language, the rest is stock wording, not a lesson-specific explanation.'}
+                  </p>
+                )}
                 <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
                   {isArabic ? targeted.coreExplanationAr : isFrench ? targeted.coreExplanationFr : targeted.coreExplanationEn}
                 </p>

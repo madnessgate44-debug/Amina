@@ -113,6 +113,8 @@ export interface TargetedTeachingContent {
   keyRuleAr: string;
   keyRuleEn: string;
   keyRuleFr: string;
+  /** True when this card is the generic fallback (concept text + boilerplate), not a lesson-specific scripted explanation. */
+  isGenericTemplate?: boolean;
   strategy: TeachingStrategy;
 }
 
@@ -1258,6 +1260,7 @@ export function buildTargetedIntervention(
     keyRuleAr: concept?.keyPoints?.[0] || lesson.objectives[0] || 'التركيز والتطبيق المنهجي المباشر',
     keyRuleEn: concept?.keyPoints?.[0] || 'Methodical focus and application',
     keyRuleFr: 'Rigueur et méthode',
+    isGenericTemplate: true,
     strategy: strategy || 'guided_practice',
   };
 }
