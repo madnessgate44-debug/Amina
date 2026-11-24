@@ -39,21 +39,57 @@ function rng(seed: number) {
 
 type SkitBeats = NonNullable<PlayBreak['beats']>;
 const SKITS: Record<'ar' | 'fr' | 'en', SkitBeats[]> = {
-  ar: [[
-    { face: 'curious', line: 'القلم الرصاص جه الحصة متأخر! نور سألته: إيه اللي أخّرك؟' },
-    { face: 'normal', line: 'القلم قال: معلش يا مضموزيل نور، كنت لازم أروح أتبري الأول...' },
-    { face: 'encouraging', line: '...عشان أوصل لـ «الموضوع» على طول!' },
-  ]],
-  fr: [[
-    { face: 'curious', line: 'Le crayon arrive en retard en classe ! Noor lui demande : pourquoi ?' },
-    { face: 'normal', line: 'Le crayon répond : Pardon Mademoiselle Noor, j\'avais mauvaise mine ce matin...' },
-    { face: 'encouraging', line: '...alors je suis allé me tailler pour arriver droit au but !' },
-  ]],
-  en: [[
-    { face: 'curious', line: 'The pencil walks in late! Noor asks: what happened?' },
-    { face: 'normal', line: 'The pencil says: Sorry, Miss Noor, I had to stop and get sharpened first...' },
-    { face: 'encouraging', line: '...I wanted to get straight to the point!' },
-  ]],
+  ar: [
+    [
+      { face: 'curious', line: 'القلم الرصاص جه الحصة متأخر! نور سألته: إيه اللي أخّرك؟' },
+      { face: 'normal', line: 'القلم قال: معلش يا مضموزيل نور، كان لازم أروح أتبري الأول.' },
+      { face: 'encouraging', line: 'عشان أدخل في الموضوع على طول!' },
+    ],
+    [
+      { face: 'curious', line: 'الساعة وقفت في نص الحصة. نور سألتها: مالك؟' },
+      { face: 'normal', line: 'الساعة قالت: أنا تعبانة، دقّاتي كترت النهارده.' },
+      { face: 'encouraging', line: 'نور ضحكت وقالتلها: استريحي خمس دقايق وارجعي.' },
+    ],
+    [
+      { face: 'curious', line: 'الممحاة زعلانة وقاعدة لوحدها. نور سألتها: إيه الحكاية؟' },
+      { face: 'normal', line: 'الممحاة قالت: كل ما أصلّح غلطة، أصغر شوية.' },
+      { face: 'encouraging', line: 'نور قالتلها: بالعكس، الغلطة اللي اتصلحت بتخلّي صاحبها أشطر!' },
+    ],
+  ],
+  fr: [
+    [
+      { face: 'curious', line: 'Le crayon arrive en retard en classe ! Noor lui demande : pourquoi ?' },
+      { face: 'normal', line: 'Le crayon répond : Pardon Mademoiselle Noor, j\'avais mauvaise mine ce matin.' },
+      { face: 'encouraging', line: 'Alors je suis allé me tailler pour arriver droit au but !' },
+    ],
+    [
+      { face: 'curious', line: 'L\'horloge s\'arrête au milieu du cours. Noor lui demande : que se passe-t-il ?' },
+      { face: 'normal', line: 'L\'horloge répond : Je suis fatiguée, j\'ai trop de secondes à porter aujourd\'hui.' },
+      { face: 'encouraging', line: 'Noor sourit : repose-toi cinq minutes, on t\'attend !' },
+    ],
+    [
+      { face: 'curious', line: 'La gomme boude dans son coin. Noor lui demande : qu\'est-ce qui ne va pas ?' },
+      { face: 'normal', line: 'La gomme répond : à chaque erreur que j\'efface, je deviens un peu plus petite.' },
+      { face: 'encouraging', line: 'Noor lui dit : une erreur corrigée rend l\'élève plus fort, tu es utile !' },
+    ],
+  ],
+  en: [
+    [
+      { face: 'curious', line: 'The pencil walks in late! Noor asks: what happened?' },
+      { face: 'normal', line: 'The pencil says: Sorry, Miss Noor, I had to stop and get sharpened first.' },
+      { face: 'encouraging', line: 'I wanted to get straight to the point!' },
+    ],
+    [
+      { face: 'curious', line: 'The clock stops in the middle of class. Noor asks: what is wrong?' },
+      { face: 'normal', line: 'The clock says: I am worn out, I carried too many seconds today.' },
+      { face: 'encouraging', line: 'Noor smiles: take five minutes to rest, we will wait!' },
+    ],
+    [
+      { face: 'curious', line: 'The eraser sulks in the corner. Noor asks: what is the matter?' },
+      { face: 'normal', line: 'The eraser says: every mistake I fix makes me a little smaller.' },
+      { face: 'encouraging', line: 'Noor tells it: a fixed mistake makes a student stronger, you matter!' },
+    ],
+  ],
 };
 
 const JOKES_AR: { q: string; a: string }[] = [

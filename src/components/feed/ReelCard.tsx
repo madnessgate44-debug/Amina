@@ -28,7 +28,7 @@ import { ReelVisual } from './ReelVisual';
 import { ReelMedia } from './ReelMedia';
 import { mediaForConcept } from '../../data/media/mediaCatalog';
 import { EducationalMediaItem } from '../../types/media';
-import { Sparkles, Check, X as XIcon, BookOpen, Volume2, VolumeX, ChevronsDown } from 'lucide-react';
+import { Laugh, PartyPopper, ThumbsUp, Sparkles, Check, X as XIcon, BookOpen, Volume2, VolumeX, ChevronsDown } from 'lucide-react';
 
 interface ReelCardProps {
   reel: Reel;
@@ -364,8 +364,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               />
             </div>
             <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
-              {['😂', '😮', '👏'].map((em) => (
-                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={em} className={`w-9 h-9 rounded-full text-lg flex items-center justify-center transition-transform active:scale-90 ${emoji === em ? 'bg-amber-300/90 scale-110' : ''}`}>{em}</button>
+              {([['laugh', Laugh], ['wow', PartyPopper], ['like', ThumbsUp]] as const).map(([em, Icon]) => (
+                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={em} className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5" /></button>
               ))}
             </div>
             {voiceEnabled && (

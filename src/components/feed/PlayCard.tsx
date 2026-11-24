@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Laugh, PartyPopper, ThumbsUp } from 'lucide-react';
 import { PlayBreak, PlayLang } from '../../services/play/playBreaks';
 
 const T: Record<PlayLang, Record<string, string>> = {
@@ -41,8 +42,8 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
               <button type="button" className={btn} onClick={() => setBeat(beat + 1)}>{t.skitNext}</button>
             ) : (
               <div className="flex items-center justify-center gap-3" data-testid="skit-reactions">
-                {['😂', '😮', '👏'].map((em) => (
-                  <button key={em} type="button" aria-label={em} aria-pressed={emoji === em} onClick={() => setEmoji(emoji === em ? null : em)} className={`w-12 h-12 rounded-full text-2xl bg-white/15 border border-white/25 ${emoji === em ? '!bg-amber-300 scale-110' : ''}`}>{em}</button>
+                {([['laugh', Laugh], ['wow', PartyPopper], ['like', ThumbsUp]] as const).map(([em, Icon]) => (
+                  <button key={em} type="button" aria-label={em} aria-pressed={emoji === em} onClick={() => setEmoji(emoji === em ? null : em)} className={`w-12 h-12 rounded-full flex items-center justify-center bg-white/15 border border-white/25 text-white ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-6 h-6" /></button>
                 ))}
               </div>
             )}
