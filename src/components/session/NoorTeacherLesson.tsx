@@ -139,7 +139,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
   const onSlide = (v: number) => { setSlider(v); setTouched(true); if (v < 0.3) setSeenLow(true); if (v > 0.7) setSeenHigh(true); };
   const react = slider < 0.35 ? (ar ? 'الدراع اتفرد: الباسطة (ورا) بتتقلص.' : 'Bras tendu : c’est l’extenseur, derrière, qui travaille.') : slider > 0.65 ? (ar ? 'الدراع اتثنى: المثنية (قدّام) بتتقلص.' : 'Bras plié : c’est le fléchisseur, devant, qui travaille.') : (ar ? 'كمّلي السحب في الاتجاهين.' : 'Continue dans les deux sens.');
   const caption = earned ? (ar ? 'برافو! لقيتي العضلتين بنفسك.' : 'Bravo ! Tu as trouvé les deux muscles toi-même.') : touched ? react : line;
-  const face = earned ? 'proud' : seg.listen ? 'curious' : seg.face;
+  const face = earned ? 'proud' : touched ? (slider > 0.65 || slider < 0.35 ? 'encouraging' : 'curious') : seg.listen ? 'curious' : seg.face;
   const wait = hasAudio && !started;
   const mark: 'flex' | 'ext' | null = touched ? (slider > 0.65 ? 'flex' : slider < 0.35 ? 'ext' : null) : seg.id === 'flex' ? 'flex' : seg.id === 'ext' ? 'ext' : null;
   const asking = seg.listen && !touched && !mic && !busy;
