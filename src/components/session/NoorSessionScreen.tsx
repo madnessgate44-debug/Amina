@@ -118,19 +118,32 @@ const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
 
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
+  const [micNote, setMicNote] = useState('');
   const SR = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
-  const listen = () => {
-    if (!SR) { setVoiceNote(L === 'ar' ? 'الميكروفون مش مدعوم هنا، اختاري إجابة.' : 'Micro non pris en charge ici, choisis une réponse.'); return; }
+  const noMic = (msg: string) => { setListening(false); setMicNote(msg); };
+  const listen = async () => {
+    const offMsg = L === 'ar' ? 'التعرف على الصوت جوه الجهاز مش متاح هنا، اختاري إجابة. (الصوت ما بيتبعتش لأي خدمة.)' : 'La reconnaissance vocale sur l’appareil n’est pas disponible ici. Choisis une réponse. (Aucun envoi de voix.)';
+    if (!SR || typeof SR.available !== 'function' || !('processLocally' in SR.prototype)) return noMic(offMsg);
+    const langs = [L === 'ar' ? 'ar-EG' : 'fr-FR'];
+    try {
+      let st = await SR.available({ langs, processLocally: true });
+      if (st === 'downloadable') {
+        setMicNote(L === 'ar' ? 'بنحمّل لغة الميكروفون على الجهاز…' : 'Téléchargement de la langue du micro sur l’appareil…');
+        if (typeof SR.install !== 'function' || !(await SR.install({ langs, processLocally: true }))) return noMic(offMsg);
+        st = await SR.available({ langs, processLocally: true });
+      }
+      if (st !== 'available') return noMic(offMsg);
+    } catch { return noMic(offMsg); }
     tutorSpeechService.stopSpeaking();
-    const r = new SR(); r.lang = L === 'ar' ? 'ar-EG' : 'fr-FR'; r.interimResults = false; if ('processLocally' in r) r.processLocally = true; else { setVoiceNote(L === 'ar' ? 'الميكروفون ممكن يرسل الصوت لخدمة المتصفح، مش متاح للأطفال هنا.' : 'Le micro de ce navigateur peut envoyer la voix à un service externe : désactivé pour les enfants.'); return; }
+    const r = new SR(); r.lang = langs[0]; r.interimResults = false; r.processLocally = true;
     r.onresult = (e: any) => {
       const said: string = e.results[0][0].transcript; setHeard(said);
       const ok = /fl[ée]chisseur|biceps|مثني/i.test(said); const bad = /extenseur|triceps|باسط/i.test(said);
       if (ok) { setPicked(0); setPhase('right'); } else if (bad) { setPicked(1); setPhase('wrong'); }
     };
-    r.onerror = () => { setListening(false); setVoiceNote(L === 'ar' ? 'مسمعتش، جربي تاني أو اختاري.' : 'Je n’ai pas entendu (micro refusé ?). Choisis une réponse.'); };
+    r.onerror = (e: any) => noMic(e?.error === 'not-allowed' ? (L === 'ar' ? 'الميكروفون مرفوض. اختاري إجابة.' : 'Micro refusé. Choisis une réponse.') : (L === 'ar' ? 'مسمعتش، جربي تاني أو اختاري.' : 'Je n’ai pas entendu. Réessaie ou choisis.'));
     r.onend = () => setListening(false);
-    setListening(true); try { r.start(); } catch { setListening(false); }
+    setListening(true); try { r.start(); } catch { noMic(offMsg); }
   };
   const btn = 'w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[16px] font-black bg-white/95 text-slate-900 border-2 border-white active:scale-95 transition-transform';
 
@@ -175,6 +188,7 @@ const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
               <button key={i} type="button" className={`${btn} ${phase === 'wrong' && picked === i ? '!bg-rose-500 !text-white !border-rose-300' : ''}`} onClick={() => { setPicked(i); setPhase(i === 0 ? 'right' : 'wrong'); }}>{o}</button>
             ))}
             <button type="button" className={`${btn} !bg-teal-600 !text-white`} onClick={listen}>{listening ? (L === 'ar' ? 'بسمعك…' : 'J’écoute…') : (L === 'ar' ? 'جاوبي بصوتك' : 'Réponds à voix haute')}</button>
+            {micNote && <div role="status" className="text-[12px] font-bold bg-white/90 text-slate-900 rounded-xl px-3 py-2">{micNote}</div>}
             {heard && <div className="text-[12px] font-bold opacity-80">« {heard} »</div>}
             {phase === 'wrong' && <button type="button" className={btn} onClick={() => setBoard(true)}>{t.again}</button>}
           </div>
