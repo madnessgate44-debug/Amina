@@ -4,6 +4,7 @@
  */
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
+import { isDevMode, effectiveSimOffset } from '../utils/devMode';
 import {
   Student,
   Timetable,
@@ -305,6 +306,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           micPermissionStatus: initialMicStatus,
         };
 
+        if ((settingsWithMic.simulatedDaysOffset || 0) > 0 && !isDevMode()) {
+          // A dev-only simulated clock must never carry over into normal mode.
+          settingsWithMic.simulatedDaysOffset = 0;
+          await storageService.saveSettings({ ...settingsWithMic });
+        }
         setSettings(settingsWithMic);
         updateDocumentDirection(effectiveSettings.language);
 
@@ -327,7 +333,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const studentId = storedStudent.id;
           const rawMastery = await storageService.getAllMasteryRecords(studentId);
           const map: Record<string, MasteryRecord> = {};
-          const daysOffset = effectiveSettings.simulatedDaysOffset || 0;
+          const daysOffset = effectiveSimOffset(effectiveSettings.simulatedDaysOffset);
           for (const item of rawMastery) {
             map[item.conceptId] = daysOffset > 0 ? applyDecay(item, new Date(), daysOffset) : item;
           }
@@ -562,7 +568,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const handleSimulateDecayDays = async (days: number) => {
-    if (!student?.id) return;
+    if (!student?.id || !isDevMode()) return;
     const newOffset = (settings.simulatedDaysOffset || 0) + days;
     const updated: AppSettings = {
       ...settings,
@@ -868,7 +874,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Phase 7 Computed Spaced Review Schedules
   const allReviewSchedules = useMemo(() => {
     if (!student?.id) return { dueCount: 0, overdueCount: 0, upcomingCount: 0, items: [] };
-    const off = settings.simulatedDaysOffset || 0;
+    const off = effectiveSimOffset(settings.simulatedDaysOffset);
     return getAllSpacedReviewSchedules(student.id, masteryRecords, {
       language: settings.language,
       // Dev-only simulated clock; 0 (default) means the real current time.

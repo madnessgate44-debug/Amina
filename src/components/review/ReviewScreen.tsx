@@ -240,12 +240,16 @@ export const ReviewScreen: React.FC = () => {
               </div>
             ) : (
               displayReviewItems.map((item) => {
-                const intervalLabel =
-                  item.intervalDays >= 7
-                    ? isAr ? `متباعدة (${item.intervalDays} أيام)` : `Long-range (${item.intervalDays}d)`
-                    : item.intervalDays >= 3
-                    ? isAr ? `متوسطة (${item.intervalDays} أيام)` : `Medium (${item.intervalDays}d)`
-                    : isAr ? `قريبة (${item.intervalDays} يوم)` : `Quick (${item.intervalDays}d)`;
+                const dayWord = (n: number) => (isAr ? (n === 1 ? 'يوم' : n === 2 ? 'يومان' : n <= 10 ? 'أيام' : 'يوماً') : language === 'fr' ? (n > 1 ? 'jours' : 'jour') : (n === 1 ? 'day' : 'days'));
+                const everyLabel = isAr
+                  ? (item.intervalDays === 1 ? `نراجعه كل يوم` : `نراجعه كل ${item.intervalDays} ${dayWord(item.intervalDays)}`)
+                  : language === 'fr' ? `À revoir tous les ${item.intervalDays} ${dayWord(item.intervalDays)}`
+                  : `Review every ${item.intervalDays} ${dayWord(item.intervalDays)}`;
+                const lateLabel = isAr
+                  ? `متأخر ${item.overdueDays} ${dayWord(item.overdueDays)}`
+                  : language === 'fr' ? `En retard de ${item.overdueDays} ${dayWord(item.overdueDays)}`
+                  : `${item.overdueDays} ${dayWord(item.overdueDays)} late`;
+                const intervalLabel = everyLabel;
 
                 return (
                   <div
@@ -263,7 +267,7 @@ export const ReviewScreen: React.FC = () => {
                           </span>
                           {item.isOverdue && (
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
-                              {isAr ? `تنشيط لطيف (${item.overdueDays} أيام)` : `Gentle nudge (${item.overdueDays}d)`}
+                              {lateLabel}
                             </span>
                           )}
                         </div>

@@ -11,3 +11,10 @@ export function isDevMode(): boolean {
     return false;
   }
 }
+
+/** Simulated-days offset that may affect timing. Only honoured while dev mode is on;
+ * a stale persisted offset is ignored (0) in normal mode. */
+export function effectiveSimOffset(offset: number | undefined): number {
+  const n = offset || 0;
+  return n > 0 && isDevMode() ? n : 0;
+}

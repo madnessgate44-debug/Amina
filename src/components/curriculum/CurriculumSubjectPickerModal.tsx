@@ -141,7 +141,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
             <div>
               <h3 className="text-sm font-black text-white flex items-center gap-1.5">
                 <span>{title || (isAr ? 'مناهج وكتب الصف الخامس الابتدائي' : isFr ? 'Programme et livres de 5e année' : 'Grade 5 Curriculum & Books')}</span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 whitespace-nowrap shrink-0">
                   {isAr ? 'المنهج الرسمي' : isFr ? 'Officiel' : 'Official'}
                 </span>
               </h3>
@@ -272,7 +272,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
                           : isFr ? `Manuel officiel • 5e année • ${activeSub.availableLessons} leçons` : `Ministry Textbook • Grade 5 • ${activeSub.availableLessons} official lessons`}
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-xl bg-white/20 backdrop-blur-xs text-xs font-black">
+                    <span className="px-2.5 py-1 rounded-xl bg-white/20 backdrop-blur-xs text-xs font-black whitespace-nowrap shrink-0">
                       {isAr ? 'الترم الأول' : isFr ? '1er semestre' : 'Term 1'}
                     </span>
                   </div>
