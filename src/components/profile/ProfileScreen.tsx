@@ -86,7 +86,7 @@ export const ProfileScreen: React.FC = () => {
                 <Badge variant="demo">{student?.grade || (isAr ? 'الصف الخامس' : tr(language, 'Grade 5'))}</Badge>
               </div>
               <p className="text-xs text-indigo-200">
-                {(language === 'fr' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','Parcours français Girard : programme égyptien + français') : student?.curriculum) || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
+                {(language === 'ar' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','المسار الفرنسي (جيرار): المنهج المصري + الفرنسي') : language === 'fr' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','Parcours français Girard : programme égyptien + français') : student?.curriculum) || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
               </p>
             </div>
           </div>
@@ -237,7 +237,7 @@ export const ProfileScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
-              عربي 🇪🇬
+              عربي
             </button>
             <button
               type="button"
@@ -248,7 +248,7 @@ export const ProfileScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
-              EN 🇬🇧
+              EN
             </button>
             <button
               type="button"
@@ -259,7 +259,7 @@ export const ProfileScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
-              FR 🇫🇷
+              FR
             </button>
           </div>
         </div>

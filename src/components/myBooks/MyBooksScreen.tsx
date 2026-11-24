@@ -11,6 +11,7 @@
  *    text when it has a text layer, otherwise that one page's image.
  */
 
+import { NoorPageHeader } from '../ui/NoorPageHeader';
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { storageService } from '../../services/storage';
@@ -71,24 +72,24 @@ export const MyBooksScreen: React.FC = () => {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black">{isAr ? 'كتبي' : isFr ? 'Mes livres' : 'My Books'}</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'ضيفي كتبك (PDF أو صور) وذاكري منها. الكتاب بيفضل على جهازك ومش بيتترفع لأي مكان.'
-              : 'Add your books — a PDF or page photos — and study from them. The book stays on your device and is never uploaded.'}
-          </p>
-        </div>
+      <NoorPageHeader
+        isAr={isAr}
+        face="curious"
+        title={isAr ? 'كتبي' : isFr ? 'Mes livres' : 'My Books'}
+        line={isAr ? 'ضيفي كتابك وهنذاكر منه سوا.' : isFr ? 'Ajoute ton livre et on l’étudie ensemble.' : 'Add your book and we will study from it together.'}
+      >
+        <p className="text-[11px] text-[#5E7A76] leading-snug">
+          {isAr ? 'الكتاب بيفضل على جهازك ومش بيتترفع لأي مكان.' : isFr ? 'Le livre reste sur ton appareil et n’est jamais envoyé ailleurs.' : 'The book stays on your device and is never uploaded.'}
+        </p>
         <button
           type="button"
           onClick={() => setIsImportOpen(true)}
-          className="shrink-0 px-3.5 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
+          className="mt-1 min-h-[44px] px-3.5 rounded-2xl bg-[#12403F] text-white text-xs font-black inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           {isAr ? 'أضيفي كتاب' : tr(language, 'Add book')}
         </button>
-      </div>
+      </NoorPageHeader>
 
       {isLoading ? null : books.length === 0 ? (
         <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">

@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { NoorPageHeader } from '../ui/NoorPageHeader';
 import { useApp } from '../../context/AppContext';
 import { HomeworkItem } from '../../types';
 import { filterMissionsForScreen, MissionScreenMode } from '../../services/missions/missionScreenFilters';
@@ -83,18 +84,16 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ mode }) => {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isAr ? 'rtl' : 'ltr'}>
-      <div>
-        <h1 className="text-2xl font-black">
-          {mode === 'homework'
-            ? isAr ? 'الواجب' : isFr ? 'Devoirs' : 'Homework'
-            : isAr ? 'مهامي' : isFr ? 'Missions' : 'Missions'}
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          {mode === 'homework'
-            ? isAr ? 'واجبات المدرسة المسجلة لهذا اليوم.' : isFr ? 'Les devoirs enregistrés pour aujourd’hui.' : 'School assignments recorded for today.'
-            : isAr ? 'اختاري مهمة تحتاجينها الآن، ونور تقودك من هنا.' : isFr ? 'Choisis une mission ; Noor te guide.' : 'Choose a learning mission; Noor guides you from here.'}
-        </p>
-      </div>
+      <NoorPageHeader
+        isAr={isAr}
+        face={mode === 'homework' ? 'normal' : 'encouraging'}
+        title={mode === 'homework'
+          ? isAr ? 'الواجب' : isFr ? 'Devoirs' : 'Homework'
+          : isAr ? 'مهامي' : isFr ? 'Missions' : 'Missions'}
+        line={mode === 'homework'
+          ? isAr ? 'واجبات المدرسة المسجلة لهذا اليوم.' : isFr ? 'Les devoirs enregistrés pour aujourd’hui.' : 'School assignments recorded for today.'
+          : isAr ? 'اختاري مهمة، ونور تقودك من هنا.' : isFr ? 'Choisis une mission ; Noor te guide.' : 'Choose a mission; Noor guides you from here.'}
+      />
 
       {mode === 'homework' && visibleMissions.length === 0 ? (
         <HomeworkAssignments items={homeworkAssignments} language={language} />

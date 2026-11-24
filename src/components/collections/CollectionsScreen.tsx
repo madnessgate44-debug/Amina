@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { NoorPageHeader } from '../ui/NoorPageHeader';
 import { useApp } from '../../context/AppContext';
 import { storageService } from '../../services/storage';
 import { ensureDefaultCollections } from '../../services/collections/collectionService';
@@ -30,10 +31,12 @@ export const CollectionsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isAr ? 'rtl' : 'ltr'}>
-      <div>
-        <h1 className="text-2xl font-black">{isAr ? 'المحفوظات والمجموعات' : tr(language, 'Saved & Collections')}</h1>
-        <p className="text-xs text-slate-500 mt-1">{isAr ? 'كل ما حفظتيه من عالمك الدراسي في مكان واحد.' : tr(language, 'Everything you saved from your learning world, in one place.')}</p>
-      </div>
+      <NoorPageHeader
+        isAr={isAr}
+        face="proud"
+        title={isAr ? 'المحفوظات والمجموعات' : tr(language, 'Saved & Collections')}
+        line={isAr ? 'كل ما حفظتيه من عالمك الدراسي في مكان واحد.' : tr(language, 'Everything you saved from your learning world, in one place.')}
+      />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {collections.map((collection) => (
           <button key={collection.id} type="button" onClick={() => setSelectedId(collection.id)} className={`shrink-0 px-3 py-2 rounded-xl text-xs font-black border ${selectedId === collection.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}>

@@ -127,7 +127,7 @@ export const translations = {
     },
     settings: {
       title: 'الإعدادات والتحكم',
-      subtitle: 'تخصيص لغة التطبيق وإدارة البيانات وأدوات العرض التجريبي',
+      subtitle: 'تخصيص لغة التطبيق وإدارة البيانات والخصوصية',
       languageSection: 'لغة الواجهة',
       arabic: 'العربية (RTL)',
       english: 'English (LTR)',
@@ -437,7 +437,7 @@ export const translations = {
     },
     settings: {
       title: 'Settings & Controls',
-      subtitle: 'Customize language, manage data, and access demo simulator tools',
+      subtitle: 'Customize language, manage data and privacy',
       languageSection: 'Interface Language',
       arabic: 'العربية (RTL)',
       english: 'English (LTR)',
@@ -747,7 +747,7 @@ export const translations = {
     },
     settings: {
       title: 'Paramètres & Contrôles',
-      subtitle: 'Personnalise la langue, gère tes données et le simulateur de temps',
+      subtitle: 'Personnalise la langue, gère tes données et ta vie privée',
       languageSection: 'Langue de l’Application',
       arabic: 'العربية (Arabe)',
       english: 'English (Anglais)',
