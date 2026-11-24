@@ -117,3 +117,30 @@ export async function summarizeStudyPagePayload(req: {
     usedImage: Boolean(content?.imageDataUrl),
   };
 }
+
+/** Most pages one "passage" selection may cover. Each page is still sent on its own. */
+export const MAX_PASSAGE_PAGES = 4;
+
+/** Clamps a learner-chosen passage to valid pages, ordered, and at most MAX_PASSAGE_PAGES long. */
+export function clampPassage(from: number, to: number, totalPages: number): { from: number; to: number } {
+  const total = Math.max(1, totalPages);
+  const a = Math.min(Math.max(1, Math.floor(from) || 1), total);
+  const b = Math.min(Math.max(a, Math.floor(to) || a), total);
+  return { from: a, to: Math.min(b, a + MAX_PASSAGE_PAGES - 1) };
+}
+
+/**
+ * Explains a chosen passage (a page range). The privacy rule is unchanged: each
+ * page goes to the server as its own single-page request, never the whole book.
+ */
+export async function requestStudyPassage(
+  req: Omit<StudyPageRequest, 'pageNumber' | 'mode'> & { from: number; to: number; totalPages: number },
+): Promise<{ parts: StudyPageResult[]; degraded: boolean }> {
+  const total = req.totalPages;
+  const { from, to } = clampPassage(req.from, req.to, total);
+  const parts: StudyPageResult[] = [];
+  for (let n = from; n <= to; n++) {
+    parts.push(await requestStudyPage({ ...req, pageNumber: n, mode: 'explain' }));
+  }
+  return { parts, degraded: parts.some((x) => x.degraded) };
+}

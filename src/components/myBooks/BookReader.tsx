@@ -14,7 +14,7 @@ import { useApp } from '../../context/AppContext';
 import { ImportedBook, StudiedPageContent } from '../../types';
 import { clampPage, openPdf, renderPageToDataUrl, PdfDocumentLike } from '../../services/myBooks/pdfService';
 import { resolveStudiedPage } from '../../services/myBooks/pageContent';
-import { requestStudyPage } from '../../services/myBooks/studyPageService';
+import { requestStudyPage, requestStudyPassage, clampPassage, MAX_PASSAGE_PAGES } from '../../services/myBooks/studyPageService';
 import { TrainMeSheet } from './TrainMeSheet';
 import { Bot, ChevronLeft, ChevronRight, GraduationCap, Loader2, X } from 'lucide-react';
 
@@ -37,6 +37,8 @@ export const BookReader: React.FC<{
   const [rendering, setRendering] = useState(false);
   const [trainOpen, setTrainOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [passage, setPassage] = useState<{ from: number; to: number } | null>(null);
+  const [passageTo, setPassageTo] = useState(pageIndex);
 
   const isPdf = book.kind === 'pdf' && Boolean(book.pdfBlob);
   const imagePage = book.pages.find((p) => p.index === pageIndex) || book.pages[0];
@@ -141,10 +143,30 @@ export const BookReader: React.FC<{
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+        <div className="flex items-center gap-2 text-[11px] font-bold" data-testid="passage-picker">
+          <span className="text-slate-600 dark:text-slate-300">{isAr ? 'مقطع من صفحة' : 'Passage: page'} {pageIndex} {isAr ? 'إلى' : 'to'}</span>
+          <select
+            aria-label={isAr ? 'آخر صفحة في المقطع' : 'Last page of the passage'}
+            value={clampPassage(pageIndex, passageTo, totalPages).to}
+            onChange={(e) => setPassageTo(Number(e.target.value))}
+            className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+          >
+            {Array.from({ length: Math.min(MAX_PASSAGE_PAGES, totalPages - pageIndex + 1) }, (_, i) => pageIndex + i).map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => { setPassage(clampPassage(pageIndex, passageTo, totalPages)); setAskOpen(true); }}
+            className="flex-1 py-2 rounded-xl bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200 font-black"
+          >
+            {isAr ? 'اشرحي المقطع' : 'Explain passage'}
+          </button>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setAskOpen(true)}
+            onClick={() => { setPassage(null); setAskOpen(true); }}
             className="flex-1 py-2.5 rounded-2xl bg-linear-to-r from-[#615bff] to-[#26b8a8] text-white text-xs font-black flex items-center justify-center gap-1.5"
           >
             <Bot className="w-4 h-4" />
@@ -161,7 +183,7 @@ export const BookReader: React.FC<{
         </div>
         <p className="text-[10px] text-slate-500 text-center">
           {isAr
-            ? 'لما تطلبي من نور تشرحلك أو تدربك، بتبص على الصفحة دي بس. باقي الكتاب بيفضل على جهازك.'
+            ? 'لما تطلبي من نور تشرحلك أو تدربك، بتبص على الصفحة (أو المقطع اللي اخترتيه، حتى ٤ صفحات، كل صفحة لوحدها). باقي الكتاب بيفضل على جهازك.'
             : 'When you ask Noor to explain or train, she looks at this one page only. The rest of the book stays on your device.'}
         </p>
       </div>
@@ -169,8 +191,10 @@ export const BookReader: React.FC<{
       {askOpen && (
         <AskNoorSheet
           book={book}
+          totalPages={totalPages}
           pageIndex={pageIndex}
           pdfDoc={pdfDoc}
+          passage={passage}
           onClose={() => setAskOpen(false)}
           onOpenCompanion={() => {
             setActiveTab('companion');
@@ -192,11 +216,13 @@ export const BookReader: React.FC<{
  */
 const AskNoorSheet: React.FC<{
   book: ImportedBook;
+  totalPages: number;
   pageIndex: number;
   pdfDoc: PdfDocumentLike | null;
+  passage?: { from: number; to: number } | null;
   onClose: () => void;
   onOpenCompanion: () => void;
-}> = ({ book, pageIndex, pdfDoc, onClose, onOpenCompanion }) => {
+}> = ({ book, totalPages, pageIndex, pdfDoc, passage, onClose, onOpenCompanion }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
   const [question, setQuestion] = useState('');
@@ -223,6 +249,12 @@ const AskNoorSheet: React.FC<{
   const ask = async (text: string) => {
     setBusy(true);
     try {
+      if (passage && passage.to > passage.from) {
+        const r = await requestStudyPassage({ book, totalPages, from: passage.from, to: passage.to, question: text, language, studentName: student?.name, addressForm: student?.addressForm, pdfDoc: pdfDoc ?? undefined });
+        setReply(r.parts.map((x) => (x.reply ? `${isAr ? 'صفحة' : 'Page'} ${x.pageNumber}:\n${x.reply}` : '')).filter(Boolean).join('\n\n') || null);
+        setDegraded(r.degraded);
+        return;
+      }
       const result = await requestStudyPage({
         book,
         pageNumber: pageIndex,
@@ -255,7 +287,7 @@ const AskNoorSheet: React.FC<{
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-black">
-            {isAr ? `نور تشرح صفحة ${pageIndex}` : `Noor explains page ${pageIndex}`}
+            {passage && passage.to > passage.from ? (isAr ? `نور تشرح الصفحات ${passage.from}–${passage.to}` : `Noor explains pages ${passage.from}-${passage.to}`) : isAr ? `نور تشرح صفحة ${pageIndex}` : `Noor explains page ${pageIndex}`}
           </h2>
           <button type="button" onClick={onClose} aria-label={isAr ? 'إغلاق' : 'Close'} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
             <X className="w-4 h-4" />
@@ -277,7 +309,7 @@ const AskNoorSheet: React.FC<{
             onClick={() => void ask('')}
             className="w-full py-3 rounded-2xl bg-indigo-600 text-white text-sm font-black disabled:opacity-40"
           >
-            {busy ? (isAr ? 'جاري التحضير…' : 'Preparing…') : isAr ? `اشرحيلي صفحة ${pageIndex}` : `Explain page ${pageIndex} to me`}
+            {busy ? (isAr ? 'جاري التحضير…' : 'Preparing…') : passage && passage.to > passage.from ? (isAr ? `اشرحيلي الصفحات ${passage.from}–${passage.to}` : `Explain pages ${passage.from}-${passage.to}`) : isAr ? `اشرحيلي صفحة ${pageIndex}` : `Explain page ${pageIndex} to me`}
           </button>
         )}
 

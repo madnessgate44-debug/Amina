@@ -84,4 +84,28 @@ test('Arabic brand name is the agreed one and the old one is gone from UI source
   assert.ok(!nav.includes('مس نور'));
 });
 
-console.log(`NOOR PLAN SUITE: ${passed} PASSED`);
+import { clampPassage, requestStudyPassage, MAX_PASSAGE_PAGES } from '../myBooks/studyPageService';
+
+test('passage selection is clamped, ordered and bounded', () => {
+  assert.deepStrictEqual(clampPassage(3, 2, 10), { from: 3, to: 3 });
+  assert.deepStrictEqual(clampPassage(3, 99, 10), { from: 3, to: 3 + MAX_PASSAGE_PAGES - 1 });
+  assert.deepStrictEqual(clampPassage(0, 2, 10), { from: 1, to: 2 });
+  assert.deepStrictEqual(clampPassage(9, 12, 10), { from: 9, to: 10 });
+});
+
+(async () => {
+  const sent: any[] = [];
+  const fetchImpl = (async (_u: any, init: any) => {
+    sent.push(JSON.parse(init.body));
+    return { json: async () => ({ reply: 'r' + sent.length, cards: [] }) } as any;
+  }) as any;
+  const book: any = { id: 'b', title: 'T', kind: 'images', subject: 'Science', pages: [1, 2, 3, 4, 5].map((i) => ({ index: i, dataUrl: 'data:image/png;base64,AAAA' })) };
+  try {
+    const r = await requestStudyPassage({ book, from: 2, to: 4, totalPages: 5, language: 'ar', fetchImpl });
+    assert.strictEqual(r.parts.length, 3);
+    assert.deepStrictEqual(sent.map((b) => b.pageNumber), [2, 3, 4], 'each page sent on its own');
+    assert.ok(sent.every((b) => !('pages' in b)), 'never the whole book');
+    passed++; console.log('✅ [PASS] passage explain sends each selected page as its own request');
+  } catch (e: any) { console.error(`❌ [FAIL] passage request: ${e.message}`); process.exitCode = 1; }
+  console.log(`NOOR PLAN SUITE: ${passed} PASSED`);
+})();
