@@ -40,7 +40,7 @@ export interface ReelVisualModel {
 }
 
 const MAX_NODES = 4;
-const MAX_LABEL_CHARS = 28;
+const MAX_LABEL_CHARS = 44;
 
 /** Trim a label to something a phone can draw without overflow. */
 function clip(text: string): string {

@@ -349,7 +349,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             controls={hasAudio}
             preload="none"
             className={hasAudio ? 'mt-3 w-full h-9' : 'hidden'}
-            aria-label={isAr ? 'صوت مس نور' : 'Miss Noor audio'}
+            aria-label={isAr ? 'صوت مضموزيل نور' : 'Miss Noor audio'}
           />
 
           {reel.options && reel.options.length > 0 && (

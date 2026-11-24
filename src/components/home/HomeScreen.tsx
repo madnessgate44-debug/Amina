@@ -114,7 +114,7 @@ export const HomeScreen: React.FC = () => {
         <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-cyan-300/10 blur-2xl pointer-events-none" />
         <div className="relative z-10 p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold tracking-wide">MISS NOOR · YOUR TEACHER</span>
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold tracking-wide">{isArabic ? 'معلمتك' : isFrench ? 'TON ENSEIGNANTE' : 'MISS NOOR · YOUR TEACHER'}</span>
             <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold">{gradeLabel}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -123,7 +123,7 @@ export const HomeScreen: React.FC = () => {
             </div>
             <div className="min-w-0 space-y-2">
               <h1 className="text-xl sm:text-2xl font-black leading-tight">
-                {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}{studentName}{isArabic ? '، أنا مس نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
+                {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}{studentName}{isArabic ? '، أنا مضموزيل نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
               </h1>
               <p className="text-sm leading-relaxed text-indigo-100">
                 {isArabic ? 'احكي لي ماذا تعلمتِ اليوم، أو أخبريني أين تحتاجين إلى المساعدة. سنتعلم معاً خطوة بخطوة.' : isFrench ? "Raconte-moi ta journée ou dis-moi ce qui te semble difficile. Nous allons apprendre ensemble." : "Tell me what you learned today, or show me what feels difficult. We'll work it out together, one step at a time."}
@@ -166,7 +166,7 @@ export const HomeScreen: React.FC = () => {
             className="w-full min-h-12 rounded-2xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-black/15 transition-transform active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <MessageCircle className="h-4 w-4" />
-            <span>{isArabic ? 'ابدئي الحديث مع مس نور' : isFrench ? 'Parler avec Mademoiselle Noor' : 'Talk with Miss Noor'}</span>
+            <span>{isArabic ? 'ابدئي الحديث مع مضموزيل نور' : isFrench ? 'Parler avec Mademoiselle Noor' : 'Talk with Miss Noor'}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
           <div className="flex items-center justify-between text-xs font-semibold text-indigo-200">
@@ -210,7 +210,7 @@ export const HomeScreen: React.FC = () => {
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-500 animate-pulse" />
-            <span>{isArabic ? 'ماذا أفعل الآن يا مس نور؟' : isFrench ? 'Que dois-je faire maintenant, Maîtresse Noor ?' : 'What Should I Do Now, Miss Noor?'}</span>
+            <span>{isArabic ? 'ماذا أفعل الآن يا مضموزيل نور؟' : isFrench ? 'Que dois-je faire maintenant, Maîtresse Noor ?' : 'What Should I Do Now, Miss Noor?'}</span>
           </span>
 
         </div>
@@ -334,7 +334,7 @@ export const HomeScreen: React.FC = () => {
                   setActiveTab('companion');
                 }}
                 className="px-3.5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center transition-all cursor-pointer"
-                title={isArabic ? 'اسألي مس نور عن أي شيء' : 'Ask Miss Noor'}
+                title={isArabic ? 'اسألي مضموزيل نور عن أي شيء' : 'Ask Miss Noor'}
               >
                 <Bot className="w-4 h-4" />
               </button>
@@ -382,7 +382,7 @@ export const HomeScreen: React.FC = () => {
       <section className="space-y-3">
         <div className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           <Sparkles className="h-4 w-4 text-amber-500" />
-          <span>{isArabic ? 'مس نور ترتب الخطوة التالية حسب واجباتك وتقدمك.' : isFrench ? 'Noor choisit la prochaine étape selon tes devoirs et tes progrès.' : 'Noor chooses the next step from your homework and learning progress.'}</span>
+          <span>{isArabic ? 'مضموزيل نور ترتب الخطوة التالية حسب واجباتك وتقدمك.' : isFrench ? 'Noor choisit la prochaine étape selon tes devoirs et tes progrès.' : 'Noor chooses the next step from your homework and learning progress.'}</span>
         </div>
         {/* Mission List */}
         <MissionList

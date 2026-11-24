@@ -42,7 +42,7 @@ export const AppShell: React.FC = () => {
           <Bot className="w-8 h-8" />
         </div>
         <p className="text-sm font-extrabold text-slate-700 dark:text-slate-200 mb-1">
-          {isArabic ? 'مس نور تستيقظ…' : language === 'fr' ? 'Mademoiselle Noor se réveille…' : 'Miss Noor is waking up…'}
+          {isArabic ? 'مضموزيل نور تستيقظ…' : language === 'fr' ? 'Mademoiselle Noor se réveille…' : 'Miss Noor is waking up…'}
         </p>
         <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
           {isArabic

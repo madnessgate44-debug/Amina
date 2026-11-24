@@ -6,7 +6,7 @@
 export const translations = {
   ar: {
     app: {
-      name: 'Miss Noor',
+      name: 'مضموزيل نور',
       title: 'الرفيق الدراسي الذكي',
       subtitle: 'نظام التشغيل الشخصي لحياتك الدراسية',
       demoBadge: 'منهج الصف الخامس 🇪🇬',
@@ -25,12 +25,12 @@ export const translations = {
       profile: 'حسابي',
     },
         onboarding: {
-      step1Title: 'أهلاً! أنا مس نور 👩‍🏫',
+      step1Title: 'أهلاً! أنا مضموزيل نور 👩‍🏫',
       step1Subtitle: 'هنتعرف على بعض في دقيقة واحدة',
       langLabel: 'اختار لغة التطبيق',
       nameLabel: 'اسمك إيه؟',
       namePlaceholder: 'اكتب اسمك هنا',
-      addressTitle: 'مس نور تناديك إزاي؟',
+      addressTitle: 'مضموزيل نور تناديك إزاي؟',
       addressGirl: 'بنت',
       addressBoy: 'ولد',
       ageLabel: 'عندك كام سنة؟',
@@ -39,7 +39,7 @@ export const translations = {
       speakHint: 'اضغط لتسمع',
 
       step2Title: 'أنا جاهزة أدرسك 📚',
-      step2Subtitle: 'أنا مس نور، ومعايا كتب الصف الخامس بتاعتك',
+      step2Subtitle: 'أنا مضموزيل نور، ومعايا كتب الصف الخامس بتاعتك',
       booksIntro: 'دي المواد اللي عندي لك:',
       todayLessons: 'ودروس النهارده في مدرستك:',
       todayNone: 'لسه مفيش دروس مسجلة النهارده، وهنسجلها مع بعض بعدين.',

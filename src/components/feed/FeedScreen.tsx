@@ -16,7 +16,7 @@ import { useApp } from '../../context/AppContext';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { Mission } from '../../types';
 import { Reel } from '../../types/reel';
-import { buildFeedQueue, buildRetryAfterMistakes } from '../../services/reels/feedQueue';
+import { buildFeedQueue, buildRetryAfterMistakes, prioritizeLikedSubjects } from '../../services/reels/feedQueue';
 import { recordLearningSignal } from '../../services/telemetry/learningSignals';
 import {
   FeedConceptState,
@@ -26,6 +26,7 @@ import { QuizRunner } from '../missions/QuizRunner';
 import { HomeworkRunner } from '../missions/HomeworkRunner';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { ReelCard } from './ReelCard';
+import { NoorSummon } from './NoorSummon';
 import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle, Flame, Star } from 'lucide-react';
 
 type FeedCard =
@@ -47,6 +48,7 @@ export const FeedScreen: React.FC = () => {
     gamification,
     setActiveTab,
     startMission,
+    savedItems,
   } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
@@ -78,6 +80,14 @@ export const FeedScreen: React.FC = () => {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
+  const likedSubjects = useMemo(
+    () => Array.from(new Set((savedItems || []).filter((i) => i.isLiked && i.type === 'reel' && i.subject).map((i) => i.subject as string))),
+    [savedItems]
+  );
+  const likedKey = likedSubjects.join('|');
+  const likedRef = useRef<string[]>(likedSubjects);
+  likedRef.current = likedSubjects;
+
   const sessionMinutes = student?.onboarding?.sessionLengthMinutes || 10;
   // A feed session is identified by who is reading and in which language, NOT by
   // the queue contents. The queue rebuilds after every answer (recordEvidence
@@ -96,6 +106,7 @@ export const FeedScreen: React.FC = () => {
       todaySubjects,
       examCalendar: upcomingExams,
       sessionMinutes,
+      likedSubjects: likedRef.current,
     });
   }, [student?.id, language, masteryRecords, dueReviewNudges, currentDayRecord, upcomingExams, sessionMinutes]);
 
@@ -120,6 +131,12 @@ export const FeedScreen: React.FC = () => {
     setCursor(0);
     consecutiveWrong.current = 0;
   }, [builtQueue, sessionKey]);
+
+  // A like changes what comes NEXT. The reel on screen never moves.
+  useEffect(() => {
+    if (!likedKey) return;
+    setQueue((prev) => (prev ? prioritizeLikedSubjects(prev, cursorRef.current, likedRef.current) : prev));
+  }, [likedKey]);
 
   // The per-concept signal state spans a whole session, so it must survive a
   // queue rebuild — and the queue DOES rebuild after every answer, because
@@ -290,6 +307,16 @@ export const FeedScreen: React.FC = () => {
             {cursor + 1} / {queue!.length}
           </div>
         </div>
+        <NoorSummon
+          isAr={isAr}
+          isFr={isFr}
+          canExplain={Boolean(currentReel.lessonId && currentReel.lessonId !== 'closer')}
+          onExplain={() => {
+            if (currentReel.lessonId && currentReel.lessonId !== 'closer') setActiveLesson(currentReel.lessonId);
+          }}
+          onNext={advance}
+          onTalk={() => setActiveTab('companion')}
+        />
         {activeLesson && (
           <TeachingSessionModal lessonId={activeLesson} onClose={() => setActiveLesson(null)} />
         )}

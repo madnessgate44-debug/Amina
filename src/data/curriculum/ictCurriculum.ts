@@ -92,7 +92,7 @@ export const ICT_CURRICULUM_LESSONS: OfficialCurriculumLesson[] = [
           'القرص الصلب الخارجي يوفر مساحة إضافية لحفظ البيانات والنسخ الاحتياطي.',
           'كابل HDMI ينقل الصوت والصورة بدقة ممتازة.',
         ],
-        dailyLifeExampleAr: 'عندما تشاهدين فيديو تعليمياً مع مس نور وتصلين اللابتوب بشاشة التلفاز الكبيرة عبر كابل HDMI.',
+        dailyLifeExampleAr: 'عندما تشاهدين فيديو تعليمياً مع مضموزيل نور وتصلين اللابتوب بشاشة التلفاز الكبيرة عبر كابل HDMI.',
         dailyLifeExampleEn: 'Connecting your laptop to the family TV screen using an HDMI cable to watch a video lesson.',
         storyAnalogyAr: 'الملحقات مثل الحقيبة والمقلمة والمسطرة للطالب؛ تساعد الكمبيوتر على إنجاز مهامه بمهارة.',
         storyAnalogyEn: 'Accessories are like a pencil case and ruler for a student, helping the computer perform great tasks.',

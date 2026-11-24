@@ -21,7 +21,7 @@ interface ReelVisualProps {
   className?: string;
 }
 
-const CANVAS_HEIGHT = 150;
+const CANVAS_HEIGHT = 190;
 
 export const ReelVisual: React.FC<ReelVisualProps> = ({ reel, isAr, reducedMotion, className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

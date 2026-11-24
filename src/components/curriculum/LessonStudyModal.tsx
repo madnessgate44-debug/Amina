@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
+import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
 import { tutorSpeechService, EncouragementType } from '../../services/voice/tutorSpeechService';
 import { soundEffects } from '../../services/sound/soundEffects';
@@ -38,6 +39,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const teacherGuide = lesson.teacherGuide;
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
 
+  const [animatedOpen, setAnimatedOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'explanation' | 'vocab' | 'practice' | 'resources' | 'exercises'>('explanation');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [revealedGuideAnswers, setRevealedGuideAnswers] = useState<Record<string, boolean>>({});
@@ -113,6 +115,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
       className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
       dir={isAr ? 'rtl' : 'ltr'}
     >
+      {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
       <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Top Header */}
         <div className="bg-linear-to-r from-indigo-700 via-indigo-600 to-purple-700 text-white p-4 flex items-center justify-between shrink-0">
@@ -133,6 +136,13 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           </div>
 
           <div className="flex items-center gap-1.5">
+            {lesson.id === MUSCLE_LESSON_ID && <button
+              type="button"
+              onClick={() => setAnimatedOpen(true)}
+              className="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-black transition-colors cursor-pointer"
+            >
+              {isAr ? '▶ شرح متحرك مع نور' : isFr ? '▶ Explication animée' : '▶ Animated explanation'}
+            </button>}
             <button
               type="button"
               onClick={onClose}
@@ -156,7 +166,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                   : `${studentName}, read the lesson text and explore concepts with real-world examples.`
                 : activeTab === 'vocab'
                 ? isAr
-                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مس نور.`
+                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مضموزيل نور.`
                   : isFr
                   ? `Écoute chaque mot de vocabulaire et lis sa définition en français.`
                   : `Tap any vocabulary word to hear Miss Noor pronounce and explain its definition.`
@@ -397,7 +407,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isAr
-                    ? 'هذه ملخصات تعليمية من إعداد مس نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
+                    ? 'هذه ملخصات تعليمية من إعداد مضموزيل نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
                     : isFr
                     ? 'Ces résumés sont créés par Miss Noor à partir des pages indiquées. Ils ne sont ni des reproductions du manuel ni un guide officiel du ministère.'
                     : 'These are Miss Noor-authored summaries of the cited pages, not reproduced textbook text or an official Ministry teacher guide.'}
@@ -513,7 +523,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-5 animate-in fade-in duration-200">
               <section className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/20 p-3 space-y-1">
                 <p className="text-xs font-black text-indigo-800 dark:text-indigo-200">
-                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مس نور' : 'Miss Noor-authored teaching material'}
+                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مضموزيل نور' : 'Miss Noor-authored teaching material'}
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isFr
@@ -529,7 +539,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
               <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 space-y-2">
                 <h3 className="text-sm font-black text-indigo-700 dark:text-indigo-300">
-                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مس نور' : 'Miss Noor explanation'}
+                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مضموزيل نور' : 'Miss Noor explanation'}
                 </h3>
                 <p lang="fr" className="text-sm leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line">
                   {teacherGuide.explanationFr}
@@ -618,7 +628,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-4 animate-in fade-in duration-200">
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {isAr
-                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مس نور!'
+                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مضموزيل نور!'
                   : isFr
                   ? 'Exercices de Miss Noor rédigés à partir des notions du manuel. Réponds et écoute le retour.'
                   : 'Miss Noor exercises based on the lesson. Answer each question to receive audio feedback!'}

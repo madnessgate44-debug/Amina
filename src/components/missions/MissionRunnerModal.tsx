@@ -90,7 +90,7 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
           <h3 className="text-lg font-black">{isAr ? 'الدرس جاهز في الفصل' : 'Your lesson is ready in the classroom'}</h3>
           <p className="text-xs text-slate-500">
             {isAr
-              ? 'افتحي «نور» من الشريط السفلي لتكملي الدرس مع مس نور.'
+              ? 'افتحي «نور» من الشريط السفلي لتكملي الدرس مع مضموزيل نور.'
               : 'Open NOUR from the bottom bar to continue the lesson with Miss Noor.'}
           </p>
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black">{isAr ? 'تمام' : 'Got it'}</button>

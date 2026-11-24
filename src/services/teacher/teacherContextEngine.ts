@@ -1170,7 +1170,7 @@ export function buildTargetedIntervention(
   // 1. Fractions Misconception: Larger Denominator = Smaller Pieces
   if (isFraction && (diagnosisType === 'misconception' || strategy === 'visual_model')) {
     return {
-      headlineAr: `رسم توضيحي للمقام مع مس نور 🍕`,
+      headlineAr: `رسم توضيحي للمقام مع مضموزيل نور 🍕`,
       headlineEn: `Visual Denominator Model with Miss Noor 🍕`,
       headlineFr: `Modèle visuel du dénominateur avec Maîtresse Noor 🍕`,
       coreExplanationAr: `عارفة يا ${studentName}، في الأعداد العادية ٥ أكبر من ٣. لكن في الكسور، الرقم اللي تحت (المقام) بيعبر عن عدد القطع اللي بنقسم عليها الحاجه كلها! لو قسمنا نفس البيتزا على ٣ أصحاب، كل واحد هياخد شريحة كبيرة ومشبعة. لكن لو قسمنا نفس البيتزا على ٥ أصحاب، هنضطر نصغّر كل قطعة عشان تكفي الجميع!`,

@@ -181,7 +181,7 @@ export const OnboardingFlow: React.FC = () => {
   const FwdIcon = isArabic ? ArrowLeft : ArrowRight;
 
   const noorGreeting = isArabic
-    ? 'أهلاً! أنا مس نور، معلمتك في الصف الخامس. يلا نتعرف بسرعة!'
+    ? 'أهلاً! أنا مضموزيل نور، معلمتك في الصف الخامس. يلا نتعرف بسرعة!'
     : isFrench
     ? 'Salut ! Je suis Mademoiselle Noor, ta maîtresse de 5e année. Faisons connaissance vite !'
     : 'Hi! I am Miss Noor, your Grade 5 teacher. Let us get to know each other quickly!';

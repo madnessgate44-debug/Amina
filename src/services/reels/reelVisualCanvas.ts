@@ -64,6 +64,28 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
   return `${out.trimEnd()}…`;
 }
 
+/** Split text into at most `maxLines` lines that fit `maxWidth`; ellipsis only if still too long. */
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let cur = '';
+  for (let i = 0; i < words.length; i++) {
+    const trial = cur ? `${cur} ${words[i]}` : words[i];
+    if (ctx.measureText(trial).width <= maxWidth || !cur) {
+      cur = trial;
+    } else {
+      lines.push(cur);
+      cur = words[i];
+      if (lines.length === maxLines - 1) {
+        cur = words.slice(i).join(' ');
+        break;
+      }
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines).map((l) => fitText(ctx, l, maxWidth));
+}
+
 function drawNode(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -85,7 +107,9 @@ function drawNode(
   ctx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(fitText(ctx, text, w - 14), cx, cy);
+  const lines = h >= 34 ? wrapLines(ctx, text, w - 14, 2) : [fitText(ctx, text, w - 14)];
+  const lh = 15;
+  lines.forEach((line, i) => ctx.fillText(line, cx, cy + (i - (lines.length - 1) / 2) * lh));
 }
 
 function connector(
@@ -161,20 +185,29 @@ function drawConceptMap(
 ) {
   const nodes = model.nodes;
   const cx = box.width / 2;
-  const centerY = box.height * 0.42;
-  const hubW = Math.min(box.width - 40, 220);
-  const hubH = 44;
-
-  const ringY = box.height - 34;
-  const spacing = box.width / (nodes.length + 1);
+  const hubW = Math.min(box.width - 40, 240);
+  const hubH = 36;
+  const hubY = 8 + hubH / 2;
+  // Two columns of wide, two-line nodes so answer text stays readable.
+  const cols = nodes.length <= 1 ? 1 : 2;
+  const rowsN = Math.ceil(nodes.length / cols);
+  const gapX = 10;
+  const nodeW = (box.width - 24 - gapX * (cols - 1)) / cols;
+  const nodeH = 38;
+  const top = hubY + hubH / 2 + 16;
+  const rowGap = Math.max(8, Math.min(14, (box.height - top - 8 - rowsN * nodeH) / Math.max(1, rowsN - 1)));
 
   nodes.forEach((node, i) => {
-    const x = spacing * (i + 1);
-    connector(ctx, cx, centerY + hubH / 2, x, ringY - 18, palette);
-    drawNode(ctx, node, x, ringY, Math.min(spacing - 12, 130), 36, palette, palette.accentSoft);
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const colIdx = box.isAr ? cols - 1 - col : col;
+    const x = 12 + nodeW / 2 + colIdx * (nodeW + gapX);
+    const y = top + nodeH / 2 + row * (nodeH + rowGap);
+    connector(ctx, cx, hubY + hubH / 2, x, y - nodeH / 2, palette);
+    drawNode(ctx, node, x, y, nodeW, nodeH, palette, palette.accentSoft);
   });
 
-  drawNode(ctx, model.title, cx, centerY, hubW, hubH, palette);
+  drawNode(ctx, model.title, cx, hubY, hubW, hubH, palette);
 }
 
 function drawDiagram(

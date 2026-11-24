@@ -49,6 +49,8 @@ export interface FeedQueueInput {
   sessionMinutes: number;
   /** Seconds per reel; 30-45s per the spec. */
   secondsPerReel?: number;
+  /** Subject names of reels the learner liked; curiosity picks lean toward them. */
+  likedSubjects?: string[];
 }
 
 export interface FeedQueue {
@@ -176,7 +178,11 @@ export function buildFeedQueue(input: FeedQueueInput): FeedQueue {
   const curiosityLists: Reel[][] = [];
   const usedLessonIds = new Set([...todayLessons.map((l) => l.id), ...(input.examCalendar || []).flatMap((e) => lessons.filter((l) => l.subjectId === e.entry.subjectId).map((l) => l.id))]);
   const wildcardLessons = lessons.filter((l) => !usedLessonIds.has(l.id));
+  const likedSet = (input.likedSubjects || []).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const lessonIsLiked = (l: { subjectNameAr?: string; subjectNameEn?: string; subjectNameFr?: string }) =>
+    likedSet.some((n) => [l.subjectNameAr, l.subjectNameEn, l.subjectNameFr].some((v) => v && v.toLowerCase() === n));
   const shuffledWild = rng.shuffle(wildcardLessons);
+  if (likedSet.length) shuffledWild.sort((a, b) => Number(lessonIsLiked(b)) - Number(lessonIsLiked(a)));
   // On a first feed the wildcard pool is the ONLY pool with content: a fresh
   // child has no day record, no mastery and no due reviews, so nothing fills
   // the 40/30/20/10 pools. A fixed cap of 3 lessons starved that session —
@@ -450,4 +456,20 @@ export function buildRetryAfterMistakes(
   const teach = reels.find((r) => r.kind === 'teach_card');
   const retry = reels.find((r) => r.kind === 'quick_choice') || reels.find((r) => r.options);
   return [teach, retry].filter((r): r is Reel => Boolean(r));
+}
+
+/**
+ * Move reels of subjects the learner liked ahead of the rest of the queue,
+ * keeping everything up to and including `cursor` where it is so the card
+ * under the child's finger never changes. Stable within each group.
+ */
+export function prioritizeLikedSubjects(reels: Reel[], cursor: number, likedSubjects: string[]): Reel[] {
+  const liked = likedSubjects.map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (!liked.length) return reels;
+  const head = reels.slice(0, cursor + 1);
+  const tail = reels.slice(cursor + 1);
+  const isLiked = (r: Reel) => r.conceptId !== 'closer' && Boolean(r.subjectName) && liked.includes(r.subjectName.toLowerCase());
+  const closers = tail.filter((r) => r.conceptId === 'closer');
+  const rest = tail.filter((r) => r.conceptId !== 'closer');
+  return [...head, ...rest.filter(isLiked), ...rest.filter((r) => !isLiked(r)), ...closers];
 }
