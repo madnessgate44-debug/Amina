@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { HomeScreen } from '../home/HomeScreen';
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { BottomNav } from './BottomNav';
 import { ChildTopMenu } from './ChildTopMenu';
-import { NoorSessionScreen } from '../session/NoorSessionScreen';
 import { TimetableScreen } from '../timetable/TimetableScreen';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { CurriculumBrowser } from '../curriculum/CurriculumBrowser';
@@ -95,7 +95,7 @@ export const AppShell: React.FC = () => {
             <OnboardingFlow />
           ) : (
             <>
-              {activeTab === 'home' && <NoorSessionScreen />}
+              {activeTab === 'home' && <HomeScreen />}
               {activeTab === 'feed' && <FeedScreen />}
               {activeTab === 'learn' && <CurriculumBrowser />}
               {activeTab === 'companion' && <VirtualTeacherClassroom />}

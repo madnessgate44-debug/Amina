@@ -17,7 +17,6 @@ import React, { useEffect, useState } from 'react';
 import { tutorSpeechService } from '../../services/voice/tutorSpeechService';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { HomeScreen } from '../home/HomeScreen';
 import { MuscleLessonAnimation, MUSCLE_STEPS } from '../animations/MuscleLessonAnimation';
 
 type Phase = 'open' | 'teach' | 'ask' | 'wrong' | 'right' | 'close';
@@ -66,27 +65,19 @@ const T = {
   },
 } as const;
 
-const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
+export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
   const { language, student, setActiveTab } = useApp();
   const L = language === 'ar' ? 'ar' : 'fr';
   const t = T[L];
   const [phase, setPhase] = useState<Phase>('open');
   const [board, setBoard] = useState(false);
-  const [showOld, setShowOld] = useState(false);
+  const showOld = false;
   const [picked, setPicked] = useState<number | null>(null);
   const [talk, setTalk] = useState(false); // becomes true after the first tap (browser autoplay rules)
   const [muted, setMuted] = useState(false);
   const [voiceNote, setVoiceNote] = useState('');
   const name = student?.name || (L === 'ar' ? 'صديقتي' : 'mon ami(e)');
 
-  if (showOld) {
-    return (
-      <div className="flex-1 min-h-0 flex flex-col">
-        <button type="button" onClick={() => setShowOld(false)} className="m-2 self-start px-3 py-2 rounded-xl bg-teal-700 text-white text-sm font-black">← Noor</button>
-        <HomeScreen />
-      </div>
-    );
-  }
 
   const face: Face = phase === 'right' || phase === 'close' ? 'proud' : phase === 'wrong' ? 'encouraging' : phase === 'ask' ? 'curious' : 'normal';
   const step = MUSCLE_STEPS[1];
@@ -208,33 +199,6 @@ const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
         )}
       </div>
       {board && <MuscleLessonAnimation onClose={() => setBoard(false)} />}
-    </div>
-  );
-};
-
-export const NoorSessionScreen: React.FC = () => {
-  const { language, student } = useApp();
-  const L = language === 'ar' ? 'ar' : 'fr';
-  const [open, setOpen] = useState(false);
-  const name = student?.name || '';
-  if (open) {
-    return (
-      <div className="flex-1 min-h-0 flex flex-col">
-        <button type="button" onClick={() => setOpen(false)} className="absolute top-2 start-2 z-30 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{L === 'ar' ? 'الرئيسية ←' : '← Accueil'}</button>
-        <NoorSession onShowHome={() => setOpen(false)} />
-      </div>
-    );
-  }
-  return (
-    <div className="flex-1 min-h-0 flex flex-col" dir={L === 'ar' ? 'rtl' : 'ltr'}>
-      <button type="button" onClick={() => setOpen(true)} className="shrink-0 relative h-[150px] overflow-hidden text-start text-white" style={{ background: 'linear-gradient(90deg,#0f4c5c,#0b2a36)' }}>
-        <img src="/noor/normal.webp" alt="" draggable={false} className="absolute top-0 end-0 h-full w-[55%] object-cover object-top" style={{ WebkitMaskImage: 'linear-gradient(to left,#000 60%,transparent)', maskImage: 'linear-gradient(to left,#000 60%,transparent)' }} />
-        <div className="relative z-10 p-4 w-[58%]">
-          <div className="text-[15px] font-black leading-snug">{L === 'ar' ? `أهلاً ${name}، تعالي نذاكر مع نور` : `Salut ${name} ! Viens travailler avec Miss Noor`}</div>
-          <div className="mt-2 inline-block px-3 py-2 rounded-xl bg-white text-slate-900 text-[13px] font-black">{L === 'ar' ? 'كلمي نور' : 'Parler avec Noor'}</div>
-        </div>
-      </button>
-      <div className="flex-1 min-h-0 flex flex-col"><HomeScreen /></div>
     </div>
   );
 };

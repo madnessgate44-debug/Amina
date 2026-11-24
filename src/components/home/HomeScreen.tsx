@@ -8,6 +8,7 @@ import { useApp } from '../../context/AppContext';
 import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { NourCharacter } from '../stage/NourCharacter';
+import { NoorSession } from '../session/NoorSessionScreen';
 import { NoorCheckIn } from './NoorCheckIn';
 import { TodayTrail } from './TodayTrail';
 import { DayRecordFlowModal } from '../dayRecord/DayRecordFlowModal';
@@ -75,6 +76,7 @@ export const HomeScreen: React.FC = () => {
   const isArabic = language === 'ar';
   const isFrench = language === 'fr';
 
+  const [noorSessionOpen, setNoorSessionOpen] = useState(false);
   const [showReconstructionModal, setShowReconstructionModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -111,6 +113,12 @@ export const HomeScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
+      {noorSessionOpen && (
+        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-slate-900">
+          <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
+          <NoorSession onShowHome={() => setNoorSessionOpen(false)} />
+        </div>
+      )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
       <section className="relative overflow-hidden rounded-[2rem] bg-teal-600 text-white shadow-xl shadow-teal-950/20">
         <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-fuchsia-300/10 blur-2xl pointer-events-none" />
@@ -121,8 +129,8 @@ export const HomeScreen: React.FC = () => {
             <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold">{gradeLabel}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="shrink-0 -ms-2">
-              <NourCharacter state="encouraging" outfit="arabic" size="md" />
+            <div className="shrink-0 -ms-2 w-[42%] self-end">
+              <img src="/noor/normal.webp" alt="" draggable={false} className="w-full h-auto rounded-2xl" />
             </div>
             <div className="min-w-0 space-y-2">
               <h1 className="text-xl sm:text-2xl font-black leading-tight">
@@ -149,6 +157,13 @@ export const HomeScreen: React.FC = () => {
               </div>
             </div>
           ) : null}
+          <button
+            type="button"
+            onClick={() => setNoorSessionOpen(true)}
+            className="w-full min-h-12 rounded-2xl bg-white px-4 py-3 text-sm font-black text-slate-900 shadow-lg shadow-black/15 active:scale-[0.99]"
+          >
+            {isArabic ? 'نذاكر درس مع نور' : isFrench ? 'Faire une leçon avec Noor' : 'Study a lesson with Noor'}
+          </button>
           <button
             type="button"
             onClick={() => {
