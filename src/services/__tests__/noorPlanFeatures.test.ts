@@ -121,6 +121,54 @@ test('check-in: every answer gets a reply and a valid next tab', () => {
   }
 });
 
+import { splitIntoBlocks, joinSelected, inferChaptersFromPages, findChapters } from '../myBooks/passages';
+
+test('text items split into paragraph blocks by vertical gap', () => {
+  const it = (str: string, y: number) => ({ str, transform: [1, 0, 0, 1, 0, y] });
+  const blocks = splitIntoBlocks([it('Line one', 700), it('line two.', 688), it('Second paragraph', 650), it('continues here.', 638)]);
+  assert.deepStrictEqual(blocks, ['Line one line two.', 'Second paragraph continues here.']);
+  const few = splitIntoBlocks([it('Chapter 1', 780), it('Para line a', 730), it('para line b', 714), it('Next para', 660), it('more', 644)]);
+  assert.deepStrictEqual(few, ['Chapter 1', 'Para line a para line b', 'Next para more']);
+  assert.deepStrictEqual(splitIntoBlocks([]), []);
+});
+
+test('selected passages are joined in page order and bounded', () => {
+  assert.strictEqual(joinSelected(['a', 'b', 'c'], [2, 0, 2]), 'a\n\nc');
+  assert.strictEqual(joinSelected(['x'.repeat(5000)], [0]).length, 3000);
+});
+
+test('chapters are inferred only from heading-like lines, marked inferred, never invented', () => {
+  const ch = inferChaptersFromPages([
+    { page: 1, blocks: ['Just text about plants.'] },
+    { page: 3, blocks: ['Chapter 2: Plants', 'Body'] },
+    { page: 5, blocks: ['الوحدة الأولى: النبات', 'نص'] },
+  ]);
+  assert.deepStrictEqual(ch.map((c) => [c.page, c.source]), [[3, 'inferred'], [5, 'inferred']]);
+  assert.deepStrictEqual(inferChaptersFromPages([{ page: 1, blocks: ['nothing here'] }]), []);
+});
+
+test('outline wins over inference and a missing outline falls back to scanning', async () => {
+  const doc: any = {
+    numPages: 2, getPage: async () => ({}), destroy: async () => {},
+    getOutline: async () => [{ title: 'Intro', dest: [{ ref: 1 }] }],
+    getPageIndex: async () => 1,
+  };
+  const a = await findChapters(doc, async () => ['Chapter 9']);
+  assert.deepStrictEqual(a, [{ title: 'Intro', page: 2, source: 'outline' }]);
+  const b = await findChapters({ numPages: 2, getPage: async () => ({}), destroy: async () => {} } as any, async (n) => (n === 2 ? ['Lesson 4 Light'] : []));
+  assert.deepStrictEqual(b.map((c) => c.source), ['inferred']);
+});
+
+test('requestStudyPage with selected text sends only that text', async () => {
+  const sent: any[] = [];
+  const fetchImpl = (async (_u: any, init: any) => { sent.push(JSON.parse(init.body)); return { json: async () => ({ reply: 'ok', cards: [] }) } as any; }) as any;
+  const { requestStudyPage } = await import('../myBooks/studyPageService');
+  await requestStudyPage({ book: { id: 'b', title: 'T', kind: 'pdf', pageCount: 9, subject: 'x' } as any, pageNumber: 4, mode: 'explain', language: 'en', selectedText: ' picked ', fetchImpl });
+  assert.strictEqual(sent[0].pageText, 'picked');
+  assert.ok(!('imageBase64' in sent[0]));
+  assert.strictEqual(sent[0].pageNumber, 4);
+});
+
 (async () => {
   const sent: any[] = [];
   const fetchImpl = (async (_u: any, init: any) => {

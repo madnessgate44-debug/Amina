@@ -14,6 +14,7 @@ import { useApp } from '../../context/AppContext';
 import { ImportedBook, StudiedPageContent } from '../../types';
 import { clampPage, openPdf, renderPageToDataUrl, PdfDocumentLike } from '../../services/myBooks/pdfService';
 import { resolveStudiedPage } from '../../services/myBooks/pageContent';
+import { PassageSheet, ChaptersSheet } from './PassagePicker';
 import { requestStudyPage, requestStudyPassage, clampPassage, MAX_PASSAGE_PAGES } from '../../services/myBooks/studyPageService';
 import { TrainMeSheet } from './TrainMeSheet';
 import { Bot, ChevronLeft, ChevronRight, GraduationCap, Loader2, X } from 'lucide-react';
@@ -40,6 +41,8 @@ export const BookReader: React.FC<{
   const [askOpen, setAskOpen] = useState(false);
   const [passage, setPassage] = useState<{ from: number; to: number } | null>(null);
   const [passageTo, setPassageTo] = useState(pageIndex);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
 
   const isPdf = book.kind === 'pdf' && Boolean(book.pdfBlob);
   const imagePage = book.pages.find((p) => p.index === pageIndex) || book.pages[0];
@@ -144,6 +147,16 @@ export const BookReader: React.FC<{
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+        {isPdf && pdfDoc && (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setPickOpen(true)} className="flex-1 py-2 rounded-xl bg-teal-100 text-teal-900 dark:bg-teal-900/40 dark:text-teal-100 text-[11px] font-black">
+              {isAr ? 'اختاري فقرات' : isFr ? 'Choisir des passages' : 'Choose passages'}
+            </button>
+            <button type="button" onClick={() => setChaptersOpen(true)} className="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-black">
+              {isAr ? 'الفصول' : isFr ? 'Chapitres' : 'Chapters'}
+            </button>
+          </div>
+        )}
         <div className="flex items-center gap-2 text-[11px] font-bold" data-testid="passage-picker">
           <span className="text-slate-600 dark:text-slate-300">{isAr ? 'من صفحة' : isFr ? 'Pages : de' : 'Pages: from'} {pageIndex} {isAr ? 'إلى' : isFr ? 'à' : 'to'}</span>
           <select
@@ -190,6 +203,9 @@ export const BookReader: React.FC<{
             : 'When you ask Noor to explain, she looks at this page (or the pages you pick, up to 4, one at a time). The rest of the book stays on your device.'}
         </p>
       </div>
+
+      {pickOpen && pdfDoc && <PassageSheet book={book} pdfDoc={pdfDoc} pageIndex={pageIndex} onClose={() => setPickOpen(false)} />}
+      {chaptersOpen && pdfDoc && <ChaptersSheet pdfDoc={pdfDoc} onGo={(n) => go(n)} onClose={() => setChaptersOpen(false)} />}
 
       {askOpen && (
         <AskNoorSheet

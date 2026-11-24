@@ -39,6 +39,8 @@ export interface StudyPageRequest {
   /** Overridable for tests. */
   pdfDoc?: PdfDocumentLike;
   fetchImpl?: typeof fetch;
+  /** Learner-selected passage text. When set, only this text (not the whole page) is sent. */
+  selectedText?: string;
 }
 
 /** True when the resolved payload is a page image rather than extracted text. */
@@ -55,11 +57,14 @@ export interface StudyPagePayloadSummary {
  * fails, so the reader can stay a plain viewer instead of showing an error.
  */
 export async function requestStudyPage(req: StudyPageRequest): Promise<StudyPageResult> {
-  const content = await resolveStudiedPage({
-    book: req.book,
-    pageNumber: req.pageNumber,
-    pdfDoc: req.pdfDoc,
-  });
+  const selected = req.selectedText?.trim();
+  const content = selected
+    ? { pageNumber: req.pageNumber, text: selected.slice(0, 3000) }
+    : await resolveStudiedPage({
+        book: req.book,
+        pageNumber: req.pageNumber,
+        pdfDoc: req.pdfDoc,
+      });
 
   if (!content) {
     return { cards: [], pageNumber: req.pageNumber, degraded: true };
