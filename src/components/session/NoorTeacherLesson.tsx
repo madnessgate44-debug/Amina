@@ -81,6 +81,7 @@ export const NoorTeacherLesson: React.FC = () => {
         if (typeof SR.install !== 'function' || !(await SR.install({ langs, processLocally: true }))) return setMicNote(off);
         st = await SR.available({ langs, processLocally: true });
       }
+      if (st === 'downloading') return setMicNote(ar ? 'لغة الميكروفون لسه بتتحمّل على الجهاز. جربي كمان شوية.' : 'La langue du micro se télécharge encore sur l’appareil. Réessaie dans un moment.');
       if (st !== 'available') return setMicNote(off);
       const r = new SR(); r.lang = langs[0]; r.interimResults = false; r.processLocally = true;
       r.onresult = (e: any) => setHeard(String(e.results[0][0].transcript).slice(0, 120));
