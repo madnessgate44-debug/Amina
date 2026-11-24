@@ -40,13 +40,17 @@ export interface ReelVisualModel {
 }
 
 const MAX_NODES = 4;
-const MAX_LABEL_CHARS = 44;
+const MAX_LABEL_CHARS = 84;
 
 /** Trim a label to something a phone can draw without overflow. */
 function clip(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= MAX_LABEL_CHARS) return clean;
-  return `${clean.slice(0, MAX_LABEL_CHARS - 1).trimEnd()}…`;
+  // Cut on a word boundary so a label never ends mid-word.
+  const cut = clean.slice(0, MAX_LABEL_CHARS - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const base = lastSpace > MAX_LABEL_CHARS * 0.5 ? cut.slice(0, lastSpace) : cut;
+  return `${base.trimEnd()}…`;
 }
 
 /**
