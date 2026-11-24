@@ -107,7 +107,7 @@ const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
       onError: () => {
         try {
           const ss = window.speechSynthesis;
-          const v = ss?.getVoices().find((x) => x.lang.toLowerCase().startsWith(L));
+          const v = ss?.getVoices().find((x) => x.localService && x.lang.toLowerCase().startsWith(L)); // local voices only: remote voices may send text off-device
           if (ss && v) { const u = new SpeechSynthesisUtterance(line); u.voice = v; u.lang = v.lang; ss.cancel(); ss.speak(u); setVoiceNote(L === 'ar' ? 'صوت الجهاز (مش صوت نور الأصلي)' : 'Voix de l’appareil (pas la voix de Noor)'); return; }
         } catch { /* fall through */ }
         setVoiceNote(L === 'ar' ? 'الصوت مش متاح على الجهاز ده، اقرئي الجملة.' : 'La voix n’est pas disponible sur cet appareil. Lis la phrase.');
@@ -122,7 +122,7 @@ const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
   const listen = () => {
     if (!SR) { setVoiceNote(L === 'ar' ? 'الميكروفون مش مدعوم هنا، اختاري إجابة.' : 'Micro non pris en charge ici, choisis une réponse.'); return; }
     tutorSpeechService.stopSpeaking();
-    const r = new SR(); r.lang = L === 'ar' ? 'ar-EG' : 'fr-FR'; r.interimResults = false;
+    const r = new SR(); r.lang = L === 'ar' ? 'ar-EG' : 'fr-FR'; r.interimResults = false; if ('processLocally' in r) r.processLocally = true; else { setVoiceNote(L === 'ar' ? 'الميكروفون ممكن يرسل الصوت لخدمة المتصفح، مش متاح للأطفال هنا.' : 'Le micro de ce navigateur peut envoyer la voix à un service externe : désactivé pour les enfants.'); return; }
     r.onresult = (e: any) => {
       const said: string = e.results[0][0].transcript; setHeard(said);
       const ok = /fl[ée]chisseur|biceps|مثني/i.test(said); const bad = /extenseur|triceps|باسط/i.test(said);
