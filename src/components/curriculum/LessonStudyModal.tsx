@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
@@ -130,7 +131,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 <span>{isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}</span>
               </span>
               <h2 className="text-sm sm:text-base font-black leading-tight text-white">
-                {isAr ? lesson.titleAr : isFr ? (lesson.titleFr || lesson.titleEn) : lesson.titleEn}
+                {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
               </h2>
             </div>
           </div>
@@ -341,7 +342,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                       <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 flex items-center justify-center text-xs font-bold">
                         {concept.conceptNumber}
                       </span>
-                      <span>{isAr ? concept.titleAr : isFr ? (concept.titleFr || concept.titleEn) : concept.titleEn}</span>
+                      <span>{titleForLanguage(concept, isAr ? 'ar' : isFr ? 'fr' : 'en')}</span>
                     </h4>
 
                     <button
