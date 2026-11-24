@@ -507,9 +507,9 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           </button>
         )}
 
-        <div className="mt-3 text-[12px] text-white/60 flex items-center gap-1">
-          <BookOpen className="w-3 h-3 shrink-0" />
-          <span className="truncate">{reel.sourceLabel}</span>
+        <div className="mt-3 text-[12px] text-white/70 flex items-start gap-1.5">
+          <BookOpen className="w-3 h-3 shrink-0 mt-0.5" />
+          <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
         </div>
       </div>
     </section>

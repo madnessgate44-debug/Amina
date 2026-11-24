@@ -325,8 +325,8 @@ export const FeedScreen: React.FC = () => {
           onFinish={() => setActiveTab('home')}
         />
         )}
-        <div className="fixed bottom-24 left-0 right-0 z-20 flex justify-center pointer-events-none">
-          <div className="text-[12px] font-bold text-slate-800 bg-white border border-slate-300 shadow-sm px-3 py-1 rounded-full">
+        <div className="fixed top-3 left-0 right-0 z-20 flex justify-center pointer-events-none">
+          <div dir="ltr" className="text-[12px] font-bold text-slate-800 bg-white border border-slate-300 shadow-sm px-3 py-1 rounded-full">
             {cursor + 1} / {queue!.length}
           </div>
         </div>
