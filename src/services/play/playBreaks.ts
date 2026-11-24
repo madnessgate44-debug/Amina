@@ -3,7 +3,7 @@
  * Content is authored/deterministic. Nothing here is AI generated, nothing is
  * sent anywhere, and no camera frame or answer leaves the device.
  */
-export type PlayKind = 'joke' | 'maths' | 'tap_order' | 'hunt' | 'voice_repeat';
+export type PlayKind = 'skit' | 'joke' | 'maths' | 'tap_order' | 'hunt' | 'voice_repeat';
 
 export interface PlayBreak {
   id: string;
@@ -17,13 +17,15 @@ export interface PlayBreak {
   /** Joke / hunt / voice text. */
   text?: string;
   punchline?: string;
+  /** Skit: short authored fiction, 3 beats. Pure play, not a curriculum claim. */
+  beats?: { face: 'normal' | 'curious' | 'proud' | 'encouraging'; line: string }[];
   /** Where a curriculum-linked card comes from, in the UI language (subject, lesson, page). */
   source?: string;
 }
 
 export type PlayLang = 'ar' | 'fr' | 'en';
 
-export const PLAY_ORDER: PlayKind[] = ['joke', 'maths', 'tap_order', 'hunt', 'voice_repeat'];
+export const PLAY_ORDER: PlayKind[] = ['skit', 'joke', 'maths', 'tap_order', 'hunt', 'voice_repeat'];
 
 /** Small deterministic PRNG so a given slot always yields the same card. */
 function rng(seed: number) {
@@ -33,6 +35,26 @@ function rng(seed: number) {
     return s / 4294967296;
   };
 }
+
+
+type SkitBeats = NonNullable<PlayBreak['beats']>;
+const SKITS: Record<'ar' | 'fr' | 'en', SkitBeats[]> = {
+  ar: [[
+    { face: 'curious', line: 'القلم الرصاص جه الحصة متأخر! نور سألته: إيه اللي أخّرك؟' },
+    { face: 'normal', line: 'القلم قال: معلش يا مضموزيل نور، كنت لازم أروح أتبري الأول...' },
+    { face: 'encouraging', line: '...عشان أوصل لـ «الموضوع» على طول!' },
+  ]],
+  fr: [[
+    { face: 'curious', line: 'Le crayon arrive en retard en classe ! Noor lui demande : pourquoi ?' },
+    { face: 'normal', line: 'Le crayon répond : Pardon Mademoiselle Noor, j\'avais mauvaise mine ce matin...' },
+    { face: 'encouraging', line: '...alors je suis allé me tailler pour arriver droit au but !' },
+  ]],
+  en: [[
+    { face: 'curious', line: 'The pencil walks in late! Noor asks: what happened?' },
+    { face: 'normal', line: 'The pencil says: Sorry, Miss Noor, I had to stop and get sharpened first...' },
+    { face: 'encouraging', line: '...I wanted to get straight to the point!' },
+  ]],
+};
 
 const JOKES_AR: { q: string; a: string }[] = [
   { q: 'ليه كتاب الحساب كان زعلان؟', a: 'لأن عنده مشاكل كتير!' },
@@ -166,6 +188,10 @@ function buildGenericBreak(slot: number, lang: PlayLang): PlayBreak {
   const r = rng(slot + 11);
   const id = `play_${slot}_${kind}`;
   switch (kind) {
+    case 'skit': {
+      const list = SKITS[lang];
+      return { id, kind, beats: list[Math.floor(slot / PLAY_ORDER.length) % list.length] };
+    }
     case 'joke': {
       const j = JOKES[slot % JOKES.length];
       return { id, kind, text: j.q, punchline: j.a };

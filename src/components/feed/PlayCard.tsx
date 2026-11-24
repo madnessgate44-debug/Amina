@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { PlayBreak, PlayLang } from '../../services/play/playBreaks';
 
 const T: Record<PlayLang, Record<string, string>> = {
-  ar: { joke: 'نكتة سريعة', maths: 'تحدّي حساب', tap_order: 'رتّبي بالترتيب', hunt: 'رحلة كنز في كتابك', voice_repeat: 'قوليها بصوتك', reveal: 'اعرفي الإجابة', right: 'برافو، صح!', wrong: 'قريبة. الإجابة الصح مظلّلة بالأخضر.', tap: 'اضغطي بالترتيب الصح من الأول للآخر:', ordered: 'تمام! الترتيب صح.', huntNote: 'دي لعبة بين إيديكي وكتابك. التطبيق مش بيصوّر ولا بيبعت حاجة.', voiceNote: 'التطبيق مش بيسجّل صوتك هنا. اللعبة بالنطق بس.', found: 'لقيتها!', said: 'قلتها!', next: 'كمّلي' },
-  fr: { joke: 'Blague rapide', maths: 'Défi de calcul', tap_order: 'Remets dans l\'ordre', hunt: 'Chasse au trésor dans ton livre', voice_repeat: 'Dis-le à voix haute', reveal: 'Voir la réponse', right: 'Bravo, c\'est juste !', wrong: 'Presque. La bonne réponse est en vert.', tap: 'Touche dans le bon ordre, du premier au dernier :', ordered: 'Bien joué ! L\'ordre est bon.', huntNote: "Ce jeu se joue avec ton livre. L'application ne prend aucune photo et n'envoie rien.", voiceNote: "L'application n'enregistre pas ta voix ici. Le jeu se fait à l'oral.", found: "Je l'ai trouvé !", said: "Je l'ai dit !", next: 'Continuer' },
-  en: { joke: 'Quick joke', maths: 'Maths challenge', tap_order: 'Put them in order', hunt: 'Treasure hunt in your book', voice_repeat: 'Say it out loud', reveal: 'Show the answer', right: 'Well done, correct!', wrong: 'Close. The right answer is in green.', tap: 'Tap in the right order, first to last:', ordered: 'Nice! The order is right.', huntNote: 'This game is between you and your book. The app takes no photo and sends nothing.', voiceNote: "The app doesn't record your voice here. You just say it out loud.", found: 'Found it!', said: 'I said it!', next: 'Continue' },
+  ar: { skit: 'مشهد للضحك', skitTag: 'حكاية متألّفة للتسلية', skitNext: 'وبعدين؟', joke: 'نكتة سريعة', maths: 'تحدّي حساب', tap_order: 'رتّبي بالترتيب', hunt: 'رحلة كنز في كتابك', voice_repeat: 'قوليها بصوتك', reveal: 'اعرفي الإجابة', right: 'برافو، صح!', wrong: 'قريبة. الإجابة الصح مظلّلة بالأخضر.', tap: 'اضغطي بالترتيب الصح من الأول للآخر:', ordered: 'تمام! الترتيب صح.', huntNote: 'دي لعبة بين إيديكي وكتابك. التطبيق مش بيصوّر ولا بيبعت حاجة.', voiceNote: 'التطبيق مش بيسجّل صوتك هنا. اللعبة بالنطق بس.', found: 'لقيتها!', said: 'قلتها!', next: 'كمّلي' },
+  fr: { skit: 'Sketch', skitTag: 'Histoire inventée pour rire', skitNext: 'Et alors ?', joke: 'Blague rapide', maths: 'Défi de calcul', tap_order: 'Remets dans l\'ordre', hunt: 'Chasse au trésor dans ton livre', voice_repeat: 'Dis-le à voix haute', reveal: 'Voir la réponse', right: 'Bravo, c\'est juste !', wrong: 'Presque. La bonne réponse est en vert.', tap: 'Touche dans le bon ordre, du premier au dernier :', ordered: 'Bien joué ! L\'ordre est bon.', huntNote: "Ce jeu se joue avec ton livre. L'application ne prend aucune photo et n'envoie rien.", voiceNote: "L'application n'enregistre pas ta voix ici. Le jeu se fait à l'oral.", found: "Je l'ai trouvé !", said: "Je l'ai dit !", next: 'Continuer' },
+  en: { skit: 'Skit', skitTag: 'Made-up story, just for fun', skitNext: 'And then?', joke: 'Quick joke', maths: 'Maths challenge', tap_order: 'Put them in order', hunt: 'Treasure hunt in your book', voice_repeat: 'Say it out loud', reveal: 'Show the answer', right: 'Well done, correct!', wrong: 'Close. The right answer is in green.', tap: 'Tap in the right order, first to last:', ordered: 'Nice! The order is right.', huntNote: 'This game is between you and your book. The app takes no photo and sends nothing.', voiceNote: "The app doesn't record your voice here. You just say it out loud.", found: 'Found it!', said: 'I said it!', next: 'Continue' },
 };
 
 /** One interactive break. Full-screen, same dark style as the reels. Everything stays on the device. */
@@ -17,6 +17,8 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
     () => (card.sequence ? [...card.sequence].sort((a, b) => ((a.length * 31 + a.charCodeAt(0)) % 7) - ((b.length * 31 + b.charCodeAt(0)) % 7)) : []),
     [card.sequence],
   );
+  const [beat, setBeat] = useState(0);
+  const [emoji, setEmoji] = useState<string | null>(null);
   const orderDone = card.sequence ? tapped.length === card.sequence.length : false;
   const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-slate-50 border-2 border-slate-200 text-slate-900';
 
@@ -25,6 +27,27 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
       <div className="absolute inset-0 feed-stage-bg" />
       <div className="relative z-10 max-w-md mx-auto w-full space-y-4 rounded-[2rem] bg-white/10 backdrop-blur border border-white/20 p-5 shadow-2xl text-white feed-rise">
         <div className="inline-block text-[12px] font-black text-slate-900 bg-amber-300 px-3 py-1 rounded-full">{t[card.kind]}</div>
+
+        {card.kind === 'skit' && card.beats && (
+          <>
+            <p className="text-[12px] text-white/70">{t.skitTag}</p>
+            <div className="relative h-[190px] -mb-1 flex items-end justify-center overflow-hidden rounded-[1.25rem]" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #1D5E5B 0%, rgba(18,64,63,0.4) 80%)' }}>
+              {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
+                <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease' }} />
+              ))}
+            </div>
+            <p className="rounded-[1.25rem] bg-white text-slate-900 px-4 py-3 text-lg font-extrabold leading-snug" aria-live="polite">{card.beats[beat].line}</p>
+            {beat < card.beats.length - 1 ? (
+              <button type="button" className={btn} onClick={() => setBeat(beat + 1)}>{t.skitNext}</button>
+            ) : (
+              <div className="flex items-center justify-center gap-3" data-testid="skit-reactions">
+                {['😂', '😮', '👏'].map((em) => (
+                  <button key={em} type="button" aria-label={em} aria-pressed={emoji === em} onClick={() => setEmoji(emoji === em ? null : em)} className={`w-12 h-12 rounded-full text-2xl bg-white/15 border border-white/25 ${emoji === em ? '!bg-amber-300 scale-110' : ''}`}>{em}</button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
 
         {card.kind === 'joke' && (
           <>
@@ -91,7 +114,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
           </>
         )}
 
-        <button type="button" onClick={onDone} className="w-full min-h-[48px] rounded-2xl bg-orange-600 text-white font-black">
+        <button type="button" onClick={onDone} className="w-full min-h-[48px] rounded-[1.25rem] bg-amber-300 text-slate-900 font-black">
           {t.next}
         </button>
       </div>
