@@ -338,7 +338,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               isAr={isAr}
               reducedMotion={reducedMotion}
             />
-          ) : (
+          ) : reel.options && reel.options.length >= 2 ? null : (
+            /* A question already shows its choices as answer buttons below; drawing them again as a map is a duplicate. */
             <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} />
           )}
 
@@ -369,7 +370,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                         ? 'bg-emerald-500 text-white'
                         : revealWrong
                         ? 'bg-rose-500/80 text-white'
-                        : 'bg-white/15 text-white hover:bg-white/25'
+                        : 'bg-white text-slate-900 hover:bg-amber-100'
                     }`}
                   >
                     <span>{opt.text}</span>
@@ -383,7 +384,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
           {chosen !== null && chosen === correctIndex && xpPop && (
             <div className={`mt-3 text-center text-emerald-300 font-black text-[16px] ${reducedMotion ? '' : 'animate-bounce'}`}>
-              +XP ✨
+              +XP
             </div>
           )}
 

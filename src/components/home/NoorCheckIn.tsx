@@ -52,10 +52,39 @@ const QUESTION: Record<CheckInLang, string> = { ar: 'إزاي يومك النه�
  * Daily Noor check-in. The answer only changes what Noor says next and which
  * tab she suggests. It is not saved or sent anywhere.
  */
-export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'library' | 'companion') => void }> = ({ lang = 'ar', onGo }) => {
+export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'library' | 'companion') => void; variant?: 'card' | 'chat' }> = ({ lang = 'ar', onGo, variant = 'card' }) => {
   const [mood, setMood] = useState<CheckInMood | null>(null);
   const replies = lang === 'fr' ? CHECKIN_REPLIES_FR : lang === 'en' ? CHECKIN_REPLIES_EN : CHECKIN_REPLIES_AR;
   const r = mood ? replies[mood] : null;
+  if (variant === 'chat') {
+    return (
+      <div className="space-y-2.5" data-testid="noor-checkin">
+        <div className="flex items-end gap-2">
+          <img src="/noor/normal.webp" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
+          <div className="rounded-2xl rounded-es-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold leading-relaxed text-slate-900">{QUESTION[lang]}</div>
+        </div>
+        {!r ? (
+          <div className="flex flex-wrap gap-2 ps-12">
+            {CHOICES_BY_LANG[lang].map((c) => (
+              <button key={c.mood} type="button" onClick={() => setMood(c.mood)} className="min-h-11 rounded-full bg-teal-100 px-4 text-sm font-black text-teal-800">
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-end gap-2">
+              <img src="/noor/proud.webp" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
+              <div className="rounded-2xl rounded-es-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold leading-relaxed text-slate-900">{r.reply}</div>
+            </div>
+            <div className="ps-12">
+              <button type="button" onClick={() => onGo(r.action)} className="min-h-11 rounded-full bg-orange-600 px-5 text-sm font-black text-white">{r.actionLabel}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="rounded-2xl border border-white/10 bg-white/10 p-3 space-y-2" data-testid="noor-checkin">
       <div className="text-sm font-extrabold">{QUESTION[lang]}</div>

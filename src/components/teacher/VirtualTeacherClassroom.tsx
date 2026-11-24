@@ -1268,7 +1268,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isArabic ? 'شرح ذكي • صوت حقيقي • كتاب الوزارة' : 'Smart Voice Tutor • Ministry Textbooks'}
+              {isArabic ? 'شرح دروس كتب الوزارة' : isFrench ? 'Explications des manuels du Ministère' : 'Explanations of the Ministry textbooks'}
             </p>
           </div>
         </div>
@@ -1321,8 +1321,9 @@ export const VirtualTeacherClassroom: React.FC = () => {
       </div>
 
       {!checkInDone && (
-        <div className="rounded-2xl bg-indigo-800 p-2 text-white" data-testid="noor-tab-checkin">
+        <div className="rounded-3xl bg-slate-100 p-3" data-testid="noor-tab-checkin">
           <NoorCheckIn
+            variant="chat"
             lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
             onGo={(a) => {
               setCheckInDone(true);
