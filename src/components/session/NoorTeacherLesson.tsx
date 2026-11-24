@@ -31,6 +31,9 @@ export const NoorTeacherLesson: React.FC = () => {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [mic, setMic] = useState(false);
+  const [micNote, setMicNote] = useState('');
+  const [heard, setHeard] = useState('');
+  const recRef = useRef<any>(null);
   const [started, setStarted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasAudio = !ar;
@@ -63,6 +66,29 @@ export const NoorTeacherLesson: React.FC = () => {
     if (t >= seg.ms - (hasAudio ? 40 : 0) && i < SEGS.length - 1 && (!hasAudio || audioRef.current?.ended)) { setI(i + 1); setT(0); }
   }, [t, i, seg.ms]);
 
+  const stopMic = () => { try { recRef.current?.abort(); } catch { /* */ } recRef.current = null; setMic(false); };
+  // On-device recognition only (processLocally). If it cannot be confirmed, the mic stays off and says so.
+  const startMic = async () => {
+    const off = ar ? 'التعرف على الصوت جوه الجهاز مش متاح هنا. (الصوت ما بيتبعتش لأي خدمة.)' : 'La reconnaissance vocale sur l’appareil n’est pas disponible ici. (Aucun envoi de voix.)';
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    setMicNote(''); setHeard('');
+    if (!SR || typeof SR.available !== 'function' || !('processLocally' in SR.prototype)) return setMicNote(off);
+    const langs = [ar ? 'ar-EG' : 'fr-FR'];
+    try {
+      let st = await SR.available({ langs, processLocally: true });
+      if (st === 'downloadable') {
+        setMicNote(ar ? 'بنحمّل لغة الميكروفون على الجهاز…' : 'Téléchargement de la langue du micro sur l’appareil…');
+        if (typeof SR.install !== 'function' || !(await SR.install({ langs, processLocally: true }))) return setMicNote(off);
+        st = await SR.available({ langs, processLocally: true });
+      }
+      if (st !== 'available') return setMicNote(off);
+      const r = new SR(); r.lang = langs[0]; r.interimResults = false; r.processLocally = true;
+      r.onresult = (e: any) => setHeard(String(e.results[0][0].transcript).slice(0, 120));
+      r.onerror = () => { setMicNote(ar ? 'مسمعتش. جربي تاني.' : 'Je n’ai pas entendu. Réessaie.'); setMic(false); };
+      r.onend = () => setMic(false);
+      recRef.current = r; setMicNote(''); setMic(true); r.start();
+    } catch { setMicNote(off); setMic(false); }
+  };
   const elapsed = SEGS.slice(0, i).reduce((a, s) => a + s.ms, 0) + Math.min(t, seg.ms);
   const speaking = playing && !seg.listen && !mic && (!hasAudio || started);
   const line = ar ? seg.ar : seg.fr;
@@ -96,15 +122,17 @@ export const NoorTeacherLesson: React.FC = () => {
             <button type="button" onClick={() => setStarted(true)} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Play className="w-5 h-5" />Écouter Noor</button>
           )}
           {seg.listen && !mic && (
-            <button type="button" onClick={() => setMic(true)} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Mic className="w-5 h-5" />{ar ? 'اتكلمي مع نور' : 'Parle à Noor'}</button>
+            <button type="button" onClick={startMic} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Mic className="w-5 h-5" />{ar ? 'اتكلمي مع نور' : 'Parle à Noor'}</button>
           )}
+          {micNote && <p className="text-[12px] font-bold text-amber-200" role="status">{micNote}</p>}
+          {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'سمعتك: ' : 'J’ai entendu : '}« {heard} » <span className="opacity-70">{ar ? '(تجربة، مفيش رد ذكي)' : '(test, pas de réponse IA)'}</span></p>}
           {mic && (
-            <button type="button" onClick={() => setMic(false)} className="w-full min-h-[56px] rounded-2xl bg-rose-500 text-white font-black text-[16px] flex items-center justify-center gap-2"><Square className="w-4 h-4 fill-white" />{ar ? 'وقّف الميكروفون' : 'Arrêter le micro'}</button>
+            <button type="button" onClick={stopMic} className="w-full min-h-[56px] rounded-2xl bg-rose-500 text-white font-black text-[16px] flex items-center justify-center gap-2"><Square className="w-4 h-4 fill-white" />{ar ? 'وقّف الميكروفون' : 'Arrêter le micro'}</button>
           )}
-          <div className="flex items-center gap-3">
+          {(!hasAudio || started) && <div className="flex items-center gap-3">
             <button type="button" aria-label={playing ? 'pause' : 'lecture'} onClick={() => setPlaying((p) => !p)} className="p-3 rounded-2xl bg-white/15">{playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}</button>
             <div className="flex-1 h-2 rounded-full bg-white/20 overflow-hidden" role="progressbar" aria-valuenow={Math.round((elapsed / total) * 100)}><div className="h-full bg-amber-300" style={{ width: `${(elapsed / total) * 100}%` }} /></div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
