@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ElbowDiagram, ElbowPose } from '../animations/ElbowDiagram';
+import { transcribeLocal } from '../../services/localWhisper';
 import { MUSCLE_STEPS, poseFromSlider } from '../animations/MuscleLessonAnimation';
 
 type Seg = { id: string; ms: number; face: 'normal' | 'curious' | 'proud' | 'encouraging'; pose: ElbowPose; fr: string; ar: string; listen?: boolean };
@@ -66,30 +67,36 @@ export const NoorTeacherLesson: React.FC = () => {
     if (t >= seg.ms - (hasAudio ? 40 : 0) && i < SEGS.length - 1 && (!hasAudio || audioRef.current?.ended)) { setI(i + 1); setT(0); }
   }, [t, i, seg.ms]);
 
-  const stopMic = () => { try { recRef.current?.abort(); } catch { /* */ } recRef.current = null; setMic(false); };
-  // On-device recognition only (processLocally). If it cannot be confirmed, the mic stays off and says so.
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [reaction, setReaction] = useState<'flex' | 'ext' | 'other' | null>(null);
+  const releaseMic = () => { streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; };
+  // Tap = stop: audio is recorded in this tab, transcribed on this device, never uploaded.
+  const stopMic = () => { try { recorderRef.current?.state === 'recording' && recorderRef.current.stop(); } catch { /* */ } };
   const startMic = async () => {
-    const off = ar ? 'التعرف على الصوت جوه الجهاز مش متاح هنا. (الصوت ما بيتبعتش لأي خدمة.)' : 'La reconnaissance vocale sur l’appareil n’est pas disponible ici. (Aucun envoi de voix.)';
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    setMicNote(''); setHeard('');
-    if (!SR || typeof SR.available !== 'function' || !('processLocally' in SR.prototype)) return setMicNote(off);
-    const langs = [ar ? 'ar-EG' : 'fr-FR'];
+    setMicNote(''); setHeard(''); setReaction(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return setMicNote(ar ? 'الميكروفون مش متاح هنا.' : 'Le micro n’est pas disponible ici.');
     try {
-      let st = await SR.available({ langs, processLocally: true });
-      if (st === 'downloadable') {
-        setMicNote(ar ? 'بنحمّل لغة الميكروفون على الجهاز…' : 'Téléchargement de la langue du micro sur l’appareil…');
-        if (typeof SR.install !== 'function' || !(await SR.install({ langs, processLocally: true }))) return setMicNote(off);
-        st = await SR.available({ langs, processLocally: true });
-      }
-      if (st === 'downloading') return setMicNote(ar ? 'لغة الميكروفون لسه بتتحمّل على الجهاز. جربي كمان شوية.' : 'La langue du micro se télécharge encore sur l’appareil. Réessaie dans un moment.');
-      if (st !== 'available') return setMicNote(off);
-      const r = new SR(); r.lang = langs[0]; r.interimResults = false; r.processLocally = true;
-      r.onresult = (e: any) => setHeard(String(e.results[0][0].transcript).slice(0, 120));
-      r.onerror = () => { setMicNote(ar ? 'مسمعتش. جربي تاني.' : 'Je n’ai pas entendu. Réessaie.'); setMic(false); };
-      r.onend = () => setMic(false);
-      recRef.current = r; setMicNote(''); setMic(true); r.start();
-    } catch { setMicNote(off); setMic(false); }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream; chunksRef.current = [];
+      const rec = new MediaRecorder(stream); recorderRef.current = rec;
+      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        releaseMic(); setMic(false); setBusy(true);
+        try {
+          const text = await transcribeLocal(new Blob(chunksRef.current, { type: rec.mimeType }), ar ? 'ar' : 'fr');
+          setHeard(text.slice(0, 120));
+          setReaction(/fl[ée]chi|flechi|biceps|مثني|المثنية/i.test(text) ? 'flex' : /extenseur|triceps|باسط|الباسطة/i.test(text) ? 'ext' : 'other');
+        } catch { setMicNote(ar ? 'التعرف على الصوت جوه الجهاز فشل. مفيش صوت اتبعت.' : 'La reconnaissance sur l’appareil a échoué. Aucun envoi de voix.'); }
+        setBusy(false);
+      };
+      rec.start(); setMic(true);
+      window.setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 8000);
+    } catch { releaseMic(); setMic(false); setMicNote(ar ? 'الميكروفون مرفوض. مفيش تسجيل.' : 'Micro refusé. Aucun enregistrement.'); }
   };
+  useEffect(() => () => { try { recorderRef.current?.state === 'recording' && recorderRef.current.stop(); } catch { /* */ } releaseMic(); }, []);
   const elapsed = SEGS.slice(0, i).reduce((a, s) => a + s.ms, 0) + Math.min(t, seg.ms);
   const speaking = playing && !seg.listen && !mic && (!hasAudio || started);
   const line = ar ? seg.ar : seg.fr;
@@ -126,7 +133,9 @@ export const NoorTeacherLesson: React.FC = () => {
             <button type="button" onClick={startMic} className="w-full min-h-[56px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[16px] flex items-center justify-center gap-2"><Mic className="w-5 h-5" />{ar ? 'اتكلمي مع نور' : 'Parle à Noor'}</button>
           )}
           {micNote && <p className="text-[12px] font-bold text-amber-200" role="status">{micNote}</p>}
-          {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'سمعتك: ' : 'J’ai entendu : '}« {heard} » <span className="opacity-70">{ar ? '(تجربة، مفيش رد ذكي)' : '(test, pas de réponse IA)'}</span></p>}
+          {busy && <p className="text-[12px] font-bold" role="status">{ar ? 'بتحوّل كلامك لنص جوه الجهاز…' : 'Transcription sur l’appareil…'}</p>}
+          {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'التعرف سمع: ' : 'Reconnu : '}« {heard} » <span className="opacity-70">{ar ? '(رد بكلمات مفتاحية، مش ذكاء اصطناعي)' : '(réaction par mots-clés, pas d’IA)'}</span></p>}
+          {reaction && <p className="text-[13px] font-black text-amber-200" role="status">{reaction === 'flex' ? (ar ? 'تمام: المثنية بتتقلص لما أثني الكوع.' : 'Oui : le fléchisseur se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
           {mic && (
             <button type="button" onClick={stopMic} className="w-full min-h-[56px] rounded-2xl bg-rose-500 text-white font-black text-[16px] flex items-center justify-center gap-2"><Square className="w-4 h-4 fill-white" />{ar ? 'وقّف الميكروفون' : 'Arrêter le micro'}</button>
           )}

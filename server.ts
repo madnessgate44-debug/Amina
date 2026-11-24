@@ -1236,6 +1236,8 @@ const isServerless = Boolean(process.env.VERCEL);
 
 if (!isServerless) {
   if (process.env.NODE_ENV !== 'production') {
+    // Local-only prototype assets (on-device recognition). Served as-is so Vite does not transform the wasm loader.
+    app.use('/local-asr', express.static(path.resolve(__dirname, 'public', 'local-asr')));
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
