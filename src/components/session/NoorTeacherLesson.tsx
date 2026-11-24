@@ -52,13 +52,15 @@ export const NoorTeacherLesson: React.FC = () => {
 
   return (
     <div className="flex-1 min-h-0 relative overflow-hidden text-white" dir={ar ? 'rtl' : 'ltr'} style={{ background: 'linear-gradient(180deg,#14532d 0%,#0f3d4a 55%,#0b2a36 100%)' }}>
-      <div className="max-w-md mx-auto h-full flex flex-col px-3 pt-12 pb-24 gap-2 overflow-y-auto">
+      <div className="max-w-md mx-auto h-full flex flex-col px-3 pt-12 pb-28 gap-2 overflow-y-auto">
         <div className="relative rounded-3xl border-[5px] border-[#b98b53] bg-[#10404c] shadow-2xl">
           <div className="px-2 pt-2"><ElbowDiagram pose={seg.pose} ar={ar} /></div>
-          <div className="mx-3 mb-3 mt-1 rounded-xl bg-black/35 px-3 py-1.5 ps-[7.2rem]" aria-live="polite">
+          <div className="mx-3 mb-3 mt-1 flex items-center gap-3" aria-live="polite">
+            <img key={seg.face} src={`/noor/${seg.face}.webp`} alt="" draggable={false} className="shrink-0 w-[4.6rem] h-[5.6rem] rounded-2xl object-cover object-top border-2 border-white/90 bg-[#1b2750] shadow-xl" style={{ animation: 'feedFade .4s ease both' }} />
+            <div className="flex-1 rounded-xl bg-black/35 px-3 py-2">
             <p className="text-[13px] font-bold leading-snug" lang={ar ? 'ar' : 'fr'}>{line}</p>
+            </div>
           </div>
-          <img key={seg.face} src={`/noor/${seg.face}.webp`} alt="" draggable={false} className="absolute -bottom-3 start-2 w-[5.5rem] h-[6.6rem] rounded-2xl object-cover object-top border-2 border-white/90 bg-[#1b2750] shadow-xl" style={{ animation: 'feedFade .4s ease both' }} />
         </div>
 
         <div className="flex items-center gap-3 pt-4 ps-1">

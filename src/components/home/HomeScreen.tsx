@@ -115,7 +115,7 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
       {noorSessionOpen && (
-        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-slate-900">
+        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#0b2a36] h-[calc(100dvh-3rem)]">
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
           {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : <NoorTeacherLesson />}
         </div>
