@@ -43,7 +43,7 @@ export const WelcomeHomeCard: React.FC<WelcomeHomeCardProps> = ({ onStartReconst
 
   // Full Welcome Home Card trigger
   return (
-    <div className="p-4 rounded-3xl bg-linear-to-r from-amber-500/10 via-indigo-500/10 to-indigo-600/10 border border-indigo-200/80 dark:border-indigo-800/60 shadow-sm relative overflow-hidden space-y-3">
+    <div className="p-4 rounded-3xl bg-amber-500/10 border border-indigo-200/80 dark:border-indigo-800/60 shadow-sm relative overflow-hidden space-y-3">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <div className="p-2 rounded-2xl bg-amber-500 text-white shadow-xs">

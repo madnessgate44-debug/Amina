@@ -269,7 +269,7 @@ export const ProgressScreen: React.FC = () => {
                 <div
                   className={`w-full max-w-[14px] rounded-t-md transition-all ${
                     hasActivity
-                      ? 'bg-linear-to-t from-indigo-600 to-indigo-400'
+                      ? 'bg-indigo-600'
                       : 'bg-slate-200 dark:bg-slate-800'
                   }`}
                   style={{ height: `${heightPercent}%` }}

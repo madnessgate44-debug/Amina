@@ -75,7 +75,7 @@ export const ParentAuthModal: React.FC<ParentAuthModalProps> = ({ onClose, onSuc
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-4 bg-linear-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+        <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
               <Shield className="w-4 h-4 text-emerald-400" />

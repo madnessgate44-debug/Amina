@@ -165,7 +165,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
         {/* Modal Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Mastery Card - Probabilistic with NEVER naked percentage */}
-          <div className="p-4 rounded-xl bg-linear-to-br from-indigo-50/70 to-slate-50 dark:from-slate-800 dark:to-slate-800/80 border border-indigo-100 dark:border-slate-700 space-y-3">
+          <div className="p-4 rounded-xl bg-indigo-50/70 dark:from-slate-800 dark:to-slate-800/80 border border-indigo-100 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className={`px-2.5 py-1 rounded-full text-xs font-bold shadow-xs ${getStatusBadgeClass()}`}>

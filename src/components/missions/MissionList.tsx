@@ -75,7 +75,7 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
         {/* Progress Bar */}
         <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-linear-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
+            className="h-full bg-indigo-500 transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

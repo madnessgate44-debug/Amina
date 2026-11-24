@@ -1257,7 +1257,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       {/* 1. TOP CLASSROOM BANNER: TEACHER BADGE, STARS JAR, AUDIO TEST & BELL */}
       <div className="flex items-center justify-between bg-white dark:bg-slate-800/95 rounded-2xl p-2.5 px-3 shadow-xs border border-slate-200 dark:border-slate-700">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-linear-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-xs"><BookOpen className="w-4 h-4" aria-hidden="true" /></div>
+          <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-xs"><BookOpen className="w-4 h-4" aria-hidden="true" /></div>
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
@@ -1279,7 +1279,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           <button
             type="button"
             onClick={handleVoiceTest}
-            className="min-h-[44px] px-2.5 rounded-xl bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs shadow-xs transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-2.5 rounded-xl bg-emerald-500 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs shadow-xs transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
             title={isArabic ? 'اختبار صوت مضموزيل نور' : "Test Miss Noor's Voice"}
           >
             <Headphones className="w-3 h-3" />
@@ -1321,7 +1321,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       </div>
 
       {!checkInDone && (
-        <div className="rounded-2xl bg-linear-to-br from-indigo-800 to-purple-900 p-2 text-white" data-testid="noor-tab-checkin">
+        <div className="rounded-2xl bg-indigo-800 p-2 text-white" data-testid="noor-tab-checkin">
           <NoorCheckIn
             lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
             onGo={(a) => {
@@ -1334,7 +1334,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       )}
 
       {/* 2. ACTIVE LESSON SELECTOR STRIP: BUTTON TO CHANGE SUBJECT OR LESSON */}
-      <div className="bg-linear-to-r from-indigo-700 via-indigo-800 to-purple-800 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-between gap-2">
+      <div className="bg-indigo-700 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xl shrink-0 p-1.5 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20">
             <BookOpen className="w-5 h-5" aria-hidden="true" />
@@ -1361,9 +1361,9 @@ export const VirtualTeacherClassroom: React.FC = () => {
       </div>
 
       {/* 3. VIRTUAL CLASSROOM LIVING SCENE: MISS NOUR & THE CHALKBOARD */}
-      <div className="relative bg-linear-to-b from-indigo-950 via-slate-900 to-indigo-950 rounded-3xl p-3 sm:p-4 text-white shadow-xl border border-indigo-800/80 overflow-hidden">
+      <div className="relative bg-indigo-950 rounded-3xl p-3 sm:p-4 text-white shadow-xl border border-indigo-800/80 overflow-hidden">
         {/* Room Classroom Wall Lighting Effect */}
-        <div className="absolute top-0 inset-x-0 h-24 bg-linear-to-b from-amber-400/10 to-transparent pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-24 bg-amber-400/10 pointer-events-none" />
 
         {/* Teacher Speech Dialogue Bubble */}
         <div className="relative z-20 mb-3 animate-in slide-in-from-top-2 duration-300">
@@ -1699,7 +1699,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleProceedToChalkboardWithStrategy}
-                  className="w-full py-3 px-4 rounded-2xl bg-linear-to-r from-indigo-600 via-indigo-700 to-purple-700 hover:from-indigo-500 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:from-indigo-500 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                 >
                   <span>
                     {isArabic
@@ -1741,7 +1741,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           {(() => {
             const targeted = targetedTeachingContent || teacherContext.targetedTeaching;
             return (
-              <div className="p-3.5 rounded-2xl bg-linear-to-br from-indigo-50/90 via-amber-50/40 to-purple-50/70 dark:from-slate-750 dark:via-slate-800 dark:to-slate-750 border-2 border-indigo-300 dark:border-indigo-700 space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-indigo-50/90 dark:from-slate-750 dark:via-slate-800 dark:to-slate-750 border-2 border-indigo-300 dark:border-indigo-700 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs sm:text-sm font-black text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
                     <span></span>
@@ -1887,7 +1887,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStartRecheck}
-                className="w-full py-3 px-4 rounded-2xl bg-linear-to-r from-emerald-500 via-teal-600 to-indigo-600 hover:from-emerald-400 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:from-emerald-400 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
               >
                 <span>{isArabic ? 'التحقق من الفهم بمثال جديد مع مضموزيل نور' : 'Verify Understanding with New Example'}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2008,7 +2008,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleConfirmRecheck}
-                      className="w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:from-emerald-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                     >
                       <span>{isArabic ? 'اعتماد الإجابة وتقييم الإتقان والقرار التربوي' : 'Confirm & Evaluate Teaching Decision'}</span>
                     </button>
@@ -2022,7 +2022,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     {(() => {
                       const badge = getOutcomeBadge(sessionOutcome, language);
                       return (
-                        <div className="p-4 rounded-2xl bg-linear-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-750 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 space-y-3 text-center shadow-sm">
+                        <div className="p-4 rounded-2xl bg-indigo-50 dark:from-slate-800 dark:via-slate-750 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 space-y-3 text-center shadow-sm">
                           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black shadow-xs mx-auto">
                             <span className={`px-3 py-1 rounded-full ${badge.color} font-black text-xs flex items-center gap-1.5`}>
                               
@@ -2079,7 +2079,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                               soundEffects.playPop();
                               setActiveTab('home');
                             }}
-                            className="w-full py-3 px-4 rounded-xl bg-linear-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                            className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:from-indigo-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                           >
                             <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : 'Next Mission on Today\'s Schedule '}</span>
                             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2106,7 +2106,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             soundEffects.playPop();
                             setActiveStation('quiz');
                           }}
-                          className="w-full py-3 px-4 rounded-xl bg-linear-to-r from-teal-600 to-emerald-600 hover:from-teal-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                          className="w-full py-3 px-4 rounded-xl bg-teal-600 hover:from-teal-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
                           <span>⭐ {isArabic ? 'حل تمرين تطبيقي من كتاب الوزارة لتثبيت الإتقان ' : 'Complete 1 Targeted Textbook Practice '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2122,7 +2122,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             setChosenTeachingStrategy('everyday_analogy');
                             setActiveStation('chalkboard');
                           }}
-                          className="w-full py-3 px-4 rounded-xl bg-linear-to-r from-amber-500 to-orange-600 hover:from-amber-400 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                          className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:from-amber-400 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
                           <span>{isArabic ? 'إعادة الشرح بقصة تشبيهية ومثال واقعي بديل ' : 'Reteach with Alternative Real-World Analogy '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2138,7 +2138,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             setChosenTeachingStrategy('simpler_prerequisite');
                             setActiveStation('chalkboard');
                           }}
-                          className="w-full py-3 px-4 rounded-xl bg-linear-to-r from-indigo-700 to-purple-800 hover:from-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                          className="w-full py-3 px-4 rounded-xl bg-indigo-700 hover:from-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
                           <span>{isArabic ? 'تثبيت الأساسيات التمهيدية والتبسيط خطوة بخطوة ' : 'Review Foundational Prerequisite Step-by-Step '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2195,7 +2195,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           {isQuizCompleted ? (
             <div className="py-2 space-y-3.5 animate-in fade-in duration-200">
               {/* Mastery Outcome Card */}
-              <div className="p-4 rounded-2xl bg-linear-to-br from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-300/80 dark:border-emerald-800/60 space-y-2.5 text-center">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-300/80 dark:border-emerald-800/60 space-y-2.5 text-center">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white mx-auto flex items-center justify-center text-2xl shadow-sm">
                   
                 </div>
@@ -2240,7 +2240,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     soundEffects.playPop();
                     setActiveTab('home');
                   }}
-                  className="w-full py-3 px-4 rounded-xl bg-linear-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:from-indigo-500 hover:to-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                 >
                   <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : 'Next Mission on Today\'s Schedule '}</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -2414,7 +2414,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleNextQuizQuestion}
-                      className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-md transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
+                      className="w-full py-2.5 rounded-xl bg-amber-400 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-md transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
                     >
                       <span>
                         {currentQuizIndex < quizQuestions.length - 1

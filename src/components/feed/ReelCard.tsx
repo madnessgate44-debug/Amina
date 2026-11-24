@@ -291,7 +291,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
       className="h-full snap-start overflow-y-auto px-4 pt-6 pb-28 relative"
       dir={isAr ? 'rtl' : 'ltr'}
     >
-      <div className="absolute inset-0 bg-linear-to-br from-slate-950 via-indigo-950/50 to-slate-950" />
+      <div className="absolute inset-0 bg-slate-950" />
       <div className="relative z-10 max-w-md mx-auto w-full">
         <div className="flex items-start gap-2 mb-3">
           <NourCharacter state={noorState} outfit="arabic" size="sm" />

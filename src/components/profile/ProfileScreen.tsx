@@ -70,7 +70,7 @@ export const ProfileScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4">
       {/* 1. Student Profile Card */}
-      <div className="p-4 rounded-3xl bg-linear-to-br from-indigo-700 via-indigo-800 to-indigo-950 text-white shadow-xl shadow-indigo-900/20 relative overflow-hidden space-y-3">
+      <div className="p-4 rounded-3xl bg-indigo-700 text-white shadow-xl shadow-indigo-900/20 relative overflow-hidden space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shadow-xs">
@@ -104,7 +104,7 @@ export const ProfileScreen: React.FC = () => {
             </div>
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-amber-400 to-amber-300 transition-all rounded-full"
+                className="h-full bg-amber-400 transition-all rounded-full"
                 style={{ width: `${Math.min(100, Math.max(10, ((100 - gamification.xpToNextLevel) / 100) * 100))}%` }}
               />
             </div>

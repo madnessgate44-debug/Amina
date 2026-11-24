@@ -445,7 +445,7 @@ export const ReviewScreen: React.FC = () => {
       {activeSubTab === 'weekly' && (
         <div className="space-y-3">
           {/* Action to generate weekly review on demand */}
-          <div className="p-4 rounded-3xl bg-linear-to-r from-indigo-600 to-indigo-800 text-white shadow-lg shadow-indigo-600/20 flex items-center justify-between">
+          <div className="p-4 rounded-3xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center justify-between">
             <div className="space-y-0.5 max-w-[240px]">
               <span className="text-xs font-bold block">
                 {isAr ? 'حصادك الأسبوعي المشجع' : 'Your Encouraging Weekly Win'}

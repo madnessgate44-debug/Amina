@@ -110,7 +110,7 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-[#172554] via-[#312e81] to-[#581c87] text-white shadow-xl shadow-indigo-950/20">
+      <section className="relative overflow-hidden rounded-[2rem] bg-teal-600 text-white shadow-xl shadow-teal-950/20">
         <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-fuchsia-300/10 blur-2xl pointer-events-none" />
         <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-cyan-300/10 blur-2xl pointer-events-none" />
         <div className="relative z-10 p-4 sm:p-5 space-y-3">
@@ -165,7 +165,7 @@ export const HomeScreen: React.FC = () => {
               });
               setActiveTab('companion');
             }}
-            className="w-full min-h-12 rounded-2xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-black/15 transition-transform active:scale-[0.99] flex items-center justify-center gap-2"
+            className="w-full min-h-12 rounded-2xl bg-orange-600 px-4 py-3 text-sm font-black text-white shadow-lg shadow-black/15 transition-transform active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{isArabic ? 'ابدئي الحديث مع مضموزيل نور' : isFrench ? 'Parler avec Mademoiselle Noor' : 'Talk with Miss Noor'}</span>
@@ -219,7 +219,7 @@ export const HomeScreen: React.FC = () => {
 
         {/* STATE A: Need School Day Reconstruction */}
         {isPostSchool && !hasConfirmedDayRecord && (
-          <div className="rounded-3xl bg-linear-to-br from-amber-500 via-amber-600 to-orange-600 text-slate-950 p-4 sm:p-5 shadow-lg relative overflow-hidden space-y-3 border-2 border-amber-300/60">
+          <div className="rounded-3xl bg-amber-500 text-slate-950 p-4 sm:p-5 shadow-lg relative overflow-hidden space-y-3 border-2 border-amber-300/60">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-slate-950 text-amber-400 rounded-2xl shadow-md">
@@ -262,7 +262,7 @@ export const HomeScreen: React.FC = () => {
 
         {/* STATE B: Personalized Study Plan is Ready & Next Mission is Queued */}
         {(hasConfirmedDayRecord || !isPostSchool) && nextPendingMission && (
-          <div className="rounded-3xl bg-linear-to-br from-indigo-900 via-indigo-950 to-purple-950 text-white p-4 sm:p-5 shadow-xl border-2 border-indigo-400/50 space-y-3.5 relative overflow-hidden">
+          <div className="rounded-3xl bg-indigo-900 text-white p-4 sm:p-5 shadow-xl border-2 border-indigo-400/50 space-y-3.5 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="flex items-center justify-between">
@@ -311,7 +311,7 @@ export const HomeScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => startMission(nextPendingMission)}
-                className="flex-1 py-3.5 px-4 rounded-2xl bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                className="flex-1 py-3.5 px-4 rounded-2xl bg-amber-400 hover:from-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-slate-950" />
                 <span>{isArabic ? 'ابدئي هذه المهمة الآن 🚀' : 'Start This Mission Now 🚀'}</span>
@@ -346,7 +346,7 @@ export const HomeScreen: React.FC = () => {
 
         {/* STATE C: All Missions Done for Today */}
         {allMissionsDone && (
-          <div className="rounded-3xl bg-linear-to-br from-emerald-600 via-teal-700 to-indigo-900 text-white p-4 sm:p-5 shadow-xl border border-emerald-400/40 space-y-3 text-center">
+          <div className="rounded-3xl bg-emerald-600 text-white p-4 sm:p-5 shadow-xl border border-emerald-400/40 space-y-3 text-center">
             <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md mx-auto flex items-center justify-center text-3xl shadow-sm">
               ⭐
             </div>

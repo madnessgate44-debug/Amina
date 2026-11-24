@@ -75,7 +75,7 @@ export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'lib
       ) : (
         <div className="space-y-2">
           <p className="text-sm leading-relaxed text-indigo-50">{r.reply}</p>
-          <button type="button" onClick={() => onGo(r.action)} className="min-h-11 w-full rounded-xl bg-amber-300 px-3 text-sm font-black text-slate-950">
+          <button type="button" onClick={() => onGo(r.action)} className="min-h-11 w-full rounded-xl bg-orange-600 px-3 text-sm font-black text-white">
             {r.actionLabel}
           </button>
         </div>

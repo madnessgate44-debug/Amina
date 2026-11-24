@@ -120,7 +120,7 @@ export const ReelViewer: React.FC<ReelViewerProps> = ({
   return (
     <div className="flex flex-col h-full bg-slate-950 text-white rounded-3xl overflow-hidden relative shadow-2xl border border-slate-800">
       {/* Top Meta Header */}
-      <div className="p-4 bg-linear-to-b from-slate-900/90 to-transparent flex items-center justify-between z-10">
+      <div className="p-4 bg-slate-900/90 flex items-center justify-between z-10">
         <div className="flex items-center gap-2">
           <Badge variant="demo">{reel.originTag}</Badge>
           <span className="text-xs font-semibold text-slate-300">
@@ -221,7 +221,7 @@ export const ReelViewer: React.FC<ReelViewerProps> = ({
       </div>
 
       {/* Bottom Controls */}
-      <div className="p-4 bg-linear-to-t from-slate-900/90 to-transparent flex items-center justify-between z-10">
+      <div className="p-4 bg-slate-900/90 flex items-center justify-between z-10">
         <div className="flex items-center gap-2">
           {!isLastScene ? (
             <button

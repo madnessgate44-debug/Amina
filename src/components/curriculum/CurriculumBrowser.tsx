@@ -149,7 +149,7 @@ export const CurriculumBrowser: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-3 sm:p-4 space-y-4 max-w-lg mx-auto w-full pb-24" dir={isAr ? 'rtl' : 'ltr'}>
       {/* 1. Header & Virtual Bookshelf Badge */}
-      <div className="p-4 rounded-3xl bg-linear-to-br from-indigo-950 via-indigo-900 to-purple-950 text-white shadow-xl border border-indigo-700/60 space-y-3">
+      <div className="p-4 rounded-3xl bg-indigo-950 text-white shadow-xl border border-indigo-700/60 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md text-white flex items-center justify-center text-2xl shadow-sm border border-white/15">
@@ -474,7 +474,7 @@ export const CurriculumBrowser: React.FC = () => {
                                     });
                                     setActiveTab('companion');
                                   }}
-                                  className="p-2 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                  className="p-2 rounded-xl bg-amber-400 hover:from-amber-300 text-slate-950 font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
                                 >
                                   <span>👩‍🏫</span>
                                   <span>{isAr ? 'اشرحي لي يا مضموزيل نور' : 'Learn with Noor'}</span>
@@ -596,7 +596,7 @@ export const CurriculumBrowser: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTeachingLessonId(lesson.id)}
-                    className="px-2.5 py-1 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
                   >
                     <span>👩‍🏫 {isAr ? 'اشرحي يا مضموزيل نور' : 'Teach with Noor'}</span>
                   </button>

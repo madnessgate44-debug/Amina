@@ -22,7 +22,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
   return (
     <section className="h-full snap-start px-5 pt-14 pb-28 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
-      <div className="absolute inset-0 bg-linear-to-br from-slate-950 via-teal-950/50 to-slate-950" />
+      <div className="absolute inset-0 bg-slate-950" />
       <div className="relative z-10 max-w-md mx-auto w-full space-y-4">
         <div className="inline-block text-[12px] font-black text-teal-300 bg-teal-400/15 px-3 py-1 rounded-full">{t[card.kind]}</div>
 
