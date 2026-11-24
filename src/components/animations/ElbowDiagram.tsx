@@ -97,7 +97,7 @@ const Arrow: React.FC<{ from: Pt; to: Pt; opacity: number }> = ({ from, to, opac
   );
 };
 
-export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: boolean; bare?: boolean; big?: boolean }> = ({ pose, className = '', ar = false, bare = false, big = false }) => {
+export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: boolean; bare?: boolean; big?: boolean; highlight?: 'flex' | 'ext' | null }> = ({ pose, className = '', ar = false, bare = false, big = false, highlight = null }) => {
   const g = elbowGeometry(pose.bend);
   const fw = 13 + 9 * pose.flexor;
   const ew = 12 + 9 * pose.extensor;
@@ -123,8 +123,8 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: 
       <circle cx={S.x - 4} cy={S.y - 4} r="17" fill={bone} stroke={boneEdge} strokeWidth="3" />
 
       {/* muscles */}
-      <path d={ex.d} fill={muscleColor(pose.extensor)} stroke="#7f1d1d" strokeOpacity=".5" strokeWidth="2" />
-      <path d={fx.d} fill={muscleColor(pose.flexor)} stroke="#7f1d1d" strokeOpacity=".5" strokeWidth="2" />
+      <path d={ex.d} fill={muscleColor(pose.extensor)} stroke="#7f1d1d" strokeOpacity=".5" strokeWidth="2" opacity={highlight === 'flex' ? 0.35 : 1} />
+      <path d={fx.d} fill={muscleColor(pose.flexor)} stroke="#7f1d1d" strokeOpacity=".5" strokeWidth="2" opacity={highlight === 'ext' ? 0.35 : 1} />
       {[-0.35, 0, 0.35].map((k, i) => (
         <g key={i} stroke="#7f1d1d" strokeOpacity=".28" strokeWidth="1.5" fill="none">
           <path d={`M${g.flexorOrigin.x},${g.flexorOrigin.y} Q${fx.mid.x + fx.nx * fw * 2 * k},${fx.mid.y + fx.ny * fw * 2 * k} ${g.flexorInsert.x},${g.flexorInsert.y}`} />
@@ -150,6 +150,8 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: 
       <Arrow from={g.flexorInsert} to={dir(g.flexorInsert, g.flexorOrigin, 38)} opacity={pose.pullFlexor} />
       <Arrow from={g.extensorInsert} to={dir(g.extensorInsert, g.extensorOrigin, 38)} opacity={pose.pullExtensor} />
 
+      {highlight && (() => { const c = highlight === 'flex' ? fx.mid : ex.mid; return (
+        <circle cx={c.x} cy={c.y} r="30" fill="none" stroke="#FFD25E" strokeWidth="4"><animate attributeName="r" values="26;38;26" dur="1.4s" repeatCount="indefinite" /><animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite" /></circle>); })()}
       {/* labels with leader lines to the live muscle position */}
       <g fontWeight="800">
         <line x1={labelF.x + 60} y1={labelF.y + 22} x2={fx.mid.x} y2={fx.mid.y} stroke="#fff" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="4 3" />

@@ -27,7 +27,7 @@ const SEGS: Seg[] = [
   { id: 'ask', ms: 3093, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
 ];
 
-export const NoorTeacherLesson: React.FC = () => {
+export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const { language } = useApp();
   const ar = language === 'ar';
   const [i, setI] = useState(0);
@@ -141,62 +141,68 @@ export const NoorTeacherLesson: React.FC = () => {
   const caption = earned ? (ar ? 'برافو! لقيتي العضلتين بنفسك.' : 'Bravo ! Tu as trouvé les deux muscles toi-même.') : touched ? react : line;
   const face = earned ? 'proud' : touched ? (slider > 0.65 || slider < 0.35 ? 'encouraging' : 'curious') : seg.face;
   const wait = hasAudio && !started;
+  const mark: 'flex' | 'ext' | null = touched ? (slider > 0.65 ? 'flex' : slider < 0.35 ? 'ext' : null) : seg.id === 'flex' ? 'flex' : seg.id === 'ext' ? 'ext' : null;
+  const asking = seg.listen && !touched && !mic && !busy;
+  const INK = '#12403F';
   return (
-    <div ref={worldRef} className="flex-1 min-h-0 relative overflow-hidden text-white" dir={ar ? 'rtl' : 'ltr'} style={{ ['--lvl' as any]: 0, background: '#0B2B2A' }}>
-      <style>{`@keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}@keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}@keyframes noorPing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}`}</style>
-      <div className="absolute inset-x-0 top-0 h-[330px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: 'noorBreath 5s ease-in-out infinite' }}>
-        <img src="/noor/portrait.webp" alt={ar ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block -mt-6" style={{ transform: 'translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
+    <div ref={worldRef} className="flex-1 min-h-0 relative overflow-hidden" dir={ar ? 'rtl' : 'ltr'} style={{ ['--lvl' as any]: 0, background: '#FBF4E6', color: INK }}>
+      <style>{`@keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}@keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}@keyframes noorLean{0%,100%{transform:scale(1.04) translateY(2px)}50%{transform:scale(1.06) translateY(0)}}`}</style>
+      {/* Noor: she teaches from the top of the room. Breathing while explaining, leaning in while she asks. */}
+      <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: asking ? 'noorLean 2.2s ease-in-out infinite' : 'noorBreath 5s ease-in-out infinite' }}>
+        <img src="/noor/portrait.webp" alt={ar ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block" style={{ transform: 'translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
       </div>
-      <div className="absolute inset-x-0 top-0 h-[52%] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%)' }} />
-      <div className="absolute inset-x-0 top-[170px] bottom-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(11,43,42,.85) 38%, #0B2B2A 62%)' }} />
+      <div className="absolute inset-x-0 top-0 h-[250px] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%), linear-gradient(180deg, transparent 88%, #FBF4E6 100%)' }} />
 
-      <span className="absolute top-12 start-3 text-[10px] font-bold px-2 py-1 rounded-full bg-black/40 backdrop-blur">{ar ? 'نموذج بصري · صوت مسجّل · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}</span>
-      <div className="absolute top-12 end-3 flex items-center gap-1 px-2 py-1 rounded-full bg-black/40 backdrop-blur" aria-label="progression">
-        {SEGS.map((_, k) => <span key={k} className={`w-2 h-2 rounded-full ${k <= i ? 'bg-amber-300' : 'bg-white/30'}`} />)}
-        <Star className={`w-3.5 h-3.5 ms-1 ${earned ? 'fill-amber-300 text-amber-300' : 'text-white/40'}`} />
+      <span className="absolute top-12 start-3 text-[10px] font-bold px-2 py-1 rounded-full bg-black/45 text-white backdrop-blur">{ar ? 'نموذج بصري · صوت مسجّل · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}</span>
+      <div className="absolute top-12 end-3 flex items-center gap-1 px-2 py-1 rounded-full bg-black/45 backdrop-blur" aria-label="progression">
+        {SEGS.map((_, k) => <span key={k} className={`w-2 h-2 rounded-full ${k <= i ? 'bg-amber-300' : 'bg-white/35'}`} />)}
+        <Star className={`w-3.5 h-3.5 ms-1 ${earned ? 'fill-amber-300 text-amber-300' : 'text-white/50'}`} />
       </div>
 
-      {/* The lesson lives in her world: the real diagram, large, lit from within the scene, no card edge. */}
+      {/* The board: the lesson lives on it, in the same room. Real diagram only. */}
       {!wait && (
-        <div className="absolute inset-x-0 h-[268px] touch-none select-none" style={{ top: 262 }}
+        <div className="absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden" style={{ top: 226, height: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }}
           onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 40) / (r.height - 100)))); }}>
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 55%, rgba(255,210,94,.22), transparent 75%)' }} />
-          <div className="absolute inset-x-0 top-0" style={{ transform: 'scale(.9)', transformOrigin: '50% 0' }}><ElbowDiagram pose={pose} ar={ar} bare big /></div>
-          {!touched && <span className="absolute bottom-1 inset-x-0 text-center text-[11px] font-bold text-amber-200/90">{ar ? 'اسحبي الدراع لفوق وتحت' : 'Glisse le bras vers le haut et le bas'}</span>}
-        </div>
+          onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 30) / (r.height - 80)))); }}>
+          <div className="absolute inset-x-0 top-1 flex justify-center"><div style={{ width: 318 }}><ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} /></div></div>
+          </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 pb-24 px-4 max-w-md mx-auto flex flex-col items-center gap-2 text-center">
+      {!wait && !touched && <span className="absolute inset-x-0 text-center text-[11px] font-bold opacity-70" style={{ top: 526 }}>{ar ? 'اسحبي الدراع لفوق وتحت' : 'Glisse le bras vers le haut et le bas'}</span>}
+      <div className="absolute inset-x-0 bottom-0 pb-[88px] px-4 max-w-md mx-auto flex flex-col items-center gap-2 text-center">
         {wait ? (
           <>
-            <p className="text-[15px] font-bold opacity-90">{ar ? 'نور مستنياكي' : 'Noor t’attend'}</p>
-            <button type="button" onClick={() => setStarted(true)} aria-label="Écouter Noor" className="relative w-20 h-20 rounded-full bg-amber-300 text-slate-900 flex items-center justify-center shadow-[0_0_40px_rgba(252,211,77,.5)]">
-              <span className="absolute inset-0 rounded-full border-2 border-amber-300" style={{ animation: 'noorRing 2s ease-out infinite' }} />
-              <Play className="w-8 h-8 fill-slate-900" />
+            <p className="text-[15px] font-bold">{ar ? 'نور مستنياكي' : 'Noor t’attend'}</p>
+            <button type="button" onClick={() => setStarted(true)} aria-label="Écouter Noor" className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-lg" style={{ background: '#FFD25E', color: INK }}>
+              <span className="absolute inset-0 rounded-full border-2" style={{ borderColor: '#FFD25E', animation: 'noorRing 2s ease-out infinite' }} />
+              <Play className="w-8 h-8" style={{ fill: INK }} />
             </button>
           </>
         ) : (
           <>
-            <input type="range" min={0} max={1} step={0.01} value={touched ? slider : 0.5} aria-label={ar ? 'حرّكي الدراع' : 'Bouger le bras'} onChange={(e) => onSlide(Number(e.target.value))} className="w-full h-3 accent-amber-300" />
+            <input type="range" min={0} max={1} step={0.01} value={touched ? slider : 0.5} aria-label={ar ? 'حرّكي الدراع' : 'Bouger le bras'} onChange={(e) => onSlide(Number(e.target.value))} className="w-full h-3" style={{ accentColor: '#0F6B67' }} />
             <div className="flex items-end gap-3 w-full">
-              <img src={`/noor/${face}.webp`} alt="" draggable={false} className="shrink-0 w-[52px] h-[64px] rounded-2xl object-cover object-top border-2 border-amber-300/90 bg-[#12403F]" />
-              <p className="flex-1 text-start text-[16px] font-extrabold leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,.8)] min-h-[3.2rem]" lang={ar ? 'ar' : 'fr'} aria-live="polite">{caption}</p>
+              <img src={`/noor/${face}.webp`} alt="" draggable={false} className="shrink-0 w-[52px] h-[64px] rounded-[1.25rem] object-cover object-top border-2" style={{ borderColor: '#FFD25E', background: INK }} />
+              <p className="flex-1 text-start text-[16px] font-extrabold leading-snug min-h-[3.2rem]" lang={ar ? 'ar' : 'fr'} aria-live="polite">{caption}</p>
               <div className="shrink-0">
                 {seg.listen && !mic && !busy ? (
-                  <button type="button" onClick={startMic} aria-label={ar ? 'اتكلمي مع نور' : 'Parle à Noor'} className="relative w-14 h-14 rounded-full bg-amber-300 text-slate-900 flex items-center justify-center shadow-[0_0_28px_rgba(252,211,77,.55)]"><span className="absolute inset-0 rounded-full border-2 border-amber-300" style={{ animation: 'noorRing 1.8s ease-out infinite' }} /><Mic className="w-6 h-6" /></button>
+                  <button type="button" onClick={startMic} aria-label={ar ? 'اتكلمي مع نور' : 'Parle à Noor'} className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-md" style={{ background: '#FFD25E', color: INK }}><span className="absolute inset-0 rounded-full border-2" style={{ borderColor: '#FFD25E', animation: 'noorRing 1.8s ease-out infinite' }} /><Mic className="w-6 h-6" /></button>
                 ) : mic ? (
-                  <button type="button" onClick={stopMic} aria-label={ar ? 'وقّف الميكروفون' : 'Arrêter le micro'} className="relative w-14 h-14 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-[0_0_28px_rgba(244,63,94,.6)]"><span className="absolute inset-0 rounded-full border-2 border-rose-400" style={{ animation: 'noorRing 1.2s ease-out infinite' }} /><Square className="w-5 h-5 fill-white" /></button>
+                  <button type="button" onClick={stopMic} aria-label={ar ? 'وقّف الميكروفون' : 'Arrêter le micro'} className="relative w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-md"><span className="absolute inset-0 rounded-full border-2 border-rose-400" style={{ animation: 'noorRing 1.2s ease-out infinite' }} /><Square className="w-5 h-5 fill-white" /></button>
                 ) : (
-                  <button type="button" aria-label={playing ? 'pause' : 'lecture'} onClick={() => setPlaying((p) => !p)} className="w-11 h-11 rounded-full bg-white/15 backdrop-blur flex items-center justify-center">{playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}</button>
+                  <button type="button" aria-label={playing ? 'pause' : 'lecture'} onClick={() => setPlaying((p) => !p)} className="w-11 h-11 rounded-full flex items-center justify-center border" style={{ background: '#fff', borderColor: '#EADFC9' }}>{playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}</button>
                 )}
               </div>
             </div>
-            {busy && <p className="text-[12px] font-bold opacity-90" role="status">{ar ? 'بتحوّل كلامك لنص جوه الجهاز…' : 'Transcription sur l’appareil…'}</p>}
-            {micNote && <p className="text-[12px] font-bold text-amber-200" role="status">{micNote}</p>}
-            {heard && <p className="text-[12px] font-bold opacity-90" role="status">{ar ? 'التعرف سمع: ' : 'Reconnu : '}« {heard} » <span className="opacity-70">{ar ? '(كلمات مفتاحية، مش ذكاء اصطناعي)' : '(mots-clés, pas d’IA)'}</span></p>}
-            {reaction && <p className="text-[14px] font-black text-amber-200" role="status">{reaction === 'unsure' ? (ar ? 'مش متأكدة إني سمعت صح. قوليها تاني بكلمة واحدة: المثنية ولا الباسطة؟' : 'Je ne suis pas sûre d’avoir bien entendu. Redis-le en un mot : fléchisseur ou extenseur ?') : reaction === 'flex' ? (ar ? 'سمعت «المثنية»: صح، بتتقلص لما أثني الكوع.' : 'J’ai entendu « fléchisseur » : oui, il se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
-            <p className="text-[11px] font-bold opacity-75" role="status">{status}</p>
+            {busy && <p className="text-[12px] font-bold" role="status">{ar ? 'بتحوّل كلامك لنص جوه الجهاز…' : 'Transcription sur l’appareil…'}</p>}
+            {micNote && <p className="text-[12px] font-bold text-rose-700" role="status">{micNote}</p>}
+            {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'التعرف سمع: ' : 'Reconnu : '}« {heard} » <span className="opacity-70">{ar ? '(كلمات مفتاحية، مش ذكاء اصطناعي)' : '(mots-clés, pas d’IA)'}</span></p>}
+            {reaction && <p className="text-[14px] font-black" style={{ color: '#9a3412' }} role="status">{reaction === 'unsure' ? (ar ? 'مش متأكدة إني سمعت صح. قوليها تاني بكلمة واحدة: المثنية ولا الباسطة؟' : 'Je ne suis pas sûre d’avoir bien entendu. Redis-le en un mot : fléchisseur ou extenseur ?') : reaction === 'flex' ? (ar ? 'سمعت «المثنية»: صح، بتتقلص لما أثني الكوع.' : 'J’ai entendu « fléchisseur » : oui, il se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
+            {earned ? (
+              <button type="button" onClick={() => (onDone ? onDone() : (setI(0), setT(0), setTouched(false)))} className="w-full min-h-[46px] rounded-[1.25rem] font-black text-[15px] shadow-md" style={{ background: '#FFD25E', color: INK }}>{ar ? 'تابعي' : 'Continuer'}</button>
+            ) : (
+              <p className="text-[11px] font-bold opacity-70" role="status">{asking ? (ar ? 'نور مستنية إجابتك…' : 'Noor attend ta réponse…') : status}</p>
+            )}
           </>
         )}
       </div>
