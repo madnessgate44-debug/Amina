@@ -104,6 +104,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   };
   // The live reaction to the child's answer, once it arrives.
   const [reaction, setReaction] = useState<string | null>(null);
+  // Emoji reaction: local to this card, no counts, not stored or shared.
+  const [emoji, setEmoji] = useState<string | null>(null);
   const [namedMisconception, setNamedMisconception] = useState(false);
   const [offlineTeacher, setOfflineTeacher] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
@@ -361,6 +363,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 snippet={reel.show}
               />
             </div>
+            <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
+              {['😂', '😮', '👏'].map((em) => (
+                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={em} className={`w-10 h-10 rounded-full text-xl flex items-center justify-center transition-transform active:scale-90 ${emoji === em ? 'bg-amber-300/90 scale-110' : ''}`}>{em}</button>
+              ))}
+            </div>
             {voiceEnabled && (
               <button
                 type="button"
@@ -382,7 +389,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               </button>
             )}
             {!isCloser && (
-              <span className="-mt-2 text-[11px] font-black text-white/80 leading-none">{isAr ? 'أكتر' : reel.language === 'fr' ? 'Plus' : 'More'}</span>
+              <span className="-mt-2 max-w-[64px] text-center text-[10px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
             )}
             {!isCloser && chosen === null && (
               <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>

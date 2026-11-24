@@ -275,18 +275,6 @@ export const FeedScreen: React.FC = () => {
     return (
       <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory h-full bg-slate-950 text-slate-900">
         <div className="sr-only" aria-live="polite">{announcement}</div>
-        {gamification && (
-          <div className="fixed top-2 start-3 end-3 z-20 flex items-center justify-between pointer-events-none">
-            <span className="flex items-center gap-1 text-[12px] font-black text-slate-900 bg-amber-300 px-2.5 py-1 rounded-full">
-              <Star className="w-3 h-3" /> {isAr ? 'مستوى' : isFr ? 'Niveau' : 'Level'} {gamification.level}
-            </span>
-            <span className="flex items-center gap-1 text-[12px] font-black text-orange-700 bg-white border border-slate-200 px-2.5 py-1 rounded-full">
-              <Flame className="w-3 h-3" />
-              {gamification.streak.currentDays}
-              {gamification.streak.isPaused && (isAr ? ' (راحة)' : isFr ? ' (repos)' : ' (rest)')}
-            </span>
-          </div>
-        )}
         {playOpen ? (
           <PlayCard
             key={`play-${playSlot}`}
