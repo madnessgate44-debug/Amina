@@ -66,7 +66,7 @@ const T = {
   },
 } as const;
 
-export const NoorSessionScreen: React.FC = () => {
+const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }) => {
   const { language, student, setActiveTab } = useApp();
   const L = language === 'ar' ? 'ar' : 'fr';
   const t = T[L];
@@ -104,11 +104,34 @@ export const NoorSessionScreen: React.FC = () => {
     void tutorSpeechService.speakTaskInstruction(line, name, {
       language: L,
       playSoundFx: false,
-      onError: () => setVoiceNote(L === 'ar' ? 'الصوت مش متاح على الجهاز ده، اقرئي الجملة.' : 'La voix n’est pas disponible sur cet appareil. Lis la phrase.'),
+      onError: () => {
+        try {
+          const ss = window.speechSynthesis;
+          const v = ss?.getVoices().find((x) => x.lang.toLowerCase().startsWith(L));
+          if (ss && v) { const u = new SpeechSynthesisUtterance(line); u.voice = v; u.lang = v.lang; ss.cancel(); ss.speak(u); setVoiceNote(L === 'ar' ? 'صوت الجهاز (مش صوت نور الأصلي)' : 'Voix de l’appareil (pas la voix de Noor)'); return; }
+        } catch { /* fall through */ }
+        setVoiceNote(L === 'ar' ? 'الصوت مش متاح على الجهاز ده، اقرئي الجملة.' : 'La voix n’est pas disponible sur cet appareil. Lis la phrase.');
+      },
     });
     return () => tutorSpeechService.stopSpeaking();
   }, [talk, muted, phase, L, showOld]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
+  const SR = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
+  const listen = () => {
+    if (!SR) { setVoiceNote(L === 'ar' ? 'الميكروفون مش مدعوم هنا، اختاري إجابة.' : 'Micro non pris en charge ici, choisis une réponse.'); return; }
+    tutorSpeechService.stopSpeaking();
+    const r = new SR(); r.lang = L === 'ar' ? 'ar-EG' : 'fr-FR'; r.interimResults = false;
+    r.onresult = (e: any) => {
+      const said: string = e.results[0][0].transcript; setHeard(said);
+      const ok = /fl[ée]chisseur|biceps|مثني/i.test(said); const bad = /extenseur|triceps|باسط/i.test(said);
+      if (ok) { setPicked(0); setPhase('right'); } else if (bad) { setPicked(1); setPhase('wrong'); }
+    };
+    r.onerror = () => { setListening(false); setVoiceNote(L === 'ar' ? 'مسمعتش، جربي تاني أو اختاري.' : 'Je n’ai pas entendu (micro refusé ?). Choisis une réponse.'); };
+    r.onend = () => setListening(false);
+    setListening(true); try { r.start(); } catch { setListening(false); }
+  };
   const btn = 'w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[16px] font-black bg-white/95 text-slate-900 border-2 border-white active:scale-95 transition-transform';
 
   return (
@@ -121,7 +144,6 @@ export const NoorSessionScreen: React.FC = () => {
         className="absolute inset-x-0 top-0 mx-auto h-[56%] w-full max-w-md object-cover object-top"
         style={{ WebkitMaskImage: 'linear-gradient(#000 70%, transparent)', maskImage: 'linear-gradient(#000 70%, transparent)', animation: 'feedFade .5s ease both' }}
       />
-      <button type="button" onClick={() => setShowOld(true)} className="absolute top-2 end-2 z-20 px-3 py-1.5 rounded-full bg-black/35 text-[12px] font-bold">{t.old}</button>
 
       <div className="absolute inset-x-0 bottom-0 z-10 max-w-md mx-auto px-4 pb-24 pt-2 space-y-3 max-h-[58%] overflow-y-auto">
         <div className="rounded-3xl bg-white text-slate-900 px-4 py-3 shadow-2xl">
@@ -152,6 +174,8 @@ export const NoorSessionScreen: React.FC = () => {
             {[t.optA, t.optB].map((o, i) => (
               <button key={i} type="button" className={`${btn} ${phase === 'wrong' && picked === i ? '!bg-rose-500 !text-white !border-rose-300' : ''}`} onClick={() => { setPicked(i); setPhase(i === 0 ? 'right' : 'wrong'); }}>{o}</button>
             ))}
+            <button type="button" className={`${btn} !bg-teal-600 !text-white`} onClick={listen}>{listening ? (L === 'ar' ? 'بسمعك…' : 'J’écoute…') : (L === 'ar' ? 'جاوبي بصوتك' : 'Réponds à voix haute')}</button>
+            {heard && <div className="text-[12px] font-bold opacity-80">« {heard} »</div>}
             {phase === 'wrong' && <button type="button" className={btn} onClick={() => setBoard(true)}>{t.again}</button>}
           </div>
         )}
@@ -170,6 +194,33 @@ export const NoorSessionScreen: React.FC = () => {
         )}
       </div>
       {board && <MuscleLessonAnimation onClose={() => setBoard(false)} />}
+    </div>
+  );
+};
+
+export const NoorSessionScreen: React.FC = () => {
+  const { language, student } = useApp();
+  const L = language === 'ar' ? 'ar' : 'fr';
+  const [open, setOpen] = useState(false);
+  const name = student?.name || '';
+  if (open) {
+    return (
+      <div className="flex-1 min-h-0 flex flex-col">
+        <button type="button" onClick={() => setOpen(false)} className="absolute top-2 start-2 z-30 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{L === 'ar' ? 'الرئيسية ←' : '← Accueil'}</button>
+        <NoorSession onShowHome={() => setOpen(false)} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex-1 min-h-0 flex flex-col" dir={L === 'ar' ? 'rtl' : 'ltr'}>
+      <button type="button" onClick={() => setOpen(true)} className="shrink-0 relative h-[150px] overflow-hidden text-start text-white" style={{ background: 'linear-gradient(90deg,#0f4c5c,#0b2a36)' }}>
+        <img src="/noor/normal.webp" alt="" draggable={false} className="absolute top-0 end-0 h-full w-[55%] object-cover object-top" style={{ WebkitMaskImage: 'linear-gradient(to left,#000 60%,transparent)', maskImage: 'linear-gradient(to left,#000 60%,transparent)' }} />
+        <div className="relative z-10 p-4 w-[58%]">
+          <div className="text-[15px] font-black leading-snug">{L === 'ar' ? `أهلاً ${name}، تعالي نذاكر مع نور` : `Salut ${name} ! Viens travailler avec Miss Noor`}</div>
+          <div className="mt-2 inline-block px-3 py-2 rounded-xl bg-white text-slate-900 text-[13px] font-black">{L === 'ar' ? 'كلمي نور' : 'Parler avec Noor'}</div>
+        </div>
+      </button>
+      <div className="flex-1 min-h-0 flex flex-col"><HomeScreen /></div>
     </div>
   );
 };
