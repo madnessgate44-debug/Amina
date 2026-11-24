@@ -16,13 +16,13 @@ export const ChildTopMenu: React.FC = () => {
   const items = [
     { id: 'mybooks' as const, label: isAr ? 'كتبي' : isFr ? 'Mes livres' : 'My Books', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'learn' as const, label: isAr ? 'المنهج الدراسي' : isFr ? 'Programme' : 'Curriculum', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'missions' as const, label: isAr ? 'مهامي' : 'Missions', icon: <Target className="w-4 h-4" /> },
-    { id: 'homework' as const, label: isAr ? 'الواجب' : 'Homework', icon: <ClipboardCheck className="w-4 h-4" /> },
-    { id: 'review' as const, label: isAr ? 'مراجعة' : 'Review', icon: <CheckCircle2 className="w-4 h-4" /> },
-    { id: 'collections' as const, label: isAr ? 'المحفوظات والمجموعات' : 'Saved & Collections', icon: <Heart className="w-4 h-4" /> },
-    { id: 'progress' as const, label: isAr ? 'تقدمي' : 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile' as const, label: isAr ? 'ملفي' : 'Profile', icon: <User className="w-4 h-4" /> },
-    { id: 'settings' as const, label: isAr ? 'الإعدادات' : 'Settings', icon: <Settings className="w-4 h-4" /> },
+    { id: 'missions' as const, label: isAr ? 'مهامي' : isFr ? 'Missions' : 'Missions', icon: <Target className="w-4 h-4" /> },
+    { id: 'homework' as const, label: isAr ? 'الواجب' : isFr ? 'Devoirs' : 'Homework', icon: <ClipboardCheck className="w-4 h-4" /> },
+    { id: 'review' as const, label: isAr ? 'مراجعة' : isFr ? 'Révision' : 'Review', icon: <CheckCircle2 className="w-4 h-4" /> },
+    { id: 'collections' as const, label: isAr ? 'المحفوظات والمجموعات' : isFr ? 'Favoris et collections' : 'Saved & Collections', icon: <Heart className="w-4 h-4" /> },
+    { id: 'progress' as const, label: isAr ? 'تقدمي' : isFr ? 'Ma progression' : 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'profile' as const, label: isAr ? 'ملفي' : isFr ? 'Mon profil' : 'Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'settings' as const, label: isAr ? 'الإعدادات' : isFr ? 'Réglages' : 'Settings', icon: <Settings className="w-4 h-4" /> },
   ];
 
   return (
