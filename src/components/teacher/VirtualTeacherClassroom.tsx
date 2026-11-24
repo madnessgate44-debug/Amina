@@ -165,7 +165,7 @@ function getOutcomeBadge(outcome: TeachingDecisionOutcome, lang: string): { labe
       return {
         label: lang === 'ar' ? 'مستوعب وقريب للإتقان (ALMOST)' : 'Almost Mastered',
         color: 'bg-teal-500 text-white',
-        icon: '⭐',
+        icon: '',
       };
     case 'misconception':
       return {
@@ -446,7 +446,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
         meaningAr: v.definition,
         meaningEn: v.definition,
         meaningFr: v.definition,
-        icon: ['', '', '', '', '', '⭐'][i % 6],
+        icon: '',
       }));
     }
 
@@ -1255,9 +1255,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       {/* 1. TOP CLASSROOM BANNER: TEACHER BADGE, STARS JAR, AUDIO TEST & BELL */}
       <div className="flex items-center justify-between bg-white dark:bg-slate-800/95 rounded-2xl p-2.5 px-3 shadow-xs border border-slate-200 dark:border-slate-700">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-linear-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center text-base font-black shadow-xs">
-            
-          </div>
+          <div className="w-8 h-8 rounded-xl bg-linear-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-xs"><BookOpen className="w-4 h-4" aria-hidden="true" /></div>
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
@@ -1324,7 +1322,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       <div className="bg-linear-to-r from-indigo-700 via-indigo-800 to-purple-800 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xl shrink-0 p-1.5 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20">
-            {subjectMeta.icon}
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <span className="text-xs font-bold text-indigo-200 block truncate">
@@ -1429,11 +1427,11 @@ export const VirtualTeacherClassroom: React.FC = () => {
           <div className="flex-1 bg-emerald-950/95 border-4 border-amber-800 rounded-2xl p-2.5 sm:p-3 shadow-inner text-emerald-100 flex flex-col justify-between min-h-[210px] relative overflow-hidden">
             {/* Wooden Chalkboard Frame Details */}
             <div className="flex items-center justify-between border-b border-emerald-800/80 pb-1.5 mb-2 text-xs font-bold">
-              <span className="text-amber-300 flex items-center gap-1 font-mono">
-                <span>سبورة الدرس:</span>
-                <span className="truncate max-w-[130px]">{currentLesson.sourceRef.bookAr}</span>
+              <span className="text-amber-300 flex-1 min-w-0 leading-snug">
+                <span className="block">{isArabic ? 'سبورة الدرس' : isFrench ? 'Tableau de la leçon' : 'Lesson board'}</span>
+                <span className="block break-words text-emerald-200 font-medium">{currentLesson.sourceRef.bookAr}</span>
               </span>
-              <span className="text-emerald-400 font-mono">ص. {currentLesson.sourceRef.page || 1}</span>
+              <span className="text-emerald-400 shrink-0 ms-2">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
             </div>
 
             {/* Blackboard Dynamic Content */}
@@ -1470,7 +1468,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-200/80 p-1.5 dark:bg-slate-800/90">
         {[
           { id: 'chalkboard', labelAr: 'نتعلم معاً', labelEn: 'Learn with Noor', icon: '' },
-          { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", icon: '⭐' },
+          { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", icon: '' },
           { id: 'ask', labelAr: 'اسألي نور', labelEn: 'Ask Noor', icon: '' },
         ].map((tab) => {
           const isActive = activeStation === tab.id;
@@ -1484,7 +1482,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               }}
               className={"min-h-12 rounded-xl px-2 py-2 text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer " + (isActive ? 'bg-indigo-600 text-white shadow-md font-black' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-bold')}
             >
-              <span className="text-base">{tab.icon}</span>
+              
               <span className="text-xs leading-tight">{isArabic ? tab.labelAr : tab.labelEn}</span>
             </button>
           );
@@ -2012,7 +2010,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                         <div className="p-4 rounded-2xl bg-linear-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-750 dark:to-slate-800 border-2 border-indigo-300 dark:border-indigo-700 space-y-3 text-center shadow-sm">
                           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black shadow-xs mx-auto">
                             <span className={`px-3 py-1 rounded-full ${badge.color} font-black text-xs flex items-center gap-1.5`}>
-                              <span>{badge.icon}</span>
+                              
                               <span>{badge.label}</span>
                             </span>
                           </div>
@@ -2451,7 +2449,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-base">{card.icon}</span>
+                    
                     <button
                       type="button"
                       onClick={(e) => {

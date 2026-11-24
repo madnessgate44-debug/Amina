@@ -1,16 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { PlayBreak } from '../../services/play/playBreaks';
+import { PlayBreak, PlayLang } from '../../services/play/playBreaks';
 
-const LABEL: Record<string, string> = {
-  joke: 'نكتة سريعة',
-  maths: 'تحدّي حساب',
-  tap_order: 'رتّبي بالترتيب',
-  hunt: 'رحلة كنز في كتابك',
-  voice_repeat: 'قوليها بصوتك',
+const T: Record<PlayLang, Record<string, string>> = {
+  ar: { joke: 'نكتة سريعة', maths: 'تحدّي حساب', tap_order: 'رتّبي بالترتيب', hunt: 'رحلة كنز في كتابك', voice_repeat: 'قوليها بصوتك', reveal: 'اعرفي الإجابة', right: 'برافو، صح!', wrong: 'قريبة. الإجابة الصح مظلّلة بالأخضر.', tap: 'اضغطي بالترتيب الصح من الأول للآخر:', ordered: 'تمام! الترتيب صح.', huntNote: 'دي لعبة بين إيديكي وكتابك. التطبيق مش بيصوّر ولا بيبعت حاجة.', voiceNote: 'التطبيق مش بيسجّل صوتك هنا. اللعبة بالنطق بس.', found: 'لقيتها!', said: 'قلتها!', next: 'كمّلي' },
+  fr: { joke: 'Blague rapide', maths: 'Défi de calcul', tap_order: 'Remets dans l\'ordre', hunt: 'Chasse au trésor dans ton livre', voice_repeat: 'Dis-le à voix haute', reveal: 'Voir la réponse', right: 'Bravo, c\'est juste !', wrong: 'Presque. La bonne réponse est en vert.', tap: 'Touche dans le bon ordre, du premier au dernier :', ordered: 'Bien joué ! L\'ordre est bon.', huntNote: "Ce jeu se joue avec ton livre. L'application ne prend aucune photo et n'envoie rien.", voiceNote: "L'application n'enregistre pas ta voix ici. Le jeu se fait à l'oral.", found: "Je l'ai trouvé !", said: "Je l'ai dit !", next: 'Continuer' },
+  en: { joke: 'Quick joke', maths: 'Maths challenge', tap_order: 'Put them in order', hunt: 'Treasure hunt in your book', voice_repeat: 'Say it out loud', reveal: 'Show the answer', right: 'Well done, correct!', wrong: 'Close. The right answer is in green.', tap: 'Tap in the right order, first to last:', ordered: 'Nice! The order is right.', huntNote: 'This game is between you and your book. The app takes no photo and sends nothing.', voiceNote: "The app doesn't record your voice here. You just say it out loud.", found: 'Found it!', said: 'I said it!', next: 'Continue' },
 };
 
 /** One interactive break. Full-screen, same dark style as the reels. Everything stays on the device. */
-export const PlayCard: React.FC<{ card: PlayBreak; onDone: () => void }> = ({ card, onDone }) => {
+export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () => void }> = ({ card, lang = 'ar', onDone }) => {
+  const t = T[lang];
   const [picked, setPicked] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const [tapped, setTapped] = useState<string[]>([]);
@@ -22,16 +21,16 @@ export const PlayCard: React.FC<{ card: PlayBreak; onDone: () => void }> = ({ ca
   const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-white/10 text-white';
 
   return (
-    <section className="h-full snap-start px-5 pt-14 pb-28 relative flex flex-col justify-center" dir="rtl" data-testid="play-card" data-kind={card.kind}>
+    <section className="h-full snap-start px-5 pt-14 pb-28 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
       <div className="absolute inset-0 bg-linear-to-br from-slate-950 via-teal-950/50 to-slate-950" />
       <div className="relative z-10 max-w-md mx-auto w-full space-y-4">
-        <div className="inline-block text-[12px] font-black text-teal-300 bg-teal-400/15 px-3 py-1 rounded-full">{LABEL[card.kind]}</div>
+        <div className="inline-block text-[12px] font-black text-teal-300 bg-teal-400/15 px-3 py-1 rounded-full">{t[card.kind]}</div>
 
         {card.kind === 'joke' && (
           <>
             <p className="text-2xl font-black leading-snug">{card.text}</p>
             {shown ? <p className="text-xl font-bold text-amber-300">{card.punchline}</p> : (
-              <button type="button" className={btn} onClick={() => setShown(true)}>اعرفي الإجابة</button>
+              <button type="button" className={btn} onClick={() => setShown(true)}>{t.reveal}</button>
             )}
           </>
         )}
@@ -52,13 +51,13 @@ export const PlayCard: React.FC<{ card: PlayBreak; onDone: () => void }> = ({ ca
                 </button>
               ))}
             </div>
-            {picked !== null && <p className="font-bold">{picked === card.answerIndex ? 'برافو، صح!' : 'قريبة. الإجابة الصح مظلّلة بالأخضر.'}</p>}
+            {picked !== null && <p className="font-bold">{picked === card.answerIndex ? t.right : t.wrong}</p>}
           </>
         )}
 
         {card.kind === 'tap_order' && (
           <>
-            <p className="font-bold">اضغطي بالترتيب الصح من الأول للآخر:</p>
+            <p className="font-bold">{t.tap}</p>
             <div className="flex flex-wrap gap-2.5 pe-16">
               {shuffled.map((it) => {
                 const done = tapped.includes(it);
@@ -77,21 +76,21 @@ export const PlayCard: React.FC<{ card: PlayBreak; onDone: () => void }> = ({ ca
                 );
               })}
             </div>
-            {orderDone && <p className="font-bold">تمام! الترتيب صح.</p>}
+            {orderDone && <p className="font-bold">{t.ordered}</p>}
           </>
         )}
 
         {(card.kind === 'hunt' || card.kind === 'voice_repeat') && (
           <>
             <p className="text-xl font-bold leading-relaxed">{card.text}</p>
-            {card.kind === 'hunt' && <p className="text-[12px] text-slate-300">دي لعبة بين إيديكي وكتابك. التطبيق مش بيصوّر ولا بيبعت حاجة.</p>}
-            {card.kind === 'voice_repeat' && <p className="text-[12px] text-slate-300">التطبيق مش بيسجّل صوتك هنا. اللعبة بالنطق بس.</p>}
-            {!shown && <button type="button" className={btn} onClick={() => setShown(true)}>{card.kind === 'hunt' ? 'لقيتها!' : 'قلتها!'}</button>}
+            {card.kind === 'hunt' && <p className="text-[12px] text-slate-300">{t.huntNote}</p>}
+            {card.kind === 'voice_repeat' && <p className="text-[12px] text-slate-300">{t.voiceNote}</p>}
+            {!shown && <button type="button" className={btn} onClick={() => setShown(true)}>{card.kind === 'hunt' ? t.found : t.said}</button>}
           </>
         )}
 
         <button type="button" onClick={onDone} className="w-full min-h-[48px] rounded-2xl bg-amber-400 text-slate-950 font-black">
-          كمّلي
+          {t.next}
         </button>
       </div>
     </section>

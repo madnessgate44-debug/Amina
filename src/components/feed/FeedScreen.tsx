@@ -289,7 +289,8 @@ export const FeedScreen: React.FC = () => {
         {playOpen ? (
           <PlayCard
             key={`play-${playSlot}`}
-            card={buildPlayBreak(playSlot)}
+            card={buildPlayBreak(playSlot, isAr ? 'ar' : isFr ? 'fr' : 'en')}
+            lang={isAr ? 'ar' : isFr ? 'fr' : 'en'}
             onDone={() => {
               setPlayOpen(false);
               setPlaySlot((n) => n + 1);

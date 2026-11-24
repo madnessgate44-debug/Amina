@@ -25,6 +25,7 @@ export const BookReader: React.FC<{
 }> = ({ book, onClose, onProgress }) => {
   const { language, student, setActiveTab } = useApp();
   const isAr = language === 'ar';
+  const isFr = language === 'fr';
 
   const totalPages = book.kind === 'pdf' ? book.pageCount : book.pages.length;
   const start = book.lastPageIndex && book.lastPageIndex >= 1 && book.lastPageIndex <= totalPages
@@ -144,9 +145,9 @@ export const BookReader: React.FC<{
           </button>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-bold" data-testid="passage-picker">
-          <span className="text-slate-600 dark:text-slate-300">{isAr ? 'مقطع من صفحة' : 'Passage: page'} {pageIndex} {isAr ? 'إلى' : 'to'}</span>
+          <span className="text-slate-600 dark:text-slate-300">{isAr ? 'من صفحة' : isFr ? 'Pages : de' : 'Pages: from'} {pageIndex} {isAr ? 'إلى' : isFr ? 'à' : 'to'}</span>
           <select
-            aria-label={isAr ? 'آخر صفحة في المقطع' : 'Last page of the passage'}
+            aria-label={isAr ? 'آخر صفحة' : 'Last page'}
             value={clampPassage(pageIndex, passageTo, totalPages).to}
             onChange={(e) => setPassageTo(Number(e.target.value))}
             className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
@@ -160,7 +161,7 @@ export const BookReader: React.FC<{
             onClick={() => { setPassage(clampPassage(pageIndex, passageTo, totalPages)); setAskOpen(true); }}
             className="flex-1 py-2 rounded-xl bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200 font-black"
           >
-            {isAr ? 'اشرحي المقطع' : 'Explain passage'}
+            {isAr ? 'اشرحي الصفحات دي' : isFr ? 'Expliquer ces pages' : 'Explain these pages'}
           </button>
         </div>
         <div className="flex items-center gap-2">
@@ -183,8 +184,10 @@ export const BookReader: React.FC<{
         </div>
         <p className="text-[10px] text-slate-500 text-center">
           {isAr
-            ? 'لما تطلبي من نور تشرحلك أو تدربك، بتبص على الصفحة (أو المقطع اللي اخترتيه، حتى ٤ صفحات، كل صفحة لوحدها). باقي الكتاب بيفضل على جهازك.'
-            : 'When you ask Noor to explain or train, she looks at this one page only. The rest of the book stays on your device.'}
+            ? 'لما تطلبي من نور تشرحلك أو تدربك، بتبص على الصفحة (أو الصفحات اللي اخترتيها، حتى ٤ صفحات، كل صفحة لوحدها). باقي الكتاب بيفضل على جهازك.'
+            : isFr
+            ? "Quand tu demandes à Noor d'expliquer, elle regarde cette page (ou les pages choisies, 4 au plus, une par une). Le reste du livre reste sur ton appareil."
+            : 'When you ask Noor to explain, she looks at this page (or the pages you pick, up to 4, one at a time). The rest of the book stays on your device.'}
         </p>
       </div>
 

@@ -131,7 +131,7 @@ export const HomeScreen: React.FC = () => {
               </p>
             </div>
           </div>
-          {isArabic && <NoorCheckIn onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />}
+          <NoorCheckIn lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'} onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />
           {todaySchedule?.periods?.filter((period) => !period.isBreak).length ? (
             <div className="rounded-2xl border border-white/10 bg-white/10 p-3 space-y-2">
               <div className="text-xs font-extrabold uppercase tracking-wide text-indigo-100">
