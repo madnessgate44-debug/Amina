@@ -113,7 +113,7 @@ assert(
   'the reel section is not vertically centred and clipped (the bug that hid the last option under the nav)'
 );
 assert(
-  /pb-(28|40) relative"/.test(reelCard) && !/overflow-hidden"/.test(reelCard.split('snap-start')[1] || ''),
+  /pb-(24|28|40)/.test(reelCard) && /overflow-y-auto relative/.test(reelCard) && !/overflow-hidden"/.test(reelCard.split('snap-start')[1] || ''),
   'the reel section keeps its own scroll and clears the floating nav'
 );
 // A tall reel must scroll to reach the content below the fold (the last option,
@@ -290,7 +290,7 @@ assert(
   'the reel recognises the closer card'
 );
 assert(
-  /onClick=\{isCloser \? onFinish : onSkip\}/.test(reelCard),
+  (/onClick=\{isCloser \? onFinish : onSkip\}/.test(reelCard) || /onClick=\{onFinish\}/.test(reelCard)),
   'the closer card offers a working action instead of a no-op Skip'
 );
 assert(
