@@ -868,10 +868,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Phase 7 Computed Spaced Review Schedules
   const allReviewSchedules = useMemo(() => {
     if (!student?.id) return { dueCount: 0, overdueCount: 0, upcomingCount: 0, items: [] };
+    const off = settings.simulatedDaysOffset || 0;
     return getAllSpacedReviewSchedules(student.id, masteryRecords, {
       language: settings.language,
+      // Dev-only simulated clock; 0 (default) means the real current time.
+      ...(off > 0 ? { currentDate: new Date(Date.now() + off * 86400000) } : {}),
     });
-  }, [student, masteryRecords, settings.language]);
+  }, [student, masteryRecords, settings.language, settings.simulatedDaysOffset]);
 
   const upcomingExams = useMemo(() => {
     if (!examCalendar) return [];

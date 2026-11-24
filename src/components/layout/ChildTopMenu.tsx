@@ -46,7 +46,7 @@ export const ChildTopMenu: React.FC = () => {
             <div className="flex items-center justify-between mb-7">
               <div>
                 <div className="text-lg font-black text-slate-900 dark:text-white">{t.app.name}</div>
-                <div className="text-xs text-slate-500">{isAr ? 'عالمك الدراسي' : 'Your learning world'}</div>
+                <div className="text-xs text-slate-500">{isAr ? 'عالمك الدراسي' : isFr ? 'Ton monde d’apprentissage' : 'Your learning world'}</div>
               </div>
               <button onClick={() => setOpen(false)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><X className="w-5 h-5" /></button>
             </div>
@@ -65,7 +65,7 @@ export const ChildTopMenu: React.FC = () => {
             </div>
 
             <div className="mt-8 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-xs text-indigo-900 dark:text-indigo-200">
-              {isAr ? 'نور موجودة في الرئيسية وفي كل درس. اختاري أي حاجة من هنا وقت ما تحتاجيها.' : 'Noor is available from Home and inside your lessons whenever you need her.'}
+              {isAr ? 'نور موجودة في الرئيسية وفي كل درس. اختاري أي حاجة من هنا وقت ما تحتاجيها.' : isFr ? 'Noor est là sur l’accueil et dans chaque leçon, quand tu as besoin d’elle.' : 'Noor is available from Home and inside your lessons whenever you need her.'}
             </div>
           </aside>
         </div>
