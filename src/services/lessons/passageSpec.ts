@@ -11,30 +11,39 @@ export interface PassageSpec {
   id: string;
   title: string;
   sentences: string[];
-  /** Index of the sentence that best answers the title question. */
+  /** Index of the sentence that contains `term` (and no other sentence does). */
   target: number;
-  /** Words from the title found in the target sentence (drawn on the board). */
-  terms: string[];
+  /** A word that appears in exactly one sentence. The child is asked to find it. */
+  term: string;
+  /** Opening words of the target sentence, used as the hint. Never empty. */
+  hint: string;
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
-const words = (s: string) => norm(s).split(/[^a-z0-9\u0600-\u06FF]+/).filter((w) => w.length > 3);
+const rawWords = (s: string) => s.split(/[\s,;:.!?؟()«»"]+/).filter(Boolean);
 
 export function splitSentences(text: string): string[] {
   return (text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?؟])\s+(?=[A-ZÀ-ÖØ-ÞÉÈÊ«"\u0600-\u06FF])/).map((s) => s.trim()).filter((s) => s.length > 8);
 }
 
-export function buildPassageSpec(id: string, title: string, text: string, maxSentences = 5): PassageSpec | null {
-  const all = splitSentences(text);
-  if (all.length < 2) return null;
-  const sentences = all.slice(0, maxSentences);
-  const tw = new Set(words(title));
-  let best = -1; let bestScore = 0; let terms: string[] = [];
-  sentences.forEach((s, i) => {
-    const hit = words(s).filter((w) => tw.has(w));
-    const score = new Set(hit).size;
-    if (score > bestScore) { best = i; bestScore = score; terms = [...new Set(hit)]; }
-  });
-  if (best < 0) best = sentences.length - 1;
-  return { id, title, sentences, target: best, terms };
+/**
+ * Returns a spec only when the question is answerable and checkable: the chosen term
+ * (6+ letters, from the title or key points when possible) appears in exactly one
+ * sentence. Otherwise null (unsupported), never an arbitrary sentence.
+ */
+export function buildPassageSpec(id: string, title: string, text: string, keyPoints: string[] = [], maxSentences = 5): PassageSpec | null {
+  const sentences = splitSentences(text).slice(0, maxSentences);
+  if (sentences.length < 2) return null;
+  const ns = sentences.map(norm);
+  const count = (w: string) => ns.filter((x) => x.split(/[^a-z0-9]+/).includes(norm(w))).length;
+  const preferred = new Set(rawWords(`${title} ${keyPoints.join(' ')}`).map(norm));
+  const cands = [...new Set(sentences.flatMap(rawWords))].filter((w) => norm(w).length >= 6 && count(w) === 1);
+  if (!cands.length) return null;
+  cands.sort((a, b) => Number(preferred.has(norm(b))) - Number(preferred.has(norm(a))) || norm(b).length - norm(a).length);
+  const term = cands[0];
+  const target = sentences.findIndex((_, k) => ns[k].split(/[^a-z0-9]+/).includes(norm(term)));
+  if (target < 0) return null;
+  const hint = sentences[target].split(' ').slice(0, 3).join(' ');
+  if (!hint) return null;
+  return { id, title, sentences, target, term, hint };
 }

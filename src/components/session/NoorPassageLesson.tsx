@@ -36,14 +36,12 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; onDone?: () => voi
     if (!asking || won) return;
     if (k === spec.target) setWon(true); else setWrong((w) => (w.includes(k) ? w : [...w, k]));
   };
-  const hint = spec.terms.length ? spec.terms[0] : spec.sentences[spec.target].split(' ').slice(0, 3).join(' ') + '…';
-  const hintKind = spec.terms.length ? 0 : 1;
   const caption = won
-    ? (ar ? 'برافو! لقيتي الجملة الصح.' : 'Bravo ! C’est bien cette phrase.')
+    ? (ar ? `برافو! «${spec.term}» في الجملة دي.` : `Bravo ! « ${spec.term} » est dans cette phrase.`)
     : wrong.length
-      ? (ar ? (hintKind ? `لسه. دوري على الجملة اللي بتبدأ بـ «${hint}»` : `لسه. دوري على الجملة اللي فيها «${hint}».`) : (hintKind ? `Pas tout à fait. Cherche la phrase qui commence par « ${hint} »` : `Pas tout à fait. Cherche la phrase avec « ${hint} ».`))
+      ? (ar ? `لسه. الجملة بتبدأ بـ «${spec.hint}…»` : `Pas encore. La phrase commence par « ${spec.hint}… »`)
       : asking
-        ? (ar ? `أنهي جملة بتجاوب على: «${spec.title}»؟ المسيها.` : `Quelle phrase répond à : « ${spec.title} » ? Touche-la.`)
+        ? (ar ? `فين كلمة «${spec.term}»؟ المسي الجملة اللي فيها.` : `Où est le mot « ${spec.term} » ? Touche la phrase.`)
         : (ar ? 'اقري معايا الجملة اللي منوّرة.' : 'Lis avec moi la phrase qui brille.');
   const step = useMemo(() => spec.sentences.length, [spec]);
 
