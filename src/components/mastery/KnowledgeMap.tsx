@@ -41,6 +41,7 @@ export const KnowledgeMap: React.FC = () => {
 
   const flatConcepts = useMemo(() => curriculumService.getFlatConcepts(), []);
   const allSubjects = useMemo(() => curriculumService.getSubjectsSummary(), []);
+  const [openSubjects, setOpenSubjects] = useState<Record<string, boolean>>({});
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [activeConcept, setActiveConcept] = useState<FlatCurriculumConcept | null>(null);
@@ -72,9 +73,12 @@ export const KnowledgeMap: React.FC = () => {
 
   // Filter subjects
   const filteredSubjects = useMemo(() => {
-    if (selectedSubjectId === 'all') return allSubjects;
-    return allSubjects.filter((s) => s.subjectId === selectedSubjectId);
-  }, [allSubjects, selectedSubjectId]);
+    const withEvidence = (id: string) => flatConcepts.filter((c) => c.subjectId === id && (masteryRecords[c.id]?.evidenceCount ?? 0) > 0).length;
+    // Subjects the child has started come first; ties keep curriculum order.
+    const ordered = [...allSubjects].sort((a, b) => withEvidence(b.subjectId) - withEvidence(a.subjectId));
+    if (selectedSubjectId === 'all') return ordered;
+    return ordered.filter((s) => s.subjectId === selectedSubjectId);
+  }, [allSubjects, selectedSubjectId, flatConcepts, masteryRecords]);
 
   return (
     <div className="flex-1 flex flex-col p-4 space-y-4 max-w-lg mx-auto w-full pb-24">
@@ -258,29 +262,31 @@ export const KnowledgeMap: React.FC = () => {
         {filteredSubjects.map((subject) => {
           const units = curriculumService.getUnitsForSubject(subject.subjectId);
           const subjectConceptsCount = flatConcepts.filter((c) => c.subjectId === subject.subjectId).length;
+          const isOpen = selectedSubjectId !== 'all' || Boolean(openSubjects[subject.subjectId]);
           return (
             <div
               key={subject.subjectId}
               className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden"
             >
               {/* Subject Banner */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpenSubjects((o) => ({ ...o, [subject.subjectId]: !isOpen }))} className="w-full text-start p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between min-h-[48px]">
                 <div className="flex items-center gap-2">
                   <SubjectGlyph icon={subject.icon} className="w-5 h-5" />
                   <h3 className="text-xs font-black text-slate-900 dark:text-slate-100">
                     {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
                   </h3>
                   <Badge variant="official" size="sm">
-                    {isAr ? 'منهج رسمي' : 'Official'}
+                    {isAr ? 'منهج رسمي' : isFrench ? 'Officiel' : 'Official'}
                   </Badge>
                 </div>
-                <span className="text-[10px] font-mono text-slate-500">
-                  {subjectConceptsCount} {isAr ? 'مفهوماً' : 'concepts'}
+                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5">
+                  {subjectConceptsCount} {isAr ? 'مفهوماً' : isFrench ? 'notions' : 'concepts'}
+                  <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                 </span>
-              </div>
+              </button>
 
               {/* Units & Concepts Grid */}
-              <div className="p-3 space-y-4">
+              {isOpen && <div className="p-3 space-y-4">
                 {units.map((unit) => (
                   <div key={unit.unitNumber} className="space-y-2">
                     <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-1">
@@ -414,7 +420,7 @@ export const KnowledgeMap: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
+            </div>}
           </div>
         );
       })}
