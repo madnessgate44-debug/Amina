@@ -13,7 +13,9 @@
  * from that lesson's own step sentences.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { tutorSpeechService } from '../../services/voice/tutorSpeechService';
+import { Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HomeScreen } from '../home/HomeScreen';
 import { MuscleLessonAnimation, MUSCLE_STEPS } from '../animations/MuscleLessonAnimation';
@@ -72,6 +74,9 @@ export const NoorSessionScreen: React.FC = () => {
   const [board, setBoard] = useState(false);
   const [showOld, setShowOld] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const [talk, setTalk] = useState(false); // becomes true after the first tap (browser autoplay rules)
+  const [muted, setMuted] = useState(false);
+  const [voiceNote, setVoiceNote] = useState('');
   const name = student?.name || (L === 'ar' ? 'صديقتي' : 'mon ami(e)');
 
   if (showOld) {
@@ -93,6 +98,17 @@ export const NoorSessionScreen: React.FC = () => {
     : phase === 'right' ? t.right
     : t.closeLine;
 
+  useEffect(() => {
+    if (!talk || muted || showOld) return;
+    setVoiceNote('');
+    void tutorSpeechService.speakTaskInstruction(line, name, {
+      language: L,
+      playSoundFx: false,
+      onError: () => setVoiceNote(L === 'ar' ? 'الصوت مش متاح على الجهاز ده، اقرئي الجملة.' : 'La voix n’est pas disponible sur cet appareil. Lis la phrase.'),
+    });
+    return () => tutorSpeechService.stopSpeaking();
+  }, [talk, muted, phase, L, showOld]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const btn = 'w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[16px] font-black bg-white/95 text-slate-900 border-2 border-white active:scale-95 transition-transform';
 
   return (
@@ -110,12 +126,15 @@ export const NoorSessionScreen: React.FC = () => {
       <div className="absolute inset-x-0 bottom-0 z-10 max-w-md mx-auto px-4 pb-24 pt-2 space-y-3 max-h-[58%] overflow-y-auto">
         <div className="rounded-3xl bg-white text-slate-900 px-4 py-3 shadow-2xl">
           <p className="text-[16px] font-bold leading-snug" lang={L}>{line}</p>
-          <p className="mt-1 text-[11px] font-bold text-slate-500">{t.scripted}</p>
+          <div className="mt-1 flex items-center gap-2">
+            <p className="flex-1 text-[11px] font-bold text-slate-500">{voiceNote || t.scripted}</p>
+            <button type="button" aria-label={muted ? 'son' : 'muet'} onClick={() => { setTalk(true); setMuted((m) => !m); }} className="p-2 rounded-full bg-slate-100 text-slate-800">{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+          </div>
         </div>
 
         {phase === 'open' && (
           <div className="space-y-2.5">
-            <button type="button" className={btn} onClick={() => setPhase('teach')}>
+            <button type="button" className={btn} onClick={() => { setTalk(true); setPhase('teach'); }}>
               <div>{t.lesson}</div><div className="text-[12px] font-semibold text-slate-600">{t.lessonSub}</div>
             </button>
             <button type="button" className={btn} onClick={() => setActiveTab('learn')}>{t.library}</button>
