@@ -173,7 +173,7 @@ export const HomeScreen: React.FC = () => {
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
           <div className="flex items-center justify-between text-xs font-semibold text-indigo-200">
-            <span>{isArabic ? 'أنا هنا لأساعدك على الفهم، لا للحفظ فقط.' : "I'll help you understand, not just memorise."}</span>
+            <span>{isArabic ? 'أنا هنا لأساعدك على الفهم، لا للحفظ فقط.' : isFrench ? 'Je suis là pour t’aider à comprendre, pas seulement à retenir.' : "I'll help you understand, not just memorise."}</span>
             {gamification ? <span>{gamification.xp} XP · {gamification.streak.currentDays} <Flame className="inline w-3.5 h-3.5 text-orange-300" aria-label="streak" /></span> : null}
           </div>
         </div>
@@ -233,7 +233,7 @@ export const HomeScreen: React.FC = () => {
                     {isArabic ? 'الخطوة الأولى والأهم' : isFrench ? 'Action prioritaire' : 'Top Priority Action'}
                   </span>
                   <h2 className="text-base sm:text-lg font-black text-slate-950 mt-1">
-                    {isArabic ? `حمد الله على سلامتك يا ${studentName}!` : `Welcome home, ${studentName}!`}
+                    {isArabic ? `حمد الله على سلامتك يا ${studentName}!` : isFrench ? `Bon retour, ${studentName} !` : `Welcome home, ${studentName}!`}
                   </h2>
                 </div>
               </div>
@@ -243,12 +243,12 @@ export const HomeScreen: React.FC = () => {
               <p>
                 {isArabic
                   ? '«طمنيني يا بطلة.. إيه اللي حصل في المدرسة النهارده؟ أخدتي إيه في كل مادة؟ وإيه الواجب المطلوب؟»'
-                  : `"Tell me ${studentName}, what happened at school today? What did you cover in each subject? Any homework?"`}
+                  : isFrench ? `« Dis-moi ${studentName}, que s’est-il passé à l’école aujourd’hui ? Qu’as-tu vu dans chaque matière ? Des devoirs ? »` : `"Tell me ${studentName}, what happened at school today? What did you cover in each subject? Any homework?"`}
               </p>
             </div>
 
             <p className="text-xs text-slate-950/80 font-medium">
-              {isArabic ? 'السبب: عشان أفهم يومك وأجهز لك خطة مذاكرة ذكية مخصصة ليكي توفر وقتك.' : 'Why: So I can build your personalized study plan and save your time.'}
+              {isArabic ? 'السبب: عشان أفهم يومك وأجهز لك خطة مذاكرة ذكية مخصصة ليكي توفر وقتك.' : isFrench ? 'Pourquoi : pour comprendre ta journée et préparer un plan d’étude adapté.' : 'Why: So I can build your personalized study plan and save your time.'}
             </p>
 
             <button
@@ -257,7 +257,7 @@ export const HomeScreen: React.FC = () => {
               className="w-full py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-slate-900 active:scale-[0.99] text-amber-400 font-black text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{isArabic ? 'سجلي يومك مع نور صوتياً أو كتابةً ' : 'Report My Day with Noor (Voice/Text) '}</span>
+              <span>{isArabic ? 'سجلي يومك مع نور صوتياً أو كتابةً ' : isFrench ? 'Raconte ta journée à Noor (voix ou texte)' : 'Report My Day with Noor (Voice/Text)'}</span>
               {isArabic ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
             </button>
           </div>
