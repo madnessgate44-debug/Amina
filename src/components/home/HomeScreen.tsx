@@ -125,11 +125,12 @@ export const HomeScreen: React.FC = () => {
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
       <section className="relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5">
         <div className="relative h-[250px] overflow-hidden">
-          <img src="/noor/portrait.webp" alt={isArabic ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block" />
-          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, #FBF4E6 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
+          <img src="/noor/cut/portrait.png" alt={isArabic ? 'نور' : 'Miss Noor'} draggable={false} className="absolute bottom-0 left-1/2 h-[240px] w-auto max-w-none -translate-x-1/2" />
+          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(251,244,230,0) 80%, #FBF4E6 100%)' }} />
           <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
-            <span className="rounded-full bg-black/45 px-3 py-1 text-xs font-extrabold tracking-wide text-white backdrop-blur">{isArabic ? 'معلمتك' : isFrench ? 'TON ENSEIGNANTE' : 'MISS NOOR · YOUR TEACHER'}</span>
-            <span className="rounded-full bg-black/45 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">{gradeLabel}</span>
+            <span className="rounded-full bg-[#12403F] px-3 py-1 text-xs font-extrabold tracking-wide text-white">{isArabic ? 'معلمتك' : isFrench ? 'TON ENSEIGNANTE' : 'MISS NOOR · YOUR TEACHER'}</span>
+            <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-slate-900">{gradeLabel}</span>
           </div>
         </div>
         <div className="relative -mt-10 px-4 sm:px-5 space-y-3">
