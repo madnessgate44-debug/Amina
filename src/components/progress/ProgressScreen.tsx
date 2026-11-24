@@ -155,22 +155,20 @@ export const ProgressScreen: React.FC = () => {
         day: 'numeric',
       });
 
-      // Compute activity on that day (demo baseline values + current day)
-      let minutes = (i % 3 === 0 ? 30 : i % 2 === 0 ? 20 : 0);
-      let conceptsTouched = (i % 3 === 0 ? 3 : i % 2 === 0 ? 2 : 0);
-
-      if (i === 0) {
-        minutes = missionsForToday.filter((m) => m.status === 'completed').reduce((acc, m) => acc + (m.estimatedMinutes || 10), 0) || 25;
-        conceptsTouched = missionsForToday.filter((m) => m.status === 'completed').length || 2;
-      }
+      // Real activity only: a concept counts on the day of its last mastery update (the app
+      // does not store study minutes, so none are shown). Completed missions add to today.
+      let conceptsTouched = Object.values(masteryRecords).filter((r: any) => r && r.evidenceCount > 0 && r.lastUpdated && localDateStr(new Date(r.lastUpdated)) === dateStr).length;
+      if (i === 0) conceptsTouched += missionsForToday.filter((m) => m.status === 'completed').length;
+      const minutes = conceptsTouched;
 
       days.push({ dateStr, displayLabel, minutes, conceptsTouched });
     }
 
     return days;
-  }, [isAr, missionsForToday]);
+  }, [isAr, missionsForToday, masteryRecords]);
+  const activeDays14 = dailyActivity.filter((d) => d.conceptsTouched > 0).length;
 
-  const maxMinutes = Math.max(45, ...dailyActivity.map((d) => d.minutes));
+  const maxMinutes = Math.max(3, ...dailyActivity.map((d) => d.minutes));
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4">
@@ -239,7 +237,7 @@ export const ProgressScreen: React.FC = () => {
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-indigo-600" />
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'دقائق المذاكرة اليومية (آخر 14 يوماً)' : tr(language, 'Daily Study Minutes (Last 14 Days)')}
+              {isAr ? 'نشاط التعلم (آخر 14 يوماً)' : (language === 'fr' ? 'Activité d’apprentissage (14 derniers jours)' : 'Learning activity (last 14 days)')}
             </h3>
           </div>
           <span className="text-[10px] text-slate-500 font-medium">
@@ -260,7 +258,7 @@ export const ProgressScreen: React.FC = () => {
               >
                 {/* Tooltip */}
                 <div className="absolute -top-7 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity bg-slate-900 text-white text-[9px] py-0.5 px-1.5 rounded-md whitespace-nowrap z-20 font-mono">
-                  {day.minutes}m ({day.conceptsTouched} {isAr ? 'مفاهيم' : tr(language, 'concepts')})
+                  {day.conceptsTouched} {isAr ? 'مفاهيم' : tr(language, 'concepts')}
                 </div>
 
                 <div
@@ -282,7 +280,7 @@ export const ProgressScreen: React.FC = () => {
         <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1">
           <span>{isAr ? 'الهدف: الاستمرارية المريحة والتعلم المستدام.' : tr(language, 'Goal: Sustainable learning at your own pace.')}</span>
           <span className="font-bold text-indigo-600">
-            {gamification?.streak.currentDays || 1} {isAr ? 'أيام نشطة (سلسلة متسامحة)' : (language === 'fr' && (gamification?.streak.currentDays || 1) < 2 ? 'jour actif (sans stress)' : tr(language, 'active days (forgiving)'))}
+            {activeDays14} {isAr ? (activeDays14 === 1 ? 'يوم فيه نشاط من آخر 14' : 'أيام فيها نشاط من آخر 14') : language === 'fr' ? (activeDays14 < 2 ? 'jour avec activité sur 14' : 'jours avec activité sur 14') : 'days with activity in the last 14'}
           </span>
         </div>
       </div>
