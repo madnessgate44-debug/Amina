@@ -8,6 +8,12 @@
  * bones, so their length and thickness follow the real geometry: the flexor
  * (biceps) shortens and thickens when the arm bends, the extensor lengthens.
  * Everything is derived from the props; there is no stored frame data.
+ *
+ * Anatomy (simplified): both muscles start near the shoulder blade (scapula) and
+ * cross the elbow. The flexor (biceps brachii) inserts on the radius just below
+ * the elbow, in front. The extensor (triceps brachii) inserts on the olecranon of
+ * the ulna, behind the elbow joint. Source: StatPearls, Anatomy, Shoulder and
+ * Upper Limb, Muscles, https://www.ncbi.nlm.nih.gov/books/NBK482410/
  */
 
 import React from 'react';
@@ -47,8 +53,8 @@ export function elbowGeometry(bend: number) {
   const len = Math.hypot(d.x, d.y);
   const u = { x: d.x / len, y: d.y / len };
   const n = { x: u.y, y: -u.x }; // points to the front (up) side of the upper arm
-  const flexorOrigin = add(add(S, { x: u.x * 38, y: u.y * 38 }), { x: n.x * 13, y: n.y * 13 });
-  const extensorOrigin = add(add(S, { x: u.x * 44, y: u.y * 44 }), { x: -n.x * 13, y: -n.y * 13 });
+  const flexorOrigin = add(add(S, { x: u.x * 6, y: u.y * 6 }), { x: n.x * 15, y: n.y * 15 });
+  const extensorOrigin = add(add(S, { x: u.x * 10, y: u.y * 10 }), { x: -n.x * 15, y: -n.y * 15 });
   const flexorInsert = add(E, rot({ x: 34, y: -9 }, theta));
   const extensorInsert = add(E, rot({ x: -7, y: 11 }, theta));
   return { theta, flexorOrigin, extensorOrigin, flexorInsert, extensorInsert };
@@ -92,8 +98,8 @@ const Arrow: React.FC<{ from: Pt; to: Pt; opacity: number }> = ({ from, to, opac
 
 export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string }> = ({ pose, className = '' }) => {
   const g = elbowGeometry(pose.bend);
-  const fw = 11 + 9 * pose.flexor;
-  const ew = 10 + 9 * pose.extensor;
+  const fw = 13 + 9 * pose.flexor;
+  const ew = 12 + 9 * pose.extensor;
   const fx = spindle(g.flexorOrigin, g.flexorInsert, fw);
   const ex = spindle(g.extensorOrigin, g.extensorInsert, ew);
   const bone = '#f6ecd6';
@@ -102,12 +108,14 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string }> = (
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     return { x: a.x + ((b.x - a.x) / l) * k, y: a.y + ((b.y - a.y) / l) * k };
   };
-  const labelF: Pt = { x: 14, y: 30 };
+  const labelF: Pt = { x: 14, y: -30 };
   const labelE: Pt = { x: 14, y: 262 };
   return (
-    <svg viewBox="0 0 400 300" direction="ltr" style={{ direction: "ltr" }} className={`w-full h-auto ${className}`} role="img" aria-label="Le bras : os, muscles et articulation du coude">
+    <svg viewBox="0 -50 400 350" direction="ltr" style={{ direction: "ltr" }} className={`w-full h-auto ${className}`} role="img" aria-label="Le bras : os, muscles et articulation du coude">
       <rect width="400" height="300" rx="22" fill="#1b2e4f" />
 
+      {/* shoulder blade (scapula), simplified */}
+      <path d={`M${S.x - 30},${S.y - 36} Q${S.x - 6},${S.y - 52} ${S.x + 6},${S.y - 30} Q${S.x + 12},${S.y - 6} ${S.x - 6},${S.y + 10} Q${S.x - 26},${S.y - 8} ${S.x - 30},${S.y - 36}Z`} fill="#efe3c6" stroke={boneEdge} strokeWidth="3" />
       {/* upper-arm bone */}
       <line x1={S.x} y1={S.y} x2={E.x} y2={E.y} stroke={boneEdge} strokeWidth="27" strokeLinecap="round" />
       <line x1={S.x} y1={S.y} x2={E.x} y2={E.y} stroke={bone} strokeWidth="21" strokeLinecap="round" />
@@ -149,9 +157,9 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string }> = (
         <line x1={labelE.x + 60} y1={labelE.y - 14} x2={ex.mid.x} y2={ex.mid.y} stroke="#fff" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="4 3" />
         <text x={labelE.x} y={labelE.y} fill="#fecaca" fontSize="15">muscle extenseur</text>
         <text x={labelE.x} y={labelE.y + 17} fill="#fff" fontSize="13" opacity=".9">{stateWord(pose.extensor)}</text>
-        <text x="270" y="30" fill="#fde68a" fontSize="14">articulation (coude)</text>
+        <text x="386" y="-30" textAnchor="end" fill="#fde68a" fontSize="14">articulation (coude)</text>
         <line x1="320" y1="38" x2={E.x + 8} y2={E.y - 14} stroke="#fde68a" strokeOpacity=".5" strokeWidth="1.5" strokeDasharray="4 3" />
-        <text x="14" y="148" fill="#e9dfc2" fontSize="14">os</text>
+        <text x="14" y="168" fill="#e9dfc2" fontSize="14">os (humérus)</text>
       </g>
     </svg>
   );

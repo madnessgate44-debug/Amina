@@ -353,7 +353,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           />
 
           {reel.options && reel.options.length > 0 && (
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-4 space-y-2.5 pe-16">
               {reel.options.map((opt, i) => {
                 const isChosen = chosen === i;
                 const revealCorrect = chosen !== null && i === correctIndex;

@@ -184,7 +184,7 @@ export const MuscleLessonAnimation: React.FC<{ onClose: () => void }> = ({ onClo
           <button type="button" onClick={() => setIndex((i) => Math.min(MUSCLE_STEPS.length - 1, i + 1))} aria-label="suivant" className="p-2.5 rounded-xl bg-white/10 cursor-pointer"><SkipForward className="w-5 h-5" /></button>
           <button type="button" onClick={() => setVoice((v) => !v)} aria-label="voix" className={`p-2.5 rounded-xl cursor-pointer ${voice ? 'bg-white/30' : 'bg-white/10'}`}>{voice ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}</button>
         </div>
-        <p className="px-4 pb-3 text-[11px] text-white/50 text-center">رسم متحرك مصنوع يدويًا لهذا الدرس بس. الجمل الفرنسية من نص الدرس، والشرح العربي صياغة التطبيق.</p>
+        <p className="px-4 pb-3 text-[11px] text-white/50 text-center">رسم مبسّط مصنوع يدويًا لهذا الدرس بس. الجمل الفرنسية من نص الدرس، والشرح العربي صياغة التطبيق. العضلتان بتبدآ من عظمة الكتف وبتعدّوا الكوع: الثنائية في الأمام وبتتثبّت في الكعبرة، والثلاثية في الخلف وبتتثبّت في زائدة الزند (olecranon).</p>
       </div>
     </div>
   );

@@ -171,7 +171,7 @@ export const HomeScreen: React.FC = () => {
           </button>
           <div className="flex items-center justify-between text-xs font-semibold text-indigo-200">
             <span>{isArabic ? 'أنا هنا لأساعدك على الفهم، لا للحفظ فقط.' : "I'll help you understand, not just memorise."}</span>
-            {gamification ? <span>{gamification.xp} XP · {gamification.streak.currentDays} 🔥</span> : null}
+            {gamification ? <span>{gamification.xp} XP · {gamification.streak.currentDays} <Flame className="inline w-3.5 h-3.5 text-orange-300" aria-label="streak" /></span> : null}
           </div>
         </div>
       </section>
