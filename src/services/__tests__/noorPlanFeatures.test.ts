@@ -8,9 +8,15 @@ import { prioritizeLikedSubjects, buildFeedQueue } from '../reels/feedQueue';
 import { Reel } from '../../types/reel';
 
 let passed = 0;
-const test = (name: string, fn: () => void) => {
-  try { fn(); passed++; console.log(`✅ [PASS] ${name}`); }
-  catch (e: any) { console.error(`❌ [FAIL] ${name}: ${e.message}`); process.exitCode = 1; }
+const pending: Promise<void>[] = [];
+const test = (name: string, fn: () => void | Promise<void>) => {
+  const fail = (e: any) => { console.error(`❌ [FAIL] ${name}: ${e.message}`); process.exitCode = 1; };
+  try {
+    const r = fn();
+    if (r && typeof (r as Promise<void>).then === 'function') {
+      pending.push((r as Promise<void>).then(() => { passed++; console.log(`✅ [PASS] ${name}`); }, fail));
+    } else { passed++; console.log(`✅ [PASS] ${name}`); }
+  } catch (e: any) { fail(e); }
 };
 
 import { MUSCLE_STEPS, MUSCLE_LESSON_ID, poseFromSlider } from '../../components/animations/MuscleLessonAnimation';
@@ -169,6 +175,37 @@ test('requestStudyPage with selected text sends only that text', async () => {
   assert.strictEqual(sent[0].pageNumber, 4);
 });
 
+import { getPageBlocks } from '../myBooks/pdfService';
+
+async function openSample(name: string): Promise<any> {
+  const mod: any = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const data = new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
+  return mod.getDocument({ data, isEvalSupported: false }).promise;
+}
+
+test('real Arabic PDF (glyph-per-item, presentation forms): blocks come out in reading order', async () => {
+  const doc = await openSample('arabic_sample.pdf');
+  const b1 = await getPageBlocks(doc, 1);
+  assert.strictEqual(b1.length, 3);
+  assert.strictEqual(b1[0], 'الوحدة الأولى: النبات');
+  assert.ok(b1[1].startsWith('تحتاج النباتات إلى الماء والضوء لتنمو.') && b1[1].endsWith('وتعطي الثمار.'));
+  assert.ok(b1[2].includes('لأنها') && b1[2].includes('الأكسجين') && b1[2].endsWith('في الهواء.'));
+  const chapters = await findChapters(doc, (n) => getPageBlocks(doc, n));
+  assert.deepStrictEqual(chapters.map((c) => [c.title, c.page, c.source]), [
+    ['الوحدة الأولى: النبات', 1, 'inferred'],
+    ['الوحدة الثانية: الحيوان', 2, 'inferred'],
+  ]);
+});
+
+test('real English PDF: blocks and chapters', async () => {
+  const doc = await openSample('english_sample.pdf');
+  const b = await getPageBlocks(doc, 1);
+  assert.strictEqual(b[0], 'Chapter 1: Plants');
+  assert.ok(b[1].startsWith('Plants need water'));
+  const chapters = await findChapters(doc, (n) => getPageBlocks(doc, n));
+  assert.deepStrictEqual(chapters.map((c) => c.page), [1, 2]);
+});
+
 (async () => {
   const sent: any[] = [];
   const fetchImpl = (async (_u: any, init: any) => {
@@ -183,5 +220,6 @@ test('requestStudyPage with selected text sends only that text', async () => {
     assert.ok(sent.every((b) => !('pages' in b)), 'never the whole book');
     passed++; console.log('✅ [PASS] passage explain sends each selected page as its own request');
   } catch (e: any) { console.error(`❌ [FAIL] passage request: ${e.message}`); process.exitCode = 1; }
+  await Promise.all(pending);
   console.log(`NOOR PLAN SUITE: ${passed} PASSED`);
 })();

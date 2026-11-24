@@ -10,6 +10,52 @@ export interface TextItemLike {
   str?: string;
   hasEOL?: boolean;
   transform?: number[];
+  width?: number;
+  dir?: string;
+}
+
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+
+/**
+ * Real PDFs often store Arabic as one glyph per item, in visual (left to right)
+ * order, using presentation-form letters. Rebuild reading order per line by
+ * position, and fold the letters back to normal Arabic with NFKC.
+ */
+function positionalLines(items: TextItemLike[]): { y: number; text: string }[] | null {
+  if (!items.every((i) => i.transform && i.transform.length >= 6 && typeof i.width === 'number')) return null;
+  const rows: { y: number; its: TextItemLike[] }[] = [];
+  for (const it of items) {
+    const y = it.transform![5];
+    const row = rows.find((r) => Math.abs(r.y - y) <= 2);
+    if (row) row.its.push(it);
+    else rows.push({ y, its: [it] });
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows
+    .map(({ y, its }) => {
+      const joined = its.map((i) => i.str || '').join('');
+      const rtl = (joined.match(ARABIC) || []).length > joined.length / 3;
+      const sorted = [...its].sort((a, b) => {
+        const dx = rtl ? b.transform![4] - a.transform![4] : a.transform![4] - b.transform![4];
+        if (Math.abs(dx) > 0.01) return dx;
+        // A zero-width item at the same x is a ligature part (lam-alef): it reads after its partner.
+        return (a.width || 0) === 0 ? 1 : (b.width || 0) === 0 ? -1 : 0;
+      });
+      let text = '';
+      let prevEdge: number | null = null;
+      for (const i of sorted) {
+        const x = i.transform![4];
+        const w = i.width || 0;
+        if (prevEdge !== null && text && !/\s$/.test(text) && !/^\s/.test(i.str || '')) {
+          const gap = rtl ? prevEdge - (x + w) : x - prevEdge;
+          if (gap > 0.3 * Math.abs(i.transform![0] || 10) && !/^[.,;:!?\u060C\u061B\u061F]/.test(i.str || '')) text += ' ';
+        }
+        text += i.str || '';
+        prevEdge = rtl ? x : x + w;
+      }
+      return { y, text: text.normalize('NFKC').replace(/\s+/g, ' ').trim() };
+    })
+    .filter((l) => l.text);
 }
 
 /** Longest passage text that may be sent, in characters. */
@@ -21,7 +67,8 @@ export const MAX_SELECTED_CHARS = 3000;
  * the items carry no positions, lines are grouped by sentence ends instead.
  */
 export function splitIntoBlocks(items: TextItemLike[]): string[] {
-  const lines: { y: number | null; text: string }[] = [];
+  const positional = positionalLines(items);
+  const lines: { y: number | null; text: string }[] = positional ?? [];
   let cur = '';
   let curY: number | null = null;
   const flush = () => {
@@ -30,7 +77,7 @@ export function splitIntoBlocks(items: TextItemLike[]): string[] {
     cur = '';
     curY = null;
   };
-  for (const it of items) {
+  for (const it of positional ? [] : items) {
     const y = it.transform && it.transform.length >= 6 ? it.transform[5] : null;
     if (curY !== null && y !== null && Math.abs(y - curY) > 2) flush();
     if (curY === null) curY = y;
@@ -53,7 +100,7 @@ export function splitIntoBlocks(items: TextItemLike[]): string[] {
   let block = lines[0].text;
   for (let i = 1; i < lines.length; i++) {
     const gap = gaps[i - 1];
-    const bigGap = normal > 0 && gap !== undefined && gap > normal * 1.6;
+    const bigGap = normal > 0 && gap !== undefined && gap > normal * 1.35;
     const sentenceEnd = normal === 0 && /[.!?؟۔]$/.test(lines[i - 1].text);
     if (bigGap || sentenceEnd) {
       blocks.push(block);
