@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
-import { NourCharacter } from '../stage/NourCharacter';
 import { NoorSession } from '../session/NoorSessionScreen';
 import { ConceptB } from '../session/concepts/ConceptB';
 import { ConceptC } from '../session/concepts/ConceptC';
@@ -237,14 +236,12 @@ export const HomeScreen: React.FC = () => {
 
         {/* STATE A: Need School Day Reconstruction */}
         {isPostSchool && !hasConfirmedDayRecord && (
-          <div className="rounded-3xl bg-amber-100 text-slate-950 p-4 sm:p-5 shadow-sm relative overflow-hidden space-y-3 border-2 border-amber-300">
+          <div className="rounded-[1.25rem] bg-white text-slate-950 p-4 sm:p-5 shadow-sm relative overflow-hidden space-y-3 border border-slate-200">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-slate-950 text-amber-400 rounded-2xl shadow-md">
-                  <NourCharacter state="excited" outfit="arabic" size="sm" />
-                </div>
+                <img src="/noor/cut/normal.png" alt="" draggable={false} className="h-14 w-12 shrink-0 object-contain object-bottom" />
                 <div>
-                  <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-950 text-white">
+                  <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-300 text-slate-900">
                     {isArabic ? 'الخطوة الأولى والأهم' : isFrench ? 'Action prioritaire' : 'Top Priority Action'}
                   </span>
                   <h2 className="text-base sm:text-lg font-black text-slate-950 mt-1">
@@ -304,9 +301,7 @@ export const HomeScreen: React.FC = () => {
 
             {/* Teacher Voice Dialogue */}
             <div className="flex items-center gap-3">
-              <div className="shrink-0 p-1.5 rounded-2xl bg-white/10 border border-white/15">
-                <NourCharacter state="talking" outfit="arabic" size="sm" />
-              </div>
+              <img src="/noor/cut/proud.png" alt="" draggable={false} className="h-14 w-12 shrink-0 object-contain object-bottom" />
               <div className="space-y-1">
                 <h3 className="text-sm sm:text-base font-black text-white leading-tight">
                   {nextPendingMission.title}
