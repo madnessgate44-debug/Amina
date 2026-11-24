@@ -636,7 +636,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 : 'Could not link this homework item to a confirmed curriculum concept. To maintain pedagogical integrity, questions are never fabricated.'}
             </p>
           </div>
-          <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-right rtl:text-right w-full">
+          <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-start w-full">
             <span className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
               {isAr ? 'الوصف المسجل:' : tr(language, 'Logged Description:')}
             </span>
@@ -723,7 +723,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           <span className="font-semibold text-slate-600 dark:text-slate-300">
             {isAr
               ? `السؤال ${currentQuestionIndex + 1} من ${questions.length}`
-              : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
+              : language === 'fr' ? `Question ${currentQuestionIndex + 1} sur ${questions.length}` : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
           </span>
           <div className="flex items-center gap-1">
             {questions.map((_, idx) => (
@@ -783,7 +783,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       <button
                         key={idx}
                         onClick={() => setCurrentAnswer(opt)}
-                        className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold text-right rtl:text-right transition-all flex items-center justify-between ${
+                        className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold text-start transition-all flex items-center justify-between ${
                           currentAnswer === opt
                             ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-900 dark:text-indigo-200 font-bold'
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-400'
@@ -804,7 +804,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       value={currentAnswer}
                       onChange={(e) => setCurrentAnswer(e.target.value)}
                       placeholder={isAr ? 'اكتب إجابتك هنا...' : tr(language, 'Type your answer here...')}
-                      className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500 text-right rtl:text-right"
+                      className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500 text-start"
                     />
                   </div>
                 )}
@@ -812,7 +812,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 {/* 3. Fill in the Blank */}
                 {currentQuestion.type === 'fill_in_the_blank' && (
                   <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs sm:text-sm">
-                    <div className="leading-loose text-slate-800 dark:text-slate-200 text-right rtl:text-right">
+                    <div className="leading-loose text-slate-800 dark:text-slate-200 text-start">
                       <span>{currentQuestion.blanks?.beforeText} </span>
                       <input
                         type="text"
@@ -931,7 +931,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       </span>
                     )}
                     {currentAnswer && (
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs text-right rtl:text-right font-medium">
+                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs text-start font-medium">
                         <span className="text-[10px] text-slate-500 block mb-0.5">
                           {isAr ? 'النص المنطوق:' : tr(language, 'Spoken Transcript:')}
                         </span>
@@ -1112,7 +1112,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                             value={clarifiedStudentText}
                             onChange={(e) => setClarifiedStudentText(e.target.value)}
                             placeholder={isAr ? 'اكتب ما كتبته في الدفتر هنا...' : tr(language, 'Type what you wrote in notebook...')}
-                            className="flex-1 p-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 text-xs text-right rtl:text-right"
+                            className="flex-1 p-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 text-xs text-start"
                           />
                           <button
                             onClick={handleConfirmClarifiedText}
@@ -1125,7 +1125,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                     ) : (
                       /* Legible OCR extraction */
                       <div className="space-y-2">
-                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs space-y-1 text-right rtl:text-right">
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs space-y-1 text-start">
                           <span className="text-[10px] text-slate-500 block font-bold">
                             {isAr ? 'النص المستخرج من صورتك:' : tr(language, 'Extracted Text:')}
                           </span>
@@ -1136,7 +1136,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
 
                         {/* Separate Handwriting Quality Evaluation (Does not penalize academic score) */}
                         {photoEvaluation.handwritingQuality && (
-                          <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 text-right rtl:text-right">
+                          <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 text-start">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                                 <span>✍️</span>
@@ -1198,7 +1198,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   </h4>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed text-right rtl:text-right">
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed text-start">
                   {guidanceMessage.text}
                 </p>
 
@@ -1273,7 +1273,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       value={disputeNote}
                       onChange={(e) => setDisputeNote(e.target.value)}
                       placeholder={isAr ? 'اكتب ملاحظتك (مثال: بسطت الكسر بطريقة صحيحة...)' : tr(language, 'Add a note (e.g. simplified fraction correctly...)')}
-                      className="w-full p-2 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-right rtl:text-right"
+                      className="w-full p-2 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-start"
                     />
                     <div className="flex justify-end gap-2">
                       <button
