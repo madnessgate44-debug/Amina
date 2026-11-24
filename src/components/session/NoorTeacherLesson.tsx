@@ -10,7 +10,7 @@
  * after the child taps "Parle à Noor", shows a clear listening state and can be stopped.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square } from 'lucide-react';
+import { Mic, Pause, Play, Square, Lock, Dumbbell, Star } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ElbowDiagram, ElbowPose } from '../animations/ElbowDiagram';
 import { classify } from '../../services/noorKeyword';
@@ -33,6 +33,9 @@ export const NoorTeacherLesson: React.FC = () => {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [mic, setMic] = useState(false);
+  const [mode, setMode] = useState<'world' | 'stage' | 'map'>('world');
+  const [slider, setSlider] = useState(0.5);
+  const [touched, setTouched] = useState(false);
   const [micNote, setMicNote] = useState('');
   const [heard, setHeard] = useState('');
   const recRef = useRef<any>(null);
@@ -126,6 +129,47 @@ export const NoorTeacherLesson: React.FC = () => {
   const line = ar ? seg.ar : seg.fr;
   const status = mic ? (ar ? 'نور بتسمعك…' : 'Noor t’écoute…') : seg.listen ? (ar ? 'دورك: اتكلمي مع نور' : 'À toi de répondre') : speaking ? (ar ? 'نور بتشرح' : 'Noor explique') : (ar ? 'متوقف' : 'En pause');
 
+  const badge = (face: string) => <img src={`/noor/${face}.webp`} alt="" draggable={false} className="shrink-0 w-[76px] h-[92px] rounded-[1.6rem] object-cover object-top border-[3px] border-amber-300/90 shadow-[0_0_24px_rgba(252,211,77,.35)] bg-[#1b2750]" />;
+  const shell = 'flex-1 min-h-0 relative overflow-hidden text-white bg-[#0b1530]';
+  const shellBg = { background: 'radial-gradient(120% 70% at 50% 18%, #1c3a66 0%, #0f1f45 52%, #0b1530 100%)' } as const;
+  const sayStyle = 'flex-1 rounded-3xl bg-white/10 backdrop-blur border border-white/15 px-4 py-3 text-[16px] font-extrabold leading-snug';
+  if (mode === 'stage') {
+    const pose = poseFromSlider(slider);
+    const said = !touched ? (ar ? 'جرّبي: اسحبي الشريط وشوفي العضلة.' : 'À toi : tire la barre et regarde le muscle.') : slider < 0.35 ? (ar ? 'الدراع اتفرد: الباسطة (ورا) بتتقلص.' : 'Bras tendu : c’est l’extenseur, derrière, qui travaille.') : slider > 0.65 ? (ar ? 'الدراع اتثنى: المثنية (قدّام) بتتقلص.' : 'Bras plié : c’est le fléchisseur, devant, qui travaille.') : (ar ? 'كمّلي السحب في الاتجاهين.' : 'Continue dans les deux sens.');
+    return (
+      <div className={shell} dir={ar ? 'rtl' : 'ltr'} style={shellBg}>
+        <span className="absolute top-12 start-3 text-[10px] font-bold px-2 py-1 rounded-full bg-black/40">{ar ? 'نموذج بصري · تفاعل حقيقي بالسحب · بدون ذكاء اصطناعي' : 'Maquette · glisser fonctionne · pas d’IA'}</span>
+        <div className="absolute inset-x-0 top-20 px-2"><ElbowDiagram pose={pose} ar={ar} /></div>
+        <div className="absolute inset-x-0 top-[47%] px-6">
+          <input type="range" min={0} max={1} step={0.01} value={slider} aria-label={ar ? 'حرّكي الدراع' : 'Bouger le bras'} onChange={(e) => { setSlider(Number(e.target.value)); setTouched(true); }} className="w-full h-3 accent-amber-300" />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 pb-24 px-4 max-w-md mx-auto">
+          <div className="flex items-end gap-3">{badge(!touched ? 'curious' : slider > 0.65 || slider < 0.35 ? 'encouraging' : 'normal')}<p className={sayStyle} aria-live="polite">{said}</p></div>
+          <button type="button" onClick={() => setMode('map')} className="mt-3 w-full min-h-[48px] rounded-2xl bg-amber-300 text-slate-900 font-black text-[15px]">{ar ? 'خلصت، نكمّل' : 'J’ai compris, on continue'}</button>
+        </div>
+      </div>
+    );
+  }
+  if (mode === 'map') {
+    const nodes = [{ x: 28, y: 74, t: ar ? 'العضلات' : 'Muscles', on: true, s: 3 }, { x: 68, y: 56, t: ar ? 'الكوع' : 'Le coude', on: true, s: 2 }, { x: 30, y: 38, t: ar ? 'العظام' : 'Les os', on: false, s: 0 }, { x: 68, y: 22, t: ar ? 'القلب' : 'Le cœur', on: false, s: 0 }];
+    return (
+      <div className={shell} dir={ar ? 'rtl' : 'ltr'} style={shellBg}>
+        <span className="absolute top-12 start-3 text-[10px] font-bold px-2 py-1 rounded-full bg-black/40">{ar ? 'نموذج بصري · الخريطة ثابتة' : 'Maquette · carte non interactive'}</span>
+        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M28 74 C 42 70, 54 66, 68 56 S 42 46, 30 38 S 60 30, 68 22" fill="none" stroke="rgba(252,211,77,.55)" strokeWidth=".8" strokeDasharray="2 2" strokeLinecap="round" /></svg>
+        {nodes.map((n, i) => (
+          <div key={i} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
+            <div className={`w-16 h-16 rounded-full flex items-center justify-center border-[3px] ${n.on ? 'bg-amber-300 border-white/90 shadow-[0_0_30px_rgba(252,211,77,.6)]' : 'bg-white/10 border-white/25'}`}>{n.on ? <Dumbbell className="w-7 h-7 text-slate-900" /> : <Lock className="w-6 h-6 text-white/70" />}</div>
+            <p className="mt-1 text-[12px] font-black">{n.t}</p>
+            <p className="text-[11px] text-amber-200 flex justify-center">{[0, 1, 2].map((k) => <Star key={k} className={`w-3 h-3 ${k < n.s ? 'fill-amber-300 text-amber-300' : 'text-white/30'}`} />)}</p>
+          </div>
+        ))}
+        <div className="absolute inset-x-0 bottom-0 pb-24 px-4 max-w-md mx-auto">
+          <div className="flex items-end gap-3">{badge('proud')}<p className={sayStyle}>{ar ? 'برافو! خلصنا الكوع. الخطوة الجاية: العظام.' : 'Bravo ! Le coude est fait. Prochaine étape : les os.'}</p></div>
+          <button type="button" onClick={() => { setMode('world'); setI(0); setT(0); setMic(false); setReaction(null); setHeard(''); }} className="mt-3 w-full min-h-[44px] rounded-2xl bg-white/12 border border-white/20 font-bold text-[14px]">{ar ? 'رجوع لنور' : 'Revoir avec Noor'}</button>
+        </div>
+      </div>
+    );
+  }
   const wait = hasAudio && !started;
   return (
     <div ref={worldRef} className="flex-1 min-h-0 relative overflow-hidden text-white bg-[#0b1530]" dir={ar ? 'rtl' : 'ltr'} style={{ ['--lvl' as any]: 0 }}>
@@ -181,6 +225,7 @@ export const NoorTeacherLesson: React.FC = () => {
               )}
             </div>
             <p className="text-[12px] font-bold opacity-80" role="status">{status}</p>
+            {seg.listen && <button type="button" onClick={() => { stopMic(); setMode('stage'); }} className="text-[13px] font-black px-4 py-2 rounded-full bg-white/12 border border-white/20">{ar ? 'جرّبي بالدراع ←' : 'Essayer avec le bras →'}</button>}
           </>
         )}
       </div>
