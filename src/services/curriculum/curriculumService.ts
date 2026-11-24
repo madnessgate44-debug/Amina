@@ -396,6 +396,12 @@ export class CurriculumService {
    * Return all curriculum concepts in flat format for planning, mastery, and review
    * Derived 100% from Noor's authoritative official curriculum.
    */
+  /** French title for a concept id when the book provides one; otherwise the fallback. */
+  public getConceptNameFr(conceptId: string, fallback: string): string {
+    for (const l of this.lessons) for (const c of l.concepts) if (c.id === conceptId && c.titleFr) return c.titleFr;
+    return fallback;
+  }
+
   public getFlatConcepts(): FlatCurriculumConcept[] {
     const flat: FlatCurriculumConcept[] = [];
     for (const l of this.lessons) {
@@ -414,6 +420,7 @@ export class CurriculumService {
           lessonNameEn: l.titleEn,
           nameAr: c.titleAr,
           nameEn: c.titleEn,
+          nameFr: c.titleFr,
           descriptionAr: c.sourceText,
           descriptionEn: c.sourceText,
           origin: 'official',

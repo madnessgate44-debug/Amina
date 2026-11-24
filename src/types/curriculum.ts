@@ -91,6 +91,7 @@ export interface CurriculumSubject extends CurriculumNodeBase {
 }
 
 export interface FlatCurriculumConcept {
+  nameFr?: string;
   id: string;
   parentId: string;
   subjectId: string;

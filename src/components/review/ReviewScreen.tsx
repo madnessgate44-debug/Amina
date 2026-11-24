@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { curriculumService } from '../../services/curriculum/curriculumService';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
@@ -559,7 +560,7 @@ export const ReviewScreen: React.FC = () => {
                             key={sc.conceptId}
                             className="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
                           >
-                            {isAr ? sc.nameAr : sc.nameEn}
+                            {isAr ? sc.nameAr : language === 'fr' ? curriculumService.getConceptNameFr(sc.conceptId, sc.nameEn) : sc.nameEn}
                           </span>
                         ))}
                       </div>
@@ -579,7 +580,7 @@ export const ReviewScreen: React.FC = () => {
                             key={re.conceptId}
                             className="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200"
                           >
-                            {isAr ? re.nameAr : re.nameEn}
+                            {isAr ? re.nameAr : language === 'fr' ? curriculumService.getConceptNameFr(re.conceptId, re.nameEn) : re.nameEn}
                           </span>
                         ))}
                       </div>

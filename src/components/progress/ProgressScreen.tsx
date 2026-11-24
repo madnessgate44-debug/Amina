@@ -315,7 +315,7 @@ export const ProgressScreen: React.FC = () => {
                 >
                   <div className="min-w-0 pr-2 rtl:pl-2 rtl:pr-0">
                     <span className="font-bold text-slate-900 dark:text-slate-100 block truncate">
-                      {isAr ? s.nameAr : s.nameEn}
+                      {isAr ? s.nameAr : language === 'fr' ? curriculumService.getConceptNameFr(s.conceptId, s.nameEn) : s.nameEn}
                     </span>
                     <span className="text-[9px] text-emerald-700 dark:text-emerald-400">
                       {s.subject}
@@ -352,7 +352,7 @@ export const ProgressScreen: React.FC = () => {
                 >
                   <div className="min-w-0 pr-2 rtl:pl-2 rtl:pr-0">
                     <span className="font-bold text-slate-900 dark:text-slate-100 block truncate">
-                      {isAr ? g.nameAr : g.nameEn}
+                      {isAr ? g.nameAr : language === 'fr' ? curriculumService.getConceptNameFr(g.conceptId, g.nameEn) : g.nameEn}
                     </span>
                     <span className="text-[9px] text-slate-500">
                       {g.subject}

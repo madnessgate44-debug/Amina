@@ -141,7 +141,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
 
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                {isAr ? concept.nameAr : concept.nameEn}
+                {isAr ? concept.nameAr : concept.nameFr && language === 'fr' ? concept.nameFr : concept.nameEn}
               </h3>
               {/* Mandatory Origin Badge */}
               <Badge variant="demo" size="sm">
@@ -246,7 +246,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
                 <SaveLikeButton
                   sourceId={concept.id}
                   type="concept"
-                  title={isAr ? concept.nameAr : concept.nameEn}
+                  title={isAr ? concept.nameAr : concept.nameFr && language === 'fr' ? concept.nameFr : concept.nameEn}
                   subject={isAr ? concept.subjectNameAr : concept.subjectNameEn}
                   snippet={isAr ? concept.descriptionAr : concept.descriptionEn}
                   size="md"
