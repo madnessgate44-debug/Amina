@@ -288,6 +288,11 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       };
       setSubmission(updatedSub);
       await storageService.saveHomeworkSubmission(updatedSub);
+      if (currentQuestionIndex === questions.length - 1) {
+        const doneItem: HomeworkItem = { ...homeworkItem, status: 'completed', updatedAt: new Date().toISOString() };
+        setHomeworkItem(doneItem);
+        await storageService.saveHomeworkItem(doneItem);
+      }
 
       showToast(isAr ? 'تم تقييم إجابتك وتحديث إتقان الدرس!' : tr(language, 'Answer evaluated & mastery updated!'));
     } else {

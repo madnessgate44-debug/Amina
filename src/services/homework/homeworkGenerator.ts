@@ -521,11 +521,11 @@ export function evaluateStudentAnswer(
       const cleanStudent = normStudent.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g, '');
       const cleanTarget = normTarget.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g, '');
 
+      // Exact match after normalisation only. Substring matching used to accept "s" or "msunon" for
+      // "sun" and "5" for "25", which recorded false mastery evidence.
       const isMatch =
         normStudent === normTarget ||
-        cleanStudent === cleanTarget ||
-        normStudent.includes(normTarget) ||
-        normTarget.includes(normStudent);
+        cleanStudent === cleanTarget;
 
       if (isMatch) return { isCorrect: true, correctness: 'full' };
       return { isCorrect: false, correctness: 'wrong', ...diagnoseWrongAnswer(question, studentAnswer) };
