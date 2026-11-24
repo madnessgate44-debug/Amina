@@ -144,11 +144,11 @@ export const NoorTeacherLesson: React.FC = () => {
   return (
     <div ref={worldRef} className="flex-1 min-h-0 relative overflow-hidden text-white" dir={ar ? 'rtl' : 'ltr'} style={{ ['--lvl' as any]: 0, background: '#0B2B2A' }}>
       <style>{`@keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}@keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}@keyframes noorPing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}`}</style>
-      <div className="absolute inset-x-0 top-0" style={{ transformOrigin: '50% 100%', animation: 'noorBreath 5s ease-in-out infinite' }}>
-        <img src="/noor/portrait.webp" alt={ar ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block" style={{ transform: 'translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
+      <div className="absolute inset-x-0 top-0 h-[330px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: 'noorBreath 5s ease-in-out infinite' }}>
+        <img src="/noor/portrait.webp" alt={ar ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block -mt-6" style={{ transform: 'translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
       </div>
       <div className="absolute inset-x-0 top-0 h-[52%] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%)' }} />
-      <div className="absolute inset-x-0 top-[30%] bottom-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(11,43,42,.92) 30%, #0B2B2A 55%)' }} />
+      <div className="absolute inset-x-0 top-[170px] bottom-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(11,43,42,.85) 38%, #0B2B2A 62%)' }} />
 
       <span className="absolute top-12 start-3 text-[10px] font-bold px-2 py-1 rounded-full bg-black/40 backdrop-blur">{ar ? 'نموذج بصري · صوت مسجّل · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}</span>
       <div className="absolute top-12 end-3 flex items-center gap-1 px-2 py-1 rounded-full bg-black/40 backdrop-blur" aria-label="progression">
@@ -158,9 +158,12 @@ export const NoorTeacherLesson: React.FC = () => {
 
       {/* The lesson lives in her world: the real diagram, large, lit from within the scene, no card edge. */}
       {!wait && (
-        <div className="absolute inset-x-0 h-[262px]" style={{ top: 288 }}>
+        <div className="absolute inset-x-0 h-[268px] touch-none select-none" style={{ top: 262 }}
+          onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+          onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 40) / (r.height - 100)))); }}>
           <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 55%, rgba(255,210,94,.22), transparent 75%)' }} />
-          <div className="absolute inset-x-0 top-0" style={{ transform: 'scale(.8)', transformOrigin: '50% 0' }}><ElbowDiagram pose={pose} ar={ar} bare /></div>
+          <div className="absolute inset-x-0 top-0" style={{ transform: 'scale(.9)', transformOrigin: '50% 0' }}><ElbowDiagram pose={pose} ar={ar} bare big /></div>
+          {!touched && <span className="absolute bottom-1 inset-x-0 text-center text-[11px] font-bold text-amber-200/90">{ar ? 'اسحبي الدراع لفوق وتحت' : 'Glisse le bras vers le haut et le bas'}</span>}
         </div>
       )}
 
