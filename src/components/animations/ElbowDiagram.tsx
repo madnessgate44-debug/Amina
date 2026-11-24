@@ -97,7 +97,7 @@ const Arrow: React.FC<{ from: Pt; to: Pt; opacity: number }> = ({ from, to, opac
   );
 };
 
-export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: boolean }> = ({ pose, className = '', ar = false }) => {
+export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: boolean; bare?: boolean }> = ({ pose, className = '', ar = false, bare = false }) => {
   const g = elbowGeometry(pose.bend);
   const fw = 13 + 9 * pose.flexor;
   const ew = 12 + 9 * pose.extensor;
@@ -113,7 +113,7 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: 
   const labelE: Pt = { x: 14, y: 262 };
   return (
     <svg viewBox="0 -50 400 350" direction="ltr" style={{ direction: "ltr" }} className={`w-full h-auto ${className}`} role="img" aria-label="Le bras : os, muscles et articulation du coude">
-      <rect width="400" height="300" rx="22" fill="#1b2e4f" />
+      <rect width="400" height="300" rx="22" fill={bare ? "none" : "#1b2e4f"} />
 
       {/* shoulder blade (scapula), simplified */}
       <path d={`M${S.x - 30},${S.y - 36} Q${S.x - 6},${S.y - 52} ${S.x + 6},${S.y - 30} Q${S.x + 12},${S.y - 6} ${S.x - 6},${S.y + 10} Q${S.x - 26},${S.y - 8} ${S.x - 30},${S.y - 36}Z`} fill="#efe3c6" stroke={boneEdge} strokeWidth="3" />
