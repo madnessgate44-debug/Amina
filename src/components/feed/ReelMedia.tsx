@@ -51,12 +51,12 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   };
 
   const figCaption = (
-    <figcaption className="px-3 py-2 border-t border-white/10">
-      <div className="flex items-center justify-between gap-2 text-[12px] text-slate-300">
-        <span className="font-black text-cyan-300 uppercase tracking-widest">{title}</span>
-        <span className="truncate text-slate-500">{item.curriculumRef}</span>
+    <figcaption className="px-3 py-2 border-t border-slate-200">
+      <div className="flex items-center justify-between gap-2 text-[12px] text-slate-700">
+        <span className="font-black text-teal-800 uppercase tracking-widest">{title}</span>
+        <span className="truncate text-slate-600">{item.curriculumRef}</span>
       </div>
-      <p className="mt-1 text-[12px] text-slate-500 leading-snug">{purpose}</p>
+      <p className="mt-1 text-[12px] text-slate-600 leading-snug">{purpose}</p>
     </figcaption>
   );
 
@@ -64,14 +64,14 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   if (item.type === 'video') {
     if (reducedMotion && item.playback?.reducedMotionFallback === 'poster' && item.playback.poster) {
       return (
-        <figure className={`mt-4 rounded-2xl border border-white/15 bg-white/5 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+        <figure className={`mt-4 rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
           <img src={assetUrl(item.playback.poster)} alt={alt} className="w-full block" />
           {figCaption}
         </figure>
       );
     }
     return (
-      <figure className={`mt-4 rounded-2xl border border-white/15 bg-white/5 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+      <figure className={`mt-4 rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
@@ -98,13 +98,13 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   // ── Audio (narration) ────────────────────────────────────────────────────
   if (item.type === 'audio') {
     return (
-      <figure className={`mt-4 rounded-2xl border border-white/15 bg-white/5 overflow-hidden p-3 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
-        <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-cyan-300 mb-2">
+      <figure className={`mt-4 rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden p-3 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-teal-800 mb-2">
           <Volume2 className="w-3.5 h-3.5" />
           <span>{title}</span>
         </div>
         <audio src={src} controls className="w-full h-9" aria-label={alt} onError={onError} />
-        <p className="mt-2 text-[12px] text-slate-500">{purpose}</p>
+        <p className="mt-2 text-[12px] text-slate-600">{purpose}</p>
       </figure>
     );
   }
@@ -112,14 +112,14 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   // ── Image (diagram / illustration / chart / map / number line) ───────────
   const isInteractive = Boolean(item.hotspots && item.hotspots.length && item.legend && item.legend.length);
   return (
-    <figure className={`mt-4 rounded-2xl border border-white/15 bg-white/5 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+    <figure className={`mt-4 rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
       <div className="relative">
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
           <>
             {status === 'loading' && (
-              <div className="absolute inset-0 grid place-items-center text-slate-500">
+              <div className="absolute inset-0 grid place-items-center text-slate-600">
                 <Loader2 className="w-6 h-6 animate-spin" />
               </div>
             )}
@@ -159,8 +159,8 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
       </div>
 
       {isInteractive && (
-        <div className="px-3 py-2 border-t border-white/10">
-          <div className="text-[11px] font-black uppercase tracking-widest text-cyan-300 mb-1">
+        <div className="px-3 py-2 border-t border-slate-200">
+          <div className="text-[11px] font-black uppercase tracking-widest text-teal-800 mb-1">
             {isAr ? 'اضغطي الأرقام لتتعلمي' : language === 'fr' ? 'Touche les numéros' : 'Tap the numbers'}
           </div>
           <ul className="grid grid-cols-1 gap-1">
@@ -168,10 +168,10 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
               <li
                 key={l.n}
                 className={`text-[12px] leading-snug rounded-lg px-2 py-1 ${
-                  activeHotspot === l.n ? 'bg-cyan-300/20 text-white font-bold' : 'text-slate-300'
+                  activeHotspot === l.n ? 'bg-teal-100 text-slate-900 font-bold' : 'text-slate-700'
                 }`}
               >
-                <span className="font-black text-cyan-300 me-1">{l.n}</span>
+                <span className="font-black text-teal-800 me-1">{l.n}</span>
                 {localized(l.text, language)}
               </li>
             ))}
@@ -200,17 +200,17 @@ const NarrationBar: React.FC<{ text: string; src: string; isAr: boolean; alt: st
     }
   };
   return (
-    <div className="px-3 py-2 border-t border-white/10 flex items-center gap-2">
+    <div className="px-3 py-2 border-t border-slate-200 flex items-center gap-2">
       <button
         type="button"
         onClick={toggle}
-        className="min-w-11 min-h-11 rounded-full grid place-items-center bg-cyan-500/20 text-cyan-200 border border-cyan-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        className="min-w-11 min-h-11 rounded-full grid place-items-center bg-teal-100 text-teal-800 border border-teal-700/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
         aria-label={isAr ? 'استمعي للشرح' : 'Listen to the explanation'}
         aria-pressed={playing}
       >
         {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
       </button>
-      <span className="text-[12px] text-slate-500 leading-snug line-clamp-2">{text}</span>
+      <span className="text-[12px] text-slate-600 leading-snug line-clamp-2">{text}</span>
       <audio
         ref={ref}
         src={src}

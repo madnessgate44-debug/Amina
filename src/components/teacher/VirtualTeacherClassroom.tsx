@@ -1334,64 +1334,37 @@ export const VirtualTeacherClassroom: React.FC = () => {
         </div>
       )}
 
-      {/* 2. ACTIVE LESSON SELECTOR STRIP: BUTTON TO CHANGE SUBJECT OR LESSON */}
-      <div className="bg-indigo-700 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xl shrink-0 p-1.5 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20">
-            <BookOpen className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <span className="text-xs font-bold text-indigo-200 block truncate">
-              {currentLesson.sourceRef.bookAr} • ص. {currentLesson.sourceRef.page || 1}
-            </span>
-            <h3 className="text-xs sm:text-sm font-black truncate">
-              «{isArabic ? currentLesson.titleAr : currentLesson.titleEn}»
-            </h3>
-          </div>
-        </div>
-
+      {/* 2. NOOR TEACHING THREAD: lesson chip, Noor's message, lesson card, reply chips */}
+      <div className="space-y-2.5" data-testid="noor-thread">
         <button
           type="button"
           onClick={() => setIsPickerOpen(true)}
-          className="shrink-0 min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+          className="mx-auto flex max-w-full min-h-[44px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 shadow-xs cursor-pointer active:scale-95"
         >
-          <span></span>
-          <span>{isArabic ? 'تغيير الدرس' : isFrench ? 'Changer' : 'Switch'}</span>
-          <ChevronDown className="w-3 h-3" />
+          <BookOpen className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+          <span className="truncate">«{isArabic ? currentLesson.titleAr : currentLesson.titleEn}»</span>
+          <span className="shrink-0 text-teal-700">{isArabic ? 'تغيير الدرس' : isFrench ? 'Changer' : 'Switch'}</span>
+          <ChevronDown className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
         </button>
-      </div>
 
-      {/* 3. VIRTUAL CLASSROOM LIVING SCENE: MISS NOUR & THE CHALKBOARD */}
-      <div className="relative bg-indigo-950 rounded-3xl p-3 sm:p-4 text-white shadow-xl border border-indigo-800/80 overflow-hidden">
-        {/* Room Classroom Wall Lighting Effect */}
-        <div className="absolute top-0 inset-x-0 h-24 bg-amber-400/10 pointer-events-none" />
-
-        {/* Teacher Speech Dialogue Bubble */}
-        <div className="relative z-20 mb-3 animate-in slide-in-from-top-2 duration-300">
-          <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md rounded-2xl p-3 shadow-lg border border-indigo-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-start gap-2.5">
-            <div className="shrink-0 mt-0.5">
-              <span className={`w-2.5 h-2.5 rounded-full inline-block ${isSpeaking ? 'bg-emerald-500 animate-ping' : 'bg-indigo-400'}`} />
-            </div>
-            <div className="flex-1">
-              <p className="text-xs sm:text-sm font-bold leading-relaxed">{teacherSpeech}</p>
-              {isSpeaking && (
-                <div className="flex items-center gap-1.5 mt-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-bold">
-                  <span className="flex items-center gap-0.5">
-                    <span className="w-1 h-2 bg-indigo-600 dark:bg-indigo-400 animate-pulse rounded-full" />
-                    <span className="w-1 h-3.5 bg-indigo-600 dark:bg-indigo-400 animate-pulse delay-75 rounded-full" />
-                    <span className="w-1 h-2 bg-indigo-600 dark:bg-indigo-400 animate-pulse delay-150 rounded-full" />
-                  </span>
-                  <span>{isArabic ? 'مضموزيل نور تتحدث بصوت طبيعي...' : 'Miss Noor is speaking...'}</span>
-                </div>
-              )}
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-end gap-2">
+          <button
+            type="button"
+            onClick={handleNourTap}
+            aria-label={isArabic ? 'مضموزيل نور' : 'Miss Noor'}
+            className="shrink-0 cursor-pointer"
+          >
+            <img src="/noor/normal.webp" alt="" draggable={false} className="h-10 w-10 rounded-full border-2 border-amber-300 bg-white object-cover object-[50%_18%]" />
+          </button>
+          <div className="min-w-0 flex-1 rounded-2xl rounded-es-md border border-slate-200 bg-white p-3 shadow-xs">
+            <p className="text-xs sm:text-sm font-bold leading-relaxed text-slate-900">{teacherSpeech}</p>
+            <div className="mt-2 flex items-center gap-2">
               {isSpeaking ? (
                 <button
                   type="button"
                   onClick={handleStopSpeaking}
-                  className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-300 transition-transform active:scale-95 cursor-pointer"
-                  title={isArabic ? 'إيقاف الصوت' : 'Stop Voice'}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-rose-50 text-rose-700 cursor-pointer active:scale-95"
+                  title={isArabic ? 'إيقاف الصوت' : isFrench ? 'Arrêter' : 'Stop voice'}
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                 </button>
@@ -1399,110 +1372,78 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => speakText(teacherSpeech, 'talking')}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 transition-transform active:scale-95 cursor-pointer"
-                  title={isArabic ? 'استمعي لمضموزيل نور مجدداً' : 'Replay Voice'}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-slate-100 text-slate-700 cursor-pointer active:scale-95"
+                  title={isArabic ? 'أعيدي الاستماع' : isFrench ? 'Réécouter' : 'Replay'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
               )}
-            </div>
-          </div>
-          {/* Bubble Pointer triangle */}
-          <div className="w-3 h-3 bg-white/95 dark:bg-slate-800/95 rotate-45 transform origin-top-left ml-8 -mt-1 border-r border-b border-indigo-200/80 dark:border-slate-700" />
-        </div>
-
-        {/* Miss Nour Character Avatar & Interactive Chalkboard */}
-        <div className="relative z-10 flex items-end justify-between gap-2 pt-1">
-          {/* Miss Nour Living Animated Avatar */}
-          <div
-            onClick={handleNourTap}
-            className="flex flex-col items-center cursor-pointer group shrink-0"
-            title={isArabic ? 'اضغطي على مضموزيل نور لتتحدث معكِ!' : 'Tap Miss Noor to chat!'}
-          >
-            <div className="relative">
-              <NourCharacter
-                state={nourState}
-                outfit={currentOutfit}
-                size="md"
-                className="transform transition-transform group-hover:scale-105 active:scale-95 drop-shadow-2xl"
-              />
-              {/* Sound waves when speaking */}
               {isSpeaking && (
-                <div className="absolute -top-2 right-1 flex items-center gap-0.5 bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full text-xs font-black shadow-xs animate-bounce">
-                  <span>صوت</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-950 animate-ping" />
-                </div>
+                <span className="text-xs font-bold text-teal-800">
+                  {isArabic ? 'جارٍ القراءة بصوت الجهاز...' : isFrench ? 'Lecture en cours...' : 'Reading aloud...'}
+                </span>
               )}
             </div>
-            <span className="text-xs font-black text-amber-300 mt-1 bg-black/50 px-2.5 py-0.5 rounded-full border border-amber-300/30">
-              {isArabic ? 'مضموزيل نور ' : 'Miss Noor '}
-            </span>
-          </div>
-
-          {/* Interactive Pedagogical Chalkboard */}
-          <div className="flex-1 bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-inner text-slate-800 flex flex-col justify-between min-h-[210px] relative overflow-hidden">
-            {/* Wooden Chalkboard Frame Details */}
-            <div className="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2 text-xs font-bold">
-              <span className="text-teal-800 flex-1 min-w-0 leading-snug">
-                <span className="block">{isArabic ? 'سبورة الدرس' : isFrench ? 'Tableau de la leçon' : 'Lesson board'}</span>
-                <span className="block break-words text-slate-500 font-medium">{currentLesson.sourceRef.bookAr}</span>
-              </span>
-              <span className="text-slate-500 shrink-0 ms-2">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
-            </div>
-
-            {/* Blackboard Dynamic Content */}
-            <div className="space-y-1.5 min-h-[90px]">
-              <h3 className="text-xs font-black text-slate-900">
-                «{isArabic ? currentLesson.titleAr : currentLesson.titleEn}»
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium line-clamp-3">
-                {currentLesson.readingText
-                  ? currentLesson.readingText.slice(0, 180) + '...'
-                  : currentLesson.objectives[0] || 'درس مقرر من كتب وزارة التربية والتعليم المصرية.'}
-              </p>
-            </div>
-
-            {/* Chalkboard Quick Action Buttons */}
-            <div className="grid grid-cols-1 gap-1.5 pt-2 mt-auto border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEffects.playPop();
-                  setIsStudyModalOpen(true);
-                }}
-                className="min-h-[44px] px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs border border-teal-800 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
-              >
-                <BookOpen className="w-3 h-3" />
-                <span>{isArabic ? 'كتاب الوزارة ' : 'Textbook '}</span>
-              </button>
-            </div>
           </div>
         </div>
-      </div>
 
-      {/* Learner-facing choices stay natural; diagnosis and re-check remain teacher-managed. */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-200/80 p-1.5 dark:bg-slate-800/90">
-        {[
-          { id: 'chalkboard', labelAr: 'نتعلم معاً', labelEn: 'Learn with Noor', labelFr: 'Apprendre avec Noor', icon: '' },
-          { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", labelFr: 'Essayons', icon: '' },
-          { id: 'ask', labelAr: 'اسألي نور', labelEn: 'Ask Noor', labelFr: 'Demande à Noor', icon: '' },
-        ].map((tab) => {
-          const isActive = activeStation === tab.id;
-          return (
+        <div className="flex items-end gap-2">
+          <span className="h-10 w-10 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5 text-xs font-bold">
+              <span className="min-w-0 text-teal-800">
+                <span className="block">{isArabic ? 'بطاقة الدرس' : isFrench ? 'Fiche de la leçon' : 'Lesson card'}</span>
+                <span className="block break-words font-medium text-slate-600">{currentLesson.sourceRef.bookAr}</span>
+              </span>
+              <span className="shrink-0 text-slate-600">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
+            </div>
+            <h3 className="mt-2 text-xs sm:text-sm font-black text-slate-900">
+              «{isArabic ? currentLesson.titleAr : currentLesson.titleEn}»
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-700 line-clamp-3">
+              {currentLesson.readingText
+                ? currentLesson.readingText.slice(0, 180) + '...'
+                : currentLesson.objectives[0] || 'درس مقرر من كتب وزارة التربية والتعليم المصرية.'}
+            </p>
             <button
-              key={tab.id}
               type="button"
               onClick={() => {
                 soundEffects.playPop();
-                setActiveStation(tab.id as any);
+                setIsStudyModalOpen(true);
               }}
-              className={"min-h-12 rounded-xl px-2 py-2 text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer " + (isActive ? 'bg-indigo-600 text-white shadow-md font-black' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-bold')}
+              className="mt-2 min-h-[44px] w-full rounded-xl bg-teal-700 px-2 text-xs font-black text-white border border-teal-800 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              
-              <span className="text-xs leading-tight">{isArabic ? tab.labelAr : isFrench ? tab.labelFr : tab.labelEn}</span>
+              <BookOpen className="w-3 h-3" />
+              <span>{isArabic ? 'كتاب الوزارة' : isFrench ? 'Manuel du Ministère' : 'Textbook'}</span>
             </button>
-          );
-        })}
+          </div>
+        </div>
+
+        {/* Learner-facing choices as reply chips; diagnosis and re-check remain teacher-managed. */}
+        <div className="flex flex-wrap gap-2 justify-end" role="tablist" data-testid="noor-reply-chips">
+          {[
+            { id: 'chalkboard', labelAr: 'نتعلم معاً', labelEn: 'Learn with Noor', labelFr: 'Apprendre avec Noor' },
+            { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", labelFr: 'Essayons' },
+            { id: 'ask', labelAr: 'اسألي نور', labelEn: 'Ask Noor', labelFr: 'Demande à Noor' },
+          ].map((tab) => {
+            const isActive = activeStation === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  soundEffects.playPop();
+                  setActiveStation(tab.id as any);
+                }}
+                className={'min-h-[44px] rounded-full border px-4 text-xs font-black transition-all cursor-pointer active:scale-95 ' + (isActive ? 'bg-orange-600 border-orange-700 text-white' : 'bg-white border-slate-300 text-slate-800')}
+              >
+                {isArabic ? tab.labelAr : isFrench ? tab.labelFr : tab.labelEn}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 5. STATION CONTENT VIEW */}
