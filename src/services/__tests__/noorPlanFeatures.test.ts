@@ -113,6 +113,14 @@ test('breaks come after every third reel, not at the start', () => {
   assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 8].filter(shouldBreakAfter), [2, 5, 8]);
 });
 
+import { CHECKIN_REPLIES } from '../../components/home/NoorCheckIn';
+test('check-in: every answer gets a reply and a valid next tab', () => {
+  for (const k of ['great', 'ok', 'tired', 'stuck'] as const) {
+    assert.ok(CHECKIN_REPLIES[k].reply.length > 5);
+    assert.ok(['feed', 'library', 'companion'].includes(CHECKIN_REPLIES[k].action));
+  }
+});
+
 (async () => {
   const sent: any[] = [];
   const fetchImpl = (async (_u: any, init: any) => {

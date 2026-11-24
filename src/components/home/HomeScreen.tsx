@@ -8,6 +8,7 @@ import { useApp } from '../../context/AppContext';
 import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { NourCharacter } from '../stage/NourCharacter';
+import { NoorCheckIn } from './NoorCheckIn';
 import { DayRecordFlowModal } from '../dayRecord/DayRecordFlowModal';
 import { EditDayRecordModal } from '../dayRecord/EditDayRecordModal';
 import { ConfirmedDayRecordCard } from '../dayRecord/ConfirmedDayRecordCard';
@@ -118,18 +119,19 @@ export const HomeScreen: React.FC = () => {
             <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold">{gradeLabel}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="shrink-0 -ml-2">
-              <NourCharacter state="encouraging" outfit="arabic" size="lg" />
+            <div className="shrink-0 -ms-2">
+              <NourCharacter state="encouraging" outfit="arabic" size="md" />
             </div>
             <div className="min-w-0 space-y-2">
               <h1 className="text-xl sm:text-2xl font-black leading-tight">
                 {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}{studentName}{isArabic ? '، أنا مضموزيل نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
               </h1>
               <p className="text-sm leading-relaxed text-indigo-100">
-                {isArabic ? 'احكي لي ماذا تعلمتِ اليوم، أو أخبريني أين تحتاجين إلى المساعدة. سنتعلم معاً خطوة بخطوة.' : isFrench ? "Raconte-moi ta journée ou dis-moi ce qui te semble difficile. Nous allons apprendre ensemble." : "Tell me what you learned today, or show me what feels difficult. We'll work it out together, one step at a time."}
+                {isArabic ? 'احكيلي اتعلمتي إيه النهارده، أو قوليلي إيه اللي صعب عليكي. هنتعلم سوا خطوة خطوة.' : isFrench ? "Raconte-moi ta journée ou dis-moi ce qui te semble difficile. Nous allons apprendre ensemble." : "Tell me what you learned today, or show me what feels difficult. We'll work it out together, one step at a time."}
               </p>
             </div>
           </div>
+          {isArabic && <NoorCheckIn onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />}
           {todaySchedule?.periods?.filter((period) => !period.isBreak).length ? (
             <div className="rounded-2xl border border-white/10 bg-white/10 p-3 space-y-2">
               <div className="text-xs font-extrabold uppercase tracking-wide text-indigo-100">
