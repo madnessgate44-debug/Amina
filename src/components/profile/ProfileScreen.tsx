@@ -72,7 +72,7 @@ export const ProfileScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4">
       {/* 1. Student Profile Card */}
-      <div className="p-4 rounded-3xl bg-indigo-700 text-white shadow-xl shadow-indigo-900/20 relative overflow-hidden space-y-3">
+      <div className="p-4 rounded-3xl bg-[#12403F] text-white shadow-lg shadow-[#12403F]/20 relative overflow-hidden space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shadow-xs">
@@ -83,9 +83,9 @@ export const ProfileScreen: React.FC = () => {
                 <h2 className="text-base font-black">
                   {student?.name || (isAr ? 'الطالب' : tr(language, 'Student'))}
                 </h2>
-                <Badge variant="demo">{student?.grade || (isAr ? 'الصف الخامس' : tr(language, 'Grade 5'))}</Badge>
+                <span className="px-2 py-0.5 rounded-full bg-[#FFC845] text-[#12403F] text-[11px] font-extrabold whitespace-nowrap">{isAr ? 'الصف الخامس الابتدائي' : language === 'fr' ? '5e année' : 'Grade 5'}</span>
               </div>
-              <p className="text-xs text-indigo-200">
+              <p className="text-xs text-[#BFD6D2]">
                 {(language === 'ar' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','المسار الفرنسي (جيرار): المنهج المصري + الفرنسي') : language === 'fr' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','Parcours français Girard : programme égyptien + français') : student?.curriculum) || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
               </p>
             </div>

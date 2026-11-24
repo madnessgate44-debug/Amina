@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { NoorPageHeader } from '../ui/NoorPageHeader';
 import { isDevMode } from '../../utils/devMode';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
@@ -86,22 +87,12 @@ export const SettingsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-20 space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            <Settings className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              {t.settings.title}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t.settings.subtitle}
-            </p>
-          </div>
-        </div>
-      </div>
+      <NoorPageHeader
+        isAr={isArabic}
+        face="normal"
+        title={t.settings.title}
+        line={t.settings.subtitle}
+      />
 
       {/* 1. Language Toggle */}
       <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">

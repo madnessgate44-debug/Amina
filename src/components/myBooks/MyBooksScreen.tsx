@@ -7,8 +7,8 @@
  * Privacy contract this screen keeps:
  *  - A PDF and page photos are read and stored entirely on the device.
  *  - No book file or page image is uploaded at import time, or committed.
- *  - "Ask Noor" and "Train me" send only the page being studied: its extracted
- *    text when it has a text layer, otherwise that one page's image.
+ *  - "Ask Noor" and "Train me" would send only the page being studied, but the
+ *    server route fails closed in this build, so nothing is sent.
  */
 
 import { NoorPageHeader } from '../ui/NoorPageHeader';
@@ -79,7 +79,7 @@ export const MyBooksScreen: React.FC = () => {
         line={isAr ? 'ضيفي كتابك وهنذاكر منه سوا.' : isFr ? 'Ajoute ton livre et on l’étudie ensemble.' : 'Add your book and we will study from it together.'}
       >
         <p className="text-[11px] text-[#5E7A76] leading-snug">
-          {isAr ? 'الكتاب بيفضل على جهازك ومش بيتترفع لأي مكان.' : isFr ? 'Le livre reste sur ton appareil et n’est jamais envoyé ailleurs.' : 'The book stays on your device and is never uploaded.'}
+          {isAr ? 'الكتاب بيتحفظ على جهازك. الشرح بالذكاء الاصطناعي مقفول في النسخة التجريبية.' : isFr ? 'Le livre est gardé sur ton appareil. L’explication par l’IA est désactivée dans ce prototype.' : 'The book is kept on your device. AI explanation is switched off in this prototype.'}
         </p>
         <button
           type="button"
