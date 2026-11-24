@@ -9,6 +9,7 @@
  * when the user prefers reduced motion.
  */
 
+import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Reel } from '../../types/reel';
 import { NourState } from '../../types/stage';
@@ -121,7 +122,9 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   // stopped speaking, so a young learner can answer without finding a button.
   // Same state machine the teaching modal uses, so the two cannot drift.
   const [handsFree, setHandsFree] = useState<HandsFreeState>(() => initialHandsFreeState());
-  const handsFreeOn = handsFreeEnabled && voiceEnabled && !muted && handsFree.enabled;
+  const { settings: appSettings } = useApp();
+  const micDenied = appSettings.micPermissionStatus === 'denied';
+  const handsFreeOn = handsFreeEnabled && voiceEnabled && !muted && handsFree.enabled && !micDenied;
   const dispatchHandsFree = (event: Parameters<typeof reduceHandsFree>[1]) =>
     setHandsFree((prev) => reduceHandsFree(prev, event));
 
@@ -288,16 +291,16 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
   return (
     <section
-      className="h-full snap-start overflow-y-auto px-4 pt-6 pb-28 relative"
+      className="h-full snap-start overflow-y-auto px-4 pt-6 pb-40 relative"
       dir={isAr ? 'rtl' : 'ltr'}
     >
-      <div className="absolute inset-0 bg-slate-950" />
+      <div className="absolute inset-0 bg-amber-50" />
       <div className="relative z-10 max-w-md mx-auto w-full">
         <div className="flex items-start gap-2 mb-3">
           <NourCharacter state={noorState} outfit="arabic" size="sm" />
           <div className="flex-1 min-w-0">
             {reasonText && (
-              <div className="inline-block text-[12px] uppercase tracking-widest text-amber-300 font-black mb-1">
+              <div className="inline-block text-[12px] uppercase tracking-widest text-orange-700 font-black mb-1">
                 {reasonText}
               </div>
             )}
@@ -323,13 +326,13 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/15 p-5 shadow-2xl">
-          <div className="text-[12px] uppercase tracking-widest text-cyan-300 font-black mb-2">
+        <div className="rounded-[2rem] bg-white border border-slate-200 p-5 shadow-lg">
+          <div className="text-[12px] uppercase tracking-widest text-teal-700 font-black mb-2">
             {reel.subjectName}
           </div>
-          <h2 className="text-[22px] font-black leading-snug text-white">{reel.hook}</h2>
+          <h2 className="text-[22px] font-black leading-snug text-slate-900">{reel.hook}</h2>
           {reel.show && reel.show !== reel.hook && (
-            <p className="text-[14px] text-slate-300 mt-2 leading-relaxed">{reel.show}</p>
+            <p className="text-[14px] text-slate-600 mt-2 leading-relaxed">{reel.show}</p>
           )}
           {mediaItem ? (
             <ReelMedia
@@ -370,7 +373,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                         ? 'bg-emerald-500 text-white'
                         : revealWrong
                         ? 'bg-rose-500/80 text-white'
-                        : 'bg-white text-slate-900 hover:bg-amber-100'
+                        : 'bg-slate-50 border-2 border-slate-200 text-slate-900 hover:border-orange-600'
                     }`}
                   >
                     <span>{opt.text}</span>
@@ -383,7 +386,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           )}
 
           {chosen !== null && chosen === correctIndex && xpPop && (
-            <div className={`mt-3 text-center text-emerald-300 font-black text-[16px] ${reducedMotion ? '' : 'animate-bounce'}`}>
+            <div className={`mt-3 text-center text-emerald-700 font-black text-[16px] ${reducedMotion ? '' : 'animate-bounce'}`}>
               +XP
             </div>
           )}
@@ -399,8 +402,14 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 onTranscriptConfirmed={handleSpokenAnswer}
                 onTranscriptUnusable={() => dispatchHandsFree({ type: 'transcript_empty' })}
               />
-              <span className="text-[13px] text-slate-300">
-                {handsFreeOn
+              <span className="text-[13px] text-slate-600">
+                {micDenied
+                  ? isAr
+                    ? 'الميكروفون مقفول. اختاري إجابتك من الأزرار.'
+                    : reel.language === 'fr'
+                    ? 'Le micro est désactivé. Choisis ta réponse avec les boutons.'
+                    : 'The microphone is off. Choose your answer with the buttons.'
+                  : handsFreeOn
                   ? isAr
                     ? 'قولي إجابتك بصوتك — أنا سامعاك'
                     : reel.language === 'fr'
@@ -437,7 +446,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                     return !m;
                   });
                 }}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white/10 text-slate-200 hover:bg-white/20"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200"
               >
                 {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>
@@ -447,7 +456,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 <button
                   type="button"
                   onClick={onTeachMore}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white/15 text-white text-[14px] font-black hover:bg-white/25"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-teal-100 text-teal-800 text-[14px] font-black hover:bg-teal-200"
                 >
                   {isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'}
                 </button>
@@ -458,8 +467,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                   onClick={isCloser ? onFinish : onSkip}
                   className={
                     isCloser
-                      ? 'min-h-[44px] px-4 py-2 rounded-xl bg-white text-slate-950 text-[14px] font-black hover:bg-white/90'
-                      : 'min-h-[44px] px-3 py-2 rounded-xl bg-transparent text-slate-300 text-[14px] font-bold hover:text-white'
+                      ? 'min-h-[44px] px-4 py-2 rounded-xl bg-orange-600 text-white text-[14px] font-black'
+                      : 'min-h-[44px] px-3 py-2 rounded-xl bg-transparent text-slate-600 text-[14px] font-bold hover:text-slate-900'
                   }
                 >
                   {isCloser

@@ -83,7 +83,7 @@ for (const tab of ['home', 'feed', 'learn', 'companion']) {
 
 // --- R-F1.4 content clears the overlay -----------------------------------
 assert(
-  /pb-28/.test(reelCard),
+  /pb-(28|40)/.test(reelCard),
   'the reel card reserves bottom space so the overlay nav does not cover content'
 );
 
@@ -97,11 +97,11 @@ assert(
   'the immersive app column is clamped to the viewport height'
 );
 assert(
-  /h-full bg-slate-950 text-white/.test(feedScreen),
+  /h-full bg-(slate-950 text-white|amber-50 text-slate-900)/.test(feedScreen),
   'the reel scroller is h-full so the viewport, not the content, sets the slide height'
 );
 assert(
-  /className="h-full snap-start overflow-y-auto px-4 pt-6 pb-28 relative"/.test(reelCard),
+  /className="h-full snap-start overflow-y-auto px-4 pt-6 pb-(28|40) relative"/.test(reelCard),
   'the reel section is h-full and scrolls its own content so a tall reel cannot push the slide below the fold'
 );
 // A 4-option reel is taller than a 390x844 slide, so with vertical centring and
@@ -113,7 +113,7 @@ assert(
   'the reel section is not vertically centred and clipped (the bug that hid the last option under the nav)'
 );
 assert(
-  /pb-28 relative"/.test(reelCard) && !/overflow-hidden"/.test(reelCard.split('snap-start')[1] || ''),
+  /pb-(28|40) relative"/.test(reelCard) && !/overflow-hidden"/.test(reelCard.split('snap-start')[1] || ''),
   'the reel section keeps its own scroll and clears the floating nav'
 );
 // A tall reel must scroll to reach the content below the fold (the last option,

@@ -18,18 +18,18 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
     [card.sequence],
   );
   const orderDone = card.sequence ? tapped.length === card.sequence.length : false;
-  const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-white/10 text-white';
+  const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-slate-50 border-2 border-slate-200 text-slate-900';
 
   return (
-    <section className="h-full snap-start px-5 pt-14 pb-28 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
-      <div className="absolute inset-0 bg-slate-950" />
-      <div className="relative z-10 max-w-md mx-auto w-full space-y-4">
-        <div className="inline-block text-[12px] font-black text-teal-300 bg-teal-400/15 px-3 py-1 rounded-full">{t[card.kind]}</div>
+    <section className="h-full snap-start px-5 pt-14 pb-36 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
+      <div className="absolute inset-0 bg-amber-50" />
+      <div className="relative z-10 max-w-md mx-auto w-full space-y-4 rounded-[2rem] bg-white border border-slate-200 p-5 shadow-lg text-slate-900">
+        <div className="inline-block text-[12px] font-black text-teal-800 bg-teal-100 px-3 py-1 rounded-full">{t[card.kind]}</div>
 
         {card.kind === 'joke' && (
           <>
             <p className="text-2xl font-black leading-snug">{card.text}</p>
-            {shown ? <p className="text-xl font-bold text-amber-300">{card.punchline}</p> : (
+            {shown ? <p className="text-xl font-bold text-orange-700">{card.punchline}</p> : (
               <button type="button" className={btn} onClick={() => setShown(true)}>{t.reveal}</button>
             )}
           </>
@@ -37,7 +37,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
         {card.kind === 'maths' && (
           <>
-            {card.source && <p className="text-[12px] text-slate-300 text-center">{card.source}</p>}
+            {card.source && <p className="text-[12px] text-slate-600 text-center">{card.source}</p>}
             <p className={`${(card.prompt || '').length > 18 ? 'text-xl leading-snug' : 'text-4xl'} font-black text-center`} dir="ltr">{card.prompt}</p>
             <div className="space-y-2.5 pe-16">
               {card.options!.map((o, i) => (
@@ -70,7 +70,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
                     onClick={() => {
                       if (it === card.sequence![tapped.length]) setTapped([...tapped, it]);
                     }}
-                    className={`min-h-[48px] px-4 rounded-2xl font-bold ${done ? 'bg-emerald-500/40' : 'bg-white/10'}`}
+                    className={`min-h-[48px] px-4 rounded-2xl font-bold ${done ? 'bg-emerald-200' : 'bg-slate-50 border-2 border-slate-200'}`}
                   >
                     {done ? `${tapped.indexOf(it) + 1}. ` : ''}{it}
                   </button>
@@ -83,15 +83,15 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
         {(card.kind === 'hunt' || card.kind === 'voice_repeat') && (
           <>
-            {card.source && <p className="text-[12px] text-slate-300">{card.source}</p>}
+            {card.source && <p className="text-[12px] text-slate-600">{card.source}</p>}
             <p className="text-xl font-bold leading-relaxed">{card.text}</p>
-            {card.kind === 'hunt' && <p className="text-[12px] text-slate-300">{t.huntNote}</p>}
-            {card.kind === 'voice_repeat' && <p className="text-[12px] text-slate-300">{t.voiceNote}</p>}
+            {card.kind === 'hunt' && <p className="text-[12px] text-slate-600">{t.huntNote}</p>}
+            {card.kind === 'voice_repeat' && <p className="text-[12px] text-slate-600">{t.voiceNote}</p>}
             {!shown && <button type="button" className={btn} onClick={() => setShown(true)}>{card.kind === 'hunt' ? t.found : t.said}</button>}
           </>
         )}
 
-        <button type="button" onClick={onDone} className="w-full min-h-[48px] rounded-2xl bg-amber-400 text-slate-950 font-black">
+        <button type="button" onClick={onDone} className="w-full min-h-[48px] rounded-2xl bg-orange-600 text-white font-black">
           {t.next}
         </button>
       </div>
