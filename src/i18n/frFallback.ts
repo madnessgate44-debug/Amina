@@ -110,6 +110,8 @@ const FR: Record<string, string> = {
   'Started Learning Journey': 'Début du parcours',
   'Not started': 'Pas commencé',
   'Insufficient confidence': 'Confiance insuffisante',
+  'The adaptive scheduler will gently remind you when any concept is ready for a refresh.': 'Noor te rappellera doucement quand une notion mérite d’être revue.',
+  'Parents can create a separate account with PIN to review weekly summaries and bedtime settings.': 'Un parent peut créer un compte séparé avec code PIN pour voir les bilans de la semaine et régler l’heure du coucher.',
   'Low confidence': 'Confiance faible',
   'Medium confidence': 'Confiance moyenne',
   'High confidence': 'Confiance élevée',

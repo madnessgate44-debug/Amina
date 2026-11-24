@@ -85,7 +85,7 @@ export const ProfileScreen: React.FC = () => {
                 <Badge variant="demo">{student?.grade || (isAr ? 'الصف الخامس' : tr(language, 'Grade 5'))}</Badge>
               </div>
               <p className="text-xs text-indigo-200">
-                {student?.curriculum || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
+                {(language === 'fr' ? student?.curriculum?.replace('Girard French Track — Egyptian National + French Curriculum','Parcours français Girard : programme égyptien + français') : student?.curriculum) || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
               </p>
             </div>
           </div>
@@ -186,7 +186,7 @@ export const ProfileScreen: React.FC = () => {
               : `Linked with parent (${parentAccount?.parentEmail}). Parent views broad weekly summaries only without reading private chats.`
             : isAr
               ? 'يمكن لولي الأمر إنشاء حساب منفصل برمز PIN للاطلاع على ملخص الإنجازات الأسبوعية وتفضيلات وقت النوم.'
-              : 'Parents can create a separate account with PIN to review weekly summaries and bedtime settings.'}
+              : tr(language, 'Parents can create a separate account with PIN to review weekly summaries and bedtime settings.')}
         </p>
 
         <div className="pt-1">

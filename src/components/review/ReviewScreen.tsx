@@ -232,7 +232,7 @@ export const ReviewScreen: React.FC = () => {
                 <p className="text-[11px] text-slate-500 max-w-xs mx-auto">
                   {isAr
                     ? 'الجدولة التكيفية ستنبهك بلطف عندما يحين موعد مراجعة أي مفهوم علمي للحفاظ على ثباته.'
-                    : 'The adaptive scheduler will gently remind you when any concept is ready for a refresh.'}
+                    : tr(language, 'The adaptive scheduler will gently remind you when any concept is ready for a refresh.')}
                 </p>
               </div>
             ) : (
