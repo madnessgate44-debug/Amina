@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { SubjectGlyph } from '../ui/SubjectGlyph';
 import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService } from '../../services/curriculum/curriculumService';
@@ -204,7 +205,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  <span>{meta.icon}</span>
+                  <SubjectGlyph icon={meta.icon} />
                   <span>{isAr ? sub.subjectNameAr : sub.subjectNameEn}</span>
                   <span
                     className={`text-xs px-1.5 py-0.2 rounded-full font-mono ${

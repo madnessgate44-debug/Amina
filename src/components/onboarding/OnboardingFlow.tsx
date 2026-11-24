@@ -21,6 +21,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { SubjectGlyph } from '../ui/SubjectGlyph';
 import { useApp } from '../../context/AppContext';
 import {
   Student,
@@ -359,7 +360,7 @@ export const OnboardingFlow: React.FC = () => {
                     key={sub.subjectId}
                     className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/30 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200"
                   >
-                    <span aria-hidden="true">{sub.icon}</span>
+                    <SubjectGlyph icon={sub.icon} />
                     <span>{subjectLabel(sub)}</span>
                   </span>
                 ))}
@@ -535,7 +536,7 @@ export const OnboardingFlow: React.FC = () => {
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      <span aria-hidden="true">{sub.icon}</span>
+                      <SubjectGlyph icon={sub.icon} />
                       <span>{label}</span>
                     </button>
                   );

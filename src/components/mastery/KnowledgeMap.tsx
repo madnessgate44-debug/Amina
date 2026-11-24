@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { SubjectGlyph } from '../ui/SubjectGlyph';
 import React, { useState, useMemo } from 'react';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { FlatCurriculumConcept, MasteryThreshold, ConfidenceBand } from '../../types';
@@ -246,7 +247,7 @@ export const KnowledgeMap: React.FC = () => {
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            <span>{s.icon}</span>
+            <SubjectGlyph icon={s.icon} />
             <span>{isAr ? s.subjectNameAr : isFrench ? (s.subjectNameFr || s.subjectNameEn) : s.subjectNameEn}</span>
           </button>
         ))}
@@ -265,7 +266,7 @@ export const KnowledgeMap: React.FC = () => {
               {/* Subject Banner */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-base">{subject.icon}</span>
+                  <SubjectGlyph icon={subject.icon} className="w-5 h-5" />
                   <h3 className="text-xs font-black text-slate-900 dark:text-slate-100">
                     {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
                   </h3>
