@@ -97,10 +97,10 @@ export const ProfileScreen: React.FC = () => {
             <div className="flex items-center justify-between text-xs">
               <span className="font-extrabold flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>{isAr ? `المستوى ${gamification.level}` : `Level ${gamification.level}`}</span>
+                <span>{isAr ? `المستوى ${gamification.level}` : (language === 'fr' ? `Niveau ${gamification.level}` : `Level ${gamification.level}`)}</span>
               </span>
               <span className="text-[10px] text-indigo-100 font-mono">
-                {gamification.xp} XP ({isAr ? `متبقي ${gamification.xpToNextLevel} للمستوى التالي` : `${gamification.xpToNextLevel} XP to next level`})
+                {gamification.xp} XP ({isAr ? `متبقي ${gamification.xpToNextLevel} للمستوى التالي` : (language === 'fr' ? `${gamification.xpToNextLevel} XP avant le niveau suivant` : `${gamification.xpToNextLevel} XP to next level`)})
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
@@ -145,10 +145,10 @@ export const ProfileScreen: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <span className="text-[11px] font-bold block truncate">
-                      {isAr ? b.titleAr : b.titleEn}
+                      {isAr ? b.titleAr : tr(language, b.titleEn)}
                     </span>
                     <span className="text-[9px] text-slate-500 dark:text-slate-400 leading-tight block line-clamp-2">
-                      {isAr ? b.descriptionAr : b.descriptionEn}
+                      {isAr ? b.descriptionAr : tr(language, b.descriptionEn)}
                     </span>
                   </div>
                 </div>

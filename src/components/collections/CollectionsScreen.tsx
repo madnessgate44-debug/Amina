@@ -37,7 +37,7 @@ export const CollectionsScreen: React.FC = () => {
       <div className="flex gap-2 overflow-x-auto pb-1">
         {collections.map((collection) => (
           <button key={collection.id} type="button" onClick={() => setSelectedId(collection.id)} className={`shrink-0 px-3 py-2 rounded-xl text-xs font-black border ${selectedId === collection.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}>
-            {isAr ? collection.nameAr || collection.name : collection.name}
+            {isAr ? collection.nameAr || collection.name : tr(language, collection.name)}
           </button>
         ))}
       </div>

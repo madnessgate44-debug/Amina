@@ -184,7 +184,7 @@ export const ProgressScreen: React.FC = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isAr
               ? 'متابعة مسارك الخاص دون مقارنات أو تصنيفات تنافسية.'
-              : 'Track your personal learning trajectory without competitive peer rankings.'}
+              : tr(language, 'Track your personal learning trajectory without competitive peer rankings.')}
           </p>
         </div>
         <button

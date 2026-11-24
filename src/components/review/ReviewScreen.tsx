@@ -88,12 +88,12 @@ export const ReviewScreen: React.FC = () => {
             <CheckCircle2 className="w-5 h-5 text-indigo-600" />
             <span>{isAr ? 'المراجعة والحفظ الذكي' : tr(language, 'Review & Smart Saves')}</span>
           </h1>
-          <Badge variant="demo">Phase 7 Active</Badge>
+          <Badge variant="demo">{tr(language, 'Phase 7 Active')}</Badge>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {isAr
             ? 'مراجعة متباعدة تكيفية، محفوظاتك الخاصة، وتقارير أسبوعية خالية من الضغوط.'
-            : 'Adaptive spaced revision, private collections, and guilt-free weekly reviews.'}
+            : tr(language, 'Adaptive spaced revision, private collections, and guilt-free weekly reviews.')}
         </p>
       </div>
 
