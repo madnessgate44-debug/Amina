@@ -12,6 +12,8 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PlayCard } from './PlayCard';
+import { buildPlayBreak, shouldBreakAfter } from '../../services/play/playBreaks';
 import { useApp } from '../../context/AppContext';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { Mission } from '../../types';
@@ -237,7 +239,14 @@ export const FeedScreen: React.FC = () => {
     }
   };
 
+  const [playSlot, setPlaySlot] = useState(0);
+  const [playOpen, setPlayOpen] = useState(false);
+
   const advance = () => {
+    if (queue && shouldBreakAfter(cursor) && !playOpen) {
+      setPlayOpen(true);
+      return;
+    }
     setCursor((c) => {
       const next = c + 1;
       return queue && next < queue.length ? next : c;
@@ -277,6 +286,17 @@ export const FeedScreen: React.FC = () => {
             </span>
           </div>
         )}
+        {playOpen ? (
+          <PlayCard
+            key={`play-${playSlot}`}
+            card={buildPlayBreak(playSlot)}
+            onDone={() => {
+              setPlayOpen(false);
+              setPlaySlot((n) => n + 1);
+              setCursor((c) => (queue && c + 1 < queue.length ? c + 1 : c));
+            }}
+          />
+        ) : (
         <ReelCard
           key={currentReel.id}
           reel={currentReel}
@@ -302,6 +322,7 @@ export const FeedScreen: React.FC = () => {
           onSkip={advance}
           onFinish={() => setActiveTab('home')}
         />
+        )}
         <div className="fixed bottom-24 left-0 right-0 z-20 flex justify-center pointer-events-none">
           <div className="text-[12px] text-slate-500 bg-slate-950/70 px-3 py-1 rounded-full">
             {cursor + 1} / {queue!.length}

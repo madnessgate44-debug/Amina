@@ -93,6 +93,26 @@ test('passage selection is clamped, ordered and bounded', () => {
   assert.deepStrictEqual(clampPassage(9, 12, 10), { from: 9, to: 10 });
 });
 
+import { buildPlayBreak, shouldBreakAfter, PLAY_ORDER } from '../play/playBreaks';
+
+test('feed play breaks: varied kinds, deterministic, valid maths answers', () => {
+  const kinds = new Set(Array.from({ length: 10 }, (_, i) => buildPlayBreak(i).kind));
+  assert.strictEqual(kinds.size, PLAY_ORDER.length);
+  assert.deepStrictEqual(buildPlayBreak(7), buildPlayBreak(7));
+  for (let i = 0; i < 40; i++) {
+    const c = buildPlayBreak(i);
+    if (c.kind === 'maths') {
+      const [a, b] = c.prompt!.split('×').map((x) => parseInt(x, 10));
+      assert.strictEqual(Number(c.options![c.answerIndex!]), a * b);
+      assert.strictEqual(new Set(c.options).size, 3);
+    }
+  }
+});
+
+test('breaks come after every third reel, not at the start', () => {
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 8].filter(shouldBreakAfter), [2, 5, 8]);
+});
+
 (async () => {
   const sent: any[] = [];
   const fetchImpl = (async (_u: any, init: any) => {
