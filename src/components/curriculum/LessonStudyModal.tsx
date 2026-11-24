@@ -35,6 +35,8 @@ interface LessonStudyModalProps {
 export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onClose }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
+  const srcDir = (txt?: string) => (isAr && txt && !/[\u0600-\u06FF]/.test(txt) ? ({ dir: 'ltr' as const, lang: 'fr', className: 'text-left' }) : ({} as { dir?: 'ltr'; lang?: string; className?: string }));
+  const frNote = isAr && !/[\u0600-\u06FF]/.test(lesson.readingText || lesson.objectives?.[0] || 'x') ? 'نص الكتاب الأصلي بالفرنسية، وعناوين التطبيق بالعربية.' : '';
   const isFr = language === 'fr';
   const speechLanguage = lesson.instructionLanguage || lesson.contentLanguage || language;
   const teacherGuide = lesson.teacherGuide;
@@ -300,7 +302,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 </h4>
                 <ul className="space-y-1 pr-4 rtl:pr-4 ltr:pl-4 list-disc text-xs text-slate-700 dark:text-slate-300 font-medium">
                   {lesson.objectives.map((obj, i) => (
-                    <li key={i}>{obj}</li>
+                    <li key={i} {...srcDir(obj)}>{obj}</li>
                   ))}
                 </ul>
               </div>
@@ -325,7 +327,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                       <span>{isAr ? 'استمعي للنص كاملاً' : isFr ? 'Écouter l’explication' : 'Read Aloud'}</span>
                     </button>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium whitespace-pre-line">
+                  {frNote && <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">{frNote}</p>}
+                  <p {...srcDir(lesson.readingText)} className={`text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}>
                     {lesson.readingText}
                   </p>
                 </div>

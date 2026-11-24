@@ -224,11 +224,11 @@ const NarrationBar: React.FC<{ text: string; src: string; isAr: boolean; alt: st
 };
 
 const MediaFallback: React.FC<{ alt: string; isAr: boolean }> = ({ alt, isAr }) => (
-  <div className="p-4 flex items-start gap-2 text-amber-200 bg-amber-500/10" role="note">
+  <div className="p-4 flex items-start gap-2 text-amber-900 bg-amber-100" role="note">
     <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
     <div className="text-[12px] leading-snug">
       <div className="font-black">{isAr ? 'الصورة مش متاحة دلوقتي' : 'Media unavailable'}</div>
-      <div className="text-amber-100/80">{alt}</div>
+      <div className="text-amber-900/80">{alt}</div>
     </div>
   </div>
 );

@@ -224,7 +224,7 @@ export const CurriculumBrowser: React.FC = () => {
           placeholder={
             isAr
               ? 'ابحثي في جميع الكتب (كسور، نبات، salutations، décimaux، النيل)...'
-              : isFr ? 'Rechercher dans tous les manuels (fractions, plantes, décimaux)...' : 'Search in all books (fractions, plants, decimals)...'
+              : isFr ? 'Rechercher dans les manuels...' : 'Search in all books (fractions, plants, decimals)...'
           }
           className="w-full py-2.5 px-9 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 shadow-2xs"
         />
@@ -273,7 +273,7 @@ export const CurriculumBrowser: React.FC = () => {
                   <h3 className="text-xs font-black leading-tight pt-1">
                     {isAr ? b.subjectNameAr : isFr && b.subjectNameFr ? b.subjectNameFr : b.subjectNameEn}
                   </h3>
-                  <p className="text-xs text-white/80 line-clamp-1">
+                  <p className="text-xs text-white/80 line-clamp-2">
                     {isAr ? b.bookTitleAr : isFr && b.bookTitleFr ? b.bookTitleFr : b.bookTitleEn}
                   </p>
                 </div>

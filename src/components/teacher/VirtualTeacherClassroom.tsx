@@ -98,7 +98,7 @@ function getStrategyLabel(strategy: TeachingStrategy, lang: string): string {
       case 'step_by_step_procedure': return 'Méthode pas à pas';
       case 'bilingual_vocabulary': return 'Vocabulaire bilingue clé';
       case 'simpler_prerequisite': return 'Rappel des bases';
-      default: return 'Pratique guidée ⭐';
+      default: return 'Pratique guidée';
     }
   }
   if (lang === 'en') {
@@ -1664,13 +1664,12 @@ export const VirtualTeacherClassroom: React.FC = () => {
       {activeStation === 'chalkboard' && (
         <div className="p-3.5 sm:p-4 rounded-3xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
           {/* Strategy Indicator Banner */}
-          <div className="p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-2 text-xs">
+          <div className="p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-xs">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-base shrink-0"></span>
-              <span className="font-bold text-indigo-900 dark:text-indigo-200 truncate">
+              <span className="font-bold text-indigo-900 dark:text-indigo-200">
                 {isArabic ? 'استراتيجية مضموزيل نور الموجهة:' : isFrench ? 'Stratégie ciblée de Maîtresse Noor :' : 'Miss Noor\'s Targeted Strategy:'}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">
                 {getStrategyLabel(chosenTeachingStrategy, language)}
               </span>
             </div>

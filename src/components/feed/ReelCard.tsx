@@ -323,7 +323,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
         {/* The stage: kinetic hook, then the lesson visual */}
         <div key={reel.id} className={`relative flex-1 min-h-[200px] flex flex-col justify-center ${motion ? 'feed-rise' : ''}`}>
-          <h2 className={`${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2] pe-16`} aria-label={reel.hook}>
+          <h2 dir={/[\u0600-\u06FF]/.test(reel.hook) ? 'rtl' : 'ltr'} className={`${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2] pe-16`} aria-label={reel.hook}>
             {words.map((w, k) => (
               <span
                 key={k}
@@ -341,7 +341,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             </p>
           )}
           <div className={`mt-3 pe-16 ${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
-            <div className="rounded-3xl bg-white text-slate-900 overflow-hidden shadow-2xl empty:hidden max-h-[250px] overflow-y-auto [&_figcaption]:hidden">
+            <div className={`rounded-3xl ${mediaItem ? 'bg-white text-slate-900' : 'bg-[#0b2a36] text-white border border-white/20'} overflow-hidden shadow-2xl empty:hidden max-h-[250px] overflow-y-auto [&_figcaption]:hidden`}>
               {mediaItem ? (
                 <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
               ) : isQuestion ? null : (
@@ -450,7 +450,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                       : 'bg-white/95 text-slate-900 border-2 border-white active:scale-95 transition-transform'
                   }`}
                 >
-                  <span>{opt.text}</span>
+                  <span dir={/[\u0600-\u06FF]/.test(opt.text) ? 'rtl' : 'ltr'} className="flex-1 text-start">{opt.text}</span>
                   {revealCorrect && <Check className="w-5 h-5 shrink-0" />}
                   {revealWrong && <XIcon className="w-5 h-5 shrink-0" />}
                   {revealCorrect && motion && (
