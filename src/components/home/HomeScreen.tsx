@@ -117,43 +117,37 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
       {noorSessionOpen && (
-        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#0b2a36] h-[calc(100dvh-3rem)]">
+        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : <NoorTeacherLesson />}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} />}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-teal-600 text-white shadow-xl shadow-teal-950/20">
-        <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-fuchsia-300/10 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-cyan-300/10 blur-2xl pointer-events-none" />
-        <div className="relative z-10 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold tracking-wide">{isArabic ? 'معلمتك' : isFrench ? 'TON ENSEIGNANTE' : 'MISS NOOR · YOUR TEACHER'}</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold">{gradeLabel}</span>
+      <section className="relative -mx-4 -mt-4 sm:-mx-5 sm:-mt-5">
+        <div className="relative h-[250px] overflow-hidden">
+          <img src="/noor/portrait.webp" alt={isArabic ? 'نور' : 'Miss Noor'} draggable={false} className="w-full h-auto block" />
+          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, #FBF4E6 100%)' }} />
+          <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+            <span className="rounded-full bg-black/45 px-3 py-1 text-xs font-extrabold tracking-wide text-white backdrop-blur">{isArabic ? 'معلمتك' : isFrench ? 'TON ENSEIGNANTE' : 'MISS NOOR · YOUR TEACHER'}</span>
+            <span className="rounded-full bg-black/45 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">{gradeLabel}</span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="shrink-0 -ms-2 w-[42%] self-end">
-              <img src="/noor/normal.webp" alt="" draggable={false} className="w-full h-auto rounded-2xl" />
-            </div>
-            <div className="min-w-0 space-y-2">
-              <h1 className="text-xl sm:text-2xl font-black leading-tight">
-                {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}{studentName}{isArabic ? '، أنا مضموزيل نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
-              </h1>
-              <p className="text-sm leading-relaxed text-indigo-100">
-                {isArabic ? 'احكيلي اتعلمتي إيه النهارده، أو قوليلي إيه اللي صعب عليكي. هنتعلم سوا خطوة خطوة.' : isFrench ? "Raconte-moi ta journée ou dis-moi ce qui te semble difficile. Nous allons apprendre ensemble." : "Tell me what you learned today, or show me what feels difficult. We'll work it out together, one step at a time."}
-              </p>
-            </div>
+        </div>
+        <div className="relative -mt-10 px-4 sm:px-5 space-y-3">
+          <div className="rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-lg shadow-teal-950/10 space-y-3">
+            <h1 className="text-xl font-black leading-tight text-slate-900">
+              {isArabic ? 'أهلاً ' : isFrench ? 'Bonjour ' : 'Hello '}<bdi>{studentName}</bdi>{isArabic ? '، أنا مضموزيل نور.' : isFrench ? ' ! Je suis Mademoiselle Noor.' : ", I'm Miss Noor."}
+            </h1>
+            <NoorCheckIn variant="light" lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'} onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />
           </div>
-          <NoorCheckIn lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'} onGo={(a) => setActiveTab(a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion')} />
           {todaySchedule?.periods?.filter((period) => !period.isBreak).length ? (
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wide text-indigo-100">
+            <div className="rounded-[1.25rem] border border-slate-200 bg-white p-3 space-y-2">
+              <div className="text-xs font-extrabold uppercase tracking-wide text-slate-600">
                 {isArabic ? 'جدول المدرسة اليوم' : isFrench ? "Aujourd'hui à l'école" : "Today's school timetable"}
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {todaySchedule.periods.filter((period) => !period.isBreak).slice(0, 5).map((period) => (
-                  <div key={period.id} className="min-w-[104px] rounded-xl bg-slate-950/20 px-2.5 py-2">
-                    <div className="text-xs font-bold text-indigo-200">{period.startTime}–{period.endTime}</div>
+                  <div key={period.id} className="min-w-[104px] rounded-xl bg-slate-100 px-2.5 py-2">
+                    <div className="text-xs font-bold text-slate-600">{period.startTime}–{period.endTime}</div>
                     <div className="mt-0.5 truncate text-xs font-extrabold">{period.subject}</div>
                   </div>
                 ))}
@@ -163,7 +157,7 @@ export const HomeScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setNoorSessionOpen(true)}
-            className="w-full min-h-12 rounded-2xl bg-white px-4 py-3 text-sm font-black text-slate-900 shadow-lg shadow-black/15 active:scale-[0.99]"
+            className="w-full min-h-12 rounded-[1.25rem] bg-amber-300 px-4 py-3 text-[15px] font-black text-slate-900 shadow-lg shadow-black/10 active:scale-[0.99]"
           >
             {isArabic ? 'نذاكر درس مع نور' : isFrench ? 'Faire une leçon avec Noor' : 'Study a lesson with Noor'}
           </button>
@@ -185,13 +179,13 @@ export const HomeScreen: React.FC = () => {
               });
               setActiveTab('companion');
             }}
-            className="w-full min-h-12 rounded-2xl bg-orange-600 px-4 py-3 text-sm font-black text-white shadow-lg shadow-black/15 transition-transform active:scale-[0.99] flex items-center justify-center gap-2"
+            className="w-full min-h-11 rounded-[1.25rem] border-2 border-teal-700 bg-transparent px-4 py-2.5 text-sm font-black text-teal-800 transition-transform active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{isArabic ? 'ابدئي الحديث مع مضموزيل نور' : isFrench ? 'Parler avec Mademoiselle Noor' : 'Talk with Miss Noor'}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
-          <div className="flex items-center justify-between text-xs font-semibold text-indigo-200">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>{isArabic ? 'أنا هنا لأساعدك على الفهم، لا للحفظ فقط.' : isFrench ? 'Je suis là pour t’aider à comprendre, pas seulement à retenir.' : "I'll help you understand, not just memorise."}</span>
             {gamification ? <span>{gamification.xp} XP · {gamification.streak.currentDays} <Flame className="inline w-3.5 h-3.5 text-orange-300" aria-label="streak" /></span> : null}
           </div>

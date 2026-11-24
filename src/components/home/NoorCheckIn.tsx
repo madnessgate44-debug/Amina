@@ -52,10 +52,29 @@ const QUESTION: Record<CheckInLang, string> = { ar: 'إزاي يومك النه�
  * Daily Noor check-in. The answer only changes what Noor says next and which
  * tab she suggests. It is not saved or sent anywhere.
  */
-export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'library' | 'companion') => void; variant?: 'card' | 'chat' }> = ({ lang = 'ar', onGo, variant = 'card' }) => {
+export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'library' | 'companion') => void; variant?: 'card' | 'chat' | 'light' }> = ({ lang = 'ar', onGo, variant = 'card' }) => {
   const [mood, setMood] = useState<CheckInMood | null>(null);
   const replies = lang === 'fr' ? CHECKIN_REPLIES_FR : lang === 'en' ? CHECKIN_REPLIES_EN : CHECKIN_REPLIES_AR;
   const r = mood ? replies[mood] : null;
+  if (variant === 'light') {
+    return (
+      <div className="space-y-2" data-testid="noor-checkin">
+        <div className="text-[15px] font-extrabold text-slate-900">{QUESTION[lang]}</div>
+        {!r ? (
+          <div className="grid grid-cols-2 gap-2">
+            {CHOICES_BY_LANG[lang].map((c) => (
+              <button key={c.mood} type="button" onClick={() => setMood(c.mood)} className="min-h-11 rounded-[1.25rem] border border-slate-200 bg-slate-50 px-2 py-2 text-[13px] font-bold text-slate-900 active:scale-[0.98]">{c.label}</button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-[14px] font-bold leading-relaxed text-slate-900">{r.reply}</p>
+            <button type="button" onClick={() => onGo(r.action)} className="min-h-11 w-full rounded-[1.25rem] bg-teal-600 px-3 text-sm font-black text-white">{r.actionLabel}</button>
+          </div>
+        )}
+      </div>
+    );
+  }
   if (variant === 'chat') {
     return (
       <div className="space-y-2.5" data-testid="noor-checkin">
