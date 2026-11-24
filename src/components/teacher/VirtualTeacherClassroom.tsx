@@ -1483,9 +1483,9 @@ export const VirtualTeacherClassroom: React.FC = () => {
       {/* Learner-facing choices stay natural; diagnosis and re-check remain teacher-managed. */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-200/80 p-1.5 dark:bg-slate-800/90">
         {[
-          { id: 'chalkboard', labelAr: 'نتعلم معاً', labelEn: 'Learn with Noor', icon: '' },
-          { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", icon: '' },
-          { id: 'ask', labelAr: 'اسألي نور', labelEn: 'Ask Noor', icon: '' },
+          { id: 'chalkboard', labelAr: 'نتعلم معاً', labelEn: 'Learn with Noor', labelFr: 'Apprendre avec Noor', icon: '' },
+          { id: 'quiz', labelAr: 'لنجرب', labelEn: "Let's practise", labelFr: 'Essayons', icon: '' },
+          { id: 'ask', labelAr: 'اسألي نور', labelEn: 'Ask Noor', labelFr: 'Demande à Noor', icon: '' },
         ].map((tab) => {
           const isActive = activeStation === tab.id;
           return (
@@ -1499,7 +1499,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               className={"min-h-12 rounded-xl px-2 py-2 text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer " + (isActive ? 'bg-indigo-600 text-white shadow-md font-black' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-bold')}
             >
               
-              <span className="text-xs leading-tight">{isArabic ? tab.labelAr : tab.labelEn}</span>
+              <span className="text-xs leading-tight">{isArabic ? tab.labelAr : isFrench ? tab.labelFr : tab.labelEn}</span>
             </button>
           );
         })}
