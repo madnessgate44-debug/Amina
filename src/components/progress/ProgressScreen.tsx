@@ -373,7 +373,7 @@ export const ProgressScreen: React.FC = () => {
         >
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-indigo-600" />
-            <span>{isAr ? 'خريطة المعرفة والمنهج التفصيلية (54 مفهوماً)' : tr(language, 'Full Knowledge Map Tree (54 Concepts)')}</span>
+            <span>{isAr ? `خريطة المعرفة والمنهج التفصيلية (${flatConcepts.length} مفهوماً)` : language === 'fr' ? `Carte complète des savoirs (${flatConcepts.length} notions)` : `Full Knowledge Map Tree (${flatConcepts.length} Concepts)`}</span>
           </div>
           {showKnowledgeMapFull ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
         </button>

@@ -465,7 +465,7 @@ export const translations = {
       myBooksPrivacySection: 'My Books — books and privacy',
       myBooksPrivacyNote: 'Books you add to My Books are kept on this device only. They are never uploaded, logged, cached, or served by the server, and never saved to the project repository. When your child asks Noor to explain a page or make practice questions, only that one page is sent so Noor can read it: the page text when the book has a text layer, otherwise a picture of that single page. That page is passed through to the AI and is not stored or logged. With no AI key configured, the reader still works as a plain viewer and your child can keep typed notes.',
       exportDataButton: 'Export My Progress Data (JSON)',
-      exportDataDesc: 'Download a clean, transparent JSON export of your profile, timetable, chat history, and all 54 concept mastery records.',
+      exportDataDesc: 'Download a clean, transparent JSON export of your profile, timetable, chat history, and all concept mastery records.',
       exportSuccessToast: 'Progress data exported and downloaded successfully!',
       resetProfileButton: 'Reset Student Profile Only',
       resetProfileConfirm: 'Are you sure you want to reset your student profile and interview answers? Timetable and settings will be preserved.',
