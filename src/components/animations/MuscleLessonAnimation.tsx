@@ -146,7 +146,7 @@ export const MuscleLessonAnimation: React.FC<{ onClose: () => void }> = ({ onClo
 
   return (
     <div className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2" role="dialog" aria-label="شرح متحرك: العظام والعضلات">
-      <div className="relative w-full max-w-md max-h-[96vh] overflow-y-auto rounded-[26px] bg-gradient-to-b from-[#16253f] to-[#0f1b30] text-white shadow-2xl">
+      <div className="relative w-full max-w-md max-h-[96vh] overflow-y-auto rounded-[26px] bg-gradient-to-b from-[#0f4c5c] to-[#0b2a36] text-white shadow-2xl">
         <div className="flex gap-1 px-4 pt-3">
           {MUSCLE_STEPS.map((s, i) => (
             <button key={s.id} type="button" onClick={() => setIndex(i)} aria-label={`étape ${i + 1}`} className={`h-1.5 flex-1 rounded-full cursor-pointer ${i <= index ? 'bg-amber-300' : 'bg-white/20'}`} />

@@ -142,7 +142,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               onClick={() => setAnimatedOpen(true)}
               className="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-black transition-colors cursor-pointer"
             >
-              {isAr ? '▶ شرح متحرك مع نور' : isFr ? '▶ Explication animée' : '▶ Animated explanation'}
+              {isAr ? 'شرح متحرك مع نور' : isFr ? 'Explication animée' : 'Animated explanation'}
             </button>}
             <button
               type="button"

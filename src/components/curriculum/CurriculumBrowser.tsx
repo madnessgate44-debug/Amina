@@ -531,7 +531,7 @@ export const CurriculumBrowser: React.FC = () => {
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
               }`}
             >
-              {isAr ? `جميع المواد (${officialLessons.length} درساً)` : `All Subjects (${officialLessons.length})`}
+              {isAr ? `جميع المواد (${officialLessons.length} درساً)` : isFr ? `Toutes les matières (${officialLessons.length})` : `All Subjects (${officialLessons.length})`}
             </button>
 
             {officialSubjectsSummary.map((s) => {
@@ -549,7 +549,7 @@ export const CurriculumBrowser: React.FC = () => {
                   }`}
                 >
                   
-                  <span>{isAr ? s.badgeAr : s.badgeEn}</span>
+                  <span>{isAr ? s.badgeAr : isFr ? (officialLessons.find((l) => l.subjectId === s.subjectId)?.subjectNameFr || s.badgeEn) : s.badgeEn}</span>
                 </button>
               );
             })}
@@ -566,10 +566,10 @@ export const CurriculumBrowser: React.FC = () => {
                   <div className="flex-1 space-y-0.5">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                        {isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
+                        {isAr ? lesson.subjectNameAr : isFr ? (lesson.subjectNameFr || lesson.subjectNameEn) : lesson.subjectNameEn}
                       </span>
                       <span className="text-xs text-slate-500">
-                        {isAr ? `الوحدة ${lesson.unitNumber}` : `Unit ${lesson.unitNumber}`}
+                        {isAr ? `الوحدة ${lesson.unitNumber}` : isFr ? `Unité ${lesson.unitNumber}` : `Unit ${lesson.unitNumber}`}
                       </span>
                     </div>
 
@@ -604,7 +604,7 @@ export const CurriculumBrowser: React.FC = () => {
                     onClick={() => setActiveTeachingLessonId(lesson.id)}
                     className="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
                   >
-                    <span>👩‍🏫 {isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
+                    <span><GraduationCap className="inline w-4 h-4 me-1 -mt-0.5" />{isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
                   </button>
                 </div>
               </div>
