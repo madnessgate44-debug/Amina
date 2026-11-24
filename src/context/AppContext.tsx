@@ -553,6 +553,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(
       settings.language === 'ar'
         ? `تم تسجيل الدليل بنجاح (${deltaDisplay})`
+        : settings.language === 'fr'
+        ? `Réponse enregistrée (${deltaDisplay})`
         : `Evidence recorded (${deltaDisplay})`
     );
 

@@ -59,6 +59,7 @@ export const CurriculumBrowser: React.FC = () => {
   } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
+  const termText = (t: string) => isFr ? (t === 'Term 1' || t.includes('الأول') ? '1er semestre' : t) : t;
 
   const [activeViewMode, setActiveViewMode] = useState<'bookshelf' | 'units'>('bookshelf');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
@@ -266,7 +267,7 @@ export const CurriculumBrowser: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <BookOpen className="w-6 h-6" aria-hidden="true" />
                     <span className="text-xs font-black px-1.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs">
-                      {b.termLabel}
+                      {termText(b.termLabel)}
                     </span>
                   </div>
                   <h3 className="text-xs font-black leading-tight pt-1">
@@ -314,7 +315,7 @@ export const CurriculumBrowser: React.FC = () => {
 
               <div className="flex items-center gap-1.5">
                 <span className="px-2 py-0.5 rounded-full text-xs font-black bg-white/20 text-white">
-                  {selectedBookForDetail.termLabel}
+                  {termText(selectedBookForDetail.termLabel)}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950">
                   {isAr ? 'كتاب رسمي معتمد' : isFr ? 'Manuel officiel du Ministère' : 'Official Ministry Book'}
