@@ -345,14 +345,14 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               {mediaItem ? (
                 <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
               ) : isQuestion ? null : (
-                <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
+                <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none !bg-transparent" />
               )}
             </div>
           </div>
 
           {/* Action rail, TikTok style */}
           <div className="absolute end-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-transparent [&_button]:!text-white">
+            <div className="w-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-transparent [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
                 type="reel"
@@ -381,17 +381,16 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 <Sparkles className="w-5 h-5" />
               </button>
             )}
+            {!isCloser && (
+              <span className="-mt-2 text-[11px] font-black text-white/80 leading-none">{isAr ? 'أكتر' : reel.language === 'fr' ? 'Plus' : 'More'}</span>
+            )}
             {!isCloser && chosen === null && (
               <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>
                 <ChevronsDown className="w-5 h-5" />
               </button>
             )}
           </div>
-          {!isCloser && (
-            <div className="absolute end-0 top-[calc(50%+112px)] w-12 text-center text-[11px] font-black text-white/80 leading-tight">
-              {isAr ? 'أكتر' : reel.language === 'fr' ? 'Plus' : 'More'}
-            </div>
-          )}
+          
         </div>
 
         <audio
