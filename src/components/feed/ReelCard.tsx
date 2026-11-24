@@ -353,7 +353,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           </div>
 
           {/* Action rail, TikTok style */}
-          <div className="absolute end-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
+          <div className="absolute end-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2">
             <div className="w-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-transparent [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
@@ -365,7 +365,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             </div>
             <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
               {['😂', '😮', '👏'].map((em) => (
-                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={em} className={`w-10 h-10 rounded-full text-xl flex items-center justify-center transition-transform active:scale-90 ${emoji === em ? 'bg-amber-300/90 scale-110' : ''}`}>{em}</button>
+                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={em} className={`w-9 h-9 rounded-full text-lg flex items-center justify-center transition-transform active:scale-90 ${emoji === em ? 'bg-amber-300/90 scale-110' : ''}`}>{em}</button>
               ))}
             </div>
             {voiceEnabled && (
