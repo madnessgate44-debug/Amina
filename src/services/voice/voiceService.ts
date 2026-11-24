@@ -7,6 +7,17 @@ import { Language, MicPermissionState } from '../../types';
 import { pickBestVoice, hasVoiceForLanguage, speechLangFor } from './voiceSelection';
 import { MAX_AUDIO_MS } from '../upload/payloadLimits';
 
+
+// Child-directed Noor build: Gemini TTS (/api/tts) is excluded. Default is the non-Gemini /api/noor-tts.
+// Set VITE_ALLOW_GEMINI_TTS=1 only for non-child-directed builds. Browser fallback voices are limited to
+// on-device voices so text is not sent to a remote voice service.
+const ALLOW_GEMINI = (import.meta as any).env?.VITE_ALLOW_GEMINI_TTS === '1';
+const TTS_ENDPOINT = ALLOW_GEMINI ? '/api/tts' : '/api/noor-tts';
+const localVoices = (): SpeechSynthesisVoice[] => {
+  const all = window.speechSynthesis.getVoices();
+  return ALLOW_GEMINI ? all : all.filter((v) => v.localService);
+};
+
 // Web Speech API interfaces
 interface SpeechRecognitionEvent extends Event {
   results: SpeechRecognitionResultList;
@@ -80,7 +91,7 @@ class VoiceService {
    */
   public hasVoiceFor(language: Language): boolean {
     if (!this.isSpeechSynthesisSupported()) return false;
-    return hasVoiceForLanguage(window.speechSynthesis.getVoices(), language);
+    return hasVoiceForLanguage(localVoices(), language);
   }
 
   /**
@@ -561,7 +572,7 @@ class VoiceService {
       };
 
       const assignBestVoice = (): boolean => {
-        const best = pickBestVoice(window.speechSynthesis.getVoices(), language);
+        const best = pickBestVoice(localVoices(), language);
         if (best) {
           utterance.voice = best as SpeechSynthesisVoice;
           utterance.lang = best.lang;
@@ -628,7 +639,7 @@ class VoiceService {
       let audioBase64 = this.clientTtsCache.get(cacheKey);
 
       if (!audioBase64) {
-        const resp = await fetch('/api/tts', {
+        const resp = await fetch(TTS_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, language }),

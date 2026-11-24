@@ -25,6 +25,15 @@ const PORT = Number(process.env.PORT) || 3000;
 // src/services/upload/payloadLimits.ts.
 app.use(express.json({ limit: '4mb' }));
 
+// CHILD-DIRECTED GATE (Noor prototype): Gemini terms exclude child-directed clients, so every route that
+// reaches Gemini fails closed unless NOOR_ALLOW_GEMINI=1 (non-child-directed deployments only).
+// The original handlers below are unchanged.
+const GEMINI_ROUTES = new Set(['/api/chat', '/api/stt', '/api/tts', '/api/tutor-explain', '/api/tutor-reply', '/api/teach-turn', '/api/check-homework', '/api/study-page', '/api/reconstruct-day']);
+app.use((req, res, next) => {
+  if (process.env.NOOR_ALLOW_GEMINI !== '1' && GEMINI_ROUTES.has(req.path)) return res.status(503).json({ error: 'provider-excluded-child-directed' });
+  next();
+});
+
 // Initialize GoogleGenAI
 const apiKey = process.env.GEMINI_API_KEY;
 const ai = apiKey
@@ -322,6 +331,31 @@ app.post('/api/noor-chat', async (req, res) => {
     return res.json({ text: text.slice(0, 600) });
   } catch { return res.status(503).json({ error: 'noor-ai-unavailable' }); }
   finally { clearTimeout(to); }
+});
+
+// Non-Gemini TTS for Noor (test). French only: Piper (fr siwis voice, CC-BY 4.0) run locally via NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL.
+// Arabic has no qualified non-Gemini voice: 501, the client shows a visible "voice unavailable" note.
+app.post('/api/noor-tts', async (req, res) => {
+  const lang = req.body?.language === 'fr' ? 'fr' : req.body?.language === 'ar' ? 'ar' : 'other';
+  const text = String(req.body?.text || '').replace(/[*#_~`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 450);
+  if (!text) return res.status(400).json({ error: 'Missing text' });
+  const bin = process.env.NOOR_PIPER_BIN; const model = process.env.NOOR_PIPER_FR_MODEL;
+  if (lang !== 'fr' || !bin || !model) return res.status(501).json({ error: 'noor-tts-unavailable' });
+  try {
+    const { spawn } = await import('node:child_process');
+    const chunks: Buffer[] = [];
+    await new Promise<void>((ok, bad) => {
+      const p = spawn(bin, ['-m', model, '-f', '-'], { stdio: ['pipe', 'pipe', 'ignore'] });
+      const kill = setTimeout(() => { p.kill(); bad(new Error('timeout')); }, 15000);
+      p.stdout.on('data', (d) => chunks.push(d));
+      p.on('error', (e) => { clearTimeout(kill); bad(e); });
+      p.on('close', (c) => { clearTimeout(kill); c === 0 ? ok() : bad(new Error('exit ' + c)); });
+      p.stdin.end(text);
+    });
+    const wav = Buffer.concat(chunks);
+    if (wav.length < 100) return res.status(503).json({ error: 'noor-tts-empty' });
+    return res.json({ audioBase64: wav.toString('base64') });
+  } catch { return res.status(503).json({ error: 'noor-tts-unavailable' }); }
 });
 
 // TTS in-memory cache
