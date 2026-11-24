@@ -1251,7 +1251,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
 
   return (
     <div
-      className="flex-1 flex flex-col p-3 sm:p-4 max-w-lg mx-auto w-full pb-24 select-none space-y-2.5"
+      className="flex-1 flex flex-col p-3 sm:p-4 max-w-lg mx-auto w-full pb-32 select-none space-y-2.5"
       dir={isArabic ? 'rtl' : 'ltr'}
     >
       {/* 1. TOP CLASSROOM BANNER: TEACHER BADGE, STARS JAR, AUDIO TEST & BELL */}
@@ -1491,7 +1491,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           <div className="space-y-3">
             <div className="p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1">
               <span className="text-xs font-black text-amber-800 dark:text-amber-300 block">
-                {isArabic ? 'سؤال استكشافي من مضموزيل نور:' : 'Diagnostic Question from Miss Noor:'}
+                {isArabic ? 'سؤال استكشافي من مضموزيل نور:' : isFrench ? 'Question de diagnostic de Maîtresse Noor :' : 'Diagnostic Question from Miss Noor:'}
               </span>
               <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
                 {isArabic
@@ -1552,7 +1552,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-black text-indigo-900 dark:text-indigo-200">
                         <Lightbulb className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        <span>{isArabic ? 'تشخيص مضموزيل نور الأولي ' : 'Miss Noor\'s Initial Diagnosis '}</span>
+                        <span>{isArabic ? 'تشخيص مضموزيل نور الأولي ' : isFrench ? 'Premier diagnostic de Maîtresse Noor ' : 'Miss Noor\'s Initial Diagnosis '}</span>
                       </div>
                       <p className="text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed font-medium">
                         {isArabic ? opt.diagnosisExplanationAr : isFrench ? opt.diagnosisExplanationFr : opt.diagnosisExplanationEn}
@@ -1596,7 +1596,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   {studentThinkingInput && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-amber-200 dark:border-amber-900 text-xs text-slate-700 dark:text-slate-300">
                       <span className="font-bold text-amber-900 dark:text-amber-300">
-                        {isArabic ? `طريقة تفكير ${studentName} المسجلة:` : `${studentName}'s reasoning:`}{' '}
+                        {isArabic ? `طريقة تفكير ${studentName} المسجلة:` : isFrench ? `Le raisonnement de ${studentName} :` : `${studentName}'s reasoning:`}{' '}
                       </span>
                       <span>{studentThinkingInput}</span>
                     </div>
@@ -1609,7 +1609,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     className="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span></span>
-                    <span>{isArabic ? 'تحليل طريقة تفكيرك واختيار الاستراتيجية' : 'Analyze Reasoning & Pick Strategy'}</span>
+                    <span>{isArabic ? 'تحليل طريقة تفكيرك واختيار الاستراتيجية' : isFrench ? 'Analyser le raisonnement et choisir une stratégie' : 'Analyze Reasoning & Pick Strategy'}</span>
                   </button>
                 </div>
 
@@ -1619,7 +1619,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-purple-900 dark:text-purple-200 flex items-center gap-1">
                         <span></span>
-                        <span>{isArabic ? 'تصنيف طريقة التفكير:' : 'Reasoning Classification:'}</span>
+                        <span>{isArabic ? 'تصنيف طريقة التفكير:' : isFrench ? 'Type de raisonnement :' : 'Reasoning Classification:'}</span>
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-xs font-black bg-purple-200/80 dark:bg-purple-900 text-purple-950 dark:text-purple-100">
                         {getReasoningLabel(reasoningAnalysis.category, language)}
@@ -1629,7 +1629,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                       {isArabic ? reasoningAnalysis.explanationAr : reasoningAnalysis.explanationEn}
                     </p>
                     <div className="pt-1 flex items-center gap-1.5 text-xs text-purple-800 dark:text-purple-300 font-bold">
-                      <span>{isArabic ? 'استراتيجية مضموزيل نور المقررة:' : 'Miss Noor\'s Chosen Strategy:'}</span>
+                      <span>{isArabic ? 'استراتيجية مضموزيل نور المقررة:' : isFrench ? 'Stratégie choisie par Maîtresse Noor :' : 'Miss Noor\'s Chosen Strategy:'}</span>
                       <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-black text-xs">
                         {getStrategyLabel(chosenTeachingStrategy, language)}
                       </span>
@@ -1664,7 +1664,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-base shrink-0"></span>
               <span className="font-bold text-indigo-900 dark:text-indigo-200 truncate">
-                {isArabic ? 'استراتيجية مضموزيل نور الموجهة:' : 'Miss Noor\'s Targeted Strategy:'}
+                {isArabic ? 'استراتيجية مضموزيل نور الموجهة:' : isFrench ? 'Stratégie ciblée de Maîtresse Noor :' : 'Miss Noor\'s Targeted Strategy:'}
               </span>
               <span className="px-2 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white shrink-0">
                 {getStrategyLabel(chosenTeachingStrategy, language)}
@@ -1675,7 +1675,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               onClick={() => setActiveStation('diagnostic')}
               className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 cursor-pointer"
             >
-              {isArabic ? 'إعادة التشخيص ' : 'Re-diagnose '}
+              {isArabic ? 'إعادة التشخيص ' : isFrench ? 'Refaire le diagnostic ' : 'Re-diagnose '}
             </button>
           </div>
 
@@ -1687,7 +1687,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-xs sm:text-sm font-black text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
                     <span></span>
-                    <span>{isArabic ? targeted.headlineAr : targeted.headlineEn}</span>
+                    <span>{isArabic ? targeted.headlineAr : isFrench ? targeted.headlineFr : targeted.headlineEn}</span>
                   </span>
                   <button
                     type="button"
@@ -1695,23 +1695,23 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     className="px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
-                    <span>{isArabic ? 'استمعي' : 'Listen'}</span>
+                    <span>{isArabic ? 'استمعي' : isFrench ? 'Écouter' : 'Listen'}</span>
                   </button>
                 </div>
 
                 <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
-                  {isArabic ? targeted.coreExplanationAr : targeted.coreExplanationEn}
+                  {isArabic ? targeted.coreExplanationAr : isFrench ? targeted.coreExplanationFr : targeted.coreExplanationEn}
                 </p>
 
                 {/* Contrast / Analogy Model */}
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-850 border border-indigo-100 dark:border-slate-700 text-xs font-semibold text-indigo-950 dark:text-indigo-200 whitespace-pre-wrap leading-relaxed">
-                  {isArabic ? targeted.contrastOrAnalogyAr : targeted.contrastOrAnalogyEn}
+                  {isArabic ? targeted.contrastOrAnalogyAr : isFrench ? targeted.contrastOrAnalogyFr : targeted.contrastOrAnalogyEn}
                 </div>
 
                 {/* Golden Rule Card */}
                 <div className="p-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-between gap-2 shadow-xs">
-                  <span>{isArabic ? 'القاعدة الذهبية:' : 'Golden Rule:'}</span>
-                  <span className="truncate">{isArabic ? targeted.keyRuleAr : targeted.keyRuleEn}</span>
+                  <span>{isArabic ? 'القاعدة الذهبية:' : isFrench ? 'Règle d’or :' : 'Golden Rule:'}</span>
+                  <span className="truncate">{isArabic ? targeted.keyRuleAr : isFrench ? targeted.keyRuleFr : targeted.keyRuleEn}</span>
                 </div>
               </div>
             );
@@ -1720,10 +1720,10 @@ export const VirtualTeacherClassroom: React.FC = () => {
           {/* Sub-tabs for the general textbook explanation: Hook Story | Core Blackboard | Real Analogy | Discussion */}
           <div className="flex items-center gap-1 border-b border-slate-100 dark:border-slate-700 pb-2 overflow-x-auto text-xs font-bold">
             {[
-              { id: 'hook', labelAr: 'القصة والمقدمة ', labelEn: 'The Hook ' },
-              { id: 'chalkboard', labelAr: 'الشرح والسبورة ', labelEn: 'Blackboard ' },
-              { id: 'analogy', labelAr: 'مثال وتشبيه من الواقع ', labelEn: 'Real Analogy ' },
-              { id: 'discussion', labelAr: 'سؤال للنقاش ', labelEn: 'Discussion ' },
+              { id: 'hook', labelAr: 'القصة والمقدمة ', labelEn: 'The Hook ', labelFr: 'L’accroche ' },
+              { id: 'chalkboard', labelAr: 'الشرح والسبورة ', labelEn: 'Blackboard ', labelFr: 'Le tableau ' },
+              { id: 'analogy', labelAr: 'مثال وتشبيه من الواقع ', labelEn: 'Real Analogy ', labelFr: 'Une analogie ' },
+              { id: 'discussion', labelAr: 'سؤال للنقاش ', labelEn: 'Discussion ', labelFr: 'Pour en discuter ' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1739,7 +1739,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
               >
-                {isArabic ? tab.labelAr : tab.labelEn}
+                {isArabic ? tab.labelAr : isFrench ? (tab as any).labelFr : tab.labelEn}
               </button>
             ))}
           </div>
@@ -1758,7 +1758,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
-                  <span>{isArabic ? 'إيقاف الشرح' : 'Stop the explanation'}</span>
+                  <span>{isArabic ? 'إيقاف الشرح' : isFrench ? 'Arrêter l’explication' : 'Stop the explanation'}</span>
                 </button>
               ) : (
                 <button
@@ -1769,8 +1769,10 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   <Headphones className="w-3.5 h-3.5" />
                   <span>
                     {isArabic
-                      ? 'اسمعي شرح الدرس كله بصوت مضموزيل نور'
-                      : 'Listen to the whole lesson in Miss Noor\'s voice '}
+                      ? 'اسمعي شرح الدرس كله'
+                      : isFrench
+                      ? 'Écouter toute la leçon'
+                      : 'Listen to the whole lesson'}
                   </span>
                 </button>
               )}
@@ -1780,7 +1782,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           {/* 4 pedagogical quick-help action buttons for the learner */}
           <div className="space-y-1.5 pt-1">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
-              {isArabic ? 'اختاري ما يناسبكِ لتتعمقي أكثر مع مضموزيل نور:' : 'Ask Miss Noor to help you further:'}
+              {isArabic ? 'اختاري ما يناسبكِ لتتعمقي أكثر مع مضموزيل نور:' : isFrench ? 'Demande plus d’aide à Maîtresse Noor :' : 'Ask Miss Noor to help you further:'}
             </span>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -1790,7 +1792,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 className="p-2 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-slate-700/60 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span></span>
-                <span className="truncate">{isArabic ? 'مش فاهمة.. بسطيها لي!' : 'Simplify this for me!'}</span>
+                <span className="truncate">{isArabic ? 'مش فاهمة.. بسطيها لي!' : isFrench ? 'Explique-moi plus simplement !' : 'Simplify this for me!'}</span>
               </button>
 
               <button
@@ -1800,7 +1802,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 className="p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700/60 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span></span>
-                <span className="truncate">{isArabic ? 'مثال من حياتنا اليومية' : 'Everyday life example'}</span>
+                <span className="truncate">{isArabic ? 'مثال من حياتنا اليومية' : isFrench ? 'Exemple de la vie quotidienne' : 'Everyday life example'}</span>
               </button>
 
               <button
@@ -1810,7 +1812,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 className="p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-700/60 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span></span>
-                <span className="truncate">{isArabic ? 'أهم سؤال في الامتحان' : 'Key exam question'}</span>
+                <span className="truncate">{isArabic ? 'أهم سؤال في الامتحان' : isFrench ? 'Question clé d’examen' : 'Key exam question'}</span>
               </button>
 
               <button
@@ -1820,7 +1822,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 className="p-2 rounded-xl bg-slate-50 hover:bg-purple-50 dark:bg-slate-700/60 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span></span>
-                <span className="truncate">{isArabic ? 'التحقق بمثال جديد' : 'Re-Check Example'}</span>
+                <span className="truncate">{isArabic ? 'التحقق بمثال جديد' : isFrench ? 'Vérifier avec un nouvel exemple' : 'Re-Check Example'}</span>
               </button>
             </div>
 
@@ -1831,7 +1833,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 onClick={handleStartRecheck}
                 className="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:from-emerald-400 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
               >
-                <span>{isArabic ? 'التحقق من الفهم بمثال جديد مع مضموزيل نور' : 'Verify Understanding with New Example'}</span>
+                <span>{isArabic ? 'التحقق من الفهم بمثال جديد مع مضموزيل نور' : isFrench ? 'Vérifier la compréhension avec un nouvel exemple' : 'Verify Understanding with New Example'}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
             </div>
@@ -1848,7 +1850,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <span className="text-xl"></span>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
-                  {isArabic ? 'محطة فحص الإتقان بمثال جديد' : 'Mastery Verification Station'}
+                  {isArabic ? 'محطة فحص الإتقان بمثال جديد' : isFrench ? 'Vérification de la maîtrise' : 'Mastery Verification Station'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isArabic
@@ -1870,7 +1872,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <div className="space-y-3">
                 <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-slate-750 border border-indigo-200 dark:border-slate-700 space-y-1">
                   <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 block">
-                    {isArabic ? 'سؤال التحقق بمثال جديد من مضموزيل نور:' : 'Re-Check Question from Miss Noor:'}
+                    {isArabic ? 'سؤال التحقق بمثال جديد من مضموزيل نور:' : isFrench ? 'Question de vérification de Maîtresse Noor :' : 'Re-Check Question from Miss Noor:'}
                   </span>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
                     {isArabic ? rq.promptAr : isFrench ? rq.promptFr : rq.promptEn}
@@ -1952,7 +1954,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                       onClick={handleConfirmRecheck}
                       className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:from-emerald-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                     >
-                      <span>{isArabic ? 'اعتماد الإجابة وتقييم الإتقان والقرار التربوي' : 'Confirm & Evaluate Teaching Decision'}</span>
+                      <span>{isArabic ? 'اعتماد الإجابة وتقييم الإتقان والقرار التربوي' : isFrench ? 'Confirmer et évaluer la décision pédagogique' : 'Confirm & Evaluate Teaching Decision'}</span>
                     </button>
                   </div>
                 )}
@@ -1975,10 +1977,10 @@ export const VirtualTeacherClassroom: React.FC = () => {
                           <div>
                             <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">
                               {sessionOutcome === 'mastered'
-                                ? (isArabic ? `ألف مبروك يا ${studentName}! تم إتقان المفهوم بنجاح ` : `Congratulations ${studentName}! Concept Mastered`)
+                                ? (isArabic ? `ألف مبروك يا ${studentName}! تم إتقان المفهوم بنجاح ` : isFrench ? `Bravo ${studentName} ! Notion maîtrisée` : `Congratulations ${studentName}! Concept Mastered`)
                                 : sessionOutcome === 'almost'
-                                ? (isArabic ? `قريبة جداً من الإتقان التام يا ${studentName}! ⭐` : `Almost Mastered ${studentName}! ⭐`)
-                                : (isArabic ? `قرار مضموزيل نور التربوي لمتابعة التعلم ` : `Miss Noor's Pedagogical Decision `)}
+                                ? (isArabic ? `قريبة جداً من الإتقان التام يا ${studentName}! ⭐` : isFrench ? `Presque maîtrisé, ${studentName} !` : `Almost Mastered ${studentName}! ⭐`)
+                                : (isArabic ? `قرار مضموزيل نور التربوي لمتابعة التعلم ` : isFrench ? `Décision pédagogique de Maîtresse Noor ` : `Miss Noor's Pedagogical Decision `)}
                             </h4>
                             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                               {sessionOutcomeRationale}
@@ -1999,7 +2001,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                           {missionDoneNotification && (
                             <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-center gap-1.5">
                               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                              <span>{isArabic ? 'تم إنجاز المهمة اليومية وحصد نقاط الخبرة (XP) بنجاح!' : 'Daily mission completed & XP awarded!'}</span>
+                              <span>{isArabic ? 'تم إنجاز المهمة اليومية وحصد نقاط الخبرة (XP) بنجاح!' : isFrench ? 'Mission du jour terminée et XP gagnés !' : 'Daily mission completed & XP awarded!'}</span>
                             </div>
                           )}
                         </div>
@@ -2009,7 +2011,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     {/* DYNAMIC NEXT ACTIONS ACCORDING TO REAL OUTCOME */}
                     <div className="space-y-2 pt-1">
                       <span className="text-xs font-black text-slate-700 dark:text-slate-300 block">
-                        {isArabic ? `الخطوة التالية المقررة ل${studentName}:` : `Next Recommended Action for ${studentName}:`}
+                        {isArabic ? `الخطوة التالية المقررة ل${studentName}:` : isFrench ? `Prochaine étape conseillée pour ${studentName} :` : `Next Recommended Action for ${studentName}:`}
                       </span>
 
                       {/* If Mastered: Go to Home/Next Mission or Progress */}
@@ -2023,7 +2025,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             }}
                             className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:from-indigo-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                           >
-                            <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : 'Next Mission on Today\'s Schedule '}</span>
+                            <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : isFrench ? 'Prochaine mission du jour ' : 'Next Mission on Today\'s Schedule '}</span>
                             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                           </button>
 
@@ -2035,7 +2037,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             }}
                             className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
                           >
-                            <span>{isArabic ? 'مراجعة خريطة الإتقان الشاملة' : 'View Full Knowledge Map'}</span>
+                            <span>{isArabic ? 'مراجعة خريطة الإتقان الشاملة' : isFrench ? 'Voir la carte des connaissances' : 'View Full Knowledge Map'}</span>
                           </button>
                         </>
                       )}
@@ -2050,7 +2052,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                           }}
                           className="w-full py-3 px-4 rounded-xl bg-teal-600 hover:from-teal-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
-                          <span>⭐ {isArabic ? 'حل تمرين تطبيقي من كتاب الوزارة لتثبيت الإتقان ' : 'Complete 1 Targeted Textbook Practice '}</span>
+                          <span>⭐ {isArabic ? 'حل تمرين تطبيقي من كتاب الوزارة لتثبيت الإتقان ' : isFrench ? 'Faire 1 exercice ciblé du manuel ' : 'Complete 1 Targeted Textbook Practice '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                         </button>
                       )}
@@ -2066,7 +2068,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                           }}
                           className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:from-amber-400 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
-                          <span>{isArabic ? 'إعادة الشرح بقصة تشبيهية ومثال واقعي بديل ' : 'Reteach with Alternative Real-World Analogy '}</span>
+                          <span>{isArabic ? 'إعادة الشرح بقصة تشبيهية ومثال واقعي بديل ' : isFrench ? 'Réexpliquer avec une autre analogie ' : 'Reteach with Alternative Real-World Analogy '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                         </button>
                       )}
@@ -2082,7 +2084,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                           }}
                           className="w-full py-3 px-4 rounded-xl bg-indigo-700 hover:from-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                         >
-                          <span>{isArabic ? 'تثبيت الأساسيات التمهيدية والتبسيط خطوة بخطوة ' : 'Review Foundational Prerequisite Step-by-Step '}</span>
+                          <span>{isArabic ? 'تثبيت الأساسيات التمهيدية والتبسيط خطوة بخطوة ' : isFrench ? 'Revoir les prérequis pas à pas ' : 'Review Foundational Prerequisite Step-by-Step '}</span>
                           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                         </button>
                       )}
@@ -2096,7 +2098,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                         }}
                         className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <span>{isArabic ? 'اختيار درس آخر من كتب الوزارة' : 'Choose Another Lesson'}</span>
+                        <span>{isArabic ? 'اختيار درس آخر من كتب الوزارة' : isFrench ? 'Choisir une autre leçon' : 'Choose Another Lesson'}</span>
                       </button>
                     </div>
                   </div>
@@ -2116,11 +2118,11 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <span className="text-xl">⭐</span>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
-                  {isArabic ? 'فحص الاستيعاب وتحدي النجوم' : 'Comprehension Check & Stars'}
+                  {isArabic ? 'فحص الاستيعاب وتحدي النجوم' : isFrench ? 'Vérification de la compréhension' : 'Comprehension Check & Stars'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isQuizCompleted
-                    ? (isArabic ? 'اكتمل فحص الاستيعاب بنجاح ' : 'Check Completed Successfully')
+                    ? (isArabic ? 'اكتمل فحص الاستيعاب بنجاح ' : isFrench ? 'Vérification réussie' : 'Check Completed Successfully')
                     : (isArabic
                         ? `السؤال ${currentQuizIndex + 1} من ${quizQuestions.length} من كتاب الوزارة`
                         : `Question ${currentQuizIndex + 1} of ${quizQuestions.length} from textbook`)}
@@ -2143,7 +2145,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">
-                    {isArabic ? `أحسنتِ يا ${studentName}! تم إتقان الدرس بنجاح` : `Well Done ${studentName}! Lesson Mastered`}
+                    {isArabic ? `أحسنتِ يا ${studentName}! تم إتقان الدرس بنجاح` : isFrench ? `Bravo ${studentName} ! Leçon maîtrisée` : `Well Done ${studentName}! Lesson Mastered`}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                     «{isArabic ? currentLesson.titleAr : currentLesson.titleEn}» • {currentLesson.sourceRef.bookAr}
@@ -2155,7 +2157,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-900 shadow-2xs">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-xs font-black text-emerald-800 dark:text-emerald-300">
-                      {isArabic ? 'مفهوم متقن ومثبت في خريطة التعلم' : 'Concept Mastered in Knowledge Map'}
+                      {isArabic ? 'مفهوم متقن ومثبت في خريطة التعلم' : isFrench ? 'Notion maîtrisée sur la carte' : 'Concept Mastered in Knowledge Map'}
                     </span>
                   </div>
                 )}
@@ -2164,7 +2166,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 {missionDoneNotification && (
                   <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-800 dark:text-indigo-200 flex items-center justify-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{isArabic ? 'تم إنجاز المهمة اليومية وحصد نقاط الخبرة (XP) بنجاح!' : 'Daily mission completed & XP awarded!'}</span>
+                    <span>{isArabic ? 'تم إنجاز المهمة اليومية وحصد نقاط الخبرة (XP) بنجاح!' : isFrench ? 'Mission du jour terminée et XP gagnés !' : 'Daily mission completed & XP awarded!'}</span>
                   </div>
                 )}
               </div>
@@ -2172,7 +2174,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               {/* NEXT ACTIONS ORCHESTRATION */}
               <div className="space-y-2 pt-1">
                 <span className="text-xs font-black text-slate-700 dark:text-slate-300 block">
-                  {isArabic ? `الخطوة التالية الموصى بها ل${studentName}:` : `Recommended Next Action for ${studentName}:`}
+                  {isArabic ? `الخطوة التالية الموصى بها ل${studentName}:` : isFrench ? `Prochaine étape conseillée pour ${studentName} :` : `Recommended Next Action for ${studentName}:`}
                 </span>
 
                 {/* Button 1: Return to Today's Next Mission */}
@@ -2184,7 +2186,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   }}
                   className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:from-indigo-500 hover:to-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                 >
-                  <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : 'Next Mission on Today\'s Schedule '}</span>
+                  <span>{isArabic ? 'المهمة التالية في جدولك اليوم ' : isFrench ? 'Prochaine mission du jour ' : 'Next Mission on Today\'s Schedule '}</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
 
@@ -2197,7 +2199,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   }}
                   className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
                 >
-                  <span>{isArabic ? 'مراجعة خريطة الإتقان الشاملة' : 'View Full Knowledge Map'}</span>
+                  <span>{isArabic ? 'مراجعة خريطة الإتقان الشاملة' : isFrench ? 'Voir la carte des connaissances' : 'View Full Knowledge Map'}</span>
                 </button>
 
                 <div className="flex items-center gap-2 pt-1">
@@ -2210,7 +2212,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     }}
                     className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <span>{isArabic ? 'اختيار درس آخر' : 'Choose Another Lesson'}</span>
+                    <span>{isArabic ? 'اختيار درس آخر' : isFrench ? 'Choisir une autre leçon' : 'Choose Another Lesson'}</span>
                   </button>
 
                   {/* Button 4: Retry Quiz */}
@@ -2227,7 +2229,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{isArabic ? 'إعادة الفحص' : 'Retry'}</span>
+                    <span>{isArabic ? 'إعادة الفحص' : isFrench ? 'Réessayer' : 'Retry'}</span>
                   </button>
                 </div>
               </div>
@@ -2238,7 +2240,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <div className="space-y-3 pt-1">
                 <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-slate-750 border border-indigo-100 dark:border-slate-700">
                   <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 block mb-1">
-                    {isArabic ? 'السؤال:' : 'Question:'}
+                    {isArabic ? 'السؤال:' : isFrench ? 'Question :' : 'Question:'}
                   </span>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
                     {isArabic
@@ -2305,7 +2307,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                       <div className="p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 space-y-2">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
                           <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                          <span>{isArabic ? 'تلميح مضموزيل نور المساعد ' : 'Miss Noor\'s Adaptive Hint '}</span>
+                          <span>{isArabic ? 'تلميح مضموزيل نور المساعد ' : isFrench ? 'Indice adapté de Maîtresse Noor ' : 'Miss Noor\'s Adaptive Hint '}</span>
                         </div>
                         <p className="text-xs text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
                           {isArabic
@@ -2330,7 +2332,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             className="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
-                            <span>{isArabic ? 'إعادة المحاولة مع التلميح ' : 'Try Again with Hint '}</span>
+                            <span>{isArabic ? 'إعادة المحاولة مع التلميح ' : isFrench ? 'Réessayer avec l’indice ' : 'Try Again with Hint '}</span>
                           </button>
 
                           <button
@@ -2346,7 +2348,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                             }}
                             className="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
                           >
-                            <span>{isArabic ? 'شرح السبورة' : 'Blackboard'}</span>
+                            <span>{isArabic ? 'شرح السبورة' : isFrench ? 'Tableau' : 'Blackboard'}</span>
                           </button>
                         </div>
                       </div>
@@ -2360,8 +2362,8 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     >
                       <span>
                         {currentQuizIndex < quizQuestions.length - 1
-                          ? (isArabic ? 'السؤال التالي ←' : 'Next Question →')
-                          : (isArabic ? 'إنهاء الفحص وعرض الإتقان ⭐' : 'Finish & View Mastery ⭐')}
+                          ? (isArabic ? 'السؤال التالي ←' : isFrench ? 'Question suivante →' : 'Next Question →')
+                          : (isArabic ? 'إنهاء الفحص وعرض الإتقان ⭐' : isFrench ? 'Terminer et voir la maîtrise' : 'Finish & View Mastery ⭐')}
                       </span>
                     </button>
                   </div>
@@ -2380,15 +2382,15 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <span className="text-xl"></span>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
-                  {isArabic ? 'المفردات والمصطلحات الرسمية' : 'Textbook Vocabulary'}
+                  {isArabic ? 'المفردات والمصطلحات الرسمية' : isFrench ? 'Vocabulaire du manuel' : 'Textbook Vocabulary'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {isArabic ? 'اضغطي على أي بطاقة لتسمعي النطق والمعنى من مضموزيل نور' : 'Tap any card to hear pronunciation'}
+                  {isArabic ? 'اضغطي على أي بطاقة لتسمعي النطق والمعنى من مضموزيل نور' : isFrench ? 'Touche une carte pour écouter la prononciation' : 'Tap any card to hear pronunciation'}
                 </p>
               </div>
             </div>
             <span className="text-xs font-bold text-slate-500 font-mono">
-              {vocabCards.length} {isArabic ? 'كلمات' : 'words'}
+              {vocabCards.length} {isArabic ? 'كلمات' : isFrench ? 'mots' : 'words'}
             </span>
           </div>
 
@@ -2440,21 +2442,21 @@ export const VirtualTeacherClassroom: React.FC = () => {
             <span className="text-xl"></span>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
-                {isArabic ? 'اسألي مضموزيل نور عن أي شيء في الدرس' : 'Ask Miss Noor Anything'}
+                {isArabic ? 'اسألي مضموزيل نور عن أي شيء في الدرس' : isFrench ? 'Pose une question à Maîtresse Noor' : 'Ask Miss Noor Anything'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isArabic ? 'اكتبي أو تحدثي بصوتك ومضموزيل نور ستجيبك بالشرح الصوتي!' : 'Type or speak your question aloud'}
+                {isArabic ? 'اكتبي أو تحدثي بصوتك ومضموزيل نور ستجيبك بالشرح الصوتي!' : isFrench ? 'Écris ta question ou dis-la à voix haute' : 'Type or speak your question aloud'}
               </p>
             </div>
           </div>
 
           {/* Quick Prompt Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1 text-xs font-bold">
             {[
-              isArabic ? 'مش فاهمة الفقرة الأولى' : "I don't understand the first paragraph",
-              isArabic ? 'اشرحي لي بطريقة تانية' : 'Explain differently',
-              isArabic ? 'إيه أهم سؤال في الامتحان؟' : 'What is the key exam question?',
-              isArabic ? 'معنى الكلمات الصعبة' : 'Hard vocabulary meaning',
+              isArabic ? 'مش فاهمة الفقرة الأولى' : isFrench ? 'Je ne comprends pas le premier paragraphe' : "I don't understand the first paragraph",
+              isArabic ? 'اشرحي لي بطريقة تانية' : isFrench ? 'Explique autrement' : 'Explain differently',
+              isArabic ? 'إيه أهم سؤال في الامتحان؟' : isFrench ? 'Quelle est la question clé d’examen ?' : 'What is the key exam question?',
+              isArabic ? 'معنى الكلمات الصعبة' : isFrench ? 'Sens des mots difficiles' : 'Hard vocabulary meaning',
             ].map((prompt, i) => (
               <button
                 key={i}
@@ -2486,6 +2488,8 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 placeholder={
                   isArabic
                     ? 'اكتبي سؤالك لمضموزيل نور هنا...'
+                    : isFrench
+                    ? 'Écris ta question à Maîtresse Noor ici...'
                     : 'Type your question to Miss Noor here...'
                 }
                 className="flex-1 px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-750 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-indigo-500"
@@ -2517,7 +2521,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   onClick={handleResumeJob}
                   className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all active:scale-95 cursor-pointer"
                 >
-                  {isArabic ? 'أكمّلي الدرس' : 'Resume lesson'}
+                  {isArabic ? 'أكمّلي الدرس' : isFrench ? 'Reprendre la leçon' : 'Resume lesson'}
                 </button>
               </div>
             )}
@@ -2532,10 +2536,10 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   <span className="flex items-center gap-1.5">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     {askJob.status === 'complete'
-                      ? (isArabic ? 'الدرس جاهز' : 'Lesson ready')
+                      ? (isArabic ? 'الدرس جاهز' : isFrench ? 'Leçon prête' : 'Lesson ready')
                       : askJob.status === 'failed'
-                        ? (isArabic ? 'تعذّر تجهيز الدرس' : 'Could not prepare the lesson')
-                        : (isArabic ? 'بجهّز الدرس...' : 'Preparing the lesson...')}
+                        ? (isArabic ? 'تعذّر تجهيز الدرس' : isFrench ? 'Impossible de préparer la leçon' : 'Could not prepare the lesson')
+                        : (isArabic ? 'بجهّز الدرس...' : isFrench ? 'Préparation de la leçon...' : 'Preparing the lesson...')}
                   </span>
                   <span>{Math.round(askJob.progress * 100)}%</span>
                 </div>
@@ -2579,8 +2583,8 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                   <Sparkles className="w-3 h-3" />
                   {askAnswer.kind === 'quick'
-                    ? (isArabic ? 'إجابة فورية من مادة معتمدة' : 'Immediate answer from approved material')
-                    : (isArabic ? 'درس مجمّع من المادة المعتمدة' : 'Lesson assembled from approved material')}
+                    ? (isArabic ? 'إجابة فورية من مادة معتمدة' : isFrench ? 'Réponse immédiate à partir du contenu approuvé' : 'Immediate answer from approved material')
+                    : (isArabic ? 'درس مجمّع من المادة المعتمدة' : isFrench ? 'Leçon préparée à partir du contenu approuvé' : 'Lesson assembled from approved material')}
                 </div>
                 <p className="text-xs leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line">
                   {askAnswer.text}
@@ -2600,7 +2604,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                   return (
                     <div className="pt-1 space-y-1.5 border-t border-indigo-200/60 dark:border-indigo-800/60">
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                        {isArabic ? 'تدريب سريع' : 'Quick practice'}
+                        {isArabic ? 'تدريب سريع' : isFrench ? 'Exercice rapide' : 'Quick practice'}
                       </div>
                       {practice.lines.map((l, i) => (
                         <p key={i} className="text-xs text-slate-800 dark:text-slate-200">{l.text}</p>
@@ -2644,7 +2648,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 {askExperience?.phases.some((p) => p.phase === 'verification' && p.lines.length) && (
                   <div className="pt-1 space-y-1.5 border-t border-indigo-200/60 dark:border-indigo-800/60">
                     <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                      {isArabic ? 'نتأكد إنك فهمتِ' : 'Check your understanding'}
+                      {isArabic ? 'نتأكد إنك فهمتِ' : isFrench ? 'Vérifie ta compréhension' : 'Check your understanding'}
                     </div>
                     {askExperience.phases
                       .find((p) => p.phase === 'verification')
@@ -2658,7 +2662,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                         onChange={(e) => setVerificationInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSubmitVerification()}
                         disabled={!!verificationResult}
-                        placeholder={isArabic ? 'اشرحي لي بأسلوبك...' : 'Explain it in your own words...'}
+                        placeholder={isArabic ? 'اشرحي لي بأسلوبك...' : isFrench ? 'Explique avec tes propres mots...' : 'Explain it in your own words...'}
                         className="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100"
                       />
                       <button
@@ -2667,7 +2671,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                         onClick={handleSubmitVerification}
                         className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold"
                       >
-                        {isArabic ? 'تحقق' : 'Check'}
+                        {isArabic ? 'تحقق' : isFrench ? 'Vérifier' : 'Check'}
                       </button>
                     </div>
                     {verificationResult && (
@@ -2682,7 +2686,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 {askExperience?.phases.some((p) => p.phase === 'next_step' && p.lines.length) && (
                   <div className="pt-1 space-y-1 border-t border-indigo-200/60 dark:border-indigo-800/60">
                     <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                      {isArabic ? 'الخطوة التالية' : 'Next step'}
+                      {isArabic ? 'الخطوة التالية' : isFrench ? 'Étape suivante' : 'Next step'}
                     </div>
                     <p className="text-xs text-slate-800 dark:text-slate-200">
                       {recommendNextStep(askExperienceRef.current as TeachingExperience, verificationResult).text}
@@ -2691,7 +2695,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 )}
 
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {isArabic ? 'المصدر: ' : 'Source: '}
+                  {isArabic ? 'المصدر: ' : isFrench ? 'Source : ' : 'Source: '}
                   {askAnswer.source}
                 </div>
               </div>

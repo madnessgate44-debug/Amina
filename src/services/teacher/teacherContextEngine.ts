@@ -1253,7 +1253,7 @@ export function buildTargetedIntervention(
     coreExplanationFr: `Le principe fondamental est : ${concept?.sourceText || lesson.objectives[0] || 'Application rigoureuse'}.`,
     contrastOrAnalogyAr: concept?.dailyLifeExampleAr || concept?.storyAnalogyAr || `مثل خطوات تركيب أي شيء بنجاح: خطوة بخطوة بالترتيب الصحيح!`,
     contrastOrAnalogyEn: concept?.dailyLifeExampleEn || `Like building anything successfully: one step at a time!`,
-    contrastOrAnalogyFr: `Comme tout travail bien fait : étape par étape !`,
+    contrastOrAnalogyFr: concept?.dailyLifeExampleFr || `Comme tout travail bien fait : étape par étape !`,
     keyRuleAr: concept?.keyPoints?.[0] || lesson.objectives[0] || 'التركيز والتطبيق المنهجي المباشر',
     keyRuleEn: concept?.keyPoints?.[0] || 'Methodical focus and application',
     keyRuleFr: 'Rigueur et méthode',
