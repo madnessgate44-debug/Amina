@@ -38,6 +38,15 @@ import {
 } from 'lucide-react';
 import { localDateStr } from '../../utils/time';
 
+
+/** Flat study-room covers, cycled per subject (replaces the per-subject rainbow gradients). */
+const COVERS = ['bg-teal-800', 'bg-orange-600', 'bg-teal-600', 'bg-slate-800', 'bg-amber-600', 'bg-teal-700'];
+const coverFor = (subjectId: string) => {
+  let h = 0;
+  for (const ch of subjectId) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return COVERS[h % COVERS.length];
+};
+
 export const CurriculumBrowser: React.FC = () => {
   const {
     language,
@@ -113,12 +122,12 @@ export const CurriculumBrowser: React.FC = () => {
       studentId: student.id,
       date: localDateStr(),
       subject: isAr ? lesson.subjectNameAr : lesson.subjectNameEn,
-      title: (isAr ? 'تمارين وتطبيق: ' : 'Practice Quiz: ') + (isAr ? lesson.titleAr : lesson.titleEn),
+      title: (isAr ? 'تمارين وتطبيق: ' : isFr ? 'Exercices : ' : 'Practice Quiz: ') + (isAr ? lesson.titleAr : lesson.titleEn),
       type: 'quiz',
       estimatedMinutes: 10,
-      whyNow: isAr ? 'تطبيق وتدريب لتثبيت المفهوم' : 'Practice to solidify concept',
+      whyNow: isAr ? 'تطبيق وتدريب لتثبيت المفهوم' : isFr ? 'S’entraîner pour bien retenir la notion' : 'Practice to solidify concept',
       originTag: 'official_curriculum',
-      successCriterion: isAr ? 'حل التمارين بنجاح' : 'Complete practice quiz',
+      successCriterion: isAr ? 'حل التمارين بنجاح' : isFr ? 'Terminer les exercices' : 'Complete practice quiz',
       status: 'pending',
       conceptId: lesson.concepts[0]?.id,
       lessonId: lesson.id,
@@ -133,12 +142,12 @@ export const CurriculumBrowser: React.FC = () => {
       studentId: student.id,
       date: localDateStr(),
       subject: isAr ? lesson.subjectNameAr : lesson.subjectNameEn,
-      title: (isAr ? 'واجب كتاب الوزارة: ' : 'Homework: ') + (isAr ? lesson.titleAr : lesson.titleEn),
+      title: (isAr ? 'واجب كتاب الوزارة: ' : isFr ? 'Devoir : ' : 'Homework: ') + (isAr ? lesson.titleAr : lesson.titleEn),
       type: 'homework',
       estimatedMinutes: 15,
-      whyNow: isAr ? 'واجب مدرسي لتثبيت الدرس' : 'Textbook homework for the lesson',
+      whyNow: isAr ? 'واجب مدرسي لتثبيت الدرس' : isFr ? 'Devoir du manuel pour la leçon' : 'Textbook homework for the lesson',
       originTag: 'official_curriculum',
-      successCriterion: isAr ? 'إنهاء وحل مسائل الواجب' : 'Complete homework exercises',
+      successCriterion: isAr ? 'إنهاء وحل مسائل الواجب' : isFr ? 'Terminer les exercices du devoir' : 'Complete homework exercises',
       status: 'pending',
       conceptId: lesson.concepts[0]?.id,
       lessonId: lesson.id,
@@ -153,7 +162,7 @@ export const CurriculumBrowser: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md text-white flex items-center justify-center text-2xl shadow-sm border border-white/15">
-              📚
+              <BookOpen className="w-6 h-6" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -161,13 +170,11 @@ export const CurriculumBrowser: React.FC = () => {
                   {isAr ? 'مدرستي — الكتب والمناهج' : isFr ? 'Mon École — Manuels' : 'My School — Books'}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950 shadow-xs">
-                  {isAr ? 'المنهج المعتمد 🇪🇬' : 'Official Curriculum'}
+                  {isAr ? 'المنهج المعتمد' : isFr ? 'Programme officiel' : 'Official Curriculum'}
                 </span>
               </div>
               <p className="text-xs text-indigo-200 mt-0.5">
-                {isAr
-                  ? 'جميع كتب وزارة التربية والتعليم الرسمية والكتب الداعمة (الفصل الدراسي الأول)'
-                  : 'Official Ministry of Education Textbooks & Supplementary Guides (Term 1)'}
+                {isAr ? 'جميع كتب وزارة التربية والتعليم الرسمية والكتب الداعمة (الفصل الدراسي الأول)' : isFr ? 'Manuels officiels du Ministère de l’Éducation et guides complémentaires (1er semestre)' : 'Official Ministry of Education Textbooks & Supplementary Guides (Term 1)'}
               </p>
             </div>
           </div>
@@ -187,8 +194,8 @@ export const CurriculumBrowser: React.FC = () => {
                 : 'bg-white/10 text-white hover:bg-white/15'
             }`}
           >
-            <span>📖</span>
-            <span>{isAr ? 'رف الكتب المدرسية' : 'School Bookshelf'}</span>
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>{isAr ? 'رف الكتب المدرسية' : isFr ? 'Étagère des manuels' : 'School Bookshelf'}</span>
           </button>
 
           <button
@@ -200,8 +207,8 @@ export const CurriculumBrowser: React.FC = () => {
                 : 'bg-white/10 text-white hover:bg-white/15'
             }`}
           >
-            <span>📑</span>
-            <span>{isAr ? 'فهرس الوحدات والدروس' : 'Units & Lessons'}</span>
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            <span>{isAr ? 'فهرس الوحدات والدروس' : isFr ? 'Unités et leçons' : 'Units & Lessons'}</span>
           </button>
         </div>
       </div>
@@ -236,9 +243,9 @@ export const CurriculumBrowser: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-bold px-1">
             <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 font-black">
-              <span>📚 كتب مضموزيل نور الدراسية (الصف الخامس):</span>
+              <span>{isAr ? 'كتب مضموزيل نور الدراسية (الصف الخامس):' : isFr ? 'Manuels de 5e année :' : 'Grade 5 textbooks:'}</span>
               <span className="text-indigo-600 dark:text-indigo-400 font-normal">
-                ({officialSubjectsSummary.length} كتب معتمدة)
+                ({officialSubjectsSummary.length} {isAr ? 'كتب معتمدة' : isFr ? 'manuels' : 'books'})
               </span>
             </span>
           </div>
@@ -255,11 +262,9 @@ export const CurriculumBrowser: React.FC = () => {
                 className="group relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col justify-between"
               >
                 {/* Book Spine / Cover Header */}
-                <div className={`p-3 bg-linear-to-br ${b.bgGradient} text-white space-y-1 relative`}>
+                <div className={`p-3 ${coverFor(b.subjectId)} text-white space-y-1 relative`}>
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl group-hover:scale-110 transition-transform">
-                      {b.icon}
-                    </span>
+                    <BookOpen className="w-6 h-6" aria-hidden="true" />
                     <span className="text-xs font-black px-1.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs">
                       {b.termLabel}
                     </span>
@@ -275,14 +280,14 @@ export const CurriculumBrowser: React.FC = () => {
                 {/* Book Meta & Action */}
                 <div className="p-2.5 text-xs space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>{b.totalLessons} {isAr ? 'دروس مسجلة' : 'Lessons'}</span>
+                    <span>{b.totalLessons} {isAr ? 'دروس مسجلة' : isFr ? 'leçons' : 'Lessons'}</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {b.availableLessons} {isAr ? 'متاح للدراسة' : 'Available'}
+                      {b.availableLessons} {isAr ? 'متاح للدراسة' : isFr ? 'disponibles' : 'Available'}
                     </span>
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span>{isAr ? 'افتحي الكتاب 📖' : 'Open Book 📖'}</span>
+                    <span>{isAr ? 'افتحي الكتاب' : isFr ? 'Ouvrir le manuel' : 'Open Book 📖'}</span>
                     <span>←</span>
                   </div>
                 </div>
@@ -296,7 +301,7 @@ export const CurriculumBrowser: React.FC = () => {
       {selectedBookForDetail && !searchQuery && (
         <div className="space-y-4 animate-in fade-in duration-200">
           {/* Book Top Banner */}
-          <div className={`p-4 rounded-3xl bg-linear-to-br ${selectedBookForDetail.bgGradient} text-white shadow-lg space-y-2 relative overflow-hidden`}>
+          <div className={`p-4 rounded-3xl ${coverFor(selectedBookForDetail.subjectId)} text-white shadow-lg space-y-2 relative overflow-hidden`}>
             <div className="flex items-center justify-between">
               <button
                 type="button"
@@ -304,7 +309,7 @@ export const CurriculumBrowser: React.FC = () => {
                 className="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center gap-1 transition-all"
               >
                 {isAr ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
-                <span>{isAr ? 'العودة لرف الكتب' : 'Back to Shelf'}</span>
+                <span>{isAr ? 'العودة لرف الكتب' : isFr ? 'Retour à l’étagère' : 'Back to Shelf'}</span>
               </button>
 
               <div className="flex items-center gap-1.5">
@@ -312,13 +317,13 @@ export const CurriculumBrowser: React.FC = () => {
                   {selectedBookForDetail.termLabel}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950">
-                  {isAr ? 'كتاب رسمي معتمد' : 'Official Ministry Book'}
+                  {isAr ? 'كتاب رسمي معتمد' : isFr ? 'Manuel officiel du Ministère' : 'Official Ministry Book'}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-3 pt-1">
-              <span className="text-3xl">{selectedBookForDetail.icon}</span>
+              <BookOpen className="w-8 h-8" aria-hidden="true" />
               <div>
                 <h3 className="text-base font-black">
                   {isAr ? selectedBookForDetail.subjectNameAr : isFr && selectedBookForDetail.subjectNameFr ? selectedBookForDetail.subjectNameFr : selectedBookForDetail.subjectNameEn}
@@ -349,7 +354,7 @@ export const CurriculumBrowser: React.FC = () => {
                       </h4>
                     </div>
                     <span className="text-xs text-slate-500 font-bold">
-                      {u.lessons.length} {isAr ? 'دروس' : 'lessons'}
+                      {u.lessons.length} {isAr ? 'دروس' : isFr ? 'leçons' : 'lessons'}
                     </span>
                   </div>
 
@@ -368,15 +373,15 @@ export const CurriculumBrowser: React.FC = () => {
                             <div className="flex-1 space-y-0.5">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                                  {isAr ? `الدرس ${lesson.lessonNumber}` : `Lesson ${lesson.lessonNumber}`}
+                                  {isAr ? `الدرس ${lesson.lessonNumber}` : isFr ? `Leçon ${lesson.lessonNumber}` : `Lesson ${lesson.lessonNumber}`}
                                 </span>
                                 {lesson.contentStatus === 'pending_materials' ? (
                                   <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">
-                                    ⏳ {isAr ? 'قيد رفع مواد الوزارة' : 'Materials Pending'}
+                                    {isAr ? 'قيد رفع مواد الوزارة' : isFr ? 'Contenus à venir' : 'Materials Pending'}
                                   </span>
                                 ) : (
                                   <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                    ✓ {isAr ? 'كامل التمارين والأهداف' : 'Complete'}
+                                    {isAr ? 'كامل التمارين والأهداف' : isFr ? 'Complet' : 'Complete'}
                                   </span>
                                 )}
                               </div>
@@ -415,7 +420,7 @@ export const CurriculumBrowser: React.FC = () => {
                               {lesson.objectives && lesson.objectives.length > 0 && (
                                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750 text-xs space-y-1">
                                   <span className="font-bold text-slate-700 dark:text-slate-300 block text-xs">
-                                    🎯 {isAr ? 'أهداف التعلم الوزارية:' : 'Learning Objectives:'}
+                                    {isAr ? 'أهداف التعلم الوزارية:' : isFr ? 'Objectifs d’apprentissage :' : 'Learning Objectives:'}
                                   </span>
                                   <ul className="list-disc list-inside space-y-0.5 text-slate-600 dark:text-slate-400 text-xs">
                                     {lesson.objectives.map((obj, oIdx) => (
@@ -429,7 +434,7 @@ export const CurriculumBrowser: React.FC = () => {
                               {lesson.readingText && (
                                 <div className="p-2.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-xs space-y-1 text-right rtl:text-right">
                                   <span className="font-bold text-indigo-950 dark:text-indigo-200 block text-xs">
-                                    📖 {isAr ? 'نص الدرس من كتاب الوزارة:' : 'Textbook Passage:'}
+                                    {isAr ? 'نص الدرس من كتاب الوزارة:' : isFr ? 'Extrait du manuel :' : 'Textbook Passage:'}
                                   </span>
                                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-3">
                                     {lesson.readingText}
@@ -442,7 +447,7 @@ export const CurriculumBrowser: React.FC = () => {
                                 <div className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 space-y-1.5">
                                   <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1">
                                     <span>📘</span>
-                                    <span>{isAr ? 'مصادر خارجية داعمة (تمارين وإثراء):' : 'Supplementary Learning Resources:'}</span>
+                                    <span>{isAr ? 'مصادر خارجية داعمة (تمارين وإثراء):' : isFr ? 'Ressources complémentaires :' : 'Supplementary Learning Resources:'}</span>
                                   </span>
                                   <div className="space-y-1">
                                     {lesson.supplementaryResources.map((supp) => (
@@ -477,7 +482,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   className="p-2 rounded-xl bg-amber-400 hover:from-amber-300 text-slate-950 font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
                                 >
                                   <span>👩‍🏫</span>
-                                  <span>{isAr ? 'اشرحي لي يا مضموزيل نور' : 'Learn with Noor'}</span>
+                                  <span>{isAr ? 'اشرحي لي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Learn with Noor'}</span>
                                 </button>
 
                                 <button
@@ -486,7 +491,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
                                 >
                                   <span>🎯</span>
-                                  <span>{isAr ? 'تدريبات واختبار' : 'Practice Quiz'}</span>
+                                  <span>{isAr ? 'تدريبات واختبار' : isFr ? 'Exercices' : 'Practice Quiz'}</span>
                                 </button>
 
                                 <button
@@ -495,7 +500,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-black text-xs border border-slate-200 dark:border-slate-600 flex items-center justify-center gap-1 transition-all cursor-pointer"
                                 >
                                   <span>✍️</span>
-                                  <span>{isAr ? 'حل الواجب' : 'Homework'}</span>
+                                  <span>{isAr ? 'حل الواجب' : isFr ? 'Devoir' : 'Homework'}</span>
                                 </button>
                               </div>
                             </div>
@@ -542,7 +547,7 @@ export const CurriculumBrowser: React.FC = () => {
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span>{s.icon}</span>
+                  
                   <span>{isAr ? s.badgeAr : s.badgeEn}</span>
                 </button>
               );
@@ -589,7 +594,7 @@ export const CurriculumBrowser: React.FC = () => {
                     onClick={() => setActiveStudyLesson(lesson)}
                     className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
                   >
-                    <span>{isAr ? 'عرض تفاصيل الدرس' : 'View Lesson'}</span>
+                    <span>{isAr ? 'عرض تفاصيل الدرس' : isFr ? 'Voir la leçon' : 'View Lesson'}</span>
                     <span>←</span>
                   </button>
 
@@ -598,7 +603,7 @@ export const CurriculumBrowser: React.FC = () => {
                     onClick={() => setActiveTeachingLessonId(lesson.id)}
                     className="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
                   >
-                    <span>👩‍🏫 {isAr ? 'اشرحي يا مضموزيل نور' : 'Teach with Noor'}</span>
+                    <span>👩‍🏫 {isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
                   </button>
                 </div>
               </div>

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { titleForLanguage } from '../curriculum/frenchDisplay';
 import {
   Student,
   DayRecord,
@@ -1711,6 +1712,7 @@ export function buildNormalizedTeacherContext(
 
   // 7. Synthesize Proactive Opening Speech
   let proactiveOpeningSpeech = '';
+  const frTitle = targetLesson ? titleForLanguage(targetLesson, 'fr', targetLesson.subjectId === 'subj_english') : '';
   const didStudyTodayAtSchool =
     Boolean(currentDayRecord?.confirmed) &&
     Boolean(targetLesson) &&
@@ -1722,31 +1724,31 @@ export function buildNormalizedTeacherContext(
     proactiveOpeningSpeech = isAr
       ? `يا أهلاً يا ${studentName}! شفت في سجل يومك المؤكد إنك درستي «${targetLesson.titleAr}» في المدرسة النهاردة. قبل ما نفتح التمارين، عايزة أسألك سؤال استكشافي ذكي عشان نتأكد إن الفكرة الأساسية واضحة في دماغك ومفيش أي التباس!`
       : isFr
-      ? `Bonjour ${studentName}! J'ai vu dans ton journal confirmé que tu as étudié «${targetLesson.titleEn}» à l'école aujourd'hui. Avant de passer aux exercices, commençons par une petite question diagnostique pour vérifier tes repères !`
+      ? `Bonjour ${studentName}! J'ai vu dans ton journal confirmé que tu as étudié «${frTitle}» à l'école aujourd'hui. Avant de passer aux exercices, commençons par une petite question diagnostique pour vérifier tes repères !`
       : `Hello ${studentName}! I noticed in your confirmed school record that you studied "${targetLesson.titleEn}" at school today. Before we jump into practice, let's start with a quick diagnostic question to see exactly what clicked!`;
   } else if (targetLesson && pendingHomework.length > 0 && pendingHomework.some((h) => h.subject.includes(targetLesson.subjectNameAr))) {
     proactiveOpeningSpeech = isAr
       ? `أهلاً يا ${studentName}! عندك واجب مسجل في «${targetLesson.sourceRef.bookAr}». تعالي نختبر فهمك للفكرة المحورية الأول بسؤال بسيط عشان تحلي الواجب بسرعة وبدون تردد!`
       : isFr
-      ? `Bonjour ${studentName}! Tu as des devoirs pour «${targetLesson.sourceRef.bookEn}». Vérifions la notion clé ensemble pour que tu puisses les faire en toute autonomie !`
+      ? `Bonjour ${studentName}! Tu as des devoirs pour la leçon «${frTitle}». Vérifions la notion clé ensemble pour que tu puisses les faire en toute autonomie !`
       : `Hello ${studentName}! You have homework recorded for "${targetLesson.sourceRef.bookEn}". Let's test the core concept first so you can complete it smoothly!`;
   } else if (masteryState && (masteryState.threshold === 'needs_review' || masteryState.score < 0.6) && targetLesson) {
     proactiveOpeningSpeech = isAr
       ? `يا هلا ببطلتنا ${studentName}! درس «${targetLesson.titleAr}» محتاج مننا زاوية شرح جديدة وممتعة. جهزت لك سؤال تشخيصي لطيف يحدد بالظبط النقطة اللي محتاجة توضيح!`
       : isFr
-      ? `Bonjour ${studentName}! La leçon «${targetLesson.titleEn}» mérite un nouvel éclairage. Faisons un petit test amical pour voir exactement ce qu'on va consolider !`
+      ? `Bonjour ${studentName}! La leçon «${frTitle}» mérite un nouvel éclairage. Faisons un petit test amical pour voir exactement ce qu'on va consolider !`
       : `Hello ${studentName}! "${targetLesson.titleEn}" calls for a fresh, engaging angle. Let's start with a diagnostic check to pinpoint exactly where to focus!`;
   } else if (targetLesson) {
     proactiveOpeningSpeech = isAr
       ? `أهلاً يا ${studentName}! أنا معلمتكِ نور خطوتنا الدراسية الآن هي درس «${targetLesson.titleAr}» من ${targetLesson.sourceRef.bookAr}. يلا نكتشف مستوانا بسؤال تشخيصي سريع قبل الشرح!`
       : isFr
-      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor Notre étape actuelle est «${targetLesson.titleEn}». Commençons par un rapide diagnostic avant le tableau !`
+      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor. Notre étape actuelle est «${frTitle}». Commençons par un rapide diagnostic avant le tableau !`
       : `Welcome, ${studentName}! I'm Miss Noor Our current lesson is "${targetLesson.titleEn}" from ${targetLesson.sourceRef.bookEn}. Let's check where we stand with a quick diagnostic!`;
   } else {
     proactiveOpeningSpeech = isAr
       ? `أهلاً يا ${studentName}! أنا معلمتكِ نور لم يتم تحديد درس حالياً من المنهج. تعالي نستكشف رف الكتب والمواد الدراسية لنبدأ!`
       : isFr
-      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor Aucune leçon n'est sélectionnée. Choisissons un livre pour commencer !`
+      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor. Aucune leçon n'est sélectionnée. Choisissons un livre pour commencer !`
       : `Welcome ${studentName}! I'm Miss Noor No lesson is currently selected. Let's explore your curriculum books to get started!`;
   }
 
