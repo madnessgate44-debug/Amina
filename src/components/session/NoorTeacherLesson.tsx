@@ -26,6 +26,20 @@ const SEGS: Seg[] = [
   { id: 'ask', ms: 3093, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
 ];
 
+// Keyword classifier (NOT understanding). Praise only on an exact, un-negated word; near-misses and negations get a re-ask.
+const classify = (raw: string): 'flex' | 'ext' | 'unsure' | 'other' => {
+  const t = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').replace(/ة/g, 'ه');
+  const neg = /\b(pas|non|jamais|ni)\b|\bne\b|(^|\s)(لا|مش|ليس|ليست|مو)(\s|$)/.test(t);
+  const flex = /\b(flechisseur|biceps)\b|المثنيه/.test(t);
+  const ext = /\b(extenseur|triceps)\b|الباسطه/.test(t);
+  if (neg && (flex || ext)) return 'unsure';
+  if (flex && ext) return 'unsure';
+  if (flex) return 'flex';
+  if (ext) return 'ext';
+  if (/flechi|flexi|extens|مثني|باسط|عضل/.test(t)) return 'unsure';
+  return 'other';
+};
+
 export const NoorTeacherLesson: React.FC = () => {
   const { language } = useApp();
   const ar = language === 'ar';
@@ -71,7 +85,7 @@ export const NoorTeacherLesson: React.FC = () => {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const [busy, setBusy] = useState(false);
-  const [reaction, setReaction] = useState<'flex' | 'ext' | 'other' | null>(null);
+  const [reaction, setReaction] = useState<'flex' | 'ext' | 'unsure' | 'other' | null>(null);
   const releaseMic = () => { streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; };
   // Tap = stop: audio is recorded in this tab, transcribed on this device, never uploaded.
   const stopMic = () => { try { recorderRef.current?.state === 'recording' && recorderRef.current.stop(); } catch { /* */ } };
@@ -88,7 +102,7 @@ export const NoorTeacherLesson: React.FC = () => {
         try {
           const text = await transcribeLocal(new Blob(chunksRef.current, { type: rec.mimeType }), ar ? 'ar' : 'fr');
           setHeard(text.slice(0, 120));
-          setReaction(/fl[ée]chi|flechi|biceps|مثني|المثنية/i.test(text) ? 'flex' : /extenseur|triceps|باسط|الباسطة/i.test(text) ? 'ext' : 'other');
+          setReaction(classify(text));
         } catch { setMicNote(ar ? 'التعرف على الصوت جوه الجهاز فشل. مفيش صوت اتبعت.' : 'La reconnaissance sur l’appareil a échoué. Aucun envoi de voix.'); }
         setBusy(false);
       };
@@ -135,7 +149,7 @@ export const NoorTeacherLesson: React.FC = () => {
           {micNote && <p className="text-[12px] font-bold text-amber-200" role="status">{micNote}</p>}
           {busy && <p className="text-[12px] font-bold" role="status">{ar ? 'بتحوّل كلامك لنص جوه الجهاز…' : 'Transcription sur l’appareil…'}</p>}
           {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'التعرف سمع: ' : 'Reconnu : '}« {heard} » <span className="opacity-70">{ar ? '(رد بكلمات مفتاحية، مش ذكاء اصطناعي)' : '(réaction par mots-clés, pas d’IA)'}</span></p>}
-          {reaction && <p className="text-[13px] font-black text-amber-200" role="status">{reaction === 'flex' ? (ar ? 'تمام: المثنية بتتقلص لما أثني الكوع.' : 'Oui : le fléchisseur se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
+          {reaction && <p className="text-[13px] font-black text-amber-200" role="status">{reaction === 'unsure' ? (ar ? 'مش متأكدة إني سمعت صح. قوليها تاني بكلمة واحدة: المثنية ولا الباسطة؟' : 'Je ne suis pas sûre d’avoir bien entendu. Redis-le en un mot : fléchisseur ou extenseur ?') : reaction === 'flex' ? (ar ? 'سمعت «المثنية»: صح، بتتقلص لما أثني الكوع.' : 'J’ai entendu « fléchisseur » : oui, il se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
           {mic && (
             <button type="button" onClick={stopMic} className="w-full min-h-[56px] rounded-2xl bg-rose-500 text-white font-black text-[16px] flex items-center justify-center gap-2"><Square className="w-4 h-4 fill-white" />{ar ? 'وقّف الميكروفون' : 'Arrêter le micro'}</button>
           )}
