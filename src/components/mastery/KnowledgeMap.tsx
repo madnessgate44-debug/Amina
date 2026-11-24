@@ -94,13 +94,15 @@ export const KnowledgeMap: React.FC = () => {
               <h2 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <span>{t.curriculum.knowledgeMapTitle}</span>
                 <Badge variant="official" size="sm">
-                  {isAr ? 'المنهج الرسمي' : 'Official Curriculum'}
+                  {isAr ? 'المنهج الرسمي' : isFrench ? 'Programme officiel' : 'Official Curriculum'}
                 </Badge>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isAr
                   ? 'نموذج إتقان احتمالي ذكي يرفض النسب المجردة ويتتبع التلاشي الزمني'
-                  : 'Probabilistic mastery engine with confidence bands and decay tracking'}
+                  : isFrench
+                    ? 'Une estimation prudente de la maîtrise, qui tient compte de la confiance et du temps'
+                    : 'Probabilistic mastery engine with confidence bands and decay tracking'}
               </p>
             </div>
           </div>
@@ -168,7 +170,7 @@ export const KnowledgeMap: React.FC = () => {
               {stats.unstartedCount}
             </span>
             <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">
-              {isAr ? 'لم يبدأ' : 'Unstarted'}
+              {isAr ? 'لم يبدأ' : isFrench ? 'Pas commencé' : 'Unstarted'}
             </span>
           </div>
         </div>
