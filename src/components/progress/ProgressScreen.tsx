@@ -181,16 +181,17 @@ export const ProgressScreen: React.FC = () => {
           <h1 className="text-[17px] font-extrabold text-[#12403F]">{isAr ? 'لوحة التقدم والإنجاز الفردي' : tr(language, 'Personal Progress & Mastery')}</h1>
           <p className="text-[13px] font-bold text-[#12403F] leading-snug" lang={isAr ? 'ar' : 'fr'}>{isAr ? 'دي رحلتك إنتي، بالراحة.' : language === 'fr' ? 'Voilà où tu en es. À ton rythme.' : 'Here is where you are. At your own pace.'}</p>
           <p className="text-[11px] text-[#5E7A76] leading-snug">{isAr ? 'متابعة مسارك الخاص دون مقارنات أو تصنيفات تنافسية.' : tr(language, 'Track your personal learning trajectory without competitive peer rankings.')}</p>
-        </div>
-        <button
+          <div><button
           type="button"
           onClick={exportProgressData}
           title={isAr ? 'تصدير البيانات بصيغة JSON' : tr(language, 'Export Data (JSON)')}
-          className="absolute bottom-2 start-2 z-10 p-2 rounded-xl bg-white/80 text-[#12403F] text-xs font-bold flex items-center gap-1.5 transition-colors"
+          className="relative mt-1 p-2 self-start rounded-xl bg-white/80 text-[#12403F] text-xs font-bold flex items-center gap-1.5 transition-colors"
         >
           <Download className="w-4 h-4" />
           <span className="hidden sm:inline">{isAr ? 'تصدير' : tr(language, 'Export')}</span>
-        </button>
+        </button></div>
+        </div>
+        
       </div>
 
       {/* SECTION B: SUMMARY COUNTERS */}
