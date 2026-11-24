@@ -1703,7 +1703,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                 </div>
 
                 {targeted.isGenericTemplate && (
-                  <p className="text-[11px] font-bold text-amber-900 bg-amber-100 rounded-lg px-2 py-1">
+                  <p className="text-xs font-bold text-amber-900 bg-amber-100 rounded-lg px-2 py-1">
                     {isArabic
                       ? 'نموذج عام (نسخة تجريبية): الجملة من الكتاب بلغتها الأصلية، والباقي عبارات جاهزة، مش شرح مخصوص للدرس.'
                       : isFrench
