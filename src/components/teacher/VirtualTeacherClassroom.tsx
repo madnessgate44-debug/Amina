@@ -1440,22 +1440,22 @@ export const VirtualTeacherClassroom: React.FC = () => {
           </div>
 
           {/* Interactive Pedagogical Chalkboard */}
-          <div className="flex-1 bg-emerald-950/95 border-4 border-amber-800 rounded-2xl p-2.5 sm:p-3 shadow-inner text-emerald-100 flex flex-col justify-between min-h-[210px] relative overflow-hidden">
+          <div className="flex-1 bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-inner text-slate-800 flex flex-col justify-between min-h-[210px] relative overflow-hidden">
             {/* Wooden Chalkboard Frame Details */}
-            <div className="flex items-center justify-between border-b border-emerald-800/80 pb-1.5 mb-2 text-xs font-bold">
-              <span className="text-amber-300 flex-1 min-w-0 leading-snug">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2 text-xs font-bold">
+              <span className="text-teal-800 flex-1 min-w-0 leading-snug">
                 <span className="block">{isArabic ? 'سبورة الدرس' : isFrench ? 'Tableau de la leçon' : 'Lesson board'}</span>
-                <span className="block break-words text-emerald-200 font-medium">{currentLesson.sourceRef.bookAr}</span>
+                <span className="block break-words text-slate-500 font-medium">{currentLesson.sourceRef.bookAr}</span>
               </span>
-              <span className="text-emerald-400 shrink-0 ms-2">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
+              <span className="text-slate-500 shrink-0 ms-2">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
             </div>
 
             {/* Blackboard Dynamic Content */}
             <div className="space-y-1.5 min-h-[90px]">
-              <h3 className="text-xs font-black text-amber-200">
+              <h3 className="text-xs font-black text-slate-900">
                 «{isArabic ? currentLesson.titleAr : currentLesson.titleEn}»
               </h3>
-              <p className="text-xs text-emerald-200/90 leading-relaxed font-medium line-clamp-3">
+              <p className="text-xs text-slate-600 leading-relaxed font-medium line-clamp-3">
                 {currentLesson.readingText
                   ? currentLesson.readingText.slice(0, 180) + '...'
                   : currentLesson.objectives[0] || 'درس مقرر من كتب وزارة التربية والتعليم المصرية.'}
@@ -1463,14 +1463,14 @@ export const VirtualTeacherClassroom: React.FC = () => {
             </div>
 
             {/* Chalkboard Quick Action Buttons */}
-            <div className="grid grid-cols-1 gap-1.5 pt-2 mt-auto border-t border-emerald-800/60">
+            <div className="grid grid-cols-1 gap-1.5 pt-2 mt-auto border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => {
                   soundEffects.playPop();
                   setIsStudyModalOpen(true);
                 }}
-                className="min-h-[44px] px-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-black text-xs border border-white/20 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
+                className="min-h-[44px] px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs border border-teal-800 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
               >
                 <BookOpen className="w-3 h-3" />
                 <span>{isArabic ? 'كتاب الوزارة ' : 'Textbook '}</span>
