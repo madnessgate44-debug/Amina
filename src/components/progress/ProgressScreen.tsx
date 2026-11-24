@@ -248,7 +248,7 @@ export const ProgressScreen: React.FC = () => {
         {/* Visual Bar Chart */}
         <div className="h-28 flex items-end justify-between gap-1 pt-4 pb-1 px-1 border-b border-slate-100 dark:border-slate-800">
           {dailyActivity.map((day, idx) => {
-            const heightPercent = Math.max(8, Math.round((day.minutes / maxMinutes) * 100));
+            const heightPercent = Math.max(12, Math.round((day.minutes / maxMinutes) * 100));
             const hasActivity = day.minutes > 0;
 
             return (
@@ -258,7 +258,7 @@ export const ProgressScreen: React.FC = () => {
               >
                 {/* Tooltip */}
                 <div className="absolute -top-7 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity bg-slate-900 text-white text-[9px] py-0.5 px-1.5 rounded-md whitespace-nowrap z-20 font-mono">
-                  {day.conceptsTouched} {isAr ? 'مفاهيم' : tr(language, 'concepts')}
+                  {day.conceptsTouched} {isAr ? 'نشاط' : language === 'fr' ? 'activité(s)' : 'activity'}
                 </div>
 
                 <div
@@ -267,7 +267,7 @@ export const ProgressScreen: React.FC = () => {
                       ? 'bg-indigo-600'
                       : 'bg-slate-200 dark:bg-slate-800'
                   }`}
-                  style={{ height: `${heightPercent}%` }}
+                  style={{ height: hasActivity ? `${heightPercent}%` : '4px' }}
                 />
                 <span className="text-[8px] text-slate-500 truncate text-center">
                   {day.displayLabel}
@@ -276,6 +276,8 @@ export const ProgressScreen: React.FC = () => {
             );
           })}
         </div>
+
+        <p className="mt-2 text-[10px] leading-snug text-[#5E7A76]">{isAr ? 'العدّ = مفهوم اتحدّث له مستوى + مهمة خلصت. بيعرض آخر نشاط محفوظ بس، وممكن ميظهرش تمرين أقدم.' : language === 'fr' ? 'Chaque barre compte les notions mises à jour et les missions terminées ce jour-là. Seule la dernière activité enregistrée est conservée : un entraînement plus ancien peut manquer.' : 'Each bar counts concepts updated and missions finished that day. Only the latest saved activity is kept, so earlier practice may be missing.'}</p>
 
         <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1">
           <span>{isAr ? 'الهدف: الاستمرارية المريحة والتعلم المستدام.' : tr(language, 'Goal: Sustainable learning at your own pace.')}</span>
