@@ -34,7 +34,7 @@ import { curriculumService } from '../../services/curriculum/curriculumService';
 import { buildWarmupQuestions, WarmupQuestion } from '../../services/onboarding/warmupService';
 import { tutorSpeechService } from '../../services/voice/tutorSpeechService';
 import { NoorSpeechBubble } from './NoorSpeechBubble';
-import { Check, ArrowRight, ArrowLeft, BookOpen } from 'lucide-react';
+import { Check, ArrowRight, ArrowLeft, BookOpen, Gamepad2, Clapperboard, HelpCircle, MessageCircle, User } from 'lucide-react';
 
 const AGES = [9, 10, 11, 12];
 const SESSION_LENGTHS: SessionLengthMinutes[] = [5, 10, 20];
@@ -282,7 +282,7 @@ export const OnboardingFlow: React.FC = () => {
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    <span aria-hidden="true">{form === 'f' ? '👧' : '👦'}</span>
+                    <span aria-hidden="true"><User className="w-4 h-4" /></span>
                     <span>{label}</span>
                   </button>
                 ))}
@@ -550,10 +550,10 @@ export const OnboardingFlow: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {([
-                  ['games', t.onboarding.styleGames, '🎮'],
-                  ['videos', t.onboarding.styleVideos, '🎬'],
-                  ['questions', t.onboarding.styleQuestions, '❓'],
-                  ['talking', t.onboarding.styleTalking, '💬'],
+                  ['games', t.onboarding.styleGames, Gamepad2],
+                  ['videos', t.onboarding.styleVideos, Clapperboard],
+                  ['questions', t.onboarding.styleQuestions, HelpCircle],
+                  ['talking', t.onboarding.styleTalking, MessageCircle],
                 ] as const).map(([key, label, icon]) => {
                   const selected = learningStyles.includes(key);
                   return (
@@ -568,7 +568,7 @@ export const OnboardingFlow: React.FC = () => {
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      <span aria-hidden="true">{icon}</span>
+                      {React.createElement(icon, { className: "w-4 h-4", "aria-hidden": true })}
                       <span>{label}</span>
                     </button>
                   );

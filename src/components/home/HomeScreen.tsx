@@ -128,7 +128,7 @@ export const HomeScreen: React.FC = () => {
         <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
           <div className="absolute top-2 end-2 z-50 flex gap-1.5" dir={isArabic ? 'rtl' : 'ltr'}>
             {([['muscles', isArabic ? 'العضلات' : 'Muscles'], ['os', isArabic ? 'العظام' : 'Les os'], ['graines', isArabic ? 'البذور' : 'Graines'], ['arrondi', isArabic ? 'التقريب' : 'Arrondir']] as const).filter(([k]) => k === 'muscles' || k === 'arrondi' || lessonSpecs[k]).map(([k, label]) => (
-              <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-1.5 rounded-full text-[11px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
+              <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
             ))}
           </div>
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>

@@ -270,16 +270,18 @@ export const KnowledgeMap: React.FC = () => {
             >
               {/* Subject Banner */}
               <button type="button" aria-expanded={isOpen} onClick={() => setOpenSubjects((o) => ({ ...o, [subject.subjectId]: !isOpen }))} className="w-full text-start p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between min-h-[48px]">
-                <div className="flex items-center gap-2">
-                  <SubjectGlyph icon={subject.icon} className="w-5 h-5" />
-                  <h3 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                    {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
-                  </h3>
-                  <Badge variant="official" size="sm">
-                    {isAr ? 'منهج رسمي' : isFrench ? 'Officiel' : 'Official'}
-                  </Badge>
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <SubjectGlyph icon={subject.icon} className="w-5 h-5 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-snug">
+                      {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
+                    </h3>
+                    <span className="inline-block mt-0.5 whitespace-nowrap"><Badge variant="official" size="sm">
+                      {isAr ? 'منهج رسمي' : isFrench ? 'Officiel' : 'Official'}
+                    </Badge></span>
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5">
+                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5 shrink-0 whitespace-nowrap ms-2">
                   {subjectConceptsCount} {isAr ? 'مفهوماً' : isFrench ? 'notions' : 'concepts'}
                   <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                 </span>
