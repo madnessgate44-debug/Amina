@@ -26,6 +26,7 @@ import {
   ChevronRight,
   ShieldCheck,
 } from 'lucide-react';
+import { tr } from '../../i18n/frFallback';
 
 export const ReviewScreen: React.FC = () => {
   const {
@@ -85,7 +86,7 @@ export const ReviewScreen: React.FC = () => {
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-indigo-600" />
-            <span>{isAr ? 'المراجعة والحفظ الذكي' : 'Review & Smart Saves'}</span>
+            <span>{isAr ? 'المراجعة والحفظ الذكي' : tr(language, 'Review & Smart Saves')}</span>
           </h1>
           <Badge variant="demo">Phase 7 Active</Badge>
         </div>
@@ -108,7 +109,7 @@ export const ReviewScreen: React.FC = () => {
           }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>{isAr ? 'المراجعة المتباعدة' : 'Spaced Review'}</span>
+          <span>{isAr ? 'المراجعة المتباعدة' : tr(language, 'Spaced Review')}</span>
           {dueItems.length > 0 && (
             <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center">
               {dueItems.length}
@@ -126,7 +127,7 @@ export const ReviewScreen: React.FC = () => {
           }`}
         >
           <Bookmark className="w-3.5 h-3.5" />
-          <span>{isAr ? 'المحفوظات' : 'Saved Items'}</span>
+          <span>{isAr ? 'المحفوظات' : tr(language, 'Saved Items')}</span>
           {savedItems.length > 0 && (
             <span className="w-5 h-5 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] flex items-center justify-center">
               {savedItems.length}
@@ -144,7 +145,7 @@ export const ReviewScreen: React.FC = () => {
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
-          <span>{isAr ? 'التقرير الأسبوعي' : 'Weekly Review'}</span>
+          <span>{isAr ? 'التقرير الأسبوعي' : tr(language, 'Weekly Review')}</span>
         </button>
       </div>
 
@@ -157,7 +158,7 @@ export const ReviewScreen: React.FC = () => {
           <div className="grid grid-cols-3 gap-2">
             <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 text-center">
               <span className="text-[10px] text-indigo-600 dark:text-indigo-400 block font-bold">
-                {isAr ? 'حان وقت مراجعتها' : 'Due for Review'}
+                {isAr ? 'حان وقت مراجعتها' : tr(language, 'Due for Review')}
               </span>
               <span className="text-lg font-black text-indigo-900 dark:text-indigo-100">
                 {allReviewSchedules.dueCount}
@@ -166,7 +167,7 @@ export const ReviewScreen: React.FC = () => {
 
             <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 text-center">
               <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-bold">
-                {isAr ? 'تنبيه لطيف (+3 أيام)' : 'Gentle Nudge'}
+                {isAr ? 'تنبيه لطيف (+3 أيام)' : tr(language, 'Gentle Nudge')}
               </span>
               <span className="text-lg font-black text-amber-900 dark:text-amber-100">
                 {allReviewSchedules.overdueCount}
@@ -175,7 +176,7 @@ export const ReviewScreen: React.FC = () => {
 
             <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center">
               <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">
-                {isAr ? 'مستقرة وقادمة' : 'Upcoming'}
+                {isAr ? 'مستقرة وقادمة' : tr(language, 'Upcoming')}
               </span>
               <span className="text-lg font-black text-slate-800 dark:text-slate-200">
                 {allReviewSchedules.upcomingCount}
@@ -194,7 +195,7 @@ export const ReviewScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}
             >
-              {isAr ? 'المستحقة الآن' : 'Due Now'} ({dueItems.length})
+              {isAr ? 'المستحقة الآن' : tr(language, 'Due Now')} ({dueItems.length})
             </button>
             <button
               type="button"
@@ -205,7 +206,7 @@ export const ReviewScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}
             >
-              {isAr ? 'المراجعات القادمة' : 'Upcoming'} ({upcomingItems.length})
+              {isAr ? 'المراجعات القادمة' : tr(language, 'Upcoming')} ({upcomingItems.length})
             </button>
             <button
               type="button"
@@ -216,7 +217,7 @@ export const ReviewScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}
             >
-              {isAr ? 'الكل' : 'All'} ({allReviewSchedules.items.length})
+              {isAr ? 'الكل' : tr(language, 'All')} ({allReviewSchedules.items.length})
             </button>
           </div>
 
@@ -226,7 +227,7 @@ export const ReviewScreen: React.FC = () => {
               <div className="p-8 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                 <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {isAr ? 'رائع! لا توجد مفاهيم مستحقة للمراجعة الآن' : 'All clear! No concepts due for review right now.'}
+                  {isAr ? 'رائع! لا توجد مفاهيم مستحقة للمراجعة الآن' : tr(language, 'All clear! No concepts due for review right now.')}
                 </h4>
                 <p className="text-[11px] text-slate-500 max-w-xs mx-auto">
                   {isAr
@@ -284,7 +285,7 @@ export const ReviewScreen: React.FC = () => {
                           className="py-1.5 px-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-98 shadow-sm flex items-center gap-1 transition-all"
                         >
                           <Play className="w-3 h-3 fill-current" />
-                          <span>{isAr ? 'راجع الآن' : 'Review Now'}</span>
+                          <span>{isAr ? 'راجع الآن' : tr(language, 'Review Now')}</span>
                         </button>
                       </div>
                     </div>
@@ -316,7 +317,7 @@ export const ReviewScreen: React.FC = () => {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}
             >
-              {isAr ? 'جميع المحفوظات' : 'All Saves'} ({savedItems.length})
+              {isAr ? 'جميع المحفوظات' : tr(language, 'All Saves')} ({savedItems.length})
             </button>
 
             {collections.map((col) => {
@@ -347,7 +348,7 @@ export const ReviewScreen: React.FC = () => {
             <div className="p-8 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
               <Bookmark className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {isAr ? 'لا توجد عناصر محفوظة في هذه المجموعة بعد' : 'No items saved in this collection yet.'}
+                {isAr ? 'لا توجد عناصر محفوظة في هذه المجموعة بعد' : tr(language, 'No items saved in this collection yet.')}
               </h4>
               <p className="text-[11px] text-slate-500 max-w-xs mx-auto">
                 {isAr
@@ -383,7 +384,7 @@ export const ReviewScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleStartEditNote(item.id, item.note)}
-                        title={isAr ? 'تعديل الملاحظة' : 'Edit note'}
+                        title={isAr ? 'تعديل الملاحظة' : tr(language, 'Edit note')}
                         className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -391,7 +392,7 @@ export const ReviewScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => removeSavedItem(item.id)}
-                        title={isAr ? 'حذف من المحفوظات' : 'Remove item'}
+                        title={isAr ? 'حذف من المحفوظات' : tr(language, 'Remove item')}
                         className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -406,7 +407,7 @@ export const ReviewScreen: React.FC = () => {
                         rows={2}
                         value={tempNote}
                         onChange={(e) => setTempNote(e.target.value)}
-                        placeholder={isAr ? 'أضف ملاحظتك الشخصية...' : 'Add your note...'}
+                        placeholder={isAr ? 'أضف ملاحظتك الشخصية...' : tr(language, 'Add your note...')}
                         className="w-full p-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                       />
                       <div className="flex justify-end gap-1.5">
@@ -422,7 +423,7 @@ export const ReviewScreen: React.FC = () => {
                           onClick={() => handleSaveNote(item.id)}
                           className="py-1 px-3 text-[10px] font-bold bg-indigo-600 text-white rounded-lg"
                         >
-                          {isAr ? 'حفظ الملاحظة' : 'Save Note'}
+                          {isAr ? 'حفظ الملاحظة' : tr(language, 'Save Note')}
                         </button>
                       </div>
                     </div>
@@ -448,7 +449,7 @@ export const ReviewScreen: React.FC = () => {
           <div className="p-4 rounded-3xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center justify-between">
             <div className="space-y-0.5 max-w-[240px]">
               <span className="text-xs font-bold block">
-                {isAr ? 'حصادك الأسبوعي المشجع' : 'Your Encouraging Weekly Win'}
+                {isAr ? 'حصادك الأسبوعي المشجع' : tr(language, 'Your Encouraging Weekly Win')}
               </span>
               <p className="text-[10px] text-indigo-100">
                 {isAr
@@ -462,7 +463,7 @@ export const ReviewScreen: React.FC = () => {
               className="py-2 px-3.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow-xs hover:bg-indigo-50 active:scale-98 transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{isAr ? 'أنشئ تقرير الأسبوع' : 'Generate Week'}</span>
+              <span>{isAr ? 'أنشئ تقرير الأسبوع' : tr(language, 'Generate Week')}</span>
             </button>
           </div>
 
@@ -472,7 +473,7 @@ export const ReviewScreen: React.FC = () => {
               <div className="p-8 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                 <Calendar className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {isAr ? 'لا توجد تقارير أسبوعية مسجلة بعد' : 'No weekly reviews generated yet.'}
+                  {isAr ? 'لا توجد تقارير أسبوعية مسجلة بعد' : tr(language, 'No weekly reviews generated yet.')}
                 </h4>
                 <p className="text-[11px] text-slate-500 max-w-xs mx-auto">
                   {isAr
@@ -494,10 +495,10 @@ export const ReviewScreen: React.FC = () => {
                       </div>
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                          {isAr ? 'تقرير الأسبوع الدراسي' : 'Weekly Review'} ({rev.weekStartDate} - {rev.weekEndDate})
+                          {isAr ? 'تقرير الأسبوع الدراسي' : tr(language, 'Weekly Review')} ({rev.weekStartDate} - {rev.weekEndDate})
                         </h4>
                         <span className="text-[10px] text-slate-500">
-                          {rev.timeSpentMinutes} {isAr ? 'دقيقة مذاكرة هادفة' : 'minutes studied'}
+                          {rev.timeSpentMinutes} {isAr ? 'دقيقة مذاكرة هادفة' : tr(language, 'minutes studied')}
                         </span>
                       </div>
                     </div>
@@ -513,7 +514,7 @@ export const ReviewScreen: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1">
                       <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">
-                        {isAr ? 'إنجاز الواجبات المدرسية:' : 'Homework Completion:'}
+                        {isAr ? 'إنجاز الواجبات المدرسية:' : tr(language, 'Homework Completion:')}
                       </span>
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-slate-900 dark:text-slate-100">
@@ -531,7 +532,7 @@ export const ReviewScreen: React.FC = () => {
 
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1">
                       <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">
-                        {isAr ? 'مؤشر أسئلة الفهم:' : 'Comprehension Trend:'}
+                        {isAr ? 'مؤشر أسئلة الفهم:' : tr(language, 'Comprehension Trend:')}
                       </span>
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-slate-900 dark:text-slate-100">
@@ -550,7 +551,7 @@ export const ReviewScreen: React.FC = () => {
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{isAr ? 'مفاهيم تم إتقانها بجدارة هذا الأسبوع:' : 'Concepts Mastered This Week:'}</span>
+                        <span>{isAr ? 'مفاهيم تم إتقانها بجدارة هذا الأسبوع:' : tr(language, 'Concepts Mastered This Week:')}</span>
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {rev.strongConcepts.map((sc) => (
@@ -570,7 +571,7 @@ export const ReviewScreen: React.FC = () => {
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                        <span>{isAr ? 'مفاهيم واجهت فيها بعض الصعوبة:' : 'Concepts With Repeated Errors:'}</span>
+                        <span>{isAr ? 'مفاهيم واجهت فيها بعض الصعوبة:' : tr(language, 'Concepts With Repeated Errors:')}</span>
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {rev.repeatedErrors.map((re) => (
@@ -590,7 +591,7 @@ export const ReviewScreen: React.FC = () => {
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <Award className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>{isAr ? 'أكثر أساليب التعلم فاعلية واحتفاظاً لك:' : 'Most Effective Learning Modalities:'}</span>
+                        <span>{isAr ? 'أكثر أساليب التعلم فاعلية واحتفاظاً لك:' : tr(language, 'Most Effective Learning Modalities:')}</span>
                       </span>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         {rev.formatEffectiveness.slice(0, 2).map((fe) => (
@@ -602,7 +603,7 @@ export const ReviewScreen: React.FC = () => {
                               {isAr ? fe.labelAr : fe.labelEn}
                             </span>
                             <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">
-                              {Math.round(fe.retentionScore * 100)}٪ {isAr ? 'معدل استيعاب' : 'retention'}
+                              {Math.round(fe.retentionScore * 100)}٪ {isAr ? 'معدل استيعاب' : tr(language, 'retention')}
                             </span>
                           </div>
                         ))}
@@ -614,7 +615,7 @@ export const ReviewScreen: React.FC = () => {
                   <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40 space-y-1">
                     <span className="text-[11px] font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
                       <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                      <span>{isAr ? 'التركيز المقترح للأسبوع القادم:' : 'Recommended Focus For Next Week:'}</span>
+                      <span>{isAr ? 'التركيز المقترح للأسبوع القادم:' : tr(language, 'Recommended Focus For Next Week:')}</span>
                     </span>
                     <p className="text-xs text-indigo-800 dark:text-indigo-300 leading-relaxed">
                       {isAr ? rev.recommendedFocus.rationaleAr : rev.recommendedFocus.rationaleEn}

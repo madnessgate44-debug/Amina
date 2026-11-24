@@ -30,6 +30,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { tr } from '../../i18n/frFallback';
 
 export const ProfileScreen: React.FC = () => {
   const {
@@ -79,12 +80,12 @@ export const ProfileScreen: React.FC = () => {
             <div>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-base font-black">
-                  {student?.name || (isAr ? 'الطالب' : 'Student')}
+                  {student?.name || (isAr ? 'الطالب' : tr(language, 'Student'))}
                 </h2>
-                <Badge variant="demo">{student?.grade || (isAr ? 'الصف الخامس' : 'Grade 5')}</Badge>
+                <Badge variant="demo">{student?.grade || (isAr ? 'الصف الخامس' : tr(language, 'Grade 5'))}</Badge>
               </div>
               <p className="text-xs text-indigo-200">
-                {student?.curriculum || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : 'Egypt Curriculum - Grade 5')}
+                {student?.curriculum || (isAr ? 'المنهج المصري - الصف الخامس الابتدائي' : tr(language, 'Egypt Curriculum - Grade 5'))}
               </p>
             </div>
           </div>
@@ -119,7 +120,7 @@ export const ProfileScreen: React.FC = () => {
             <div className="flex items-center gap-2">
               <Award className="w-4 h-4 text-amber-500" />
               <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                {isAr ? 'الأوسمة والإنجازات الفردية' : 'Personal Achievements'}
+                {isAr ? 'الأوسمة والإنجازات الفردية' : tr(language, 'Personal Achievements')}
               </h3>
             </div>
             <span className="text-[10px] text-slate-500 font-mono">
@@ -163,16 +164,16 @@ export const ProfileScreen: React.FC = () => {
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-emerald-600" />
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'حساب ولي الأمر (إشراف آمن)' : 'Parent Account (Safe Summary)'}
+              {isAr ? 'حساب ولي الأمر (إشراف آمن)' : tr(language, 'Parent Account (Safe Summary)')}
             </h3>
           </div>
           {isParentLinked ? (
             <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-              {isAr ? 'مرتبط' : 'Linked'}
+              {isAr ? 'مرتبط' : tr(language, 'Linked')}
             </span>
           ) : (
             <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-              {isAr ? 'غير مرتبط' : 'Not Linked'}
+              {isAr ? 'غير مرتبط' : tr(language, 'Not Linked')}
             </span>
           )}
         </div>
@@ -196,7 +197,7 @@ export const ProfileScreen: React.FC = () => {
               className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>{isAr ? 'فتح لوحة ولي الأمر (أدخل PIN)' : 'Switch to Parent View (Enter PIN)'}</span>
+              <span>{isAr ? 'فتح لوحة ولي الأمر (أدخل PIN)' : tr(language, 'Switch to Parent View (Enter PIN)')}</span>
             </button>
           ) : (
             <button
@@ -205,7 +206,7 @@ export const ProfileScreen: React.FC = () => {
               className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all"
             >
               <Shield className="w-3.5 h-3.5" />
-              <span>{isAr ? 'ربط وتفعيل حساب ولي الأمر الآن' : 'Link Parent Account Now'}</span>
+              <span>{isAr ? 'ربط وتفعيل حساب ولي الأمر الآن' : tr(language, 'Link Parent Account Now')}</span>
             </button>
           )}
         </div>
@@ -214,7 +215,7 @@ export const ProfileScreen: React.FC = () => {
       {/* 4. Language & Voice Settings */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-          {isAr ? 'تفضيلات التطبيق والصوت' : 'App & Voice Preferences'}
+          {isAr ? 'تفضيلات التطبيق والصوت' : tr(language, 'App & Voice Preferences')}
         </h3>
 
         {/* Language */}
@@ -222,7 +223,7 @@ export const ProfileScreen: React.FC = () => {
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-indigo-600" />
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              {isAr ? 'لغة الواجهة' : 'Interface Language'}
+              {isAr ? 'لغة الواجهة' : tr(language, 'Interface Language')}
             </span>
           </div>
           <div className="flex gap-1">
@@ -271,7 +272,7 @@ export const ProfileScreen: React.FC = () => {
               <VolumeX className="w-4 h-4 text-slate-500" />
             )}
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              {isAr ? 'صوت الرفيق التعليمي' : 'Companion Voice'}
+              {isAr ? 'صوت الرفيق التعليمي' : tr(language, 'Companion Voice')}
             </span>
           </div>
           <button
@@ -283,7 +284,7 @@ export const ProfileScreen: React.FC = () => {
                 : 'bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-600'
             }`}
           >
-            {settings.companionVoiceEnabled ? (isAr ? 'مفعل' : 'Enabled') : (isAr ? 'معطل' : 'Disabled')}
+            {settings.companionVoiceEnabled ? (isAr ? 'مفعل' : tr(language, 'Enabled')) : (isAr ? 'معطل' : tr(language, 'Disabled'))}
           </button>
         </div>
       </div>
@@ -291,7 +292,7 @@ export const ProfileScreen: React.FC = () => {
       {/* 5. Data Privacy, Export & Account Management */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-          {isAr ? 'الخصوصية وإدارة البيانات' : 'Privacy & Data Controls'}
+          {isAr ? 'الخصوصية وإدارة البيانات' : tr(language, 'Privacy & Data Controls')}
         </h3>
 
         {/* Export JSON */}
@@ -303,10 +304,10 @@ export const ProfileScreen: React.FC = () => {
         >
           <div className="flex items-center gap-2">
             <Download className="w-4 h-4 text-indigo-600" />
-            <span>{isAr ? 'تصدير نسخة احتياطية شفافة (JSON)' : 'Export Transparent Data (JSON)'}</span>
+            <span>{isAr ? 'تصدير نسخة احتياطية شفافة (JSON)' : tr(language, 'Export Transparent Data (JSON)')}</span>
           </div>
           <span className="text-[10px] text-slate-500">
-            {isExporting ? (isAr ? 'جارِ التصدير...' : 'Exporting...') : (isAr ? 'تحميل' : 'Download')}
+            {isExporting ? (isAr ? 'جارِ التصدير...' : tr(language, 'Exporting...')) : (isAr ? 'تحميل' : tr(language, 'Download'))}
           </span>
         </button>
 
@@ -318,12 +319,12 @@ export const ProfileScreen: React.FC = () => {
             className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 flex items-center gap-2"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>{isAr ? 'إعادة ضبط ملف الطالب والمقابلة' : 'Reset Student Profile & Interview'}</span>
+            <span>{isAr ? 'إعادة ضبط ملف الطالب والمقابلة' : tr(language, 'Reset Student Profile & Interview')}</span>
           </button>
         ) : (
           <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 space-y-2">
             <p className="text-xs text-amber-900 dark:text-amber-200 font-bold">
-              {isAr ? 'هل أنت متأكد من إعادة ضبط المقابلة؟' : 'Are you sure you want to reset profile interview?'}
+              {isAr ? 'هل أنت متأكد من إعادة ضبط المقابلة؟' : tr(language, 'Are you sure you want to reset profile interview?')}
             </p>
             <div className="flex gap-2">
               <button
@@ -341,7 +342,7 @@ export const ProfileScreen: React.FC = () => {
                 }}
                 className="flex-1 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white"
               >
-                {isAr ? 'تأكيد الإعادة' : 'Confirm'}
+                {isAr ? 'تأكيد الإعادة' : tr(language, 'Confirm')}
               </button>
             </div>
           </div>
@@ -355,12 +356,12 @@ export const ProfileScreen: React.FC = () => {
             className="w-full p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/40 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 flex items-center gap-2"
           >
             <Trash2 className="w-4 h-4" />
-            <span>{isAr ? 'حذف كافة البيانات والحساب نهائياً' : 'Completely Purge All Data'}</span>
+            <span>{isAr ? 'حذف كافة البيانات والحساب نهائياً' : tr(language, 'Completely Purge All Data')}</span>
           </button>
         ) : (
           <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 space-y-2">
             <p className="text-xs text-rose-900 dark:text-rose-200 font-bold">
-              {isAr ? 'حذف شامل لا يمكن التراجع عنه لكل السجلات.' : 'Permanent deletion of all local storage records.'}
+              {isAr ? 'حذف شامل لا يمكن التراجع عنه لكل السجلات.' : tr(language, 'Permanent deletion of all local storage records.')}
             </p>
             <div className="flex gap-2">
               <button
@@ -378,7 +379,7 @@ export const ProfileScreen: React.FC = () => {
                 }}
                 className="flex-1 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white"
               >
-                {isAr ? 'حذف نهائي' : 'Purge All'}
+                {isAr ? 'حذف نهائي' : tr(language, 'Purge All')}
               </button>
             </div>
           </div>

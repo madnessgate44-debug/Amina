@@ -19,6 +19,7 @@ import { ImportedBook } from '../../types';
 import { ImportBookSheet } from './ImportBookSheet';
 import { BookReader } from './BookReader';
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
+import { tr } from '../../i18n/frFallback';
 
 /** Pages in a book, whether it is a PDF (page count) or page photos. */
 function pageCountOf(book: ImportedBook): number {
@@ -85,14 +86,14 @@ export const MyBooksScreen: React.FC = () => {
           className="shrink-0 px-3.5 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          {isAr ? 'أضيفي كتاب' : 'Add book'}
+          {isAr ? 'أضيفي كتاب' : tr(language, 'Add book')}
         </button>
       </div>
 
       {isLoading ? null : books.length === 0 ? (
         <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
           <BookOpen className="w-8 h-8 mx-auto mb-2" />
-          {isAr ? 'لسه مفيش كتب. اضغطي "أضيفي كتاب" وصوّري أول صفحة.' : 'No books yet. Tap "Add book" and photograph your first page.'}
+          {isAr ? 'لسه مفيش كتب. اضغطي "أضيفي كتاب" وصوّري أول صفحة.' : tr(language, 'No books yet. Tap "Add book" and photograph your first page.')}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
@@ -111,7 +112,7 @@ export const MyBooksScreen: React.FC = () => {
                   <p className="text-[11px] text-slate-500 mt-1">
                     {book.kind === 'pdf' ? 'PDF · ' : ''}
                     {pageCountOf(book)} {isAr ? 'صفحة' : pageCountOf(book) === 1 ? 'page' : 'pages'}
-                    {book.lastPageIndex ? ` · ${isAr ? 'وصلتِ لصفحة' : 'on page'} ${book.lastPageIndex}` : ''}
+                    {book.lastPageIndex ? ` · ${isAr ? 'وصلتِ لصفحة' : tr(language, 'on page')} ${book.lastPageIndex}` : ''}
                   </p>
                 </div>
               </button>
@@ -119,11 +120,11 @@ export const MyBooksScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleDelete(book)}
-                  aria-label={isAr ? 'احذفي الكتاب' : 'Delete book'}
+                  aria-label={isAr ? 'احذفي الكتاب' : tr(language, 'Delete book')}
                   className="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-rose-600 flex items-center justify-center gap-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  {isAr ? 'حذف' : 'Delete'}
+                  {isAr ? 'حذف' : tr(language, 'Delete')}
                 </button>
               </div>
             </div>

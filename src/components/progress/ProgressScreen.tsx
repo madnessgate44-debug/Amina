@@ -25,6 +25,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { localDateStr } from '../../utils/time';
+import { tr } from '../../i18n/frFallback';
 
 export const ProgressScreen: React.FC = () => {
   const {
@@ -81,10 +82,10 @@ export const ProgressScreen: React.FC = () => {
         const view = formatMasteryView(rec, language);
         const metric = rec.score * rec.confidence;
         const subjName = c.subjectId === 'subj_math'
-          ? (isAr ? 'الرياضيات' : 'Mathematics')
+          ? (isAr ? 'الرياضيات' : tr(language, 'Mathematics'))
           : c.subjectId === 'subj_arabic'
-          ? (isAr ? 'اللغة العربية' : 'Arabic')
-          : (isAr ? 'العلوم' : 'Science');
+          ? (isAr ? 'اللغة العربية' : tr(language, 'Arabic'))
+          : (isAr ? 'العلوم' : tr(language, 'Science'));
 
         list.push({
           conceptId: c.id,
@@ -117,10 +118,10 @@ export const ProgressScreen: React.FC = () => {
       if (rec && rec.evidenceCount > 0) {
         const view = formatMasteryView(rec, language);
         const subjName = c.subjectId === 'subj_math'
-          ? (isAr ? 'الرياضيات' : 'Mathematics')
+          ? (isAr ? 'الرياضيات' : tr(language, 'Mathematics'))
           : c.subjectId === 'subj_arabic'
-          ? (isAr ? 'اللغة العربية' : 'Arabic')
-          : (isAr ? 'العلوم' : 'Science');
+          ? (isAr ? 'اللغة العربية' : tr(language, 'Arabic'))
+          : (isAr ? 'العلوم' : tr(language, 'Science'));
 
         list.push({
           conceptId: c.id,
@@ -178,7 +179,7 @@ export const ProgressScreen: React.FC = () => {
         <div>
           <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-indigo-600" />
-            <span>{isAr ? 'لوحة التقدم والإنجاز الفردي' : 'Personal Progress & Mastery'}</span>
+            <span>{isAr ? 'لوحة التقدم والإنجاز الفردي' : tr(language, 'Personal Progress & Mastery')}</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isAr
@@ -189,11 +190,11 @@ export const ProgressScreen: React.FC = () => {
         <button
           type="button"
           onClick={exportProgressData}
-          title={isAr ? 'تصدير البيانات بصيغة JSON' : 'Export Data (JSON)'}
+          title={isAr ? 'تصدير البيانات بصيغة JSON' : tr(language, 'Export Data (JSON)')}
           className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors"
         >
           <Download className="w-4 h-4" />
-          <span className="hidden sm:inline">{isAr ? 'تصدير' : 'Export'}</span>
+          <span className="hidden sm:inline">{isAr ? 'تصدير' : tr(language, 'Export')}</span>
         </button>
       </div>
 
@@ -201,7 +202,7 @@ export const ProgressScreen: React.FC = () => {
       <div className="grid grid-cols-4 gap-2">
         <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40 text-center">
           <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block font-bold">
-            {isAr ? 'متقن' : 'Mastered'}
+            {isAr ? 'متقن' : tr(language, 'Mastered')}
           </span>
           <span className="text-lg font-black text-emerald-900 dark:text-emerald-100">
             {stats.mastered}
@@ -210,7 +211,7 @@ export const ProgressScreen: React.FC = () => {
 
         <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 text-center">
           <span className="text-[10px] text-indigo-700 dark:text-indigo-300 block font-bold">
-            {isAr ? 'قيد التعلم' : 'Learning'}
+            {isAr ? 'قيد التعلم' : tr(language, 'Learning')}
           </span>
           <span className="text-lg font-black text-indigo-900 dark:text-indigo-100">
             {stats.learning}
@@ -219,7 +220,7 @@ export const ProgressScreen: React.FC = () => {
 
         <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 text-center">
           <span className="text-[10px] text-amber-700 dark:text-amber-300 block font-bold">
-            {isAr ? 'يحتاج دعم' : 'Needs Review'}
+            {isAr ? 'يحتاج دعم' : tr(language, 'Needs Review')}
           </span>
           <span className="text-lg font-black text-amber-900 dark:text-amber-100">
             {stats.needsReview}
@@ -228,7 +229,7 @@ export const ProgressScreen: React.FC = () => {
 
         <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center">
           <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">
-            {isAr ? 'لم يبدأ' : 'Unstarted'}
+            {isAr ? 'لم يبدأ' : tr(language, 'Unstarted')}
           </span>
           <span className="text-lg font-black text-slate-800 dark:text-slate-200">
             {stats.unstarted}
@@ -242,11 +243,11 @@ export const ProgressScreen: React.FC = () => {
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-indigo-600" />
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'دقائق المذاكرة اليومية (آخر 14 يوماً)' : 'Daily Study Minutes (Last 14 Days)'}
+              {isAr ? 'دقائق المذاكرة اليومية (آخر 14 يوماً)' : tr(language, 'Daily Study Minutes (Last 14 Days)')}
             </h3>
           </div>
           <span className="text-[10px] text-slate-500 font-medium">
-            {isAr ? 'بدون ضغط السلاسل' : 'Zero pressure'}
+            {isAr ? 'بدون ضغط السلاسل' : tr(language, 'Zero pressure')}
           </span>
         </div>
 
@@ -263,7 +264,7 @@ export const ProgressScreen: React.FC = () => {
               >
                 {/* Tooltip */}
                 <div className="absolute -top-7 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity bg-slate-900 text-white text-[9px] py-0.5 px-1.5 rounded-md whitespace-nowrap z-20 font-mono">
-                  {day.minutes}m ({day.conceptsTouched} {isAr ? 'مفاهيم' : 'concepts'})
+                  {day.minutes}m ({day.conceptsTouched} {isAr ? 'مفاهيم' : tr(language, 'concepts')})
                 </div>
 
                 <div
@@ -283,9 +284,9 @@ export const ProgressScreen: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1">
-          <span>{isAr ? 'الهدف: الاستمرارية المريحة والتعلم المستدام.' : 'Goal: Sustainable learning at your own pace.'}</span>
+          <span>{isAr ? 'الهدف: الاستمرارية المريحة والتعلم المستدام.' : tr(language, 'Goal: Sustainable learning at your own pace.')}</span>
           <span className="font-bold text-indigo-600">
-            {gamification?.streak.currentDays || 1} {isAr ? 'أيام نشطة (سلسلة متسامحة)' : 'active days (forgiving)'}
+            {gamification?.streak.currentDays || 1} {isAr ? 'أيام نشطة (سلسلة متسامحة)' : tr(language, 'active days (forgiving)')}
           </span>
         </div>
       </div>
@@ -297,13 +298,13 @@ export const ProgressScreen: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <Award className="w-3.5 h-3.5 text-emerald-600" />
             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'أبرز نقاط القوة (أعلى 5)' : 'Top Strengths (Top 5)'}
+              {isAr ? 'أبرز نقاط القوة (أعلى 5)' : tr(language, 'Top Strengths (Top 5)')}
             </h4>
           </div>
 
           {strengths.length === 0 ? (
             <p className="text-[11px] text-slate-500 py-2">
-              {isAr ? 'ابدأ بحل بعض التمارين لتظهر نقاط قوتك هنا.' : 'Complete some exercises to surface your strengths.'}
+              {isAr ? 'ابدأ بحل بعض التمارين لتظهر نقاط قوتك هنا.' : tr(language, 'Complete some exercises to surface your strengths.')}
             </p>
           ) : (
             <div className="space-y-1.5">
@@ -334,13 +335,13 @@ export const ProgressScreen: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5 text-indigo-600" />
             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'فرص الدعم والتطوير' : 'Growth Areas (Support)'}
+              {isAr ? 'فرص الدعم والتطوير' : tr(language, 'Growth Areas (Support)')}
             </h4>
           </div>
 
           {growthAreas.length === 0 ? (
             <p className="text-[11px] text-slate-500 py-2">
-              {isAr ? 'كافة المفاهيم المدروسة تسير بإتقان ممتاز.' : 'All concepts with evidence are in great standing.'}
+              {isAr ? 'كافة المفاهيم المدروسة تسير بإتقان ممتاز.' : tr(language, 'All concepts with evidence are in great standing.')}
             </p>
           ) : (
             <div className="space-y-1.5">
@@ -376,7 +377,7 @@ export const ProgressScreen: React.FC = () => {
         >
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-indigo-600" />
-            <span>{isAr ? 'خريطة المعرفة والمنهج التفصيلية (54 مفهوماً)' : 'Full Knowledge Map Tree (54 Concepts)'}</span>
+            <span>{isAr ? 'خريطة المعرفة والمنهج التفصيلية (54 مفهوماً)' : tr(language, 'Full Knowledge Map Tree (54 Concepts)')}</span>
           </div>
           {showKnowledgeMapFull ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
         </button>
