@@ -325,7 +325,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
         {/* The stage: kinetic hook, then the lesson visual */}
         <div key={reel.id} className={`relative flex-1 min-h-[200px] flex flex-col justify-center ${motion ? 'feed-rise' : ''}`}>
-          <h2 dir={/[\u0600-\u06FF]/.test(reel.hook) ? 'rtl' : 'ltr'} className={`${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2] pe-16`} aria-label={reel.hook}>
+          <h2 dir={/[\u0600-\u06FF]/.test(reel.hook) ? 'rtl' : 'ltr'} className={`${isAr ? 'pl-16' : 'pr-16'} ${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2]`} aria-label={reel.hook}>
             {words.map((w, k) => (
               <span
                 key={k}

@@ -25,7 +25,7 @@ export interface PlayBreak {
 
 export type PlayLang = 'ar' | 'fr' | 'en';
 
-export const PLAY_ORDER: PlayKind[] = ['skit', 'joke', 'maths', 'tap_order', 'hunt', 'voice_repeat'];
+export const PLAY_ORDER: PlayKind[] = ['skit', 'joke', 'maths', 'skit', 'tap_order', 'hunt', 'skit', 'voice_repeat'];
 
 /** Small deterministic PRNG so a given slot always yields the same card. */
 function rng(seed: number) {
@@ -226,7 +226,7 @@ function buildGenericBreak(slot: number, lang: PlayLang): PlayBreak {
   switch (kind) {
     case 'skit': {
       const list = SKITS[lang];
-      return { id, kind, beats: list[Math.floor(slot / PLAY_ORDER.length) % list.length] };
+      return { id, kind, beats: list[(Math.floor(slot / PLAY_ORDER.length) * PLAY_ORDER.filter((k) => k === 'skit').length + PLAY_ORDER.slice(0, slot % PLAY_ORDER.length).filter((k) => k === 'skit').length) % list.length] };
     }
     case 'joke': {
       const j = JOKES[slot % JOKES.length];
@@ -253,7 +253,7 @@ function buildGenericBreak(slot: number, lang: PlayLang): PlayBreak {
   }
 }
 
-/** A break is offered after every third learning reel, never before the first two. */
+/** Mixed feed: a play break (skit, joke or game) after every learning reel. */
 export function shouldBreakAfter(cursorIndex: number): boolean {
-  return cursorIndex >= 2 && (cursorIndex + 1) % 3 === 0;
+  return cursorIndex >= 0 && cursorIndex % 2 === 0;
 }

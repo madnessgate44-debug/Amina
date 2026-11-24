@@ -103,7 +103,7 @@ import { buildPlayBreak, shouldBreakAfter, PLAY_ORDER } from '../play/playBreaks
 
 test('feed play breaks: varied kinds, deterministic, valid maths answers', () => {
   const kinds = new Set(Array.from({ length: 10 }, (_, i) => buildPlayBreak(i).kind));
-  assert.strictEqual(kinds.size, PLAY_ORDER.length);
+  assert.strictEqual(kinds.size, new Set(PLAY_ORDER).size);
   assert.deepStrictEqual(buildPlayBreak(7), buildPlayBreak(7));
   for (let i = 0; i < 40; i++) {
     const c = buildPlayBreak(i);
@@ -115,8 +115,8 @@ test('feed play breaks: varied kinds, deterministic, valid maths answers', () =>
   }
 });
 
-test('breaks come after every third reel, not at the start', () => {
-  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 8].filter(shouldBreakAfter), [2, 5, 8]);
+test('mixed feed: a break after every other reel, starting after the first', () => {
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 8].filter(shouldBreakAfter), [0, 2, 4, 8]);
 });
 
 import { CHECKIN_REPLIES } from '../../components/home/NoorCheckIn';
