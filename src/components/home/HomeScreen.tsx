@@ -15,6 +15,7 @@ import { NoorRoundingLesson } from '../session/NoorRoundingLesson';
 import { NoorPpcmLesson } from '../session/NoorPpcmLesson';
 import { NoorMultiplesLesson } from '../session/NoorMultiplesLesson';
 import { NoorPassageLesson } from '../session/NoorPassageLesson';
+import { NoorPassageOrAi } from '../session/NoorPassageOrAi';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
 import { buildCatalog } from '../../services/lessons/lessonCatalog';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from '../../data/curriculum/scienceFrCurriculum2026';
@@ -163,7 +164,7 @@ export const HomeScreen: React.FC = () => {
             </div>
           )}
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : ((lessonPick as string) === 'book' && pickedBook?.ppcm ? <NoorPpcmLesson spec={pickedBook.ppcm} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook?.multiples ? <NoorMultiplesLesson spec={pickedBook.multiples} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook ? <NoorPassageLesson spec={pickedBook.spec} rtl={pickedBook.rtl} onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : ((lessonPick as string) === 'book' && pickedBook?.ppcm ? <NoorPpcmLesson spec={pickedBook.ppcm} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook?.multiples ? <NoorMultiplesLesson spec={pickedBook.multiples} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook ? <NoorPassageOrAi spec={pickedBook.spec} rtl={pickedBook.rtl} onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
