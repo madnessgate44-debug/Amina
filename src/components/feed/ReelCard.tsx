@@ -9,6 +9,7 @@
  * when the user prefers reduced motion.
  */
 
+import { BOTTOM_FADE_STYLE } from './bottomFade';
 import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Reel } from '../../types/reel';
@@ -309,6 +310,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   return (
     <section
       className="h-full snap-start overflow-y-auto relative text-white"
+      style={BOTTOM_FADE_STYLE}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       <div className="absolute inset-0 feed-stage-bg" />
@@ -514,7 +516,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           </button>
         )}
 
-        <div className="mt-3 text-[12px] text-white/70 flex items-start gap-1.5">
+        <div className="mt-3 text-[12px] text-white/70 flex items-start gap-1.5 pe-16">
           <BookOpen className="w-3 h-3 shrink-0 mt-0.5" />
           <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
         </div>
