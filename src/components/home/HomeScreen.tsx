@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Mission, OfficialCurriculumLesson, SchoolDayKey } from '../../types';
 import { curriculumService } from '../../services/curriculum/curriculumService';
@@ -95,6 +95,12 @@ export const HomeScreen: React.FC = () => {
   const [bookOpen, setBookOpen] = useState(false);
   const [bookSubject, setBookSubject] = useState<string | null>(null);
   const [bookLesson, setBookLesson] = useState<string | null>(null);
+  const { noorSceneLessonId, setNoorSceneLessonId } = useApp();
+  // Library hand-off: a lesson picked in Bibliothèque opens straight in Noor's scene.
+  useEffect(() => {
+    if (!noorSceneLessonId) return;
+    setBookLesson(noorSceneLessonId); setLessonPick('book' as any); setBookOpen(false); setNoorSessionOpen(true); setNoorSceneLessonId(null);
+  }, [noorSceneLessonId]);
   const catalogSubjects = React.useMemo(() => { const m = new Map<string, string>(); catalog.forEach((l) => m.set(l.subjectId, l.subjectName)); return [...m.entries()]; }, [catalog]);
   const pickedBook = bookLesson ? catalog.find((l) => l.id === bookLesson) : undefined;
   const [showReconstructionModal, setShowReconstructionModal] = useState(false);

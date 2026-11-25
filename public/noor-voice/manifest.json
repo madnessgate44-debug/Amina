@@ -1,0 +1,21 @@
+{
+ "off_mathfr_2026_u2_l6": {
+  "intro": 3477,
+  "hop0": 725,
+  "hop1": 597,
+  "hop2": 640,
+  "hop3": 661,
+  "hop4": 491,
+  "groups": 5120,
+  "q0_ask": 3797,
+  "q0_right": 3072,
+  "q0_wrong": 4821,
+  "q1_ask": 3968,
+  "q1_right": 4181,
+  "q1_wrong": 4800,
+  "q2_ask": 3733,
+  "q2_right": 3136,
+  "q2_wrong": 4672,
+  "done": 1643
+ }
+}

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
 import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService, SubjectCurriculumSummary } from '../../services/curriculum/curriculumService';
@@ -53,6 +54,7 @@ export const CurriculumBrowser: React.FC = () => {
     getMasteryForConcept,
     setSelectedCurriculumLessonId,
     setActiveTab,
+    setNoorSceneLessonId,
     startMission,
     student,
     setCompanionContext,
@@ -472,6 +474,7 @@ export const CurriculumBrowser: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => {
+                                    if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) { setNoorSceneLessonId(lesson.id); setActiveTab('home'); return; }
                                     setSelectedCurriculumLessonId(lesson.id);
                                     setCompanionContext({
                                       source: 'lesson',
@@ -601,7 +604,7 @@ export const CurriculumBrowser: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => setActiveTeachingLessonId(lesson.id)}
+                    onClick={() => { if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) { setNoorSceneLessonId(lesson.id); setActiveTab('home'); return; } setActiveTeachingLessonId(lesson.id); }}
                     className="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
                   >
                     <span><GraduationCap className="inline w-4 h-4 me-1 -mt-0.5" />{isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
