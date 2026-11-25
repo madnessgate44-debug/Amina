@@ -51,8 +51,10 @@ export interface QuizQuestion {
   correctAnswer: string | number; // index or text
   hintAr: string;
   hintEn: string;
+  hintFr?: string;
   explanationAr: string;
   explanationEn: string;
+  explanationFr?: string;
 }
 
 /**
@@ -302,8 +304,10 @@ export function getQuizQuestionsForConcept(
       correctAnswer: q.correctIndex,
       hintAr: `راجع ${q.book}${pageRef}.`,
       hintEn: `Check ${q.book}${q.page ? ` p. ${q.page}` : ''}.`,
+      hintFr: `Relis ton livre${q.page ? `, page ${q.page}` : ''}.`,
       explanationAr: `الإجابة الصحيحة: ${quoted(answer)}${pageRef}.`,
       explanationEn: `The correct answer: ${quoted(answer, 'en')}${q.page ? ` (p. ${q.page})` : ''}.`,
+      explanationFr: `La bonne réponse : ${quoted(answer, 'en')}${q.page ? ` (p. ${q.page})` : ''}.`,
     };
   });
 }

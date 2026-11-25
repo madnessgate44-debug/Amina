@@ -37,6 +37,8 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
 }) => {
   const { language, masteryRecords, recordEvidence, setCompanionContext, setActiveTab } = useApp();
   const isAr = language === 'ar';
+  const isFr = language === 'fr';
+  const L = (ar: string, fr: string, en: string) => (isAr ? ar : isFr ? fr : en);
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -67,18 +69,16 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
           <HelpCircle className="w-6 h-6" />
         </div>
         <h3 className="font-bold text-slate-800 dark:text-slate-100">
-          {isAr ? 'الأسئلة غير متوفرة لهذا المفهوم' : 'Questions not yet available'}
+          {L('الأسئلة غير متوفرة لهذا المفهوم','Questions pas encore disponibles','Questions not yet available')}
         </h3>
         <p className="text-xs text-slate-500 max-w-xs mx-auto">
-          {isAr
-            ? 'النظام يعتمد فقط على مفاهيم المنهج التجريبي المسجلة دون أي اختلاق.'
-            : 'The engine relies solely on registered demo concepts without fabricating.'}
+          {L('النظام يعتمد فقط على مفاهيم المنهج التجريبي المسجلة دون أي اختلاق.','L’application n’invente aucune question : elle n’utilise que les concepts enregistrés.','The engine relies solely on registered demo concepts without fabricating.')}
         </p>
         <button
           onClick={onSkip}
           className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold"
         >
-          {isAr ? 'تخطي المهمة' : 'Skip Mission'}
+          {L('تخطي المهمة','Passer la mission','Skip Mission')}
         </button>
       </div>
     );
@@ -161,7 +161,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
       <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
         <div className="flex items-center gap-2">
           <Badge variant="official">
-            {isAr ? `السؤال ${currentQuestionIndex + 1} من ${totalQuestions}` : `Question ${currentQuestionIndex + 1} of ${totalQuestions}`}
+            {L(`السؤال ${currentQuestionIndex + 1} من ${totalQuestions}`,`Question ${currentQuestionIndex + 1} sur ${totalQuestions}`,`Question ${currentQuestionIndex + 1} of ${totalQuestions}`)}
           </Badge>
           <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
             {mission.subject}
@@ -171,18 +171,18 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
           <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-white dark:bg-slate-800 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700">
             <TrendingUp className="w-3.5 h-3.5 text-indigo-500" />
             <span>
-              {isAr ? 'الصعوبة المتكيفة:' : 'Adaptive:'}{' '}
+              {L('الصعوبة المتكيفة:','Difficulté adaptée :','Adaptive:')}{' '}
               {adaptiveDifficulty === 'hard'
-                ? isAr ? 'متقدمة' : 'Advanced'
+                ? L('متقدمة','Avancée','Advanced')
                 : adaptiveDifficulty === 'easy'
-                ? isAr ? 'مبسطة' : 'Foundational'
-                : isAr ? 'متوسطة' : 'Balanced'}
+                ? L('مبسطة','De base','Foundational')
+                : L('متوسطة','Équilibrée','Balanced')}
             </span>
           </div>
           <button
             onClick={onSkip}
             className="p-1 rounded-full text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
-            title={isAr ? 'تخطي أو إغلاق' : 'Skip or close'}
+            title={L('تخطي أو إغلاق','Passer ou fermer','Skip or close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -194,8 +194,8 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
         <div>
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider block mb-1">
             {currentQ.type === 'true_false'
-              ? isAr ? 'صح أم خطأ' : 'True or False'
-              : isAr ? 'اختيار من متعدد' : 'Multiple Choice'}
+              ? L('صح أم خطأ','Vrai ou faux','True or False')
+              : L('اختيار من متعدد','Choix multiple','Multiple Choice')}
           </span>
           <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
             {isAr ? currentQ.promptAr : currentQ.promptEn}
@@ -251,16 +251,16 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
               {isCurrentCorrect ? (
                 <>
                   <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{isAr ? 'إجابة صحيحة وموفقة!' : 'Correct Answer!'}</span>
+                  <span>{L('إجابة صحيحة وموفقة!','Bonne réponse !','Correct Answer!')}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>{isAr ? 'قريبة جداً! تعالي نفهم الفكرة بزاوية مبسطة:' : 'Close! Let\'s look at it from another angle:'}</span>
+                  <span>{L('قريبة جداً! تعالي نفهم الفكرة بزاوية مبسطة:','Presque ! Regardons l’idée sous un autre angle :','Close! Let\'s look at it from another angle:')}</span>
                 </>
               )}
             </div>
-            <p className="leading-relaxed">{isAr ? currentQ.explanationAr : currentQ.explanationEn}</p>
+            <p className="leading-relaxed">{isAr ? currentQ.explanationAr : isFr ? currentQ.explanationFr ?? currentQ.explanationEn : currentQ.explanationEn}</p>
 
             {/* Adaptive Intervention Pathways when incorrect */}
             {!isCurrentCorrect && (
@@ -271,7 +271,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
                   className="py-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-[11px] shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{isAr ? 'أعيدي المحاولة مع تلميح مبسط' : 'Retry with Scaffolding'}</span>
+                  <span>{L('أعيدي المحاولة مع تلميح مبسط','Réessayer avec un indice','Retry with Scaffolding')}</span>
                 </button>
 
                 <button
@@ -280,7 +280,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
                   className="py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>👩‍🏫</span>
-                  <span>{isAr ? 'اشرحي لي صوتياً مع مضموزيل نور' : 'Explain with Miss Noor'}</span>
+                  <span>{L('اشرحي لي صوتياً مع مضموزيل نور','Expliquer avec Mademoiselle Noor','Explain with Miss Noor')}</span>
                 </button>
               </div>
             )}
@@ -296,12 +296,12 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
                 className="text-xs text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-semibold"
               >
                 <Lightbulb className="w-3.5 h-3.5" />
-                <span>{isAr ? 'أحتاج تلميحاً صغيراً' : 'Show a hint'}</span>
+                <span>{L('أحتاج تلميحاً صغيراً','Voir un indice','Show a hint')}</span>
               </button>
             ) : (
               <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
                 <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <span>{isAr ? currentQ.hintAr : currentQ.hintEn}</span>
+                <span>{isAr ? currentQ.hintAr : isFr ? currentQ.hintFr ?? currentQ.hintEn : currentQ.hintEn}</span>
               </div>
             )}
           </div>
@@ -317,7 +317,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
               className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span>{isAr ? 'اشرح بطريقة تانية' : 'Explain differently'}</span>
+              <span>{L('اشرح بطريقة تانية','Expliquer autrement','Explain differently')}</span>
             </button>
           )}
         </div>
@@ -330,8 +330,8 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
             >
               <span>
                 {isLastQuestion
-                  ? isAr ? 'إنهاء وحفظ النتيجة' : 'Finish & Save'
-                  : isAr ? 'السؤال التالي' : 'Next Question'}
+                  ? L('إنهاء وحفظ النتيجة','Terminer et enregistrer','Finish & Save')
+                  : L('السؤال التالي','Question suivante','Next Question')}
               </span>
               {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
             </button>

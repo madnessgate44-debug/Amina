@@ -152,8 +152,24 @@ function findConceptsForSubject(
   topicText: string = '',
   flatConcepts: FlatCurriculumConcept[]
 ): FlatCurriculumConcept[] {
+  return matchConcepts(subjectId, topicText, flatConcepts).concepts;
+}
+
+export type TopicMatchStatus = 'match' | 'ambiguous' | 'none';
+
+/**
+ * Same ranking, but says whether the topic really matched. 'none' = no title/description hit (the
+ * returned list is then every concept of the subject, NOT a match). 'ambiguous' = the best hits are
+ * several different lessons that carry the same title (duplicate editions of one book lesson): the
+ * planner must not pick one by curriculum order.
+ */
+export function matchConcepts(
+  subjectId: string,
+  topicText: string = '',
+  flatConcepts: FlatCurriculumConcept[]
+): { concepts: FlatCurriculumConcept[]; status: TopicMatchStatus } {
   const subjectConcepts = flatConcepts.filter((c) => c.subjectId === subjectId);
-  if (!topicText || subjectConcepts.length === 0) return subjectConcepts;
+  if (!topicText || subjectConcepts.length === 0) return { concepts: subjectConcepts, status: 'none' };
 
   const raw = topicText.split(/\s+/).filter((w) => w.length > 2);
   const arWords = raw.filter((w) => /[\u0600-\u06FF]/.test(w)).map((w) => w.toLowerCase());
@@ -169,11 +185,17 @@ function findConceptsForSubject(
     for (const w of laWords) { if (titleToks.has(w)) score += 3; else if (descToks.has(w)) score += 1; }
     for (const w of arWords) { if (titleAr.includes(w)) score += 3; else if (descAr.includes(w)) score += 1; }
     const titles = foldLatin(`${c.nameEn} ${c.nameFr || ''} ${c.lessonNameEn} ${(c as any).lessonNameFr || ''}`);
-    if (phrase.length > 6 && titles.includes(phrase)) score += 5; // the whole topic is a title
+    if (laWords.length > 0 && phrase.length > 6 && titles.includes(phrase)) score += 5; // the whole topic is a title
     return { c, score, i };
   });
   const hits = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
-  return hits.length > 0 ? hits.map((x) => x.c) : subjectConcepts;
+  if (hits.length === 0) return { concepts: subjectConcepts, status: 'none' };
+  const best = hits.filter((x) => x.score === hits[0].score);
+  const titleKey = (c: FlatCurriculumConcept) => tokens(`${c.lessonNameFr || c.lessonNameEn}`).filter((w) => !STOP.has(w) && !['le','la','l','du','de','un','the','of'].includes(w)).sort().join(' ');
+  const lessons = new Map<string, string>();
+  best.forEach((x) => lessons.set(x.c.lessonId, titleKey(x.c)));
+  const dupTitle = lessons.size > 1 && new Set(lessons.values()).size < lessons.size;
+  return { concepts: hits.map((x) => x.c), status: dupTitle ? 'ambiguous' : 'match' };
 }
 
 /**
@@ -430,7 +452,35 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
       const sId = normalizeSubject(les.subject);
       if (!sId) return;
 
-      const matched = findConceptsForSubject(sId, les.topic || '', flatConcepts);
+      const { concepts: matched, status: matchStatus } = matchConcepts(sId, les.topic || '', flatConcepts);
+      if (matchStatus !== 'match') {
+        // No real match or duplicate editions: never open an arbitrary lesson. A mission with no lessonId
+        // opens the runner's "no verified lesson" state.
+        const topicShort = (les.topic || '').slice(0, 40);
+        const sName = getSubjectDisplayName(sId, language);
+        const amb = matchStatus === 'ambiguous';
+        candidatePool.push({
+          priorityWeight: 800 - idx,
+          mission: {
+            id: `mis_lesson_${date}_${idx}`,
+            studentId: student.id,
+            date,
+            subject: sName,
+            title: isAr ? `درس اليوم: ${topicShort}` : isFr ? `Leçon du jour : ${topicShort}` : `Today's lesson: ${topicShort}`,
+            type: 'understand_lesson',
+            estimatedMinutes: 10,
+            whyNow: isAr
+              ? (amb ? 'في أكثر من نسخة لنفس الدرس. لازم نتأكد من كتابك قبل ما نبدأ.' : 'مش لاقيين الدرس ده بالظبط في الكتاب. لازم نتأكد قبل ما نبدأ.')
+              : isFr
+                ? (amb ? 'Plusieurs éditions de cette leçon existent. Il faut confirmer ton livre avant de commencer.' : 'Cette leçon n’a pas été trouvée avec certitude dans ton livre. À confirmer avant de commencer.')
+                : (amb ? 'Several editions of this lesson exist. Your book needs to be confirmed before starting.' : 'This lesson was not found with certainty in your book. To be confirmed before starting.'),
+            originTag: 'official',
+            successCriterion: isAr ? 'تأكيد الدرس الصحيح' : isFr ? 'Confirmer la bonne leçon' : 'Confirm the right lesson',
+            status: 'pending',
+          },
+        });
+        return;
+      }
       // Find concept with lowest mastery or unstarted
       let candidate = matched.find((c) => !usedConceptIds.has(c.id));
       if (!candidate && matched.length > 0) candidate = matched[0];

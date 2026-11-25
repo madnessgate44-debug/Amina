@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planDailyMissions } from '../missionPlanner';
+import { planDailyMissions, matchConcepts } from '../missionPlanner';
+import { curriculumService } from '../../curriculum/curriculumService';
 
 const student: any = { id: 'fx', name: 'TEST', grade: '5e année primaire' };
 const plan = (subject: string, topic: string, language: 'fr' | 'ar' | 'en' = 'fr') => {
@@ -15,11 +16,23 @@ test('French topic names reach their own lesson, not a lesson containing "les"',
   assert.equal(lesson(plan('Maths', 'Facteurs ou multiples')).lessonId, 'off_mathfr_2026_u2_l8');
   assert.equal(lesson(plan('Maths', 'Arrondir les nombres décimaux')).lessonId, 'off_math_u1_l5');
 });
-test('PPCM spellings (dots, case, accents) reach a PPCM lesson, never an unrelated one', () => {
+test('PPCM exists as two official editions with the same title: ambiguous, no edition chosen by order', () => {
   for (const t of ['PPCM', 'P.P.C.M.', 'ppcm', 'Plus petit commun multiple']) {
-    const id = lesson(plan('Mathématiques', t)).lessonId!;
-    assert.ok(['off_math_u2_l7', 'off_mathfr_2026_u2_l7'].includes(id), `${t} -> ${id}`);
+    const m = lesson(plan('Mathématiques', t));
+    assert.equal(m.lessonId, undefined, `${t} must not open an arbitrary edition`);
+    assert.equal(m.conceptId, undefined);
+    assert.match(m.whyNow, /Plusieurs éditions/);
+    assert.match(m.title, /^Leçon du jour : /);
   }
+  assert.equal(lesson(plan('Mathématiques', 'PPCM', 'en')).lessonId, undefined);
+  assert.match(lesson(plan('Mathématiques', 'PPCM', 'ar')).whyNow, /أكثر من نسخة/);
+});
+test('matchConcepts reports match / ambiguous / none', () => {
+  const flat = curriculumService.getFlatConcepts();
+  assert.equal(matchConcepts('subj_math', 'Identifier les multiples', flat).status, 'match');
+  assert.equal(matchConcepts('subj_math', 'P.P.C.M.', flat).status, 'ambiguous');
+  assert.equal(matchConcepts('subj_math', 'xyzzy plugh', flat).status, 'none');
+  assert.equal(matchConcepts('subj_math', 'les de la', flat).status, 'none');
 });
 test('different multiples topics are NOT forced onto one lesson', () => {
   const ids = new Set(['Identifier les multiples', 'Facteurs ou multiples', 'Plus petit commun multiple'].map((t) => lesson(plan('Maths', t)).lessonId));
@@ -32,8 +45,16 @@ test('mission title and reason are in the UI language', () => {
   const en = lesson(plan('Maths', 'Identifier les multiples', 'en')); assert.match(en.title, /^Understand: /);
   const ar = lesson(plan('Maths', 'Identifier les multiples', 'ar')); assert.match(ar.title, /^فهم واستيعاب/);
 });
-test('unmatched topic keeps the existing fallback (first subject concept), no crash', () => {
-  assert.ok(lesson(plan('Maths', 'xyzzy plugh')).lessonId);
+test('unmatched topic opens no arbitrary lesson (no lessonId), in every language', () => {
+  for (const l of ['fr', 'ar', 'en'] as const) {
+    const m = lesson(plan('Maths', 'xyzzy plugh', l));
+    assert.equal(m.lessonId, undefined);
+    assert.equal(m.conceptId, undefined);
+  }
+  assert.match(lesson(plan('Maths', 'xyzzy plugh', 'fr')).whyNow, /pas été trouvée/);
+});
+test('stop-word-only topic does not hit Arrondir or any lesson', () => {
+  assert.equal(lesson(plan('Maths', 'les des la')).lessonId, undefined);
 });
 test('a mission from the planner carries no score or mastery fields', () => {
   for (const m of plan('Maths', 'Identifier les multiples').missions) assert.ok(!('score' in m) && !('masteryScore' in m));
