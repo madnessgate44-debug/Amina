@@ -1,0 +1,46 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Official-book lesson catalogue for the passage lesson. Every lesson whose real source
+ * text can be turned into an answerable board by the deterministic splitter is listed;
+ * the rest are NOT listed (never an arbitrary sentence). No model, no network.
+ */
+import { curriculumService } from '../curriculum/curriculumService';
+import { buildPassageSpec, PassageSpec } from './passageSpec';
+
+export interface CatalogLesson {
+  id: string;
+  subjectId: string;
+  subjectName: string;
+  title: string;
+  spec: PassageSpec;
+  /** Script of the board text (the book's own language), independent of the UI language. */
+  rtl: boolean;
+}
+
+export const isRtlText = (s: string) => (s.match(/[\u0600-\u06FF]/g) || []).length > (s.match(/[A-Za-z\u00C0-\u00FF]/g) || []).length;
+
+export function buildCatalog(lang: 'ar' | 'fr' | 'en'): CatalogLesson[] {
+  const out: CatalogLesson[] = [];
+  for (const l of curriculumService.getAllLessons() as any[]) {
+    const c = l.concepts?.[0];
+    if (!c) continue;
+    const frText: string = c.sourceTextFr || '';
+    const baseText: string = c.sourceText || '';
+    // Prefer the text in the UI language when the book has it; otherwise the other one.
+    const texts = lang === 'ar' ? [baseText, frText] : [frText, baseText];
+    for (const t of texts) {
+      if (!t) continue;
+      const rtl = isRtlText(t);
+      const title = rtl ? (c.titleAr || l.titleAr || '') : (c.titleFr || c.titleEn || l.titleEn || '');
+      const spec = buildPassageSpec(l.id, title || l.titleAr || l.titleEn, t, (rtl ? c.keyPoints : c.keyPointsFr || c.keyPoints) || []);
+      if (spec) {
+        const subjectName = lang === 'ar' ? l.subjectNameAr : (l.subjectNameFr || l.subjectNameEn || l.subjectNameAr);
+        out.push({ id: l.id, subjectId: l.subjectId, subjectName, title: spec.title, spec, rtl });
+        break;
+      }
+    }
+  }
+  return out;
+}

@@ -14,6 +14,7 @@ import { NoorTeacherLesson } from '../session/NoorTeacherLesson';
 import { NoorRoundingLesson } from '../session/NoorRoundingLesson';
 import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
+import { buildCatalog } from '../../services/lessons/lessonCatalog';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from '../../data/curriculum/scienceFrCurriculum2026';
 import { NoorCheckIn } from './NoorCheckIn';
 import { TodayTrail } from './TodayTrail';
@@ -88,6 +89,12 @@ export const HomeScreen: React.FC = () => {
     const mk = (lid: string) => { const l: any = SCIENCE_FR_CURRICULUM_2026_LESSONS.find((x: any) => x.id === lid); const c = l?.concepts?.[0]; return c ? buildPassageSpec(lid, c.titleFr || c.titleEn, c.sourceTextFr || c.sourceText, c.keyPointsFr || c.keyPoints || []) : null; };
     return { os: mk('off_scifr_2026_u1_l2'), graines: mk('off_scifr_2026_u3_l5') } as Record<string, ReturnType<typeof buildPassageSpec>>;
   }, []);
+  const catalog = React.useMemo(() => buildCatalog(language === 'ar' ? 'ar' : 'fr'), [language]);
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bookSubject, setBookSubject] = useState<string | null>(null);
+  const [bookLesson, setBookLesson] = useState<string | null>(null);
+  const catalogSubjects = React.useMemo(() => { const m = new Map<string, string>(); catalog.forEach((l) => m.set(l.subjectId, l.subjectName)); return [...m.entries()]; }, [catalog]);
+  const pickedBook = bookLesson ? catalog.find((l) => l.id === bookLesson) : undefined;
   const [showReconstructionModal, setShowReconstructionModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -131,8 +138,24 @@ export const HomeScreen: React.FC = () => {
               <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
             ))}
           </div>
+          <button type="button" onClick={() => setBookOpen((v) => !v)} aria-expanded={bookOpen} className="absolute top-12 end-2 z-50 px-3 py-1.5 min-h-[36px] rounded-full bg-[#12403F] text-white text-[12px] font-extrabold">{isArabic ? '📖 دروس الكتاب' : '📖 Leçons du livre'}</button>
+          {bookOpen && (
+            <div className="absolute inset-x-3 top-24 bottom-24 z-50 rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-y-auto p-3 space-y-2" dir={isArabic ? 'rtl' : 'ltr'}>
+              {!bookSubject ? (<>
+                <p className="text-[13px] font-black text-[#12403F]">{isArabic ? 'اختاري المادة' : 'Choisis la matière'}</p>
+                {catalogSubjects.map(([id, name]) => (
+                  <button key={id} type="button" onClick={() => setBookSubject(id)} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[14px] font-extrabold text-[#12403F]">{name} <span className="opacity-60 text-[12px]">({catalog.filter((l) => l.subjectId === id).length})</span></button>
+                ))}
+              </>) : (<>
+                <button type="button" onClick={() => setBookSubject(null)} className="text-[12px] font-bold text-[#12403F] underline">{isArabic ? 'رجوع' : '← Matières'}</button>
+                {catalog.filter((l) => l.subjectId === bookSubject).map((l) => (
+                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}</button>
+                ))}
+              </>)}
+            </div>
+          )}
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : (lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : ((lessonPick as string) === 'book' && pickedBook ? <NoorPassageLesson spec={pickedBook.spec} rtl={pickedBook.rtl} onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}

@@ -16,7 +16,7 @@ type Face = 'normal' | 'curious' | 'proud' | 'encouraging';
 const INK = '#12403F';
 const MS_PER_CHAR = 20;
 
-export const NoorPassageLesson: React.FC<{ spec: PassageSpec; onDone?: () => void }> = ({ spec, onDone }) => {
+export const NoorPassageLesson: React.FC<{ spec: PassageSpec; rtl?: boolean; onDone?: () => void }> = ({ spec, rtl, onDone }) => {
   const { language } = useApp();
   const ar = language === 'ar';
   const [i, setI] = useState(0); // sentence being read; === length means asking
@@ -60,13 +60,14 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; onDone?: () => voi
       </div>
 
       <div className="absolute inset-x-3 rounded-[1.25rem] border-[3px] overflow-y-auto p-2.5 space-y-1.5" style={{ top: 226, height: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }} dir="ltr" lang="fr">
-        <p className="text-[11px] font-black tracking-wide text-amber-200 uppercase">{spec.title}</p>
+        <p dir={rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr'} className="text-[11px] font-black tracking-wide text-amber-200 uppercase">{spec.title}</p>
         {spec.sentences.map((s, k) => {
+          const boardDir = rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr';
           const lit = !asking && k === i;
           const done = won && k === spec.target;
           const bad = wrong.includes(k);
           return (
-            <button key={k} type="button" disabled={!asking || won} onClick={() => tapSentence(k)} aria-label={`Phrase ${k + 1}`}
+            <button key={k} dir={boardDir} type="button" disabled={!asking || won} onClick={() => tapSentence(k)} aria-label={`Phrase ${k + 1}`}
               className="block w-full text-start rounded-xl px-3 py-1.5 text-[12.5px] leading-[1.3] font-semibold transition-all"
               style={{ background: done ? '#FFD25E' : lit ? 'rgba(255,210,94,.95)' : bad ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.14)', color: done || lit ? INK : bad ? 'rgba(255,255,255,.45)' : '#fff', opacity: !asking && k > i ? 0.35 : 1, transform: lit ? 'scale(1.015)' : 'none' }}>
               {s}
