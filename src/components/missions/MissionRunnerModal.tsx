@@ -63,7 +63,7 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
     }
   };
 
-  const handleCompleteMission = async (score: number) => {
+  const handleCompleteMission = async (score: number, questionEvidenceRecorded?: boolean) => {
     // Homework records its own per-question evidence as the child answers. Passing a score here would
     // add a second, invented evidence entry (the runner used to report a hard-coded 1.0 even when
     // nothing was answered), so homework completes with no score and the honest modality.
@@ -72,7 +72,7 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
       return;
     }
     const modality = mission.type === 'understand_lesson' ? 'reel_check' : 'quiz';
-    await completeMission(mission.id, { score, modality });
+    await completeMission(mission.id, { score, modality, ...(questionEvidenceRecorded ? { questionEvidenceRecorded: true } : {}) });
   };
 
   const handleSkipMission = async () => {

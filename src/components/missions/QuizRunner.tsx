@@ -25,7 +25,7 @@ import {
 
 interface QuizRunnerProps {
   mission: Mission;
-  onComplete: (score: number) => void;
+  onComplete: (score: number, questionEvidenceRecorded?: boolean) => void;
   onSkip: () => void;
   onExplainDifferently?: () => void;
 }
@@ -52,6 +52,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
 
   const attemptsRef = useRef<Record<number, number>>({});
   const lockRef = useRef('');
+  const evidenceCountRef = useRef(0);
 
   const currentMastery = mission.conceptId ? masteryRecords[mission.conceptId]?.score ?? 0.5 : 0.5;
 
@@ -102,7 +103,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
     setScoreCount((prev) => prev + quizScoreCredit(isCorrect, attempt));
     setAdaptiveDifficulty(isCorrect ? 'hard' : 'easy');
     const ev = quizAnswerEvidence({ isCorrect, attempt, hintShownBeforeAnswer: showHint, hardTier: adaptiveDifficulty === 'hard' });
-    if (ev && mission.conceptId) recordEvidence(mission.conceptId, ev);
+    if (ev && mission.conceptId) { evidenceCountRef.current += 1; recordEvidence(mission.conceptId, ev); }
   };
 
   const handleRetryWithScaffolding = () => {
@@ -134,7 +135,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
   const handleNext = () => {
     if (isLastQuestion) {
       const finalScore = totalQuestions > 0 ? scoreCount / totalQuestions : 0.8;
-      onComplete(finalScore);
+      onComplete(finalScore, evidenceCountRef.current > 0);
     } else {
       setCurrentQuestionIndex((prev) => prev + 1);
       setSelectedAnswer(null);

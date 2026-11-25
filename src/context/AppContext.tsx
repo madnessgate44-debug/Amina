@@ -144,7 +144,7 @@ interface AppContextValue {
   getMasteryForConcept: (conceptId: string) => MasteryRecord | null;
   startMission: (mission: Mission) => void;
   closeMissionRunner: () => void;
-  completeMission: (missionId: string, outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework' }) => Promise<void>;
+  completeMission: (missionId: string, outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework'; questionEvidenceRecorded?: boolean }) => Promise<void>;
   skipMission: (missionId: string, reason?: string) => Promise<void>;
   regenerateMissionsForToday: (declaredMinutes?: number) => Promise<void>;
   currentDailyReview: DailyReview | null;
@@ -636,7 +636,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const handleCompleteMission = async (
     missionId: string,
-    outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework' }
+    outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework'; questionEvidenceRecorded?: boolean }
   ) => {
     const mission = missionsForToday.find((m) => m.id === missionId);
 
