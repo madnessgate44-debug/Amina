@@ -11,6 +11,8 @@
  * own speech engine, if any; its name and whether it is local are shown, not assumed.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NoorSceneBoard } from './NoorSceneBoard';
+import type { Scene } from '../../services/noorScene/noorScene';
 import { Pause, Play, SkipForward } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { CheckedPlan } from '../../services/noorPlan/noorPlan';
@@ -32,10 +34,11 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
   const [playing, setPlaying] = useState(true);
   const [speak, setSpeak] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState('');
+  const [scene, setScene] = useState<Scene | null>(null);
+  const [sceneStat, setSceneStat] = useState('');
   const [nv, setNv] = useState(false);
   const [nvStat, setNvStat] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const cache = useRef<Map<string, { url: string; seconds: number; genMs: number }>>(new Map());
   const [q, setQ] = useState('');
   const history = useRef<Turn[]>([]);
   const t = (fr: string, a: string) => (ar ? a : fr);
@@ -49,7 +52,13 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
       const p: CheckedPlan = j.plan;
       if (question) history.current.push({ role: 'user', content: question });
       history.current.push({ role: 'assistant', content: p.lines.map((l) => l.text).join(' ') });
-      setPlan(p); setMeta(j.meta); setI(0); setPlaying(true);
+      setPlan(p); setMeta(j.meta); setI(0); setPlaying(true); setScene(null); setSceneStat(t('Noor prépare le schéma…', 'نور بتجهّز الرسم…'));
+      void (async () => { try {
+        const rs = await fetch('/api/noor-scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: ar ? 'ar' : 'fr', title, sentences, lines: p.lines.map((l) => l.text) }) });
+        const js = await rs.json().catch(() => ({}));
+        if (!rs.ok || !js.scene) { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ` (${js?.error || rs.status})`); return; }
+        setScene(js.scene); setSceneStat(`${t('Schéma généré par IA : peut être faux', 'رسم مولّد بالذكاء الاصطناعي: قد يكون خاطئًا')} · ${js.meta?.model} · ${js.meta?.ms} ms${js.dropped?.length ? ' · ' + js.dropped.length + ' ' + t('éléments ignorés', 'عناصر مهملة') : ''}`);
+      } catch { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ' (network)'); } })();
     } catch { setErr('network'); setPlaying(false); setPlan(null); try { speechSynthesis.cancel(); } catch { /* none */ } } finally { setBusy(false); }
   }, [ar, title, sentences]);
   useEffect(() => { history.current = []; void ask(); }, [ask]);
@@ -57,21 +66,38 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
   const line = plan?.lines[i];
   const done = !!plan && i >= plan.lines.length;
   const voiceDrives = nv && !ar && !!line && line.verified;
-  // Noor test voice (French only): Kokoro in the browser, IPA from our server. Advances when the audio ends.
+  // Noor test voice (French only): Kokoro in the browser, IPA from our server. Lines are prepared in the background, one after the other,
+  // and played in order; the next line starts when the audio ends.
+  const clips = useRef<Map<string, Promise<{ url: string; seconds: number; genMs: number }>>>(new Map());
+  const [ready, setReady] = useState(0);
+  const getClip = useCallback((text: string) => {
+    let pr = clips.current.get(text);
+    if (!pr) {
+      pr = import('../../services/noorVoice/noorVoice').then((m) => m.synth(text)).then((r) => ({ url: URL.createObjectURL(r.blob), seconds: r.seconds, genMs: r.genMs }));
+      pr.catch(() => clips.current.delete(text)); clips.current.set(text, pr);
+    }
+    return pr;
+  }, []);
+  useEffect(() => {
+    if (!nv || ar || !plan) return;
+    let dead = false;
+    (async () => {
+      setNvStat(t('Préparation de la voix (première fois : ~90 Mo)…', ''));
+      try {
+        let n = 0;
+        for (const l of plan.lines) { if (dead) return; if (!l.verified) continue; await getClip(l.text); n++; setReady(n); }
+        if (!dead) setNvStat(t('Voix synthétique de test prête', ''));
+      } catch (e) { if (!dead) { setNvStat(t('Voix indisponible : ', '') + String((e as Error)?.message || e).slice(0, 80)); setNv(false); } }
+    })();
+    return () => { dead = true; };
+  }, [nv, plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!voiceDrives || !playing || !line) { audioRef.current?.pause(); return; }
     let dead = false;
     (async () => {
       try {
-        let c = cache.current.get(line.text);
-        if (!c) {
-          setNvStat(t('Chargement de la voix (première fois, ~90 Mo)…', ''));
-          const { synth } = await import('../../services/noorVoice/noorVoice');
-          const r = await synth(line.text);
-          c = { url: URL.createObjectURL(r.blob), seconds: r.seconds, genMs: r.genMs }; cache.current.set(line.text, c);
-        }
+        const c = await getClip(line.text);
         if (dead) return;
-        setNvStat(`${t('Voix synthétique de test', '')} · ${c.seconds.toFixed(1)} s · ${Math.round(c.genMs)} ms`);
         const a = new Audio(c.url); audioRef.current = a;
         a.onended = () => { if (!dead) setI((x) => x + 1); };
         await a.play();
@@ -105,10 +131,10 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
 
   return (
     <div className="flex-1 min-h-0 relative overflow-hidden flex flex-col" dir={ar ? 'rtl' : 'ltr'} style={{ background: '#FBF4E6', color: INK }} data-testid="noor-explain">
-      <div className="relative h-[190px] shrink-0 overflow-hidden">
+      <div className="relative shrink-0 overflow-hidden" style={{ height: scene ? 120 : 190, transition: 'height .6s' }}>
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
         {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
-          <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden draggable={false} className="absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto max-w-none object-contain" style={{ opacity: f === face ? 1 : 0, transition: 'opacity .25s' }} />
+          <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden draggable={false} className="absolute h-full w-auto max-w-none object-contain" style={{ bottom: 0, left: scene ? '30%' : '50%', transform: 'translateX(-50%)', opacity: f === face ? 1 : 0, transition: 'opacity .25s, left .6s' }} />
         ))}
         <span className="absolute bottom-1 start-2 text-[10px] font-bold px-2 py-1 rounded-full bg-[#12403F] text-white">{t('Essai IA · adultes · Maquette', 'تجربة ذكاء اصطناعي · للكبار · نموذج')}</span>
         <button type="button" onClick={onBack} className="absolute bottom-1 end-2 text-[11px] font-black px-2.5 py-1 rounded-full bg-white/90 border border-[#12403F]/30">{t('Retour', 'رجوع')}</button>
@@ -116,7 +142,10 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-[88px] space-y-2">
         <p className="text-[10.5px] leading-snug font-semibold opacity-80">{t('Le texte du livre est envoyé à un service d’IA pour générer cette explication. Ne saisis aucune donnée personnelle. Les vérifications ne garantissent pas que tout est vrai.', 'نص الكتاب يُرسل إلى خدمة ذكاء اصطناعي لتوليد هذا الشرح. لا تكتب أي بيانات شخصية. التحقق لا يضمن أن كل شيء صحيح.')}</p>
-        <div className="rounded-[1.1rem] border-[3px] p-2 space-y-1" style={{ background: INK, borderColor: '#FFD25E' }}>
+        {scene && <NoorSceneBoard scene={scene} step={Math.min(i, scene.steps.length - 1)} />}
+        {!scene && sceneStat && <p className="text-[10px] font-bold opacity-80">{sceneStat}</p>}
+        {scene && sceneStat && <p className="text-[10px] font-bold opacity-80">{sceneStat}</p>}
+        {!scene && <div className="rounded-[1.1rem] border-[3px] p-2 space-y-1" style={{ background: INK, borderColor: '#FFD25E' }}>
           <p className="text-[11px] font-black text-amber-200 uppercase" dir={boardDir}>{title}</p>
           {sentences.map((s, k) => (
             <p key={k} dir={boardDir} className="rounded-lg px-2.5 py-1 text-[12px] leading-[1.3] font-semibold" style={{ background: k === litIdx ? '#FFD25E' : 'rgba(255,255,255,.14)', color: k === litIdx ? INK : '#fff' }}>{s}</p>
@@ -124,7 +153,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
           {plan && plan.board.length > 0 && (
             <div className="flex flex-wrap gap-1 pt-1">{plan.board.map((b, k) => <span key={k} className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-[#12403F]" style={{ animation: 'none' }}>{b.label}</span>)}</div>
           )}
-        </div>
+        </div>}
 
         <div className="rounded-2xl bg-white/90 border border-[#12403F]/15 p-2.5 min-h-[84px]" aria-live="polite">
           {busy && <p className="text-[14px] font-extrabold">{t('Noor prépare son explication…', 'نور بتجهّز الشرح…')}</p>}
@@ -142,6 +171,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
         {!busy && plan && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'pause' : 'lecture'} className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+            <button type="button" onClick={() => { setI(0); setPlaying(true); }} aria-label="replay" className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white text-[15px]">⏮</button>
             <button type="button" onClick={() => setI((x) => Math.min(x + 1, plan.lines.length))} aria-label="next" className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white"><SkipForward size={16} /></button>
             <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={speak} onChange={(e) => { setSpeak(e.target.checked); if (e.target.checked) setNv(false); }} />{t('Voix de l’appareil', 'صوت الجهاز')}</label>
             {!ar && <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={nv} onChange={(e) => { setNv(e.target.checked); if (e.target.checked) setSpeak(false); }} />Voix Noor (test)</label>}
