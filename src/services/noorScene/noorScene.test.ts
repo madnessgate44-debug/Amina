@@ -25,3 +25,21 @@ if (p.ok) {
 }
 assert.equal(parseScene('nope', 1).ok, false);
 console.log('noorScene ok');
+
+// v52 regression: hand-authored arm fixture (renderer fixture, NOT model output) parses clean, relations hold,
+// and a bend about the pinned elbow keeps the child's start on the parent's end.
+import fs from 'node:fs';
+{
+  const raw = fs.readFileSync(new URL('../../../public/dev-fixtures/arm-handauthored-newformat.json', import.meta.url), 'utf8');
+  const q = parseScene(raw, 4);
+  assert.ok(q.ok);
+  if (q.ok) {
+    assert.deepEqual(checkRelations(q.scene), []);
+    const st = stateAt(q.scene, 1, 1);
+    const hum = q.scene.objects.find((o) => o.id === 'hum')!, rad = q.scene.objects.find((o) => o.id === 'rad')!;
+    const [ex, ey] = ap(st['hum'].w, hum.x2!, hum.y2!), [sx, sy] = ap(st['rad'].w, rad.x, rad.y);
+    assert.ok(Math.hypot(ex - sx, ey - sy) < 1e-6);
+    const [bx, by] = ap(st['rad'].w, rad.x2!, rad.y2!);
+    assert.notDeepEqual([Math.round(bx), Math.round(by)], [rad.x2, rad.y2]); // the forearm actually moved
+  }
+}
