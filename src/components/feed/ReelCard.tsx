@@ -9,6 +9,7 @@
  * when the user prefers reduced motion.
  */
 
+import { REEL_SCROLL_BOTTOM_PAD } from './reelLayout';
 import { BOTTOM_FADE_STYLE } from './bottomFade';
 import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
@@ -314,7 +315,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
       dir={isAr ? 'rtl' : 'ltr'}
     >
       <div className="absolute inset-0 feed-stage-bg" />
-      <div className="relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col px-4 pt-12 pb-24">
+      <div className={`relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col px-4 pt-12 ${REEL_SCROLL_BOTTOM_PAD}`}>
         {/* Topic strip */}
         <div className="flex items-center gap-2 mb-2">
           {reasonText && (

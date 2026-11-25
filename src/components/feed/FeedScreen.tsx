@@ -11,7 +11,6 @@
  * reel to show, so nothing that worked before was removed.
  */
 
-import { ProgressPill } from './ProgressPill';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PlayCard } from './PlayCard';
 import { OFFICIAL_CURRICULUM_LESSONS } from '../../data/officialCurriculum';
@@ -31,6 +30,7 @@ import { HomeworkRunner } from '../missions/HomeworkRunner';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { ReelCard } from './ReelCard';
 import { NoorSummon } from './NoorSummon';
+import { ProgressBand } from './ProgressBand';
 import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle, Flame, Star } from 'lucide-react';
 
 type FeedCard =
@@ -275,8 +275,10 @@ export const FeedScreen: React.FC = () => {
 
   if (currentReel) {
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory h-full bg-slate-950 text-slate-900">
+      <div className="flex-1 min-h-0 h-full flex flex-col bg-slate-950 text-slate-900">
         <div className="sr-only" aria-live="polite">{announcement}</div>
+        <ProgressBand current={cursor + 1} total={queue!.length} />
+        <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory">
         {playOpen ? (
           <PlayCard
             key={`play-${playSlot}`}
@@ -315,7 +317,7 @@ export const FeedScreen: React.FC = () => {
           onFinish={() => setActiveTab('home')}
         />
         )}
-        <ProgressPill current={cursor + 1} total={queue!.length} toastActive={!!toastMessage} />
+        </div>
         <NoorSummon
           isAr={isAr}
           isFr={isFr}
