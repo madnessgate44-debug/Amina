@@ -11,6 +11,7 @@
  * reel to show, so nothing that worked before was removed.
  */
 
+import { ProgressPill } from './ProgressPill';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PlayCard } from './PlayCard';
 import { OFFICIAL_CURRICULUM_LESSONS } from '../../data/officialCurriculum';
@@ -47,6 +48,7 @@ export const FeedScreen: React.FC = () => {
     masteryRecords,
     upcomingExams,
     recordEvidence,
+    toastMessage,
     awardReelXp,
     gamification,
     setActiveTab,
@@ -313,11 +315,7 @@ export const FeedScreen: React.FC = () => {
           onFinish={() => setActiveTab('home')}
         />
         )}
-        <div className="fixed top-3 left-0 right-0 z-20 flex justify-center pointer-events-none">
-          <div dir="ltr" className="text-[12px] font-bold text-slate-800 bg-white border border-slate-300 shadow-sm px-3 py-1 rounded-full">
-            {cursor + 1} / {queue!.length}
-          </div>
-        </div>
+        <ProgressPill current={cursor + 1} total={queue!.length} toastActive={!!toastMessage} />
         <NoorSummon
           isAr={isAr}
           isFr={isFr}
