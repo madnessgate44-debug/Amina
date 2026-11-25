@@ -56,6 +56,7 @@ export interface CurriculumNodeBase {
   nameEn: string;
   descriptionAr: string;
   descriptionEn: string;
+  descriptionFr?: string;
   origin: CurriculumOrigin;
 }
 
@@ -103,9 +104,11 @@ export interface FlatCurriculumConcept {
   lessonId: string;
   lessonNameAr: string;
   lessonNameEn: string;
+  lessonNameFr?: string;
   nameAr: string;
   nameEn: string;
   descriptionAr: string;
   descriptionEn: string;
+  descriptionFr?: string;
   origin: CurriculumOrigin;
 }

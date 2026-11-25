@@ -418,11 +418,13 @@ export class CurriculumService {
           lessonId: l.id,
           lessonNameAr: l.titleAr,
           lessonNameEn: l.titleEn,
+          lessonNameFr: l.titleFr,
           nameAr: c.titleAr,
           nameEn: c.titleEn,
           nameFr: c.titleFr,
           descriptionAr: c.sourceText,
           descriptionEn: c.sourceText,
+          descriptionFr: c.sourceTextFr,
           origin: 'official',
         });
       }

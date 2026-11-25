@@ -135,6 +135,18 @@ function getSubjectDisplayName(subjId: string, lang: Language): string {
 /**
  * Finds curriculum concepts related to a subject or topic text
  */
+const STOP = new Set(['les', 'des', 'une', 'aux', 'dans', 'pour', 'sur', 'par', 'que', 'qui', 'est', 'sont', 'the', 'and', 'for', 'with', 'from', 'lesson', 'leçon', 'lecon', 'chapitre', 'unit', 'unité', 'unite']);
+const foldLatin = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.’'`]/g, '');
+const stem = (w: string) => (/^[a-z]{5,}$/.test(w) ? w.replace(/(s|x)$/, '') : w);
+const tokens = (t: string) => foldLatin(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem);
+
+/**
+ * Finds curriculum concepts related to a subject or topic text. Ranked: whole-word matches (accent,
+ * dot and plural insensitive, stop-words ignored) count more in a lesson/concept TITLE than in its
+ * description, so "P.P.C.M." or "Identifier les multiples" reaches the lesson with that title instead
+ * of any lesson whose text happens to contain "les". Ties keep curriculum order (never forced to one
+ * lesson). Arabic words keep the old substring match.
+ */
 function findConceptsForSubject(
   subjectId: string,
   topicText: string = '',
@@ -143,14 +155,25 @@ function findConceptsForSubject(
   const subjectConcepts = flatConcepts.filter((c) => c.subjectId === subjectId);
   if (!topicText || subjectConcepts.length === 0) return subjectConcepts;
 
-  const words = topicText.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-  const matched = subjectConcepts.filter((c) => {
-    const textAr = (c.nameAr + ' ' + (c.descriptionAr || '')).toLowerCase();
-    const textEn = (c.nameEn + ' ' + (c.descriptionEn || '')).toLowerCase();
-    return words.some((w) => textAr.includes(w) || textEn.includes(w));
-  });
+  const raw = topicText.split(/\s+/).filter((w) => w.length > 2);
+  const arWords = raw.filter((w) => /[\u0600-\u06FF]/.test(w)).map((w) => w.toLowerCase());
+  const laWords = tokens(topicText.replace(/[\u0600-\u06FF]+/g, ' ')).filter((w) => w.length > 2 && !STOP.has(w));
+  const phrase = foldLatin(topicText).replace(/\s+/g, ' ').trim();
 
-  return matched.length > 0 ? matched : subjectConcepts;
+  const scored = subjectConcepts.map((c, i) => {
+    const titleToks = new Set(tokens(`${c.nameEn} ${c.nameFr || ''} ${c.lessonNameEn} ${(c as any).lessonNameFr || ''}`));
+    const descToks = new Set(tokens(`${c.descriptionEn || ''} ${(c as any).descriptionFr || ''}`));
+    const titleAr = `${c.nameAr} ${c.lessonNameAr}`.toLowerCase();
+    const descAr = (c.descriptionAr || '').toLowerCase();
+    let score = 0;
+    for (const w of laWords) { if (titleToks.has(w)) score += 3; else if (descToks.has(w)) score += 1; }
+    for (const w of arWords) { if (titleAr.includes(w)) score += 3; else if (descAr.includes(w)) score += 1; }
+    const titles = foldLatin(`${c.nameEn} ${c.nameFr || ''} ${c.lessonNameEn} ${(c as any).lessonNameFr || ''}`);
+    if (phrase.length > 6 && titles.includes(phrase)) score += 5; // the whole topic is a title
+    return { c, score, i };
+  });
+  const hits = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
+  return hits.length > 0 ? hits.map((x) => x.c) : subjectConcepts;
 }
 
 /**
@@ -176,6 +199,8 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
   } = params;
 
   const isAr = language === 'ar';
+  const isFr = language === 'fr';
+  const conceptLabel = (c: { nameAr: string; nameEn: string; nameFr?: string }) => (isAr ? c.nameAr : isFr ? c.nameFr || c.nameEn : c.nameEn);
 
   if (!student || !student.id) {
     return {
@@ -368,11 +393,11 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
       const subjName = getSubjectDisplayName(sId, language);
       const missionTitle = isAr
         ? `تثبيت وتطبيق واجب: ${hw.description.slice(0, 32)}${hw.description.length > 32 ? '...' : ''}`
-        : `Homework Practice: ${hw.description.slice(0, 32)}${hw.description.length > 32 ? '...' : ''}`;
+        : isFr ? `Devoir à réviser : ${hw.description.slice(0, 32)}${hw.description.length > 32 ? '...' : ''}` : `Homework Practice: ${hw.description.slice(0, 32)}${hw.description.length > 32 ? '...' : ''}`;
 
       const whyNow = isAr
         ? `واجب تم تسجيله في مدرسة اليوم بمادة ${subjName}.`
-        : `Homework logged for ${subjName} in today's school record.`;
+        : isFr ? `Devoir noté en ${subjName} dans le journal de classe d’aujourd’hui.` : `Homework logged for ${subjName} in today's school record.`;
 
       candidatePool.push({
         priorityWeight: 1000 - idx,
@@ -392,7 +417,7 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
           originTag: targetConcept?.origin || 'official',
           successCriterion: isAr
             ? 'حل أسئلة الواجب والتحقق من الاستيعاب'
-            : 'Complete homework questions and verify comprehension',
+            : isFr ? 'Répondre aux questions du devoir et vérifier que tu as compris' : 'Complete homework questions and verify comprehension',
           status: 'pending',
         },
       });
@@ -420,10 +445,10 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
         const missionType = isUnstartedOrLow ? 'understand_lesson' : 'quiz';
         const estMin = missionType === 'understand_lesson' ? 10 : 8;
 
-        const conceptName = isAr ? candidate.nameAr : candidate.nameEn;
+        const conceptName = conceptLabel(candidate);
         const whyNow = isAr
           ? `درس تم تناوله اليوم في المدرسة (${conceptName}) لتثبيت الفهم فوراً.`
-          : `Covered at school today (${conceptName}) to reinforce comprehension immediately.`;
+          : isFr ? `Vu à l’école aujourd’hui (${conceptName}) pour bien comprendre tout de suite.` : `Covered at school today (${conceptName}) to reinforce comprehension immediately.`;
 
         candidatePool.push({
           priorityWeight: 800 - idx,
@@ -434,14 +459,14 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
             subject: subjName,
             lessonId: candidate.lessonId,
             conceptId: candidate.id,
-            title: isAr ? `فهم واستيعاب: ${conceptName}` : `Understand: ${conceptName}`,
+            title: isAr ? `فهم واستيعاب: ${conceptName}` : isFr ? `Comprendre : ${conceptName}` : `Understand: ${conceptName}`,
             type: missionType,
             estimatedMinutes: estMin,
             whyNow,
             originTag: candidate.origin,
             successCriterion: isAr
               ? 'مشاهدة الشرح والإجابة على فحص الاستيعاب السريع'
-              : 'Watch explanation and pass quick check',
+              : isFr ? 'Suivre l’explication et réussir une petite vérification' : 'Watch explanation and pass quick check',
             status: 'pending',
           },
         });
@@ -459,7 +484,7 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
     if (view.threshold === 'needs_review') {
       usedConceptIds.add(concept.id);
       const subjName = getSubjectDisplayName(concept.subjectId, language);
-      const conceptName = isAr ? concept.nameAr : concept.nameEn;
+      const conceptName = conceptLabel(concept);
 
       candidatePool.push({
         priorityWeight: 600,
@@ -470,16 +495,16 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
           subject: subjName,
           lessonId: concept.lessonId,
           conceptId: concept.id,
-          title: isAr ? `مراجعة داعمة: ${conceptName}` : `Review: ${conceptName}`,
+          title: isAr ? `مراجعة داعمة: ${conceptName}` : isFr ? `Révision : ${conceptName}` : `Review: ${conceptName}`,
           type: 'review',
           estimatedMinutes: 8,
           whyNow: isAr
             ? `مفهوم علمي انخفض استيعابه أو يحتاج دعماً إضافياً (${view.compositeLabel}).`
-            : `Concept flagged as needs review based on mastery records (${view.compositeLabel}).`,
+            : isFr ? `Notion à revoir d’après tes résultats (${view.compositeLabel}).` : `Concept flagged as needs review based on mastery records (${view.compositeLabel}).`,
           originTag: concept.origin,
           successCriterion: isAr
             ? 'الإجابة على أسئلة المراجعة واستعادة الثقة'
-            : 'Answer review questions and restore confidence',
+            : isFr ? 'Répondre aux questions de révision et reprendre confiance' : 'Answer review questions and restore confidence',
           status: 'pending',
         },
       });
@@ -497,7 +522,7 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
     usedConceptIds.add(item.conceptId);
 
     const conceptMeta = flatConcepts.find((c) => c.id === item.conceptId);
-    const conceptName = isAr ? item.conceptNameAr : item.conceptNameEn;
+    const conceptName = isAr ? item.conceptNameAr : isFr ? curriculumService.getConceptNameFr(item.conceptId, item.conceptNameEn) : item.conceptNameEn;
 
     candidatePool.push({
       priorityWeight: 450 - idx,
@@ -508,16 +533,16 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
         subject: item.subjectName,
         lessonId: conceptMeta?.lessonId,
         conceptId: item.conceptId,
-        title: isAr ? `مراجعة متباعدة: ${conceptName}` : `Spaced Review: ${conceptName}`,
+        title: isAr ? `مراجعة متباعدة: ${conceptName}` : isFr ? `Révision espacée : ${conceptName}` : `Spaced Review: ${conceptName}`,
         type: 'review',
         estimatedMinutes: 8,
         whyNow: isAr
           ? `حان موعد المراجعة المتباعدة (${item.reason}).`
-          : `Spaced review interval reached (${item.reason}).`,
+          : isFr ? `C’est le moment de la révision espacée (${item.reason}).` : `Spaced review interval reached (${item.reason}).`,
         originTag: conceptMeta?.origin || 'official',
         successCriterion: isAr
           ? 'إكمال أسئلة المراجعة وتأكيد ثبات المفهوم'
-          : 'Complete review questions and confirm retention',
+          : isFr ? 'Répondre aux questions de révision et confirmer que tu retiens' : 'Complete review questions and confirm retention',
         status: 'pending',
       },
     });
@@ -532,7 +557,7 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
         const nextConcept = pool[0];
         usedConceptIds.add(nextConcept.id);
         const subjName = getSubjectDisplayName(sId, language);
-        const conceptName = isAr ? nextConcept.nameAr : nextConcept.nameEn;
+        const conceptName = conceptLabel(nextConcept);
 
         candidatePool.push({
           priorityWeight: 200,
@@ -543,16 +568,16 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
             subject: subjName,
             lessonId: nextConcept.lessonId,
             conceptId: nextConcept.id,
-            title: isAr ? `استكشاف وتدريب: ${conceptName}` : `Explore & Practice: ${conceptName}`,
+            title: isAr ? `استكشاف وتدريب: ${conceptName}` : isFr ? `Explorer et s’entraîner : ${conceptName}` : `Explore & Practice: ${conceptName}`,
             type: 'practice',
             estimatedMinutes: 10,
             whyNow: isAr
               ? `تدريب استباقي في مادة ${subjName} لبناء قاعدة معرفية قوية.`
-              : `Proactive practice in ${subjName} to strengthen learning foundations.`,
+              : isFr ? `Entraînement en ${subjName} pour renforcer les bases.` : `Proactive practice in ${subjName} to strengthen learning foundations.`,
             originTag: nextConcept.origin,
             successCriterion: isAr
               ? 'خوض جولة تدريبية وتجربة الأسئلة'
-              : 'Engage with practice questions',
+              : isFr ? 'Essayer les questions d’entraînement' : 'Engage with practice questions',
             status: 'pending',
           },
         });
@@ -611,14 +636,14 @@ export function planDailyMissions(params: PlanMissionsParams): PlanMissionsResul
       subject: subjName,
       lessonId: firstConcept.lessonId,
       conceptId: firstConcept.id,
-      title: isAr ? `بداية الانطلاق: ${firstConcept.nameAr}` : `Kickoff: ${firstConcept.nameEn}`,
+      title: isAr ? `بداية الانطلاق: ${firstConcept.nameAr}` : isFr ? `Pour démarrer : ${firstConcept.nameFr || firstConcept.nameEn}` : `Kickoff: ${firstConcept.nameEn}`,
       type: 'understand_lesson',
       estimatedMinutes: 8,
       whyNow: isAr
         ? 'مهمة ترحيبية خفيفة لبدء التعلم المنظم لليوم.'
-        : 'A light starter mission to initiate your learning day.',
+        : isFr ? 'Une petite mission pour bien commencer la journée.' : 'A light starter mission to initiate your learning day.',
       originTag: firstConcept.origin,
-      successCriterion: isAr ? 'استكمال الشروع وفحص الفهم' : 'Complete check and build confidence',
+      successCriterion: isAr ? 'استكمال الشروع وفحص الفهم' : isFr ? 'Faire la vérification et prendre confiance' : 'Complete check and build confidence',
       status: 'pending',
     });
     totalMinutes = 8;
