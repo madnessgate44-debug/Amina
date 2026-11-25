@@ -17,8 +17,8 @@ const GLOBAL_PER_DAY = 300; // below the measured ~350 short turns, as a fail-cl
 const hits = new Map<string, number[]>();
 let day = ''; let dayCount = 0;
 
-function allow(ip: string): boolean {
-  const now = Date.now();
+export function __resetLimiter() { hits.clear(); day = ''; dayCount = 0; }
+export function allow(ip: string, now: number = Date.now()): boolean {
   const d = new Date(now).toISOString().slice(0, 10);
   if (d !== day) { day = d; dayCount = 0; }
   if (dayCount >= GLOBAL_PER_DAY) return false;

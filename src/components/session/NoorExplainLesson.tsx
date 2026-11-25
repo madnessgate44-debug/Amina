@@ -11,7 +11,7 @@
  * own speech engine, if any; its name and whether it is local are shown, not assumed.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, Pause, Play, SkipForward } from 'lucide-react';
+import { Pause, Play, SkipForward } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { CheckedPlan } from '../../services/noorPlan/noorPlan';
 import { quoteInSource } from '../../services/noorPlan/noorPlan';
@@ -104,8 +104,8 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
           {!busy && !err && line && (
             <div>
               <p className="text-[15px] font-extrabold leading-snug" lang={ar ? 'ar' : 'fr'}>{line.text}</p>
-              {!line.verified && <p className="mt-1 text-[11px] font-black inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400">{t('Non vérifié dans le livre', 'غير متحقَّق منه في الكتاب')} · {reasonText(line.reason)}</p>}
-              {line.verified && <p className="mt-1 text-[11px] font-bold text-emerald-800">{t('Contrôles passés (citation + 2e modèle)', 'اجتاز الفحوص (اقتباس + نموذج ثانٍ)')}</p>}
+              {!line.verified && <p className="mt-1 text-[11px] font-black inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400">{t('Contrôle non passé', 'لم يجتز الفحص')} · {reasonText(line.reason)}</p>}
+              {line.verified && <p className="mt-1 text-[11px] font-bold text-emerald-800">{t('Contrôles passés (citation, calcul, 2e modèle) : peut rester faux', 'اجتاز الفحوص (اقتباس، حساب، نموذج ثانٍ): قد يبقى خاطئًا')}</p>}
             </div>
           )}
           {!busy && !err && done && plan && <p className="text-[15px] font-extrabold">{plan.question}</p>}
@@ -123,7 +123,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = q.trim(); if (v && !busy) { setQ(''); void ask(v); } }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={200} placeholder={t('Pose une question sur le texte', 'اسأل سؤالًا عن النص')} className="flex-1 min-w-0 rounded-xl border border-[#12403F]/30 px-3 py-2 text-[13px] bg-white" aria-label="question" />
           <button type="submit" disabled={busy || !q.trim()} className="px-3 rounded-xl font-black text-[13px] disabled:opacity-40" style={{ background: '#FFD25E', color: INK }}>{t('Envoyer', 'إرسال')}</button>
-          <span className="self-center opacity-40"><Mic size={16} /></span>
+          <span className="self-center text-[10px] font-bold opacity-60 leading-tight max-w-[60px]">{t('Micro : indisponible', 'الميكروفون غير متاح')}</span>
         </form>
         {meta && <p className="text-[9.5px] opacity-60 break-all">{t('Modèle', 'النموذج')}: {meta.model} · {t('contrôle', 'مراجع')}: {meta.judge?.ran ? meta.judge.model : t('indisponible', 'غير متاح')} · {meta.ms} ms{meta.neurons != null ? ` · ${Math.round(meta.neurons)} neurons` : ''}</p>}
       </div>
