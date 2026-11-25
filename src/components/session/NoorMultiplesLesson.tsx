@@ -27,6 +27,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const [muted, setMuted] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [said, setSaid] = useState('');
+  const [greet, setGreet] = useState(true); // Noor stays centred while she greets, then steps aside
   const [stage, setStage] = useState<'hops' | 'groups' | 'ask'>('hops');
   const [hop, setHop] = useState(0); // multiples revealed on the line
   const [k, setK] = useState(0);
@@ -53,10 +54,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const alive = (my: number) => tok.current === my;
   useEffect(() => {
     tok.current += 1; const my = tok.current;
-    stopAudio(); setStage('hops'); setHop(0); setK(0); setPicked(null); setWrong(false); setSaid('');
+    stopAudio(); setGreet(true); setStage('hops'); setHop(0); setK(0); setPicked(null); setWrong(false); setSaid('');
     if (!started) return;
     (async () => {
       await say('hello', my); if (!alive(my)) return;
+      setGreet(false); await new Promise((r) => window.setTimeout(r, 700)); if (!alive(my)) return;
       await say('intro', my); if (!alive(my)) return;
       for (let i = 0; i < listed.length; i++) { setHop(i + 1); await say(`hop${i}`, my); if (!alive(my)) return; }
       await new Promise((r) => window.setTimeout(r, 500)); if (!alive(my)) return;
@@ -109,7 +111,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden">
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
         <style>{`@keyframes noorBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
-        <div className="absolute inset-0" style={{ transformOrigin: '50% 100%', transform: stage === 'ask' || done || !started ? 'none' : (ar ? 'translateX(22%) scale(.6)' : 'translateX(-22%) scale(.6)'), transition: 'transform .7s ease-in-out' }}>
+        <div className="absolute inset-0" style={{ transformOrigin: '50% 100%', transform: stage === 'ask' || done || !started || greet ? 'none' : (ar ? 'translateX(22%) scale(.6)' : 'translateX(-22%) scale(.6)'), transition: 'transform .7s ease-in-out' }}>
         <div className="absolute inset-0" style={speaking ? { animation: 'noorBob 0.9s ease-in-out infinite' } : undefined}>
         {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
           <img key={f} src={`/noor/cut/${f}.png`} alt={f === face ? (ar ? 'نور' : 'Miss Noor') : ''} aria-hidden={f !== face} draggable={false} className="absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 transition-opacity duration-300" style={{ height: 240, opacity: f === face ? 1 : 0 }} />
