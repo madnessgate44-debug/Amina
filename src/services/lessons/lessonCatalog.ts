@@ -8,6 +8,7 @@
  */
 import { curriculumService } from '../curriculum/curriculumService';
 import { buildPassageSpec, PassageSpec } from './passageSpec';
+import { buildMultiplesSpec, MultiplesSpec } from './multiplesSpec';
 
 export interface CatalogLesson {
   id: string;
@@ -17,6 +18,8 @@ export interface CatalogLesson {
   spec: PassageSpec;
   /** Script of the board text (the book's own language), independent of the UI language. */
   rtl: boolean;
+  /** Set only when the book text parses into the one supported explained lesson type. */
+  multiples?: MultiplesSpec;
 }
 
 export const isRtlText = (s: string) => (s.match(/[\u0600-\u06FF]/g) || []).length > (s.match(/[A-Za-z\u00C0-\u00FF]/g) || []).length;
@@ -37,7 +40,7 @@ export function buildCatalog(lang: 'ar' | 'fr' | 'en'): CatalogLesson[] {
       const spec = buildPassageSpec(l.id, title || l.titleAr || l.titleEn, t, (rtl ? c.keyPoints : c.keyPointsFr || c.keyPoints) || []);
       if (spec) {
         const subjectName = lang === 'ar' ? l.subjectNameAr : (l.subjectNameFr || l.subjectNameEn || l.subjectNameAr);
-        out.push({ id: l.id, subjectId: l.subjectId, subjectName, title: spec.title, spec, rtl });
+        out.push({ id: l.id, subjectId: l.subjectId, subjectName, title: spec.title, spec, rtl, multiples: buildMultiplesSpec(l.id, spec.title, t) || undefined });
         break;
       }
     }
