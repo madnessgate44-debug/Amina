@@ -150,7 +150,7 @@ export const HomeScreen: React.FC = () => {
               </>) : (<>
                 <button type="button" onClick={() => setBookSubject(null)} className="text-[12px] font-bold text-[#12403F] underline">{isArabic ? 'رجوع' : '← Matières'}</button>
                 {catalog.filter((l) => l.subjectId === bookSubject).map((l) => (
-                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{l.multiples && <span className="ms-2 text-[10px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
+                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{l.multiples && <span className="ms-2 text-[12px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
                 ))}
               </>)}
             </div>
