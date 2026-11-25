@@ -87,7 +87,7 @@ export const AppShell: React.FC = () => {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[90vw] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl flex items-center gap-2 border border-slate-700"
+            className="mx-3 mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl border border-slate-700 shrink-0 min-w-0 flex items-center justify-center gap-2 text-center"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="min-w-0 break-words">{toastMessage}</span>
