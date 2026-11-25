@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { quizAnswerEvidence, quizScoreCredit } from '../../services/missions/quizEvidence';
 import { useApp } from '../../context/AppContext';
 import { Mission } from '../../types';
 import { getQuizQuestionsForConcept, QuizQuestion } from '../../services/content/contentGenerator';
@@ -49,6 +50,9 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
   const [adaptiveDifficulty, setAdaptiveDifficulty] = useState<'easy' | 'medium' | 'hard'>('medium');
   const [hasRetriedCurrent, setHasRetriedCurrent] = useState(false);
 
+  const attemptsRef = useRef<Record<number, number>>({});
+  const lockRef = useRef('');
+
   const currentMastery = mission.conceptId ? masteryRecords[mission.conceptId]?.score ?? 0.5 : 0.5;
 
   useEffect(() => {
@@ -86,37 +90,24 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
 
   const handleSelectOption = (index: number) => {
     if (isAnswered) return;
+    // One evidence write per (question, attempt): a double click in the same render cannot repeat it.
+    const attempt = attemptsRef.current[currentQuestionIndex] ?? 0;
+    const key = `${currentQuestionIndex}:${attempt}`;
+    if (lockRef.current === key) return;
+    lockRef.current = key;
     setSelectedAnswer(index);
     setIsAnswered(true);
 
     const isCorrect = index === currentQ.correctAnswer;
-    if (isCorrect) {
-      setScoreCount((prev) => prev + (hasRetriedCurrent ? 0.75 : 1));
-      setAdaptiveDifficulty('hard');
-      if (mission.conceptId) {
-        recordEvidence(mission.conceptId, {
-          correctness: 'full',
-          difficulty: adaptiveDifficulty === 'hard' ? 0.8 : 0.5,
-          independence: showHint || hasRetriedCurrent ? 'hinted' : 'unassisted',
-          modality: 'quiz',
-          notes: hasRetriedCurrent ? 'Quiz answered correctly after adaptive explanation' : 'Quiz question answered correctly',
-        });
-      }
-    } else {
-      setAdaptiveDifficulty('easy');
-      if (mission.conceptId) {
-        recordEvidence(mission.conceptId, {
-          correctness: 'partial',
-          difficulty: 0.4,
-          independence: 'unassisted',
-          modality: 'quiz',
-          notes: 'Quiz struggle - adaptive scaffold presented',
-        });
-      }
-    }
+    setScoreCount((prev) => prev + quizScoreCredit(isCorrect, attempt));
+    setAdaptiveDifficulty(isCorrect ? 'hard' : 'easy');
+    const ev = quizAnswerEvidence({ isCorrect, attempt, hintShownBeforeAnswer: showHint, hardTier: adaptiveDifficulty === 'hard' });
+    if (ev && mission.conceptId) recordEvidence(mission.conceptId, ev);
   };
 
   const handleRetryWithScaffolding = () => {
+    // The attempt number only advances through this explicit retry, never through repeated clicks.
+    attemptsRef.current[currentQuestionIndex] = (attemptsRef.current[currentQuestionIndex] ?? 0) + 1;
     setSelectedAnswer(null);
     setIsAnswered(false);
     setShowHint(true);
