@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { HEADER_ROW, HEADER_TITLE_BLOCK, HEADER_TITLE_ROW, HEADER_CONTROLS, HEADER_ICON_BUTTON } from './modalHeaderLayout';
 import { TUTOR_MODAL_FR, conceptProgressFr } from './tutorModalFr';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
@@ -310,13 +311,13 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
     >
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full h-[92vh] max-h-[850px] shadow-2xl flex flex-col overflow-hidden my-auto">
         {/* Header: Book Source, Lesson Title & Concept Progress */}
-        <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
+        <div className={`p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 shrink-0 ${HEADER_ROW} sm:justify-between sm:items-center`}>
+          <div className={HEADER_TITLE_BLOCK}>
             <div className="w-9 h-9 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className={HEADER_TITLE_ROW}>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">
                   {titleForLanguage(lesson, isAr ? 'ar' : language === 'fr' ? 'fr' : 'en')}
                 </h3>
@@ -330,7 +331,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className={HEADER_CONTROLS}>
             {/* Hands-free toggle: Miss Noor talks and listens on her own. */}
             <button
               type="button"
@@ -394,7 +395,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
 
             <button
               onClick={handlePauseSession}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className={`${HEADER_ICON_BUTTON} text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
               title={isAr ? 'إيقاف مؤقت وحفظ' : isFrUi ? TUTOR_MODAL_FR.pauseSave : 'Pause and Save'}
               aria-label={isAr ? 'إيقاف مؤقت وحفظ' : isFrUi ? TUTOR_MODAL_FR.pauseSave : 'Pause and Save'}
             >
@@ -403,7 +404,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className={`${HEADER_ICON_BUTTON} text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
               title={isAr ? 'إغلاق' : isFrUi ? TUTOR_MODAL_FR.close : 'Close'}
               aria-label={isAr ? 'إغلاق' : isFrUi ? TUTOR_MODAL_FR.close : 'Close'}
             >
