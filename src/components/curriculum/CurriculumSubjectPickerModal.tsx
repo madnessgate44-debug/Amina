@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { SubjectGlyph } from '../ui/SubjectGlyph';
 import React, { useState, useMemo } from 'react';
@@ -286,7 +287,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
                     <h5 className="text-xs font-black text-slate-800 dark:text-slate-200">
-                      {isAr ? unit.unitNameAr : isFr ? ((unit as any).unitNameFr || unit.unitNameEn) : unit.unitNameEn}
+                      {unitNameForLanguage(unit as any, isAr ? 'ar' : isFr ? 'fr' : 'en')}
                     </h5>
                   </div>
 
@@ -342,11 +343,11 @@ const LessonCard: React.FC<{
               {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
             </span>
             <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-              {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
+              {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {isAr ? lesson.unitNameAr : isFr ? (lesson.unitNameFr || lesson.unitNameEn) : lesson.unitNameEn}
+            {unitNameForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en')}
           </p>
         </div>
 

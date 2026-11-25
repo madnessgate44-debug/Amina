@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
 import React, { useState, useMemo } from 'react';
@@ -354,7 +355,7 @@ export const CurriculumBrowser: React.FC = () => {
                         {u.unitNumber}
                       </span>
                       <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                        {isAr ? u.unitNameAr : isFr && u.unitNameFr ? u.unitNameFr : u.unitNameEn}
+                        {unitNameForLanguage(u as any, isAr ? 'ar' : isFr ? 'fr' : 'en')}
                       </h4>
                     </div>
                     <span className="text-xs text-slate-500 font-bold">
@@ -394,7 +395,7 @@ export const CurriculumBrowser: React.FC = () => {
                                 {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
                               </h5>
                               <p className="text-xs text-slate-500">
-                                {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
+                                {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
                               </p>
                             </div>
 
@@ -581,7 +582,7 @@ export const CurriculumBrowser: React.FC = () => {
                       {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
                     </h4>
                     <p className="text-xs text-slate-500">
-                      {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
+                      {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
                     </p>
                   </div>
 
