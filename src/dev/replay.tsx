@@ -13,12 +13,15 @@ function App() {
   const go = async () => {
     t0.current = performance.now(); (window as any).__log = []; L('click');
     const v = await import('../services/noorVoice/noorVoice'); await v.loadVoice(); L('model loaded');
-    const clips: { url: string }[] = [];
-    const first = await v.synth(LINES[0]); L(`line 1 synthesized (${first.genMs} ms, ${first.seconds.toFixed(1)} s audio)`); clips.push({ url: URL.createObjectURL(first.blob) });
-    const rest = LINES.slice(1).map((t) => v.synth(t).then((r) => { L(`prefetched a line (${r.genMs} ms)`); return { url: URL.createObjectURL(r.blob) }; }));
+    const mode = new URLSearchParams(location.search).get('mode') || 'par'; // par | seq | all
+    const mk = async (t: string, tag: string) => { const r = await v.synth(t); L(`${tag} synthesized (${(r.genMs / 1000).toFixed(1)} s for ${r.seconds.toFixed(1)} s audio)`); return { url: URL.createObjectURL(r.blob) }; };
+    let get: (i: number) => Promise<{ url: string }>;
+    if (mode === 'par') { const ps = LINES.map((t, i) => mk(t, `line ${i + 1}`)); get = (i) => ps[i]; }
+    else if (mode === 'all') { const cs: { url: string }[] = []; for (let i = 0; i < LINES.length; i++) cs.push(await mk(LINES[i], `line ${i + 1}`)); get = async (i) => cs[i]; }
+    else { const ps: Promise<{ url: string }>[] = []; ps[0] = mk(LINES[0], 'line 1'); get = (i) => ps[i]; (window as any).__next = (i: number) => { if (i < LINES.length && !ps[i]) ps[i] = mk(LINES[i], `line ${i + 1}`); }; }
     for (let i = 0; i < LINES.length; i++) {
-      const c = i === 0 ? clips[0] : await rest[i - 1]; const a = new Audio(c.url);
-      await new Promise<void>((res) => { a.onplaying = () => { L(`line ${i + 1} SOUND STARTED`); setStep(i); }; a.onended = () => res(); a.play().catch((e) => { L('play blocked ' + e); res(); }); });
+      const c = await get(i); const a = new Audio(c.url);
+      await new Promise<void>((res) => { a.onplaying = () => { L(`line ${i + 1} SOUND STARTED`); setStep(i); if (mode === 'seq') (window as any).__next(i + 1); }; a.onended = () => res(); a.play().catch((e) => { L('play blocked ' + e); res(); }); });
     }
     L('done'); (window as any).__done = true;
   };
