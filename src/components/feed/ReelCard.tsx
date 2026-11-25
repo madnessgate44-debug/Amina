@@ -9,6 +9,7 @@
  * when the user prefers reduced motion.
  */
 
+import { STAGE_ROW_CLASSES, STAGE_CONTENT_CLASSES, STAGE_RAIL_CLASSES } from './stripLayout';
 import { focusScrollDelta } from './focusClearance';
 import { reelMediaFrameClasses } from './mediaFrameLayout';
 import { REEL_SCROLL_BOTTOM_PAD } from './reelLayout';
@@ -334,8 +335,9 @@ export const ReelCard: React.FC<ReelCardProps> = ({
         </div>
 
         {/* The stage: kinetic hook, then the lesson visual */}
-        <div key={reel.id} className={`relative flex-1 min-h-[200px] flex flex-col justify-center ${motion ? 'feed-rise' : ''}`}>
-          <h2 dir="auto" className={`${isAr ? 'pl-16' : 'pr-16'} ${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2]`} aria-label={reel.hook}>
+        <div key={reel.id} className={`${STAGE_ROW_CLASSES} ${motion ? 'feed-rise' : ''}`}>
+          <div className={STAGE_CONTENT_CLASSES}>
+          <h2 dir="auto" className={`${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2]`} aria-label={reel.hook}>
             {words.map((w, k) => (
               <span
                 key={k}
@@ -348,11 +350,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             ))}
           </h2>
           {reel.show && reel.show !== reel.hook && !mediaItem && (
-            <p className={`text-[14px] text-white/80 mt-2 leading-relaxed pe-16 line-clamp-3 ${motion ? 'feed-fade' : ''}`} style={motion ? { animationDelay: `${200 + words.length * 70}ms` } : undefined}>
+            <p className={`text-[14px] text-white/80 mt-2 leading-relaxed line-clamp-3 ${motion ? 'feed-fade' : ''}`} style={motion ? { animationDelay: `${200 + words.length * 70}ms` } : undefined}>
               {reel.show}
             </p>
           )}
-          <div className={`mt-3 pe-16 ${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
+          <div className={`mt-3 ${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
             <div className={reelMediaFrameClasses(Boolean(mediaItem))}>
               {mediaItem ? (
                 <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
@@ -362,8 +364,9 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             </div>
           </div>
 
-          {/* Action rail, TikTok style */}
-          <div className="absolute end-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2">
+          </div>
+          {/* Action rail: a flex sibling of the content, not overlaid */}
+          <div className={STAGE_RAIL_CLASSES}>
             <div className="w-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-transparent [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
