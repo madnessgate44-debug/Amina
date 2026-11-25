@@ -10,6 +10,7 @@
  * the explanation was never spoken. Extracting it makes the segments available
  * for any lesson at the moment it is chosen, and makes them unit testable.
  */
+import { wrapGuillemets } from '../../utils/guillemets';
 
 export interface ExplanationLesson {
   id: string;
@@ -86,7 +87,7 @@ export function buildLessonGreeting(
 ): string {
   const { isArabic, isFrench, studentName } = ctx;
   if (isArabic) {
-    return `أهلاً يا ${studentName}! فتحنا درس «${lesson.titleAr}» من ${lesson.sourceRef.bookAr}! تعالي أشرحلك الدرس كله بصوتي الأول، وبعدها هنسألك أسئلة نتأكد بيها إنك فهمتي!`;
+    return `أهلاً يا ${studentName}! فتحنا درس ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}! تعالي أشرحلك الدرس كله بصوتي الأول، وبعدها هنسألك أسئلة نتأكد بيها إنك فهمتي!`;
   }
   if (isFrench) {
     return `Bienvenue ${studentName}! Nous avons ouvert la leçon «${lesson.titleEn}». Je vais d'abord tout t'expliquer à voix haute, puis nous ferons les exercices ensemble!`;

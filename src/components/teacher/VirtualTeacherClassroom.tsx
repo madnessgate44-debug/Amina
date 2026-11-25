@@ -419,7 +419,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
     return [
       {
         id: 'q_default',
-        questionAr: `ما هو المحور الأساسي لدرس «${currentLesson.titleAr}»؟`,
+        questionAr: `ما هو المحور الأساسي لدرس ${wrapGuillemets(currentLesson.titleAr)}؟`,
         questionEn: `What is the core topic of "${currentLesson.titleEn}"?`,
         questionFr: `Quel est le thème principal de la leçon «${currentLesson.titleEn}»?`,
         optionsAr: [
@@ -898,7 +898,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
   const handleRingBell = () => {
     soundEffects.playSchoolBell();
     const greeting = isArabic
-      ? `رن جرس الحصة! الكل يركز مع مضموزيل نور في درس «${currentLesson.titleAr}»!`
+      ? `رن جرس الحصة! الكل يركز مع مضموزيل نور في درس ${wrapGuillemets(currentLesson.titleAr)}!`
       : isFrench
       ? `La cloche a sonné! Tout le monde est concentré pour notre leçon «${currentLesson.titleEn}»!`
       : `Class bell rang! Let's get focused on "${currentLesson.titleEn}" with Miss Noor!`;
@@ -1028,7 +1028,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
       }
 
       const congrats = isArabic
-        ? `برافو عليكي يا بطلة يا ${studentName}! أتممتِ كل أسئلة فحص استيعاب درس «${currentLesson.titleAr}»، وتم تسجيل إتقانك وتحديث خريطة التعلم لليوم!`
+        ? `برافو عليكي يا بطلة يا ${studentName}! أتممتِ كل أسئلة فحص استيعاب درس ${wrapGuillemets(currentLesson.titleAr)}، وتم تسجيل إتقانك وتحديث خريطة التعلم لليوم!`
         : isFrench
         ? `Félicitations ${studentName}! Tu as brillamment validé la leçon «${currentLesson.titleEn}»!`
         : `Amazing job, ${studentName}! You completed the understanding check for "${currentLesson.titleEn}" and updated your mastery!`;

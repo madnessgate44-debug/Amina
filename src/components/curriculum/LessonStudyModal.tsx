@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
@@ -56,7 +57,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   // Announce lesson entrance on mount
   useEffect(() => {
     const welcomeText = isAr
-      ? `أهلاً يا ${studentName}! فتحنا درس: «${lesson.titleAr}» من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
+      ? `أهلاً يا ${studentName}! فتحنا درس: ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
       : isFr
       ? `Bonjour ${studentName} ! Nous étudions « ${lesson.titleFr || lesson.titleEn} ». Lis l’explication, observe l’exemple et réponds aux exercices.`
       : `Welcome ${studentName}! We opened the lesson: "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}. Ready to explore together!`;

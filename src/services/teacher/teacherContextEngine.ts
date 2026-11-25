@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
 import { titleForLanguage } from '../curriculum/frenchDisplay';
 import {
   Student,
@@ -691,8 +692,8 @@ export function buildDiagnosticForConcept(
   const qPromptAr =
     firstExercise?.question ||
     (conceptKeyPoint
-      ? `في درس «${lesson.titleAr}»، ما هي الحقيقة الأساسية المتعلقة بـ «${concept?.titleAr || lesson.titleAr}»؟`
-      : `ما هو المحور الأساسي لدرس «${lesson.titleAr}» في ${lesson.sourceRef.bookAr}؟`);
+      ? `في درس ${wrapGuillemets(lesson.titleAr)}، ما هي الحقيقة الأساسية المتعلقة بـ «${concept?.titleAr || lesson.titleAr}»؟`
+      : `ما هو المحور الأساسي لدرس ${wrapGuillemets(lesson.titleAr)} في ${lesson.sourceRef.bookAr}؟`);
   const qPromptEn =
     firstExercise?.question ||
     `What is the core principle of "${concept?.titleEn || lesson.titleEn}" in ${lesson.sourceRef.bookEn}?`;
@@ -1088,7 +1089,7 @@ export function buildRecheckQuestionForConcept(
   return {
     id: `recheck_${cId}`,
     conceptId: cId,
-    promptAr: secondEx?.question || `تطبيق جديد على درس «${lesson.titleAr}»: ما هي النتيجة الصحيحة؟`,
+    promptAr: secondEx?.question || `تطبيق جديد على درس ${wrapGuillemets(lesson.titleAr)}: ما هي النتيجة الصحيحة؟`,
     promptEn: secondEx?.question || `New application for "${lesson.titleEn}": what is correct?`,
     promptFr: secondEx?.question || `Nouvelle application de «${lesson.titleEn}» : quelle est la réponse ?`,
     thinkingPromptAr: `اشرحي لي يا ${studentName} إزاي طبقتي القاعدة اللي شرحناها هنا؟`,
@@ -1249,7 +1250,7 @@ export function buildTargetedIntervention(
 
   // 5. Default Targeted Intervention from Concept Metadata
   return {
-    headlineAr: `شرح مركز ومبسط لقاعدة درس «${lesson.titleAr}»`,
+    headlineAr: `شرح مركز ومبسط لقاعدة درس ${wrapGuillemets(lesson.titleAr)}`,
     headlineEn: `Targeted Concept Breakdown for "${lesson.titleEn}"`,
     headlineFr: `Explication ciblée pour «${lesson.titleEn}»`,
     coreExplanationAr: `يا ${studentName}، القاعدة الأساسية في كتاب الوزارة هي: ${concept?.sourceText || lesson.objectives[0] || 'تطبيق الخطوات المنهجية بدقة'}. المهم نركز على تسلسل الخطوات وفهم المعنى قبل الحل.`,
@@ -1704,7 +1705,7 @@ export function buildNormalizedTeacherContext(
     recommendedNextAction = isAr ? 'مراجعة سريعة وتثبيت الإتقان' : 'Quick refresh and mastery re-check';
   } else if (targetLesson) {
     recommendedReason = isAr
-      ? `متابعة التسلسل الطبيعي في كتاب الوزارة لـ «${targetLesson.titleAr}».`
+      ? `متابعة التسلسل الطبيعي في كتاب الوزارة لـ ${wrapGuillemets(targetLesson.titleAr)}.`
       : `Following official curriculum textbook progression.`;
     recommendedNextAction = isAr ? 'استكشاف الدرس وحل تمارين الوزارة' : 'Explore lesson and solve textbook practice';
   } else {
@@ -1726,7 +1727,7 @@ export function buildNormalizedTeacherContext(
 
   if (didStudyTodayAtSchool && targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `يا أهلاً يا ${studentName}! شفت في سجل يومك المؤكد إنك درستي «${targetLesson.titleAr}» في المدرسة النهاردة. قبل ما نفتح التمارين، عايزة أسألك سؤال استكشافي ذكي عشان نتأكد إن الفكرة الأساسية واضحة في دماغك ومفيش أي التباس!`
+      ? `يا أهلاً يا ${studentName}! شفت في سجل يومك المؤكد إنك درستي ${wrapGuillemets(targetLesson.titleAr)} في المدرسة النهاردة. قبل ما نفتح التمارين، عايزة أسألك سؤال استكشافي ذكي عشان نتأكد إن الفكرة الأساسية واضحة في دماغك ومفيش أي التباس!`
       : isFr
       ? `Bonjour ${studentName}! J'ai vu dans ton journal confirmé que tu as étudié ${quotedLessonTitleFr(frTitle)} à l'école aujourd'hui. Avant de passer aux exercices, commençons par une petite question diagnostique pour vérifier tes repères !`
       : `Hello ${studentName}! I noticed in your confirmed school record that you studied "${targetLesson.titleEn}" at school today. Before we jump into practice, let's start with a quick diagnostic question to see exactly what clicked!`;
@@ -1738,13 +1739,13 @@ export function buildNormalizedTeacherContext(
       : `Hello ${studentName}! You have homework recorded for "${targetLesson.sourceRef.bookEn}". Let's test the core concept first so you can complete it smoothly!`;
   } else if (masteryState && (masteryState.threshold === 'needs_review' || masteryState.score < 0.6) && targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `يا هلا ببطلتنا ${studentName}! درس «${targetLesson.titleAr}» محتاج مننا زاوية شرح جديدة وممتعة. جهزت لك سؤال تشخيصي لطيف يحدد بالظبط النقطة اللي محتاجة توضيح!`
+      ? `يا هلا ببطلتنا ${studentName}! درس ${wrapGuillemets(targetLesson.titleAr)} محتاج مننا زاوية شرح جديدة وممتعة. جهزت لك سؤال تشخيصي لطيف يحدد بالظبط النقطة اللي محتاجة توضيح!`
       : isFr
       ? `Bonjour ${studentName}! La leçon ${quotedLessonTitleFr(frTitle)} mérite un nouvel éclairage. Faisons un petit test amical pour voir exactement ce qu'on va consolider !`
       : `Hello ${studentName}! "${targetLesson.titleEn}" calls for a fresh, engaging angle. Let's start with a diagnostic check to pinpoint exactly where to focus!`;
   } else if (targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور خطوتنا الدراسية الآن هي درس «${targetLesson.titleAr}» من ${targetLesson.sourceRef.bookAr}. يلا نكتشف مستوانا بسؤال تشخيصي سريع قبل الشرح!`
+      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور خطوتنا الدراسية الآن هي درس ${wrapGuillemets(targetLesson.titleAr)} من ${targetLesson.sourceRef.bookAr}. يلا نكتشف مستوانا بسؤال تشخيصي سريع قبل الشرح!`
       : isFr
       ? `Bienvenue ${studentName}! Je suis Maîtresse Noor. Notre étape actuelle est ${quotedLessonTitleFr(frTitle)}. Commençons par un rapide diagnostic avant le tableau !`
       : `Welcome, ${studentName}! I'm Miss Noor Our current lesson is "${targetLesson.titleEn}" from ${targetLesson.sourceRef.bookEn}. Let's check where we stand with a quick diagnostic!`;

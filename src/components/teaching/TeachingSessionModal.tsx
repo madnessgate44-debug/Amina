@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { TeachingSession, TutorTurn, OfficialCurriculumLesson } from '../../types/teachingSession';
@@ -251,7 +252,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
       if (result.isSessionCompleted) {
         showToast(
           isAr
-            ? `مبارك يا بطل! أتممت جلسة تعليم درس «${lesson.titleAr}» بالكامل!`
+            ? `مبارك يا بطل! أتممت جلسة تعليم درس ${wrapGuillemets(lesson.titleAr)} بالكامل!`
             : `Hooray! You completed the full teaching session for "${lesson.titleEn}"!`
         );
         onSessionComplete?.();

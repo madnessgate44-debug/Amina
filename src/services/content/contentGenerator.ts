@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
 import { FlatCurriculumConcept, Language } from '../../types';
 import { curriculumService } from '../curriculum/curriculumService';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
@@ -216,7 +217,7 @@ function objectiveQuestionForLesson(lesson: OfficialCurriculumLesson, rand: () =
 
   const labels = shuffle(['صحيح', 'خطأ'], rand);
   return {
-    prompt: `هل هذا هدف من أهداف درس «${lesson.titleAr}»؟ «${objective}»`,
+    prompt: `هل هذا هدف من أهداف درس ${wrapGuillemets(lesson.titleAr)}؟ «${objective}»`,
     options: labels,
     correctIndex: labels.indexOf('صحيح'),
     page: lesson.sourceRef?.page,
