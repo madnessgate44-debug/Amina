@@ -11,12 +11,14 @@ export type Kind = typeof KINDS[number];
 export const COLORS = ['ink', 'red', 'blue', 'green', 'yellow', 'gray', 'brown'] as const;
 export type Color = typeof COLORS[number];
 export interface Attach { from: string; fromT: number; to: string; toT: number }
-export interface SceneObject { id: string; kind: Kind; x: number; y: number; x2?: number; y2?: number; w?: number; h?: number; r?: number; label?: string; color: Color; hidden: boolean; attach?: Attach }
+export interface Pin { to: string; t: number }
+export interface SceneObject { pin?: Pin; side?: 1 | -1; id: string; kind: Kind; x: number; y: number; x2?: number; y2?: number; w?: number; h?: number; r?: number; label?: string; color: Color; hidden: boolean; attach?: Attach }
 export type Action =
   | { do: 'show' | 'hide' | 'pulse'; ids: string[] }
   | { do: 'move'; ids: string[]; dx: number; dy: number }
   | { do: 'rotate'; ids: string[]; angle: number; px: number; py: number }
   | { do: 'scale'; ids: string[]; sx: number; sy: number }
+  | { do: 'bend'; ids: string[]; angle: number }
   | { do: 'contract'; ids: string[]; amount: number }
   | { do: 'recolor'; ids: string[]; color: Color };
 export interface Scene { objects: SceneObject[]; steps: Action[][] }
@@ -34,6 +36,15 @@ export function parseScene(raw: string, nLines: number): SceneParse {
   for (let o of j.objects.slice(0, SCENE_LIMITS.objects)) {
     const id = typeof o?.id === 'string' ? o.id.slice(0, 20) : '';
     if (!id || seen.has(id) || !KINDS.includes(o?.kind)) { dropped.push(`object:${id || '?'}`); continue; }
+    let pin: Pin | undefined;
+    if (typeof o.pin === 'string') {
+      const P = objects.find((q) => q.id === o.pin && q.x2 !== undefined && q.kind !== 'muscle'); const pt_ = num(o.pinT ?? 1, 0, 1);
+      if (!P || pt_ === null) { dropped.push(`object:${id}:pin`); continue; }
+      pin = { to: P.id, t: pt_ };
+      const sx = P.x + (P.x2! - P.x) * pt_, sy = P.y + (P.y2! - P.y) * pt_;
+      // only the start is snapped to the joint; the end stays where the model put it
+      o = { ...o, x: sx, y: sy };
+    }
     let attach: Attach | undefined;
     if (o.kind === 'muscle' && typeof o.from === 'string' && typeof o.to === 'string') {
       const A = objects.find((q) => q.id === o.from && q.kind === 'bone'), B = objects.find((q) => q.id === o.to && q.kind === 'bone');
@@ -52,8 +63,15 @@ export function parseScene(raw: string, nLines: number): SceneParse {
     const color: Color = COLORS.includes(o.color) ? o.color : 'ink';
     const label = typeof o.label === 'string' ? o.label.replace(/\s+/g, ' ').trim().slice(0, SCENE_LIMITS.labelChars) : undefined;
     if (o.kind === 'text' && !label) { dropped.push(`object:${id}:nolabel`); continue; }
-    seen.add(id); objects.push({ id, kind: o.kind, x, y, x2: x2 ?? undefined, y2: y2 ?? undefined, w, h, r, label, color, hidden: o.hidden === true, attach });
+    seen.add(id); objects.push({ id, kind: o.kind, x, y, x2: x2 ?? undefined, y2: y2 ?? undefined, w, h, r, label, color, hidden: o.hidden === true, attach, pin, side: o.side === -1 || o.side === 'back' ? -1 : 1 });
   }
+  // one label per name: a text object repeating another object's label is dropped
+  for (const o of [...objects]) {
+    if (o.kind !== 'text' || !o.label) continue;
+    const L = o.label.toLowerCase();
+    if (objects.some((q) => q !== o && q.label && q.label.toLowerCase() === L && q.kind !== 'text')) { objects.splice(objects.indexOf(o), 1); seen.delete(o.id); dropped.push(`object:${o.id}:duplicate-label`); }
+  }
+  // bones are drawn without their own text; their names come from text objects
   if (!objects.length) return { ok: false, error: 'empty' };
   const steps: Action[][] = [];
   for (let i = 0; i < nLines; i++) {
@@ -69,6 +87,7 @@ export function parseScene(raw: string, nLines: number): SceneParse {
         if (!near) dropped.push(`step${i}:pivot-off-object`); else acts.push({ do: 'rotate', ids, angle: an, px, py });
       } }
       else if (a.do === 'scale') { const sx = num(a.sx, 0.2, 3), sy = num(a.sy, 0.2, 3); if (sx === null || sy === null) dropped.push(`step${i}:scale`); else acts.push({ do: 'scale', ids, sx, sy }); }
+      else if (a.do === 'bend') { const an = num(a.angle, -180, 180); const bones = ids.filter((q: string) => objects.find((z) => z.id === q)?.kind === 'bone'); if (an === null || !bones.length) dropped.push(`step${i}:bend`); else acts.push({ do: 'bend', ids: bones, angle: an }); }
       else if (a.do === 'contract') { const am = num(a.amount, 0, 1); if (am === null) dropped.push(`step${i}:contract`); else acts.push({ do: 'contract', ids, amount: am }); }
       else if (a.do === 'recolor' && COLORS.includes(a.color)) acts.push({ do: 'recolor', ids, color: a.color });
       else dropped.push(`step${i}:${String(a?.do).slice(0, 12)}`);
@@ -85,9 +104,47 @@ export function sceneMessages(r: { lang: 'fr' | 'ar'; title: string; sentences: 
 Canvas: x 0..100 (left to right), y 0..60 (TOP to bottom). Use at most ${SCENE_LIMITS.objects} objects.
 Object kinds: bone (thick capsule from x,y to x2,y2), muscle (spindle: either x,y,x2,y2 or ATTACHED to two earlier bones with "from":boneId,"fromT":0..1,"to":boneId,"toT":0..1 so it follows them when they move; optional w=thickness), rect (x,y,w,h), circle (x,y=center,r), dot (x,y,r), line and arrow (x,y to x2,y2), text (x,y,label). Colors: ink red blue green yellow gray brown. Every object has a unique short id, and may have "hidden":true to appear later.
 steps: an array with EXACTLY ${r.lines.length} items {"line":n,"actions":[...]}, one per spoken line (line 1..${r.lines.length}). actions (max ${SCENE_LIMITS.actionsPerStep}) happen while that line is spoken. Actions: {"do":"show"|"hide"|"pulse","ids":[...]}, {"do":"move","ids":[...],"dx":n,"dy":n}, {"do":"rotate","ids":[...],"angle":degrees (positive = clockwise on screen),"px":n,"py":n (pivot point)}, {"do":"scale","ids":[...],"sx":n,"sy":n} ; {"do":"contract","ids":[muscle ids],"amount":0..1} makes a muscle bulge (1 = fully contracted, 0 = relaxed), {"do":"recolor","ids":[...],"color":c}.
-Draw the real objects and the real action the passage describes, not decoration. Every action in the passage must be VISIBLE: when something pulls, pushes or squeezes a part, that part moves (move or rotate) in the same step, and when the passage says the opposite happens, move it back the other way (use the opposite angle) in the next step. Put the main object visible from the start. Text labels use words from the passage (max 3 words, in the language of the passage lines). A joint = a dot at the shared end of two bones; the moving bone is rotated about that dot, together with everything fixed to it (bones, dots, labels), while the other bone stays. Parts that move together must be listed together in one rotate. Bones that share a joint have the SAME coordinates at that end. The pivot of a rotate is the joint, and must lie on the objects it turns.
+Draw the real objects and the real action the passage describes, not decoration. Every action in the passage must be VISIBLE: when a muscle contracts, the bone it pulls bends in the same step, and the muscle on the other side relaxes (contract amount 0) in that step; when something pulls, pushes or squeezes a part, that part moves (move or rotate) in the same step, and when the passage says the opposite happens, move it back the other way (use the opposite angle) in the next step. Put the main object visible from the start. Text labels use words from the passage (max 3 words, in the language of the passage lines). JOINTS: give a bone "pin":parentBoneId,"pinT":1 (0 = parent's start, 1 = parent's end) and its start is snapped to that point and it follows the parent whenever the parent moves. To flex a joint use {"do":"bend","ids":[the child bone],"angle":deg} (positive = clockwise on screen): the child bone turns about its pinned start; no pivot needed. A joint dot is also pinned. MUSCLES go alongside bones, not on top: use "side":1 or -1 (which side of the bone axis) and put opposite muscles on opposite sides (+1 and -1). Parts that move together must be listed together in one rotate.  The pivot of a rotate is the joint, and must lie on the objects it turns.
 Attached muscle syntax (flat fields, ids as strings): {"id":"m1","kind":"muscle","from":"boneA","fromT":0.4,"to":"boneB","toT":0.6,"w":5,"color":"red","label":"..."}.
 Example of the format, for a different topic (a seesaw), not to copy: ${EXAMPLE}`;
   const user = `${r.lang === 'ar' ? 'العنوان' : 'TITRE'}: ${r.title}\nPASSAGE:\n${r.sentences.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nSPOKEN LINES (one step each):\n${r.lines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
   return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+}
+
+/**
+ * Generic relation checks on the scene itself (not on the passage meaning):
+ *  - a contracting muscle must move a bone in the same step (pull implies motion);
+ *  - muscles attached to the same pair of bones are antagonists: when one contracts the others relax in that step;
+ *  - the bones must move in opposite directions when the two antagonists contract.
+ * A scene can pass these and still be wrong about the topic. A violation means the picture contradicts itself.
+ */
+export function checkRelations(scene: Scene): string[] {
+  const issues: string[] = [];
+  const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  const chain = (id: string): string[] => { const out = [id]; for (const o of scene.objects) if (o.pin && out.includes(o.pin.to) && !out.includes(o.id)) out.push(o.id); return out; };
+  const muscles = scene.objects.filter((o) => o.kind === 'muscle' && o.attach);
+  const pairKey = (m: SceneObject) => [m.attach!.from, m.attach!.to].sort().join('|');
+  const state = new Map<string, number>(muscles.map((m) => [m.id, 0]));
+  const signs = new Map<string, number[]>(); // muscle id -> angle signs in steps where it contracts
+  scene.steps.forEach((acts, si) => {
+    const angle = acts.reduce((t, a) => t + (a.do === 'bend' || a.do === 'rotate' ? a.angle * a.ids.length : 0), 0);
+    const movedIds = new Set(acts.flatMap((a) => (a.do === 'bend' || a.do === 'rotate' || a.do === 'move' ? a.ids.flatMap(chain) : [])));
+    const next = new Map(state);
+    for (const a of acts) if (a.do === 'contract') for (const id of a.ids) if (next.has(id)) next.set(id, a.amount);
+    for (const m of muscles) {
+      const was = state.get(m.id)!, now = next.get(m.id)!;
+      if (now >= 0.5 && was < 0.5) {
+        if (!movedIds.has(m.attach!.from) && !movedIds.has(m.attach!.to)) issues.push(`step${si + 1}:${m.id}:contracts-but-nothing-moves`);
+        signs.set(m.id, [...(signs.get(m.id) || []), Math.sign(angle)]);
+        for (const q of muscles) if (q !== m && pairKey(q) === pairKey(m) && (next.get(q.id)! >= 0.5)) issues.push(`step${si + 1}:${m.id}+${q.id}:both-contracted`);
+      }
+    }
+    next.forEach((v, k) => state.set(k, v));
+  });
+  for (const a of muscles) for (const b of muscles) if (a.id < b.id && pairKey(a) === pairKey(b)) {
+    const sa = signs.get(a.id) || [], sb = signs.get(b.id) || [];
+    if (sa.some((x) => x !== 0) && sb.some((x) => x !== 0) && sa.some((x) => sb.some((y) => x !== 0 && y !== 0 && x === y))) issues.push(`${a.id}+${b.id}:same-direction`);
+    if (!byId.has(a.id)) issues.push('x');
+  }
+  return issues;
 }

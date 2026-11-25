@@ -5,9 +5,9 @@
  * POST /api/noor-scene. Server side only (CF_AI_TOKEN never reaches the client). Adult test route.
  */
 import type { Request, Response } from 'express';
-import { sceneMessages, parseScene } from './noorScene.js';
+import { sceneMessages, parseScene, checkRelations } from './noorScene.js';
 // Both options have terms listed in Cloudflare's model metadata: Gemma 4 (Apache-2.0) and Llama 3.3 (Llama 3.3 Community Licence).
-const SCENE_MODEL = process.env.NOOR_SCENE_MODEL === 'llama' ? '@cf/meta/llama-3.3-70b-instruct-fp8-fast' : '@cf/google/gemma-4-26b-a4b-it';
+const SCENE_MODEL = process.env.NOOR_SCENE_MODEL === 'gemma' ? '@cf/google/gemma-4-26b-a4b-it' : '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 const hits = new Map<string, number[]>();
 export async function noorSceneHandler(req: Request, res: Response) {
@@ -36,6 +36,7 @@ export async function noorSceneHandler(req: Request, res: Response) {
       neurons += Number(j?.result?.usage?.neurons) || 0; model = String(j?.result?.model || model);
       const content = j?.result?.choices?.[0]?.message?.content ?? j?.result?.response;
       const p = parseScene(typeof content === 'string' ? content : JSON.stringify(content ?? ''), lines.length);
+      if (p.ok) { const rel = checkRelations(p.scene); if (rel.length) { last = 'relation:' + rel.slice(0, 3).join(','); continue; } }
       if (p.ok) return res.json({ scene: p.scene, dropped: p.dropped, meta: { model, neurons, attempts: attempt + 1, ms: Date.now() - t0 }, checks: 'structure only (kinds, ids, bounds, caps); the drawing may be wrong' });
       last = p.error;
     } catch (e: any) { if (e?.name === 'AbortError') return res.status(503).json({ error: 'noor-ai-timeout' }); last = 'fetch-failed'; } finally { clearTimeout(to); }

@@ -52,13 +52,13 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
       const p: CheckedPlan = j.plan;
       if (question) history.current.push({ role: 'user', content: question });
       history.current.push({ role: 'assistant', content: p.lines.map((l) => l.text).join(' ') });
-      setPlan(p); setMeta(j.meta); setI(0); setPlaying(true); setScene(null); setSceneStat(t('Noor prépare le schéma…', 'نور بتجهّز الرسم…'));
+      setPlan(p); setMeta(j.meta); setI(0); setPlaying(false); setScene(null); setSceneStat(t('Noor prépare le schéma…', 'نور بتجهّز الرسم…'));
       void (async () => { try {
         const rs = await fetch('/api/noor-scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: ar ? 'ar' : 'fr', title, sentences, lines: p.lines.map((l) => l.text) }) });
         const js = await rs.json().catch(() => ({}));
-        if (!rs.ok || !js.scene) { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ` (${js?.error || rs.status})`); return; }
-        setScene(js.scene); setSceneStat(`${t('Schéma généré par IA : peut être faux', 'رسم مولّد بالذكاء الاصطناعي: قد يكون خاطئًا')} · ${js.meta?.model} · ${js.meta?.ms} ms${js.dropped?.length ? ' · ' + js.dropped.length + ' ' + t('éléments ignorés', 'عناصر مهملة') : ''}`);
-      } catch { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ' (network)'); } })();
+        if (!rs.ok || !js.scene) { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ` (${js?.error || rs.status}${js?.reason ? ': ' + js.reason : ''})`); setPlaying(true); return; }
+        setScene(js.scene); setPlaying(true); setSceneStat(`${t('Schéma généré par IA : peut être faux', 'رسم مولّد بالذكاء الاصطناعي: قد يكون خاطئًا')} · ${js.meta?.model} · ${js.meta?.ms} ms${js.dropped?.length ? ' · ' + js.dropped.length + ' ' + t('éléments ignorés', 'عناصر مهملة') : ''}`);
+      } catch { setSceneStat(t('Schéma indisponible', 'الرسم غير متاح') + ' (network)'); setPlaying(true); } })();
     } catch { setErr('network'); setPlaying(false); setPlan(null); try { speechSynthesis.cancel(); } catch { /* none */ } } finally { setBusy(false); }
   }, [ar, title, sentences]);
   useEffect(() => { history.current = []; void ask(); }, [ask]);
@@ -168,6 +168,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
           {!busy && !err && done && plan && <p className="text-[15px] font-extrabold">{plan.question}</p>}
         </div>
 
+        {!ar && !plan && !err && <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={nv} onChange={(e) => setNv(e.target.checked)} />Voix Noor (test)</label>}
         {!busy && plan && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'pause' : 'lecture'} className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
