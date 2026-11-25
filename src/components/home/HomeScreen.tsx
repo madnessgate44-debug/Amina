@@ -12,6 +12,7 @@ import { ConceptB } from '../session/concepts/ConceptB';
 import { ConceptC } from '../session/concepts/ConceptC';
 import { NoorTeacherLesson } from '../session/NoorTeacherLesson';
 import { NoorRoundingLesson } from '../session/NoorRoundingLesson';
+import { NoorPpcmLesson } from '../session/NoorPpcmLesson';
 import { NoorMultiplesLesson } from '../session/NoorMultiplesLesson';
 import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
@@ -150,13 +151,13 @@ export const HomeScreen: React.FC = () => {
               </>) : (<>
                 <button type="button" onClick={() => setBookSubject(null)} className="text-[12px] font-bold text-[#12403F] underline">{isArabic ? 'رجوع' : '← Matières'}</button>
                 {catalog.filter((l) => l.subjectId === bookSubject).map((l) => (
-                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{l.multiples && <span className="ms-2 text-[12px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
+                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{(l.multiples || l.ppcm) && <span className="ms-2 text-[12px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
                 ))}
               </>)}
             </div>
           )}
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
-          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : ((lessonPick as string) === 'book' && pickedBook?.multiples ? <NoorMultiplesLesson spec={pickedBook.multiples} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook ? <NoorPassageLesson spec={pickedBook.spec} rtl={pickedBook.rtl} onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
+          {typeof window !== 'undefined' && window.location.search.includes('legacySession') ? <NoorSession onShowHome={() => setNoorSessionOpen(false)} /> : window.location.search.includes('concept=b') ? <ConceptB /> : window.location.search.includes('concept=c') ? <ConceptC /> : ((lessonPick as string) === 'book' && pickedBook?.ppcm ? <NoorPpcmLesson spec={pickedBook.ppcm} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook?.multiples ? <NoorMultiplesLesson spec={pickedBook.multiples} onDone={() => setNoorSessionOpen(false)} /> : (lessonPick as string) === 'book' && pickedBook ? <NoorPassageLesson spec={pickedBook.spec} rtl={pickedBook.rtl} onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'arrondi' ? <NoorRoundingLesson onDone={() => setNoorSessionOpen(false)} /> : lessonPick === 'muscles' || !lessonSpecs[lessonPick] ? <NoorTeacherLesson onDone={() => setNoorSessionOpen(false)} /> : <NoorPassageLesson spec={lessonSpecs[lessonPick]!} onDone={() => setNoorSessionOpen(false)} />)}
         </div>
       )}
       {/* Miss Noor is the centre of Home: a teacher, not a status dashboard. */}
