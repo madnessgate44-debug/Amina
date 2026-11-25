@@ -11,6 +11,7 @@
  * for any lesson at the moment it is chosen, and makes them unit testable.
  */
 import { wrapGuillemets } from '../../utils/guillemets';
+import { trimAtWord } from '../../utils/trimAtWord';
 
 export interface ExplanationLesson {
   id: string;
@@ -45,7 +46,7 @@ export function buildLessonExplanations(
   const title = isArabic ? lesson.titleAr : lesson.titleEn;
   const book = isArabic ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn;
   const textSnippet = lesson.readingText
-    ? lesson.readingText.slice(0, 300)
+    ? trimAtWord(lesson.readingText, 300)
     : lesson.objectives.join(' — ');
 
   return {
