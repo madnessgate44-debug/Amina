@@ -1347,7 +1347,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
           className="mx-auto flex max-w-full min-h-[44px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 shadow-xs cursor-pointer active:scale-95"
         >
           <BookOpen className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-          <span className="truncate">{wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))}</span>
+          <span className="truncate"><span dir="auto" style={{ unicodeBidi: 'isolate' }}>{wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))}</span></span>
           <span className="shrink-0 text-teal-700">{isArabic ? 'تغيير الدرس' : isFrench ? 'Changer' : 'Switch'}</span>
           <ChevronDown className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
         </button>
@@ -1403,7 +1403,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
               <span className="shrink-0 text-slate-600">{isArabic ? 'ص.' : 'p.'} {currentLesson.sourceRef.page || 1}</span>
             </div>
             <h3 className="mt-2 text-xs sm:text-sm font-black text-slate-900">
-              {wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))}
+              <span dir="auto" style={{ unicodeBidi: 'isolate' }}>{wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))}</span>
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-700 line-clamp-3">
               {currentLesson.readingText
@@ -2161,7 +2161,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
                     {isArabic ? `أحسنتِ يا ${studentName}! تم إتقان الدرس بنجاح` : isFrench ? `Bravo ${studentName} ! Leçon maîtrisée` : `Well Done ${studentName}! Lesson Mastered`}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                    {wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))} • {currentLesson.sourceRef.bookAr}
+                    <span dir="auto" style={{ unicodeBidi: 'isolate' }}>{wrapGuillemets(lessonTitleFor(currentLesson as any, isArabic ? 'ar' : isFrench ? 'fr' : 'en'))}</span> • {currentLesson.sourceRef.bookAr}
                   </p>
                 </div>
 
