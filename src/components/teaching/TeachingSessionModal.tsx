@@ -105,7 +105,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
         studentId,
         lessonId,
         existingSession: existing || null,
-        language: isAr ? 'ar' : 'en',
+        language,
       });
 
       // Generate the opening line too, so the child's first impression is the
@@ -124,7 +124,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
           lesson: foundLesson,
           studentName: student?.name || '',
           addressForm: student?.addressForm || 'f',
-          language: isAr ? 'ar' : 'en',
+          language,
           history: initializedSession.turnHistory,
         });
         setTeacherOffline(openingResult.degraded);
@@ -192,7 +192,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
         session,
         studentInput: toSend,
         isAudio,
-        language: isAr ? 'ar' : 'en',
+        language,
       });
 
       // The engine decides the pedagogy and writes its own grounded line. Ask the
@@ -208,7 +208,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
         lesson,
         studentName: student?.name || '',
         addressForm: student?.addressForm || 'f',
-        language: isAr ? 'ar' : 'en',
+        language,
         history: result.session.turnHistory,
       });
       setTeacherOffline(spokenResult.degraded);
@@ -269,7 +269,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
       const result = teachingSessionEngine.advanceSession({
         session,
         forceVisual: true,
-        language: isAr ? 'ar' : 'en',
+        language,
       });
 
       setSession(result.session);
