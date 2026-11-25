@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { lessonCountLabel } from '../../services/curriculum/lessonCountLabel';
 import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { SubjectGlyph } from '../ui/SubjectGlyph';
@@ -231,7 +232,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
             /* Search Results */
             <div className="space-y-2.5">
               <p className="text-xs font-bold text-slate-500">
-                {isAr ? `نتائج البحث (${filteredLessons.length} درساً):` : isFr ? `Résultats (${filteredLessons.length} leçons) :` : `Search Results (${filteredLessons.length} lessons):`}
+                {isAr ? `نتائج البحث (${filteredLessons.length} درساً):` : isFr ? `Résultats (${lessonCountLabel(filteredLessons.length, 'fr')}) :` : `Search Results (${filteredLessons.length} lessons):`}
               </p>
               {filteredLessons.length === 0 ? (
                 <div className="text-center py-10 space-y-2 text-slate-500">
@@ -271,7 +272,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
                       <p className="text-xs text-white/80">
                         {isAr
                           ? `كتاب الوزارة المعتمد • الصف الخامس • ${activeSub.availableLessons} درساً رسمياً`
-                          : isFr ? `Manuel officiel • 5e année • ${activeSub.availableLessons} leçons` : `Ministry Textbook • Grade 5 • ${activeSub.availableLessons} official lessons`}
+                          : isFr ? `Manuel officiel • 5e année • ${lessonCountLabel(activeSub.availableLessons, 'fr')}` : `Ministry Textbook • Grade 5 • ${activeSub.availableLessons} official lessons`}
                       </p>
                     </div>
                     <span className="px-2.5 py-1 rounded-xl bg-white/20 backdrop-blur-xs text-xs font-black whitespace-nowrap shrink-0">
