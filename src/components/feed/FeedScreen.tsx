@@ -30,6 +30,7 @@ import { HomeworkRunner } from '../missions/HomeworkRunner';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { ReelCard } from './ReelCard';
 import { NoorSummon } from './NoorSummon';
+import { NOOR_DOCK_CLASSES, noorDockStyle } from './feedDock';
 import { ProgressBand } from './ProgressBand';
 import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle, Flame, Star } from 'lucide-react';
 
@@ -318,6 +319,7 @@ export const FeedScreen: React.FC = () => {
         />
         )}
         </div>
+        <div className={NOOR_DOCK_CLASSES} style={noorDockStyle()}>
         <NoorSummon
           isAr={isAr}
           isFr={isFr}
@@ -328,6 +330,7 @@ export const FeedScreen: React.FC = () => {
           onNext={advance}
           onTalk={() => setActiveTab('companion')}
         />
+        </div>
         {activeLesson && (
           <TeachingSessionModal lessonId={activeLesson} onClose={() => setActiveLesson(null)} />
         )}

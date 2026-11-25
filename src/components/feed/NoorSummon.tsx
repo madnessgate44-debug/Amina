@@ -8,6 +8,7 @@
  */
 
 import React, { useState } from 'react';
+import { NOOR_SUMMON_ROOT_CLASSES, NOOR_SUMMON_MENU_CLASSES } from './feedDock';
 import { BookOpen, MessageCircle, SkipForward, X } from 'lucide-react';
 
 export const NoorSummon: React.FC<{
@@ -27,9 +28,9 @@ export const NoorSummon: React.FC<{
   };
   const run = (fn: () => void) => () => { setOpen(false); fn(); };
   return (
-    <div className="fixed bottom-24 end-2 z-30 flex flex-col items-end gap-2">
+    <div className={NOOR_SUMMON_ROOT_CLASSES}>
       {open && (
-        <div className="rounded-2xl bg-slate-900/95 text-white border border-white/15 p-2 flex flex-col gap-1.5 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className={`${NOOR_SUMMON_MENU_CLASSES} animate-in fade-in slide-in-from-bottom-2 duration-200`}>
           {canExplain && (
             <button type="button" onClick={run(onExplain)} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/10 text-sm font-black cursor-pointer min-h-[44px]">
               <BookOpen className="w-4 h-4 text-amber-300" /> {t.explain}
