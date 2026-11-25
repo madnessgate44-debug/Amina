@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { SubjectGlyph } from '../ui/SubjectGlyph';
 import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
@@ -338,7 +339,7 @@ const LessonCard: React.FC<{
         <div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-              {isAr ? lesson.titleAr : isFr ? (lesson.titleFr || lesson.titleEn) : lesson.titleEn}
+              {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
             </span>
             <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
               {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}

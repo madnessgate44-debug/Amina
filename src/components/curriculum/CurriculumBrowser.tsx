@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
 import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
@@ -390,7 +391,7 @@ export const CurriculumBrowser: React.FC = () => {
                               </div>
 
                               <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 pt-0.5">
-                                {isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn}
+                                {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
                               </h5>
                               <p className="text-xs text-slate-500">
                                 {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
@@ -479,7 +480,7 @@ export const CurriculumBrowser: React.FC = () => {
                                     setCompanionContext({
                                       source: 'lesson',
                                       lessonId: lesson.id,
-                                      topic: isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn,
+                                      topic: titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english'),
                                     });
                                     setActiveTab('companion');
                                   }}
@@ -577,7 +578,7 @@ export const CurriculumBrowser: React.FC = () => {
                     </div>
 
                     <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 pt-0.5">
-                      {isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn}
+                      {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
                     </h4>
                     <p className="text-xs text-slate-500">
                       {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
