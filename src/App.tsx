@@ -7,19 +7,29 @@ import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { DesignReviewBanner } from './components/layout/DesignReviewBanner';
 import { isDesignReviewBuild } from './components/layout/designReviewWarning';
+import { BANNER_WRAPPER_CLASS, designReviewLayoutCss } from './components/layout/designReviewLayout';
 
-// Persistent design-review warning; only in builds made with VITE_NOOR_DESIGN_REVIEW=1.
-function DesignReviewGate() {
+const DESIGN_REVIEW = isDesignReviewBuild((import.meta as any).env?.VITE_NOOR_DESIGN_REVIEW);
+
+// Design-review builds (VITE_NOOR_DESIGN_REVIEW=1): the warning takes real space above the app.
+function DesignReviewShell() {
   const { language } = useApp();
-  return isDesignReviewBuild((import.meta as any).env?.VITE_NOOR_DESIGN_REVIEW) ? <DesignReviewBanner language={language} /> : null;
+  return (
+    <>
+      <style>{designReviewLayoutCss()}</style>
+      <DesignReviewBanner language={language} />
+      <div className={BANNER_WRAPPER_CLASS}>
+        <AppShell />
+      </div>
+    </>
+  );
 }
 import { AppShell } from './components/layout/AppShell';
 
 export default function App() {
   return (
     <AppProvider>
-      <AppShell />
-      <DesignReviewGate />
+      {DESIGN_REVIEW ? <DesignReviewShell /> : <AppShell />}
     </AppProvider>
   );
 }
