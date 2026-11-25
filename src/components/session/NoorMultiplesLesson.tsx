@@ -166,7 +166,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
           <p className="text-[13px] font-bold opacity-80 mb-3">{spec.title}</p>
           <button type="button" onClick={() => setStarted(true)} className="w-full max-w-xs min-h-[52px] rounded-[1.25rem] font-black text-[16px] shadow-md" style={{ background: '#FFD25E' }}>🔊 Écouter Noor</button>
           <p className="text-[11px] mt-2 opacity-70">Voix préenregistrée sur cet appareil. Aucun enregistrement n’est envoyé.</p>
-          <p className="text-[9px] mt-1 opacity-60 leading-tight">Voix : Kokoro-82M (Apache-2.0), voix ff_siwis entraînée sur la base SIWIS (CC BY 4.0) : Yamagishi, Honnet, Garner, Lazaridis, Univ. d’Édimbourg. Synthèse hors ligne.</p>
+          <p className="text-[9px] mt-1 opacity-60 leading-tight">Voix : Kokoro-82M (Apache-2.0), voix ff_siwis entraînée sur la base SIWIS (CC BY 4.0) : Yamagishi, Honnet, Garner, Lazaridis, Univ. d’Édimbourg. Synthèse hors ligne, voix générée (modifiée). Licence : creativecommons.org/licenses/by/4.0</p>
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 pb-[88px] px-4 max-w-md mx-auto flex flex-col items-center gap-2 text-center">

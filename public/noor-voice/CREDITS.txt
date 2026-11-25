@@ -4,4 +4,5 @@ Voice credits (Miss Noor, French lesson clips)
   released under CC BY 4.0: Yamagishi, J., Honnet, P.-E., Garner, P., Lazaridis, A. (2017), University of Edinburgh,
   https://doi.org/10.7488/ds/1705 . Synthesized offline at build time (scripts/build-noor-voice.py); the clips are
   generated audio, not recordings of the speakers. Phonemisation uses espeak-ng at build time only.
-- Attribution is shown on the lesson start screen and kept here. Confirm the licence text before any commercial use.
+- Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Changes: the SIWIS recordings were used only to train a speech model; these clips are new synthesized speech, not the original recordings.
+- Attribution is shown on the lesson start screen and kept here.
