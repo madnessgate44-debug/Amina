@@ -49,3 +49,10 @@ export function buildCatalog(lang: 'ar' | 'fr' | 'en'): CatalogLesson[] {
   }
   return out;
 }
+
+const _cache: Partial<Record<'ar' | 'fr' | 'en', CatalogLesson[]>> = {};
+/** Catalogue entry for one official lesson id, or undefined when no board can be built from its text. */
+export function findCatalogLesson(lessonId: string, lang: 'ar' | 'fr' | 'en'): CatalogLesson | undefined {
+  const key = lang === 'ar' ? 'ar' : 'fr';
+  return (_cache[key] ||= buildCatalog(key)).find((l) => l.id === lessonId);
+}

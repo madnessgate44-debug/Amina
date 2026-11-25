@@ -347,7 +347,7 @@ export const HomeScreen: React.FC = () => {
                 </h3>
                 <p className="text-xs text-indigo-200 leading-snug">
                   {nextPendingMission.whyNow ? (
-                    <span>{isArabic ? 'لماذا الآن؟ ' : 'Why now? '}{nextPendingMission.whyNow}</span>
+                    <span>{isArabic ? 'لماذا الآن؟ ' : isFrench ? 'Pourquoi maintenant ? ' : 'Why now? '}{nextPendingMission.whyNow}</span>
                   ) : (
                     <span>{nextPendingMission.type === 'homework'
                       ? (isArabic ? 'واجب تم تسجيله اليوم ويجب إنهاؤه لتفادي التراكم.' : 'Homework due soon to keep your progress clear.')
@@ -366,7 +366,7 @@ export const HomeScreen: React.FC = () => {
                 className="flex-1 py-3.5 px-4 rounded-2xl bg-amber-400 hover:from-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-slate-950" />
-                <span>{isArabic ? 'ابدئي هذه المهمة الآن ' : 'Start This Mission Now '}</span>
+                <span>{isArabic ? 'ابدئي هذه المهمة الآن ' : isFrench ? 'Commencer cette mission ' : 'Start This Mission Now '}</span>
               </button>
 
               <button
@@ -404,12 +404,12 @@ export const HomeScreen: React.FC = () => {
             </div>
             <div className="space-y-1">
               <h3 className="text-base font-black">
-                {isArabic ? `أحسنتِ يا بطلة يا ${studentName}! ` : `Awesome Job ${studentName}! `}
+                {isArabic ? `أحسنتِ يا بطلة يا ${studentName}! ` : isFrench ? `Bravo ${studentName} ! ` : `Awesome Job ${studentName}! `}
               </h3>
               <p className="text-xs text-emerald-100 max-w-sm mx-auto">
                 {isArabic
                   ? 'أتممتِ كل مهام وخطة المذاكرة لليوم بنجاح رائع. مستعدة للملخص السريع لغلق اليوم بهدوء؟'
-                  : 'You have completed all planned missions for today. Ready for our quick daily wrap-up?'}
+                  : isFrench ? 'Tu as terminé toutes les missions prévues aujourd’hui. Prête pour le petit bilan du jour ?' : 'You have completed all planned missions for today. Ready for our quick daily wrap-up?'}
               </p>
             </div>
             <button

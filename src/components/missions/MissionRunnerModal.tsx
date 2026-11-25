@@ -12,6 +12,10 @@ import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { advanceTutorEscalation, resetTutorState } from '../../services/tutor/tutorEngine';
 import { Badge } from '../common/Badge';
+import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
+import { NoorMultiplesLesson } from '../session/NoorMultiplesLesson';
+import { NoorPpcmLesson } from '../session/NoorPpcmLesson';
+import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import {
   Sparkles,
   Bot,
@@ -91,16 +95,38 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
       );
     }
 
+    const fr = language === 'fr';
+    const entry = findCatalogLesson(mission.lessonId, language === 'ar' ? 'ar' : 'fr');
+    const explained = entry?.ppcm ? 'ppcm' : entry?.multiples ? 'multiples' : null;
+    const exit = (
+      <button type="button" onClick={onClose} className="absolute top-2 start-2 z-[60] px-3 py-1.5 min-h-[36px] rounded-full bg-black/45 text-white text-[12px] font-bold">{isAr ? 'رجوع ←' : fr ? '← Retour' : '← Back'}</button>
+    );
+    // Finishing the explained lesson completes the mission WITHOUT a score: no mastery evidence is invented.
+    if (entry && explained) {
+      return (
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#FBF4E6]" dir={isAr ? 'rtl' : 'ltr'} data-testid="mission-explained-lesson">
+          {exit}
+          {explained === 'ppcm' ? <NoorPpcmLesson spec={entry.ppcm!} onDone={() => { void completeMission(mission.id, {}); }} /> : <NoorMultiplesLesson spec={entry.multiples!} onDone={() => { void completeMission(mission.id, {}); }} />}
+        </div>
+      );
+    }
+    // Fallback: no explained template for this lesson. The sentence-finding board (clearly labelled) is the
+    // only option, and finishing it does NOT complete the mission: it is not an explanation.
+    if (entry) {
+      return (
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#FBF4E6]" dir={isAr ? 'rtl' : 'ltr'} data-testid="mission-fallback-board">
+          {exit}
+          <div className="absolute top-2 end-2 z-[60] max-w-[55%] rounded-xl bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#12403F]">{isAr ? 'مفيش شرح بصري للدرس ده لسه. دي لعبة جمل من الكتاب بس.' : fr ? 'Pas encore d’explication visuelle pour cette leçon. Seulement un jeu de phrases du livre.' : 'No visual explanation for this lesson yet. Only a book-sentence game.'}</div>
+          <NoorPassageLesson spec={entry.spec} rtl={entry.rtl} onDone={onClose} />
+        </div>
+      );
+    }
     return (
       <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-6 text-center space-y-3">
-          <h3 className="text-lg font-black">{isAr ? 'الدرس جاهز في الفصل' : 'Your lesson is ready in the classroom'}</h3>
-          <p className="text-xs text-slate-500">
-            {isAr
-              ? 'افتحي «نور» من الشريط السفلي لتكملي الدرس مع مضموزيل نور.'
-              : 'Open NOUR from the bottom bar to continue the lesson with Miss Noor.'}
-          </p>
-          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black">{isAr ? 'تمام' : 'Got it'}</button>
+          <h3 className="text-lg font-black">{isAr ? 'الدرس ده لسه ملوش شرح مع نور' : fr ? 'Pas encore d’explication avec Noor pour cette leçon' : 'No Noor explanation for this lesson yet'}</h3>
+          <p className="text-xs text-slate-500">{isAr ? 'مفيش شرح بصري لدرس ده. افتحي «نور» من الشريط السفلي لو عايزة تجربي درس تاني.' : fr ? 'Cette leçon n’a pas encore d’explication visuelle. Ouvre Noor dans la barre du bas pour essayer une autre leçon.' : 'This lesson has no visual explanation yet. Open Noor in the bottom bar to try another lesson.'}</p>
+          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black">{isAr ? 'تمام' : fr ? 'Compris' : 'Got it'}</button>
         </div>
       </div>
     );
