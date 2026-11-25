@@ -47,3 +47,13 @@ const r = sanitizeRequest({ language: 'ar', title: 'x', sentences: Array(20).fil
 assert.equal(r.sentences.length, 8); assert.equal(r.question!.length, 200); assert.equal(r.history!.length, 6);
 assert.equal(buildMessages(r)[0].role, 'system');
 console.log('noorPlan tests passed');
+
+// Regression: real model output (eval 2026-11-25) said 'Mon' is for a boy or man; the book says masculine singular (Arabic source).
+// The quote exists in the book, so quote+arithmetic alone would pass it. The script-mismatch guard must flag it.
+{
+  const src = ['Mon للمفرد المذكر (Mon père, mon livre).'];
+  const bad = { say: [{ text: "On utilise 'Mon' pour les choses qui sont à un garçon ou un homme.", quote: 'Mon للمفرد المذكر' }], board: [], question: '', source_ids: [1] } as any;
+  const c = checkPlan(bad, src, [], '', true).lines[0];
+  assert.equal(c.verified, false);
+  assert.equal(c.reason, 'translated');
+}

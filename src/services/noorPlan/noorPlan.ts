@@ -9,7 +9,7 @@
  *     The server checks that the copy really appears in the book text. This proves the quote
  *     exists, not that the line follows from it.
  *  2. arithmetic (deterministic): "a + b = c" claims are recomputed.
- *  3. judge (model opinion): a DIFFERENT model family (Qwen3.8-27B, Apache-2.0) is asked
+ *  3. judge (model opinion): a DIFFERENT model family (Gemma 4 26B A4B; Cloudflare lists its terms as the Apache-2.0 Gemma 4 licence) is asked
  *     whether the line adds a fact absent from the book text. It is an opinion, can be wrong,
  *     and is labelled so. If it is unavailable the line stays "unchecked".
  * The explaining model's own `source_ids` are never treated as evidence.
@@ -20,7 +20,7 @@
 export type PlanLang = 'fr' | 'ar';
 export interface BoardItem { type: string; label: string }
 export interface RawPlan { say: { text: string; quote: string }[]; board: BoardItem[]; question: string; source_ids: number[] }
-export interface CheckedLine { text: string; quote: string; quoteOk: boolean; arithmeticOk: boolean; judge: 'yes' | 'no' | 'unchecked'; verified: boolean; reason?: 'no-quote' | 'arithmetic' | 'judge-no' | 'judge-unchecked' }
+export interface CheckedLine { text: string; quote: string; quoteOk: boolean; arithmeticOk: boolean; judge: 'yes' | 'no' | 'unchecked'; verified: boolean; reason?: 'translated' | 'no-quote' | 'arithmetic' | 'judge-no' | 'judge-unchecked' }
 export interface CheckedPlan {
   lines: CheckedLine[];
   board: BoardItem[];
@@ -108,9 +108,14 @@ export function quoteInSource(quote: string, sentences: string[]): boolean {
   return parts.every((q) => hay.some((h) => h.includes(' ' + q + ' ')));
 }
 
+/** Dominant script of a string: Arabic letters vs Latin letters. */
+export function scriptOf(s: string): 'ar' | 'lat' | 'none' {
+  const a = (s.match(/[\u0600-\u06FF]/g) || []).length; const l = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return a === 0 && l === 0 ? 'none' : a > l ? 'ar' : 'lat';
+}
 export type Judge = 'yes' | 'no' | 'unchecked';
 /** Combine the deterministic checks with the judge's opinion (same order as plan.say). */
-export function checkPlan(plan: RawPlan, sentences: string[], judge: Judge[] = [], title = ''): CheckedPlan {
+export function checkPlan(plan: RawPlan, sentences: string[], judge: Judge[] = [], title = '', judgeOff = false): CheckedPlan {
   const nSrc = sentences.length;
   const refusal = plan.say.some((l) => REFUSAL.test(l.text));
   const lines: CheckedLine[] = plan.say.map((l, i) => {
@@ -122,6 +127,9 @@ export function checkPlan(plan: RawPlan, sentences: string[], judge: Judge[] = [
     if (!arithmeticOk) return { ...base, verified: false, reason: 'arithmetic' as const };
     if (!quoteOk) return { ...base, verified: false, reason: 'no-quote' as const };
     if (isRefusal && l.text.length < 160) return { ...base, judge: j, verified: true }; // "not in the text": nothing to verify
+    const qs = scriptOf(l.quote || ''), ts = scriptOf(l.text);
+    if (!isRefusal && qs !== 'none' && ts !== 'none' && qs !== ts) return { ...base, verified: false, reason: 'translated' as const }; // quote is in another script: the quote check cannot validate a translation
+    if (judgeOff) return { ...base, verified: true }; // deterministic checks only; meaning is NOT checked
     if (j === 'no') return { ...base, verified: false, reason: 'judge-no' as const };
     if (j === 'unchecked') return { ...base, verified: false, reason: 'judge-unchecked' as const };
     return { ...base, verified: true };
@@ -129,7 +137,7 @@ export function checkPlan(plan: RawPlan, sentences: string[], judge: Judge[] = [
   return { lines, board: plan.board, question: plan.question, claimedSources: plan.source_ids.filter((n) => n >= 1 && n <= nSrc), refusal };
 }
 
-export const JUDGE_MODEL = '@cf/qwen/qwen3.8-27b';
+export const JUDGE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 export function judgeMessages(r: { lang: PlanLang; title: string; sentences: string[] }, lines: string[]) {
   const text = r.sentences.map((s, i) => `${i + 1}. ${s}`).join('\n');
   const L = lines.map((l, i) => `${i + 1}) ${l}`).join('\n');

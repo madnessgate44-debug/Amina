@@ -41,12 +41,12 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
     try {
       const r = await fetch('/api/noor-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: ar ? 'ar' : 'fr', title, sentences, question, history: history.current }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.plan) { setErr(j?.error || `http-${r.status}`); setMeta(j?.meta || null); return; }
+      if (!r.ok || !j.plan) { setErr(j?.error || `http-${r.status}`); setMeta(j?.meta || null); setPlaying(false); setPlan(null); try { speechSynthesis.cancel(); } catch { /* none */ } return; }
       const p: CheckedPlan = j.plan;
       if (question) history.current.push({ role: 'user', content: question });
       history.current.push({ role: 'assistant', content: p.lines.map((l) => l.text).join(' ') });
       setPlan(p); setMeta(j.meta); setI(0); setPlaying(true);
-    } catch { setErr('network'); } finally { setBusy(false); }
+    } catch { setErr('network'); setPlaying(false); setPlan(null); try { speechSynthesis.cancel(); } catch { /* none */ } } finally { setBusy(false); }
   }, [ar, title, sentences]);
   useEffect(() => { history.current = []; void ask(); }, [ask]);
 
@@ -61,7 +61,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
 
   // Device voice, only if the user turns it on. Report what the engine says about itself.
   useEffect(() => {
-    if (!speak || !line || typeof speechSynthesis === 'undefined') return;
+    if (!speak || !line || !line.verified || typeof speechSynthesis === 'undefined') return; // flagged lines are shown with a warning, never spoken
     const u = new SpeechSynthesisUtterance(line.text);
     u.lang = ar ? 'ar-SA' : 'fr-FR';
     const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
@@ -71,8 +71,8 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
   }, [speak, line, ar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const litIdx = useMemo(() => (line?.quote ? sentences.findIndex((s) => quoteInSource(line.quote, [s])) : -1), [line, sentences]);
-  const face: Face = err ? 'encouraging' : busy ? 'curious' : done ? 'curious' : line && !line.verified ? 'curious' : 'normal';
-  const reasonText = (r?: string) => r === 'arithmetic' ? t('calcul à revérifier', 'الحساب يحتاج مراجعة') : r === 'no-quote' ? t('pas retrouvé dans le livre', 'لم أجده في الكتاب') : r === 'judge-no' ? t('un 2e modèle doute', 'نموذج ثانٍ يشك') : r === 'judge-unchecked' ? t('2e modèle indisponible', 'النموذج الثاني غير متاح') : t('non vérifié', 'غير مُتحقَّق منه');
+  const face: Face = err ? 'normal' : busy ? 'curious' : done ? 'curious' : line && !line.verified ? 'curious' : 'normal';
+  const reasonText = (r?: string) => r === 'translated' ? t('traduit : sens non contrôlé', 'مترجَم: المعنى غير مفحوص') : r === 'arithmetic' ? t('calcul à revérifier', 'الحساب يحتاج مراجعة') : r === 'no-quote' ? t('pas retrouvé dans le livre', 'لم أجده في الكتاب') : r === 'judge-no' ? t('un 2e modèle doute', 'نموذج ثانٍ يشك') : r === 'judge-unchecked' ? t('2e modèle indisponible', 'النموذج الثاني غير متاح') : t('non vérifié', 'غير مُتحقَّق منه');
   const boardDir = rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr';
 
   return (
@@ -105,7 +105,7 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
             <div>
               <p className="text-[15px] font-extrabold leading-snug" lang={ar ? 'ar' : 'fr'}>{line.text}</p>
               {!line.verified && <p className="mt-1 text-[11px] font-black inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400">{t('Contrôle non passé', 'لم يجتز الفحص')} · {reasonText(line.reason)}</p>}
-              {line.verified && <p className="mt-1 text-[11px] font-bold text-emerald-800">{t('Contrôles passés (citation, calcul, 2e modèle) : peut rester faux', 'اجتاز الفحوص (اقتباس، حساب، نموذج ثانٍ): قد يبقى خاطئًا')}</p>}
+              {line.verified && <p className="mt-1 text-[11px] font-bold text-emerald-800">{t('Citation retrouvée dans le livre · le sens peut rester faux', 'الاقتباس موجود في الكتاب · وقد يبقى المعنى خاطئًا')}</p>}
             </div>
           )}
           {!busy && !err && done && plan && <p className="text-[15px] font-extrabold">{plan.question}</p>}

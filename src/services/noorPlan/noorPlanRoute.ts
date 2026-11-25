@@ -59,7 +59,8 @@ export async function noorPlanHandler(req: Request, res: Response) {
     if (!parsed.ok) return res.status(502).json({ error: 'bad-model-output', reason: parsed.error, meta });
     // Second opinion from a different model family. A failure leaves the lines "unchecked", never "verified".
     let judge: Judge[] = []; let judgeMeta: any = { model: JUDGE_MODEL, ran: false, neurons: null };
-    try {
+    const JUDGE_ON = process.env.NOOR_JUDGE === '1'; // measured a rubber stamp (29/29 yes, missed a known wrong line): off by default
+    if (JUDGE_ON) try {
       const jc = new AbortController(); const jt = setTimeout(() => jc.abort(), 12000);
       try {
         const jr = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/${JUDGE_MODEL}`, {
@@ -73,7 +74,7 @@ export async function noorPlanHandler(req: Request, res: Response) {
         }
       } finally { clearTimeout(jt); }
     } catch { /* unchecked */ }
-    return res.json({ plan: checkPlan(parsed.plan, r.sentences, judge, r.title), meta: { ...meta, judge: judgeMeta, ms: Date.now() - t0 }, checks: 'quote-in-source + arithmetic (deterministic); second-model opinion (not proof); not a guarantee of truth' });
+    return res.json({ plan: checkPlan(parsed.plan, r.sentences, judge, r.title, !JUDGE_ON), meta: { ...meta, judge: judgeMeta, ms: Date.now() - t0 }, checks: 'quote-in-source + arithmetic (deterministic); second-model opinion (not proof); not a guarantee of truth' });
   } catch (e: any) {
     return res.status(503).json({ error: e?.name === 'AbortError' ? 'noor-ai-timeout' : 'noor-ai-unavailable' });
   }
