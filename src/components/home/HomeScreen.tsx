@@ -141,7 +141,7 @@ export const HomeScreen: React.FC = () => {
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
       {noorSessionOpen && (
         <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
-          <div className="absolute top-2 end-2 z-50 flex gap-1.5" dir={isArabic ? 'rtl' : 'ltr'}>
+          <div className={`absolute top-2 end-2 z-50 flex gap-1.5 ${(lessonPick as string) === 'book' ? 'hidden' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
             {([['muscles', isArabic ? 'العضلات' : 'Muscles'], ['os', isArabic ? 'العظام' : 'Les os'], ['graines', isArabic ? 'البذور' : 'Graines'], ['arrondi', isArabic ? 'التقريب' : 'Arrondir']] as const).filter(([k]) => k === 'muscles' || k === 'arrondi' || lessonSpecs[k]).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
             ))}
@@ -202,7 +202,7 @@ export const HomeScreen: React.FC = () => {
           ) : null}
           <button
             type="button"
-            onClick={() => setNoorSessionOpen(true)}
+            onClick={() => { setBookLesson(null); setBookSubject(null); setLessonPick('book' as any); setBookOpen(true); setNoorSessionOpen(true); }}
             className="w-full min-h-12 rounded-[1.25rem] bg-amber-300 px-4 py-3 text-[15px] font-black text-slate-900 shadow-lg shadow-black/10 active:scale-[0.99]"
           >
             {isArabic ? 'نذاكر درس مع نور' : isFrench ? 'Faire une leçon avec Noor' : 'Study a lesson with Noor'}

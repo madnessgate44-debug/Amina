@@ -14,6 +14,7 @@ export function multiplesScriptFr(spec: MultiplesSpec): ScriptLines {
   const { n, listed, questions } = spec;
   const demo = listed[2];
   const L: ScriptLines = {};
+  L.hello = 'Bonjour ! Aujourd’hui, on regarde ensemble une leçon de ton livre.';
   L.intro = `Regarde : je saute de ${n} en ${n} sur la droite graduée.`;
   listed.forEach((m, i) => { L[`hop${i}`] = String(m); });
   L.groups = `${demo}, c’est ${demo / n} groupes de ${n}, et il reste 0. Donc ${demo} est un multiple de ${n}.`;

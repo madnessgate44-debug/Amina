@@ -56,6 +56,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
     stopAudio(); setStage('hops'); setHop(0); setK(0); setPicked(null); setWrong(false); setSaid('');
     if (!started) return;
     (async () => {
+      await say('hello', my); if (!alive(my)) return;
       await say('intro', my); if (!alive(my)) return;
       for (let i = 0; i < listed.length; i++) { setHop(i + 1); await say(`hop${i}`, my); if (!alive(my)) return; }
       await new Promise((r) => window.setTimeout(r, 500)); if (!alive(my)) return;
@@ -108,10 +109,12 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden">
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
         <style>{`@keyframes noorBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+        <div className="absolute inset-0" style={{ transformOrigin: '50% 100%', transform: stage === 'ask' || done || !started ? 'none' : (ar ? 'translateX(22%) scale(.6)' : 'translateX(-22%) scale(.6)'), transition: 'transform .7s ease-in-out' }}>
         <div className="absolute inset-0" style={speaking ? { animation: 'noorBob 0.9s ease-in-out infinite' } : undefined}>
         {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
           <img key={f} src={`/noor/cut/${f}.png`} alt={f === face ? (ar ? 'نور' : 'Miss Noor') : ''} aria-hidden={f !== face} draggable={false} className="absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 transition-opacity duration-300" style={{ height: 240, opacity: f === face ? 1 : 0 }} />
         ))}
+        </div>
         </div>
       </div>
       <span className="absolute top-[206px] start-3 z-10 text-[10px] font-bold px-2 py-1 rounded-full bg-[#12403F] text-white">{ar ? 'نموذج بصري · نص الكتاب + حساب · بدون صوت' : 'Maquette · texte du livre + calcul · voix préenregistrée'}</span>
@@ -161,6 +164,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
           <p className="text-[13px] font-bold opacity-80 mb-3">{spec.title}</p>
           <button type="button" onClick={() => setStarted(true)} className="w-full max-w-xs min-h-[52px] rounded-[1.25rem] font-black text-[16px] shadow-md" style={{ background: '#FFD25E' }}>🔊 Écouter Noor</button>
           <p className="text-[11px] mt-2 opacity-70">Voix préenregistrée sur cet appareil. Aucun enregistrement n’est envoyé.</p>
+          <p className="text-[9px] mt-1 opacity-60 leading-tight">Voix : Kokoro-82M (Apache-2.0), voix ff_siwis entraînée sur la base SIWIS (CC BY 4.0) : Yamagishi, Honnet, Garner, Lazaridis, Univ. d’Édimbourg. Synthèse hors ligne.</p>
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 pb-[88px] px-4 max-w-md mx-auto flex flex-col items-center gap-2 text-center">
