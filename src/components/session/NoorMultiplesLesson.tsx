@@ -38,8 +38,6 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const right = picked !== null && picked === q.isMultiple;
   const face: Face = done ? 'proud' : stage !== 'ask' ? 'normal' : picked === null ? 'curious' : right ? 'proud' : 'encouraging';
   const demo = listed[2]; // 3rd multiple from the book list, e.g. 12
-  const dotsFor = (v: number) => Array.from({ length: v }, (_, i) => i);
-  const cols = (v: number) => (v > 36 ? 12 : v > 24 ? 10 : 8);
 
   let caption = '';
   if (done) caption = ar ? 'برافو! خلصتي التلاتة.' : 'Bravo ! Tu as fini les trois.';
@@ -56,9 +54,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const X0 = 20, X1 = 320, top = listed[listed.length - 1] + n; const xOf = (v: number) => X0 + (v / top) * (X1 - X0);
   const showDots = stage === 'groups' || (stage === 'ask' && !done);
   const v = stage === 'groups' ? demo : q.value;
-  const full = Math.floor(v / n) * n;
-  const c = cols(v); const R = v > 36 ? 7 : 9; const gap = R * 2 + 4;
-  const rows = Math.ceil(v / c);
+  // One boxed row per group of n dots: every full group looks the same; only a real remainder is coral and dashed.
+  const R = n > 8 ? 5 : 7; const gap = R * 2 + 3; const gw = n * gap + 8; const W = 320;
+  const perRow = Math.max(1, Math.floor(W / (gw + 6)));
+  const groups = Math.floor(v / n); const rem = v % n; const nGroups = groups + (rem ? 1 : 0);
+  const rows = Math.ceil(nGroups / perRow); const gh = gap + 8;
   const hopShown = stage === 'hops' ? hop : listed.length;
   return (
     <div className="flex-1 min-h-0 relative overflow-hidden" dir={ar ? 'rtl' : 'ltr'} style={{ background: '#FBF4E6', color: INK }}>
@@ -90,8 +90,16 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
         {showDots && (
           <div className="flex flex-col items-center" dir="ltr">
             <p className="text-amber-200 font-black text-[20px]">{v}</p>
-            <svg viewBox={`0 0 ${c * gap + 4} ${rows * gap + 4}`} className="mt-1" style={{ width: '100%', maxHeight: 140 }} aria-label={`${v} points en groupes de ${n}`}>
-              {dotsFor(v).map((i) => { const grp = Math.floor(i / n); const rest = i >= full; return <circle key={i} cx={2 + (i % c) * gap + R} cy={2 + Math.floor(i / c) * gap + R} r={R} fill={rest ? '#FF8A65' : grp % 2 ? '#8FD3C8' : '#FFD25E'} stroke={INK} strokeWidth={1.5} />; })}
+            <svg viewBox={`0 0 ${W} ${rows * (gh + 6)}`} className="mt-1" style={{ width: '100%', maxHeight: 150 }} aria-label={`${v} points en groupes de ${n}`}>
+              {Array.from({ length: nGroups }, (_, g) => {
+                const isRem = g >= groups; const cnt = isRem ? rem : n; const x0 = (g % perRow) * (gw + 6) + 2; const y0 = Math.floor(g / perRow) * (gh + 6) + 2;
+                return (
+                  <g key={g}>
+                    <rect x={x0} y={y0} width={cnt * gap + 8} height={gh} rx={8} fill={isRem ? 'rgba(255,138,101,.15)' : 'rgba(255,210,94,.12)'} stroke={isRem ? '#FF8A65' : '#FFD25E'} strokeWidth={1.5} strokeDasharray={isRem ? '4 3' : undefined} />
+                    {Array.from({ length: cnt }, (_, i) => <circle key={i} cx={x0 + 4 + i * gap + R + 1} cy={y0 + gh / 2} r={R} fill={isRem ? '#FF8A65' : '#FFD25E'} stroke={INK} strokeWidth={1.2} />)}
+                  </g>
+                );
+              })}
             </svg>
             <p className="text-[11px] font-bold text-amber-100 mt-1">{stage === 'groups' || picked !== null ? `${v} = ${Math.floor(v / n)} × ${n}${v % n ? ` + ${v % n}` : ''}` : ar ? `مجموعات من ${n}` : `groupes de ${n}`}</p>
           </div>
