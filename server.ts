@@ -13,6 +13,7 @@ import { tutorVoiceFor } from './src/services/voice/tutorVoice.js';
 import { AI_HTTP_OPTIONS } from './src/services/ai/requestBudget.js';
 import { generateContentWithFallback, TTS_MODELS, TTS_SAMPLE_RATE } from './src/services/ai/geminiModel.js';
 import { pcmBase64ToWavBase64 } from './src/services/voice/pcmToWav.js';
+import { ipaHandler } from './src/services/noorVoice/ipaServer.js';
 import { noorPlanHandler } from './src/services/noorPlan/noorPlanRoute.js';
 
 dotenv.config();
@@ -336,6 +337,7 @@ app.post('/api/noor-chat', async (req, res) => {
 
 // Noor explanation plan (Cloudflare Workers AI, Llama 3.3 70B). Checked server-side, see src/services/noorPlan.
 app.post('/api/noor-plan', noorPlanHandler);
+app.post('/api/noor-ipa', ipaHandler);
 
 // Non-Gemini TTS for Noor (test). French only: Piper (fr siwis voice, CC-BY 4.0) run locally via NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL.
 // Arabic has no qualified non-Gemini voice: 501, the client shows a visible "voice unavailable" note.

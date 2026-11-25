@@ -32,6 +32,10 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
   const [playing, setPlaying] = useState(true);
   const [speak, setSpeak] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState('');
+  const [nv, setNv] = useState(false);
+  const [nvStat, setNvStat] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cache = useRef<Map<string, { url: string; seconds: number; genMs: number }>>(new Map());
   const [q, setQ] = useState('');
   const history = useRef<Turn[]>([]);
   const t = (fr: string, a: string) => (ar ? a : fr);
@@ -52,12 +56,36 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
 
   const line = plan?.lines[i];
   const done = !!plan && i >= plan.lines.length;
+  const voiceDrives = nv && !ar && !!line && line.verified;
+  // Noor test voice (French only): Kokoro in the browser, IPA from our server. Advances when the audio ends.
   useEffect(() => {
-    if (!plan || !playing || done) return;
+    if (!voiceDrives || !playing || !line) { audioRef.current?.pause(); return; }
+    let dead = false;
+    (async () => {
+      try {
+        let c = cache.current.get(line.text);
+        if (!c) {
+          setNvStat(t('Chargement de la voix (première fois, ~90 Mo)…', ''));
+          const { synth } = await import('../../services/noorVoice/noorVoice');
+          const r = await synth(line.text);
+          c = { url: URL.createObjectURL(r.blob), seconds: r.seconds, genMs: r.genMs }; cache.current.set(line.text, c);
+        }
+        if (dead) return;
+        setNvStat(`${t('Voix synthétique de test', '')} · ${c.seconds.toFixed(1)} s · ${Math.round(c.genMs)} ms`);
+        const a = new Audio(c.url); audioRef.current = a;
+        a.onended = () => { if (!dead) setI((x) => x + 1); };
+        await a.play();
+      } catch (e) { if (!dead) { setNvStat(t('Voix indisponible : ', '') + String((e as Error)?.message || e).slice(0, 80)); setNv(false); } }
+    })();
+    return () => { dead = true; audioRef.current?.pause(); };
+  }, [voiceDrives, playing, line]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!plan || !playing || done || voiceDrives) return;
     const len = plan.lines[i].text.length;
     const id = window.setTimeout(() => setI((x) => x + 1), 1200 + len * 45);
     return () => window.clearTimeout(id);
-  }, [plan, i, playing, done]);
+  }, [plan, i, playing, done, voiceDrives]);
 
   // Device voice, only if the user turns it on. Report what the engine says about itself.
   useEffect(() => {
@@ -115,7 +143,8 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'pause' : 'lecture'} className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
             <button type="button" onClick={() => setI((x) => Math.min(x + 1, plan.lines.length))} aria-label="next" className="w-10 h-10 rounded-full flex items-center justify-center border border-[#12403F]/30 bg-white"><SkipForward size={16} /></button>
-            <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={speak} onChange={(e) => setSpeak(e.target.checked)} />{t('Voix de l’appareil', 'صوت الجهاز')}</label>
+            <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={speak} onChange={(e) => { setSpeak(e.target.checked); if (e.target.checked) setNv(false); }} />{t('Voix de l’appareil', 'صوت الجهاز')}</label>
+            {!ar && <label className="text-[11px] font-bold flex items-center gap-1"><input type="checkbox" checked={nv} onChange={(e) => { setNv(e.target.checked); if (e.target.checked) setSpeak(false); }} />Voix Noor (test)</label>}
             {speak && voiceInfo && <span className="text-[10px] opacity-70">{voiceInfo}</span>}
           </div>
         )}
@@ -125,7 +154,8 @@ export const NoorExplainLesson: React.FC<{ title: string; sentences: string[]; r
           <button type="submit" disabled={busy || !q.trim()} className="px-3 rounded-xl font-black text-[13px] disabled:opacity-40" style={{ background: '#FFD25E', color: INK }}>{t('Envoyer', 'إرسال')}</button>
           <span className="self-center text-[10px] font-bold opacity-60 leading-tight max-w-[60px]">{t('Micro : indisponible', 'الميكروفون غير متاح')}</span>
         </form>
-        {meta && <p className="text-[9.5px] opacity-60 break-all">{t('Modèle', 'النموذج')}: {meta.model} · {t('contrôle', 'مراجع')}: {meta.judge?.ran ? meta.judge.model : t('indisponible', 'غير متاح')} · {meta.ms} ms{meta.neurons != null ? ` · ${Math.round(meta.neurons)} neurons` : ''}</p>}
+        {nvStat && <p className="text-[10px] font-bold opacity-80" data-testid="nv-stat">{nvStat}</p>}
+        {meta && <p className="text-[9.5px] opacity-60 break-all">{t('Modèle', 'النموذج')}: {meta.model} · {t('contrôle', 'مراجع')}: {meta.judge?.ran ? meta.judge.model : t('aucun contrôle du sens', 'لا فحص للمعنى')} · {meta.ms} ms{meta.neurons != null ? ` · ${Math.round(meta.neurons)} neurons` : ''}</p>}
       </div>
     </div>
   );
