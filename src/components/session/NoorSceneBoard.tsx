@@ -35,7 +35,7 @@ export function NoorSceneBoard({ scene, step, at }: { scene: Scene; step: number
     if (o.kind === 'rect') { const c = [ap(s.w, o.x, o.y), ap(s.w, o.x + o.w!, o.y), ap(s.w, o.x + o.w!, o.y + o.h!), ap(s.w, o.x, o.y + o.h!)]; return <polygon key={o.id} opacity={s.opacity} points={c.map((q) => q.join(',')).join(' ')} fill={col} fillOpacity={0.35} stroke={col} strokeWidth={0.8 * k} />; }
     if (o.kind === 'circle' || o.kind === 'dot') { const [x, y] = pt(o, 1); const r = (o.r ?? 2) * k * Math.hypot(s.w[0], s.w[1]); return <circle key={o.id} opacity={s.opacity} cx={x} cy={y} r={r} fill={o.kind === 'dot' ? col : col} fillOpacity={o.kind === 'dot' ? 1 : 0.4} stroke={col} strokeWidth={0.8} />; }
     const [x, y] = pt(o, 1);
-    return <text key={o.id} opacity={s.opacity} x={x} y={y} fontSize={3.8 * k} fontWeight={800} fill={col} textAnchor="middle" stroke="#FBF4E6" strokeWidth={0.9} paintOrder="stroke">{o.label}</text>;
+    return <text key={o.id} opacity={s.opacity} x={o.pin ? x + 6 : x} y={o.pin ? y + 5 : y} fontSize={3.8 * k} fontWeight={800} fill={col} textAnchor="middle" stroke="#FBF4E6" strokeWidth={0.9} paintOrder="stroke">{o.label}</text>;
   });
   return <svg viewBox="0 0 100 60" className="w-full rounded-[1.1rem] border-[3px]" style={{ background: '#FBF4E6', borderColor: '#FFD25E' }} data-testid="noor-scene" role="img" aria-label="scene">{els}</svg>;
 }
