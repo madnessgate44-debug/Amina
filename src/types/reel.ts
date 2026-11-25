@@ -20,7 +20,8 @@ export type ReelKind =
   | 'spot_the_mistake'
   | 'quick_choice'
   | 'teach_card'
-  | 'win_closer';
+ | 'win_closer'
+ | 'treasure_hunt';
 
 /** Why this reel is in the queue. Drives the small label on the card. */
 export type ReelReason =
@@ -35,6 +36,17 @@ export type ReelReason =
 export interface ReelOption {
   text: string;
   isCorrect: boolean;
+}
+
+export interface TreasureHuntPayload {
+ bookLabel: string;
+ page: number;
+ pages?: string;
+ instruction: string;
+ hint: string;
+ pageLabel: string;
+ doneLabel: string;
+ hintLabel: string;
 }
 
 export interface Reel {
@@ -64,4 +76,5 @@ export interface Reel {
   originTag: 'official' | 'ai_generated' | 'demo';
   language: Language;
   reason?: ReelReason;
+ hunt?: TreasureHuntPayload;
 }
