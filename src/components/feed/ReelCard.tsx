@@ -9,6 +9,8 @@
  * when the user prefers reduced motion.
  */
 
+import { focusScrollDelta } from './focusClearance';
+import { reelMediaFrameClasses } from './mediaFrameLayout';
 import { REEL_SCROLL_BOTTOM_PAD } from './reelLayout';
 import { BOTTOM_FADE_STYLE } from './bottomFade';
 import { useApp } from '../../context/AppContext';
@@ -313,6 +315,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({
       className="h-full snap-start overflow-y-auto relative text-white"
       style={BOTTOM_FADE_STYLE}
       dir={isAr ? 'rtl' : 'ltr'}
+      onFocusCapture={(e) => {
+        const container = e.currentTarget;
+        const delta = focusScrollDelta(container.getBoundingClientRect(), (e.target as HTMLElement).getBoundingClientRect());
+        if (delta) container.scrollBy({ top: delta });
+      }}
     >
       <div className="absolute inset-0 feed-stage-bg" />
       <div className={`relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col px-4 pt-12 ${REEL_SCROLL_BOTTOM_PAD}`}>
@@ -346,7 +353,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             </p>
           )}
           <div className={`mt-3 pe-16 ${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
-            <div className={`rounded-3xl ${mediaItem ? 'bg-white text-slate-900' : 'bg-[#0b2a36] text-white border border-white/20'} overflow-hidden shadow-2xl empty:hidden max-h-[250px] overflow-y-auto [&_figcaption]:hidden`}>
+            <div className={reelMediaFrameClasses(Boolean(mediaItem))}>
               {mediaItem ? (
                 <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
               ) : isQuestion ? null : (
