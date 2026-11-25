@@ -172,7 +172,9 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>
                       {isStarted
-                        ? isAr ? 'متابعة' : language === 'fr' ? 'Reprendre' : 'Resume'
+                        ? mission.type === 'understand_lesson'
+                          ? isAr ? 'إعادة من البداية' : language === 'fr' ? 'Recommencer' : 'Restart'
+                          : isAr ? 'متابعة' : language === 'fr' ? 'Reprendre' : 'Resume'
                         : mission.type === 'homework'
                         ? isAr ? 'بدء الواجب' : language === 'fr' ? 'Commencer le devoir' : 'Start Homework'
                         : isAr ? 'بدء المهمة' : language === 'fr' ? 'Commencer' : 'Start'}
