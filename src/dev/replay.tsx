@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoorSceneBoard } from '../components/session/NoorSceneBoard';
 import { parseScene } from '../services/noorScene/noorScene';
+import { splitForSpeech } from './splitForSpeech';
 import fixture from '../../public/dev-fixtures/arm-handauthored-newformat.json';
 const LINES = ["Le bras bouge grâce à des muscles qui travaillent ensemble.", "Quand tu plies le coude, le muscle à l'avant se contracte et celui de l'arrière se relâche.", "Quand tu tends le bras, c'est l'inverse.", "Les muscles tirent sur les os pour faire bouger le bras."];
 const parsed = parseScene(JSON.stringify(fixture), 4);
@@ -16,10 +17,13 @@ function App() {
     const mode = new URLSearchParams(location.search).get('mode') || 'par'; // par | seq | all
     const mk = async (t: string, tag: string) => { const r = await v.synth(t); L(`${tag} synthesized (${(r.genMs / 1000).toFixed(1)} s for ${r.seconds.toFixed(1)} s audio)`); return { url: URL.createObjectURL(r.blob) }; };
     let get: (i: number) => Promise<{ url: string }>;
-    if (mode === 'par') { const ps = LINES.map((t, i) => mk(t, `line ${i + 1}`)); get = (i) => ps[i]; }
+    if (mode === 'chunk') { get = async () => ({ url: '' }); }
+    else if (mode === 'par') { const ps = LINES.map((t, i) => mk(t, `line ${i + 1}`)); get = (i) => ps[i]; }
     else if (mode === 'all') { const cs: { url: string }[] = []; for (let i = 0; i < LINES.length; i++) cs.push(await mk(LINES[i], `line ${i + 1}`)); get = async (i) => cs[i]; }
     else { const ps: Promise<{ url: string }>[] = []; ps[0] = mk(LINES[0], 'line 1'); get = (i) => ps[i]; (window as any).__next = (i: number) => { if (i < LINES.length && !ps[i]) ps[i] = mk(LINES[i], `line ${i + 1}`); }; }
-    for (let i = 0; i < LINES.length; i++) {
+    const CH = mode === 'chunk' ? splitForSpeech(LINES.join(' '), { firstMaxChars: 30, maxChars: 90 }) : LINES;
+    if (mode === 'chunk') { (window as any).__chunks = CH; const out: { url: string }[] = []; const run = (async () => { for (let i = 0; i < CH.length; i++) { out[i] = await mk(CH[i], `chunk ${i + 1}`); } })(); get = async (i) => { while (!out[i]) { await new Promise((r) => setTimeout(r, 100)); } return out[i]; }; void run; }
+    for (let i = 0; i < CH.length; i++) {
       const c = await get(i); const a = new Audio(c.url);
       await new Promise<void>((res) => { a.onplaying = () => { L(`line ${i + 1} SOUND STARTED`); setStep(i); if (mode === 'seq') (window as any).__next(i + 1); }; a.onended = () => res(); a.play().catch((e) => { L('play blocked ' + e); res(); }); });
     }
