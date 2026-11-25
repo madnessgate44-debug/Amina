@@ -11,12 +11,14 @@
  * for any lesson at the moment it is chosen, and makes them unit testable.
  */
 import { wrapGuillemets } from '../../utils/guillemets';
+import { quotedLessonTitleFr } from '../teacher/quotedTitle';
 import { trimAtWord } from '../../utils/trimAtWord';
 
 export interface ExplanationLesson {
   id: string;
   titleAr: string;
   titleEn: string;
+  titleFr?: string;
   readingText?: string | null;
   objectives: string[];
   sourceRef: { bookAr: string; bookEn: string };
@@ -43,6 +45,7 @@ export function buildLessonExplanations(
 ): LessonExplanationSet {
   const { isArabic, isFrench, studentName } = ctx;
   const dynamic = ctx.dynamicExplanations || {};
+  const frRef = quotedLessonTitleFr(lesson.titleFr || '');
   const title = isArabic ? lesson.titleAr : lesson.titleEn;
   const book = isArabic ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn;
   const textSnippet = lesson.readingText
@@ -55,7 +58,7 @@ export function buildLessonExplanations(
       (isArabic
         ? `يلا نبدأ درس «${title}» من ${book} يا ${studentName}.`
         : isFrench
-        ? `On commence la leçon «${title}» du manuel ${book}, ${studentName}.`
+        ? `On commence ${frRef} du manuel du Ministère, ${studentName}.`
         : `Let's start "${title}" from ${book}, ${studentName}.`),
     chalkboard:
       dynamic[`${lesson.id}_core`] ||
@@ -69,14 +72,14 @@ export function buildLessonExplanations(
       (isArabic
         ? `جرّبي تفكري في مثال من يومك يشبه «${title}» يا ${studentName}.`
         : isFrench
-        ? `Essaie de penser à un exemple de ta journée qui ressemble à «${title}», ${studentName}.`
+        ? `Essaie de penser à un exemple de ta journée qui ressemble à ${frRef}, ${studentName}.`
         : `Try to think of an example from your day that looks like "${title}", ${studentName}.`),
     discussion:
       dynamic[`${lesson.id}_discussion`] ||
       (isArabic
         ? `يا ترى يا ${studentName}، لو سألتك: إيه أكتر فكرة لفتت نظرك في درس «${title}»؟ وإزاي نقدر نطبقها في حياتنا النهاردة؟ قولي لي رأيك بالصوت أو بالكتابة!`
         : isFrench
-        ? `À ton avis ${studentName}, quel est le détail le plus marquant dans «${title}»? Dis-le-moi à haute voix ou écris-le!`
+        ? `À ton avis ${studentName}, quel est le détail le plus marquant dans ${frRef}? Dis-le-moi à haute voix ou écris-le!`
         : `What do you think, ${studentName}: what was the most interesting part of "${title}"? Share your thought by voice or typing!`),
   };
 }
@@ -91,7 +94,7 @@ export function buildLessonGreeting(
     return `أهلاً يا ${studentName}! فتحنا درس ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}! تعالي أشرحلك الدرس كله بصوتي الأول، وبعدها هنسألك أسئلة نتأكد بيها إنك فهمتي!`;
   }
   if (isFrench) {
-    return `Bienvenue ${studentName}! Nous avons ouvert la leçon «${lesson.titleEn}». Je vais d'abord tout t'expliquer à voix haute, puis nous ferons les exercices ensemble!`;
+    return `Bienvenue ${studentName}! Nous avons ouvert ${quotedLessonTitleFr(lesson.titleFr || '')}. Je vais d'abord tout t'expliquer à voix haute, puis nous ferons les exercices ensemble!`;
   }
   return `Welcome ${studentName}! We opened "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}! Let me explain the whole lesson out loud first, then we will do the questions together!`;
 }

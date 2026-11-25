@@ -692,7 +692,7 @@ export function buildDiagnosticForConcept(
   const qPromptAr =
     firstExercise?.question ||
     (conceptKeyPoint
-      ? `في درس ${wrapGuillemets(lesson.titleAr)}، ما هي الحقيقة الأساسية المتعلقة بـ «${concept?.titleAr || lesson.titleAr}»؟`
+      ? `في درس ${wrapGuillemets(lesson.titleAr)}، ما هي الحقيقة الأساسية المتعلقة بـ ${wrapGuillemets(concept?.titleAr || lesson.titleAr)}؟`
       : `ما هو المحور الأساسي لدرس ${wrapGuillemets(lesson.titleAr)} في ${lesson.sourceRef.bookAr}؟`);
   const qPromptEn =
     firstExercise?.question ||
@@ -1695,7 +1695,7 @@ export function buildNormalizedTeacherContext(
     recommendedNextAction = nextPendingMission.title;
   } else if (contextSource === 'weakness') {
     recommendedReason = isAr
-      ? `لاحظنا أن مفهوم «${targetConcept?.titleAr || targetLesson?.titleAr || ''}» يحتاج إلى زاوية شرح إيضاحية بديلة.`
+      ? `لاحظنا أن مفهوم ${wrapGuillemets(targetConcept?.titleAr || targetLesson?.titleAr || '')} يحتاج إلى زاوية شرح إيضاحية بديلة.`
       : `Concept needs alternative explanatory perspective.`;
     recommendedNextAction = isAr ? 'إعادة تثبيت المفهوم بنموذج بصري ومثال' : 'Re-anchor concept with visual model';
   } else if (dueReviews.length > 0) {
