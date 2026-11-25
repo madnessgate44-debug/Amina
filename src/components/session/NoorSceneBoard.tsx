@@ -6,17 +6,18 @@ const PAL: Record<string, string> = { ink: '#12403F', red: '#D64545', blue: '#2F
 const STEP_MS = 1600;
 
 /** Draws a generated scene. `step` is the spoken line index; the step's actions tween over STEP_MS after it starts. */
-export function NoorSceneBoard({ scene, step }: { scene: Scene; step: number }) {
+export function NoorSceneBoard({ scene, step, at }: { scene: Scene; step: number; at?: { step: number; p: number } }) {
   const [st, setSt] = useState<SceneState>(() => stateAt(scene, 0, 0));
   const t0 = useRef(performance.now());
   const stepRef = useRef(step);
   useEffect(() => { stepRef.current = step; t0.current = performance.now(); }, [step]);
   useEffect(() => {
+    if (at) { setSt(stateAt(scene, at.step, at.p)); return; }
     let raf = 0;
     const loop = () => { setSt(stateAt(scene, stepRef.current, (performance.now() - t0.current) / STEP_MS)); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [scene]);
+  }, [scene, at?.step, at?.p]);
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const pt = (o: SceneObject, which: 1 | 2): [number, number] => { const s = st[o.id]; return which === 1 ? ap(s.w, o.x, o.y) : ap(s.w, o.x2 ?? o.x, o.y2 ?? o.y); };
   const els = scene.objects.map((o) => {
