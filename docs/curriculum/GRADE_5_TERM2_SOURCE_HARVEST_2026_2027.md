@@ -1414,3 +1414,52 @@ Its page explicitly discloses that it is not affiliated with or endorsed by MOET
 - [BLOCKED] Neither discovery provides an inspectable current-year 2026–2027 Term 2 source set or Girard-issued Term 2 assignment.
 - [UNPROVEN] The exact current-year publication status of each subject's Term 2 Ministry PDF remains unresolved; the absence of a matching search result is not proof of non-publication.
 - No lesson map has been generated from these sources. No copyrighted PDF, page, lesson text or platform-authored content was copied into this repository.
+
+
+---
+
+## 36. ChatGPT-owned public source recheck — 28 November 2026
+
+### 36.1 Current-year Ministry publication announcement — Term 1 scope only
+
+[VERIFIED — dated secondary report quoting Ministry announcement] A 7 September 2026 report states that MOETE made the 2026/2027 primary-stage **first-term** curricula available through its official electronic library, for Grades 1–6 and subjects in Arabic and English:
+https://www.elwatannews.com/news/details/8353683
+
+[APPLICABILITY LIMIT] This is evidence of the reported Term 1 release, not Term 2. It does not establish that current-year Term 2 material is or is not published. It also does not establish École Girard assignment, French 1/French 2, French-medium coursebook choice, or Girard sequencing.
+
+### 36.2 Grade 5 catalogue snapshot — 15 Term 1 entries
+
+[VERIFIED — secondary index, direct Ministry-hosted links claimed] The Misk catalogue page currently labels its Grade 5 2026–2027 collection as 15 books, all Term 1, and lists separate entries for Islamic and Christian Religious Education, Social Studies, Maths (English/Arabic/French), Science (English/Arabic/French), English, Arabic, Library/Research Skills, ICT, Family Management/Entrepreneurship, and Agriculture/Entrepreneurship:
+https://miskeg.app/books/general-primary-5/
+
+The index states that its links point directly to Ministry servers and gives 26 October 2026 as its last link review. Its Grade 5 page is a discovery/index source, not the Ministry itself. The linked individual PDFs were not downloaded or inspected in this pass.
+
+[USE AS DISCOVERY LEAD ONLY] This subject inventory is useful for enumerating Ministry baseline tracks and finding candidate Term 1 files. It is not proof of Girard's assigned subjects, school booklist, term sequence, or current Term 2 materials. It does not establish the actual Religious Education track.
+
+### 36.3 Explicitly rejected Term 2 candidate — English 2025/2026
+
+[VERIFIED — primary Ministry-hosted PDF inspected by web document extraction] The Ministry-hosted English Primary 5 Term 2 PDF at:
+https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026/Primary/Primary5/Term2/StudentBook/English_Prim5_Tr2.pdf
+
+The extracted cover identifies:
+- Title: English
+- Grade: Primary 5
+- Term: Term 2
+- Academic year: 2025/2026
+- Language: English
+- Page count: 120
+- Ministry of Education and Technical Education copyright 2025/2026
+- Production participation credited to Selah El Telmeez Publishing and Printing Company
+
+[HISTORICAL ONLY] This is a primary Ministry-hosted source, but the cover explicitly identifies 2025/2026. It cannot be used as the 2026/2027 Term 2 English source or as Girard assignment evidence. SHA-256 of the PDF bytes was not retrieved in this run.
+
+### 36.4 Updated research disposition
+
+- [VERIFIED] A dated report records the Ministry's 2026/2027 primary Term 1 release announcement.
+- [VERIFIED] A secondary catalogue currently enumerates 15 Grade 5 2026/2027 Term 1 book entries across multiple subject/language tracks; individual PDF contents remain uninspected.
+- [VERIFIED] The surfaced Ministry-hosted Grade 5 English Term 2 PDF is explicitly 2025/2026 and is historical.
+- [BLOCKED] Current-year Grade 5 2026/2027 Term 2 official student books, assessments, teacher guides and term distributions remain unverified by inspected documents in this research pass.
+- [BLOCKED] No École Girard-issued Grade 5 2026/2027 Term 2 booklist, subject list, teacher plan or weekly sequence has been retrieved.
+- [UNPROVEN] Whether each subject's 2026/2027 Term 2 Ministry files have been published. Search/index absence is not proof of non-publication.
+- Continue subject-by-subject retrieval. Do not create unit→lesson→concept→objective→exercise rows without inspected, applicable source pages. Keep Ministry baseline, Girard assignment, historical reference and app-authored content separate.
+- No copyrighted textbook pages, lesson text, images, audio or child/school personal data were copied into this artifact.
