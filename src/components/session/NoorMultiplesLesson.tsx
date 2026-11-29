@@ -45,8 +45,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
   const rafRef = useRef<number | null>(null);
+  const meterSeqRef = useRef(0);
+  const smoothedLevelRef = useRef(0);
 
   const stopMeter = () => {
+    meterSeqRef.current += 1;
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -57,6 +60,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       /* ignore disconnect errors */
     }
     sourceNodeRef.current = null;
+    smoothedLevelRef.current = 0;
     setAudioLevel(0);
   };
 
@@ -68,8 +72,8 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
         const ctx = new Ctx();
         const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64;
-        analyser.smoothingTimeConstant = 0.75;
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.6;
         analyser.connect(ctx.destination);
         audioCtxRef.current = ctx;
         analyserRef.current = analyser;
@@ -87,34 +91,60 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
 
   const attachAudioMeter = (el: HTMLAudioElement) => {
     stopMeter();
+    const myMeter = meterSeqRef.current;
     const ctx = ensureAudioContext();
     const analyser = analyserRef.current;
-    if (!ctx || !analyser) return;
-    try {
-      const src = ctx.createMediaElementSource(el);
-      src.connect(analyser);
-      sourceNodeRef.current = src;
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
-        if (!speakingRef.current) {
-          setAudioLevel(0);
-          return;
-        }
-        try {
-          analyser.getByteFrequencyData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) sum += data[i];
-          const avg = data.length ? sum / (data.length * 255) : 0;
-          setAudioLevel(Math.min(1, Math.max(speakingRef.current ? 0.18 : 0, avg * 1.8)));
-        } catch {
-          setAudioLevel(speakingRef.current ? 0.35 : 0);
-        }
-        rafRef.current = window.requestAnimationFrame(tick);
-      };
-      rafRef.current = window.requestAnimationFrame(tick);
-    } catch {
-      stopMeter();
+    const hasAnalyser = Boolean(ctx && analyser);
+    let data: Uint8Array<ArrayBuffer> | null = null;
+    if (hasAnalyser && analyser) {
+      try {
+        const src = ctx!.createMediaElementSource(el);
+        src.connect(analyser);
+        sourceNodeRef.current = src;
+        data = new Uint8Array(analyser.fftSize);
+      } catch {
+        data = null;
+      }
     }
+
+    const tick = () => {
+      if (meterSeqRef.current !== myMeter) return;
+      if (el.paused || el.ended || mutedRef.current) {
+        rafRef.current = null;
+        smoothedLevelRef.current = 0;
+        setAudioLevel(0);
+        return;
+      }
+      let target = 0;
+      if (hasAnalyser && analyser && data) {
+        try {
+          analyser.getByteTimeDomainData(data);
+          let sumSq = 0;
+          for (let i = 0; i < data.length; i++) {
+            const norm = (data[i] - 128) / 128;
+            sumSq += norm * norm;
+          }
+          const rms = Math.sqrt(sumSq / data.length);
+          target = Math.min(1, Math.max(0, rms * 3.5));
+        } catch {
+          target = 0;
+        }
+      } else {
+        // Fallback pseudo-level when AudioContext or MediaElementAudioSourceNode is unavailable.
+        const t = performance.now() * 0.007;
+        target = Math.min(1, Math.max(0.08, 0.32 + 0.24 * Math.sin(t) * Math.cos(t * 0.6)));
+      }
+
+      const prev = smoothedLevelRef.current;
+      const alpha = target > prev ? 0.45 : 0.14;
+      const nextLevel = prev + (target - prev) * alpha;
+      smoothedLevelRef.current = nextLevel;
+      setAudioLevel(nextLevel);
+
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
   };
 
   const stopAudio = () => {
@@ -154,7 +184,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       const a = new Audio(`/noor-voice/${spec.id}/${key}.mp3`);
       audio.current = a;
       a.onplaying = () => {
-        if (tok.current === my) {
+        if (tok.current === my && !mutedRef.current) {
           setSpeaking(true);
           attachAudioMeter(a);
         }
@@ -288,17 +318,18 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const activeGroupX = (activeGroupIdx % perRow) * (gw + 6) + 2 + ((activeGroupIdx >= groups ? rem : n) * gap + 10) / 2;
   const activeGroupY = Math.floor(activeGroupIdx / perRow) * (gh + 6) + 2;
 
-  // Audio-reactive cue: combines real analyser level when available with speaking fallback.
-  const activeCue = speaking ? Math.max(0.25, audioLevel) : 0;
+  // Audio-reactive cue: uses live waveform level while unmuted and speaking, with idle 6px floor when silent/muted.
+  const isLiveSpeaking = speaking && !muted;
+  const activeCue = isLiveSpeaking ? Math.min(1, Math.max(0, audioLevel)) : 0;
   const cueScale = 1 + activeCue * 0.035;
   const cueGlow =
     activeCue > 0.05
       ? `0 0 0 ${Math.round(4 + activeCue * 7)}px rgba(255, 210, 94, ${(0.18 + activeCue * 0.32).toFixed(2)})`
       : 'none';
   const barHeights = [
-    speaking ? Math.round(7 + activeCue * 12) : 6,
-    speaking ? Math.round(10 + Math.min(1, activeCue * 1.25) * 13) : 6,
-    speaking ? Math.round(7 + activeCue * 10) : 6,
+    isLiveSpeaking ? Math.max(6, Math.round(6 + activeCue * 14)) : 6,
+    isLiveSpeaking ? Math.max(6, Math.round(6 + Math.min(1, activeCue * 1.2) * 17)) : 6,
+    isLiveSpeaking ? Math.max(6, Math.round(6 + activeCue * 12)) : 6,
   ];
 
   const nodClass =
@@ -339,8 +370,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
               <button
                 type="button"
                 onClick={() => {
-                  setMuted((m) => !m);
-                  stopAudio();
+                  const nextMuted = !muted;
+                  setMuted(nextMuted);
+                  if (nextMuted) {
+                    stopAudio();
+                  }
                 }}
                 aria-pressed={muted}
                 aria-label={muted ? 'Activer le son' : 'Couper le son'}
@@ -485,7 +519,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
                   className="w-1.5 rounded-full transition-all duration-100"
                   style={{
                     height: `${h}px`,
-                    background: speaking ? '#FFD25E' : 'rgba(255, 248, 225, 0.3)',
+                    background: isLiveSpeaking ? '#FFD25E' : 'rgba(255, 248, 225, 0.3)',
                   }}
                 />
               ))}
@@ -511,7 +545,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
               >
                 <div
                   className="w-full h-full relative"
-                  style={speaking ? { animation: 'noorGentleBob 0.9s ease-in-out infinite' } : undefined}
+                  style={isLiveSpeaking ? { animation: 'noorGentleBob 0.9s ease-in-out infinite' } : undefined}
                 >
                   {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
                     <img
@@ -567,7 +601,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
             </p>
             {stage !== 'ask' && !done && (
               <p className="text-[14px] font-bold opacity-75 mt-1" role="status">
-                {ar ? 'نور بتشرح' : speaking ? 'Noor parle' : 'Noor explique'}
+                {ar ? 'نور بتشرح' : isLiveSpeaking ? 'Noor parle' : 'Noor explique'}
               </p>
             )}
           </div>
