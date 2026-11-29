@@ -221,7 +221,8 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
   const done = k >= questions.length;
   const q = questions[Math.min(k, questions.length - 1)];
   const right = picked !== null && picked === q.isMultiple;
-  const face: Face = done ? 'proud' : stage !== 'ask' ? 'normal' : picked === null ? 'curious' : right ? 'proud' : 'encouraging';
+  // Expression mapping matches the actual art: normal = calm smile, curious = chin frown, encouraging = upbeat wink/fist.
+  const face: Face = done ? 'encouraging' : stage !== 'ask' ? 'normal' : picked === null ? 'curious' : right ? 'encouraging' : 'normal';
   const demo = listed[2];
 
   let caption = '';
@@ -309,7 +310,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
 
   return (
     <div
-      className="flex-1 min-h-0 h-full relative overflow-y-auto flex flex-col justify-between pt-[112px] pb-[84px] px-3 gap-2.5"
+      className="flex-1 min-h-0 h-full relative overflow-y-auto flex flex-col justify-between pt-[120px] pb-[92px] px-3 gap-2"
       dir={ar ? 'rtl' : 'ltr'}
       style={{ background: '#FBF4E6', color: INK }}
     >
@@ -320,16 +321,15 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
         }
       `}</style>
 
-      {/* Main lesson stage filling usable height */}
-      <div className="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2">
-        {/* Board card taking ~58% of available stage height */}
-        <div
-          className="relative z-10 w-full basis-[58%] min-h-[210px] rounded-[1.25rem] border-[3px] px-3.5 py-3 flex flex-col justify-between"
-          style={{
-            background: 'linear-gradient(180deg,#1a5654 0%, #12403F 72%)',
-            borderColor: '#EADFC9',
-          }}
-        >
+      {/* Cohesive stage: board card + attached teacher row with zero gap */}
+      <div
+        className="relative z-10 flex-1 min-h-[260px] rounded-[1.25rem] border-[3px] overflow-hidden flex flex-col justify-between"
+        style={{
+          background: 'linear-gradient(180deg,#1a5654 0%, #12403F 72%)',
+          borderColor: '#EADFC9',
+        }}
+      >
+        <div className="px-3.5 pt-3 pb-2 flex flex-col flex-1 min-h-0 justify-between">
           <div className="flex items-start justify-between gap-2">
             <p className="text-[14px] leading-snug text-amber-100 font-semibold flex-1" dir="ltr" lang="fr">
               <span className="font-black text-amber-300">{ar ? 'من الكتاب: ' : 'Du livre : '}</span>
@@ -364,11 +364,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
           </div>
 
           {!done && stage === 'hops' && (
-            <div className="my-1 flex-1 flex flex-col justify-between gap-2" dir="ltr">
-              <svg viewBox="0 0 340 120" className="w-full flex-1 min-h-[110px]" aria-label="droite graduée">
-                <line x1={X0} x2={X1} y1={72} y2={72} stroke="#EADFC9" strokeWidth={4} />
-                <circle cx={xOf(0)} cy={72} r={6} fill="#EADFC9" />
-                <text x={xOf(0)} y={104} textAnchor="middle" fontSize={22} fontWeight={800} fill="#EADFC9">
+            <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 py-1" dir="ltr">
+              <svg viewBox="0 0 340 124" className="w-full h-auto max-h-[164px]" aria-label="droite graduée">
+                <line x1={X0} x2={X1} y1={74} y2={74} stroke="#EADFC9" strokeWidth={4} />
+                <circle cx={xOf(0)} cy={74} r={6} fill="#EADFC9" />
+                <text x={xOf(0)} y={108} textAnchor="middle" fontSize={23} fontWeight={800} fill="#EADFC9">
                   0
                 </text>
                 {listed.slice(0, hopShown).map((m, i) => {
@@ -378,13 +378,13 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
                   return (
                     <g key={m}>
                       <path
-                        d={`M ${xPrev} 68 Q ${(xPrev + xCurr) / 2} 24 ${xCurr} 68`}
+                        d={`M ${xPrev} 70 Q ${(xPrev + xCurr) / 2} 24 ${xCurr} 70`}
                         fill="none"
                         stroke="#FFD25E"
                         strokeWidth={3.5}
                       />
-                      <circle cx={xCurr} cy={72} r={10} fill="#FFD25E" stroke={INK} strokeWidth={2.2} />
-                      <text x={xCurr} y={105} textAnchor="middle" fontSize={22} fontWeight={900} fill="#FFF8E1">
+                      <circle cx={xCurr} cy={74} r={10.5} fill="#FFD25E" stroke={INK} strokeWidth={2.2} />
+                      <text x={xCurr} y={109} textAnchor="middle" fontSize={23} fontWeight={900} fill="#FFF8E1">
                         {m}
                       </text>
                     </g>
@@ -399,7 +399,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
                 <span className="text-[14px] font-bold text-amber-200/90">
                   {ar ? `مضاعفات ${n}` : `Multiples de ${n}`}
                 </span>
-                <span className="text-[22px] font-black leading-tight text-amber-300">
+                <span className="text-[23px] font-black leading-tight text-amber-300">
                   {listed.slice(0, Math.max(hopShown, 1)).join(', ')}
                 </span>
               </div>
@@ -407,12 +407,11 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
           )}
 
           {showDots && (
-            <div className="flex-1 flex flex-col items-center justify-between my-1" dir="ltr">
-              <p className="text-amber-200 font-black text-[24px] leading-tight">{v}</p>
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 py-1" dir="ltr">
+              <p className="text-amber-200 font-black text-[25px] leading-tight">{v}</p>
               <svg
                 viewBox={`0 0 ${W} ${Math.max(gh + 22, rows * (gh + 6) + 16)}`}
-                className="mt-1 flex-1"
-                style={{ width: '100%', minHeight: 112 }}
+                className="w-full h-auto max-h-[156px]"
                 aria-label={`${v} points en groupes de ${n}`}
               >
                 {Array.from({ length: nGroups }, (_, g) => {
@@ -456,7 +455,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
                   <polygon points="-7,-7 7,-7 0,5" fill="#FF8A65" stroke="#FFF8E1" strokeWidth={1.2} />
                 </g>
               </svg>
-              <p className="text-[14px] font-bold text-amber-100 mt-0.5">
+              <p className="text-[14px] font-bold text-amber-100">
                 {stage === 'groups' || picked !== null
                   ? `${v} = ${Math.floor(v / n)} × ${n}${v % n ? ` + ${v % n}` : ''}`
                   : ar
@@ -468,13 +467,13 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
 
           {done && (
             <div className="flex-1 flex items-center justify-center py-4 text-center">
-              <p dir="ltr" className="text-amber-200 font-black text-[24px]">
+              <p dir="ltr" className="text-amber-200 font-black text-[25px]">
                 {listed.join(' · ')}
               </p>
             </div>
           )}
 
-          {/* Footer line inside board card with audio-reactive sound bars + prototype label */}
+          {/* Footer line inside board with audio-reactive sound bars + prototype label */}
           <div className="pt-1.5 border-t border-amber-200/15 flex items-center justify-between gap-2 text-[14px] text-amber-100/85">
             <span className="font-semibold leading-snug">
               {ar ? 'نموذج بصري · نص الكتاب + حساب · بدون صوت' : 'Maquette · texte du livre + calcul · voix préenregistrée'}
@@ -494,18 +493,21 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
           </div>
         </div>
 
-        {/* Noor figure + speech bubble caption (single Noor only, kept cleanly inside screen with floor strip) */}
-        <div className="relative flex-1 min-h-[140px] flex items-end gap-2.5 px-1">
-          <div className="relative shrink-0 w-[112px] max-w-[32vw] flex flex-col items-center">
+        {/* Attached teacher row directly under board with shared floor strip (no gap) */}
+        <div
+          className="relative px-3 pt-2 pb-2.5 flex items-end gap-2.5"
+          style={{ background: '#FBF4E6', borderTop: '2px solid #EADFC9' }}
+        >
+          <div className="relative shrink-0 w-[124px] flex flex-col items-center">
             <div
-              className={`relative z-10 w-[104px] h-[142px] transition-transform duration-300 ${nodClass}`}
+              className={`relative z-10 w-[120px] h-[160px] transition-transform duration-300 ${nodClass}`}
               style={{
                 transform: `${greet ? 'translateY(-2px) scale(1.02)' : `scale(${cueScale.toFixed(3)})`}`,
               }}
             >
               <div
-                className="w-full h-full relative overflow-hidden rounded-t-2xl"
-                style={{ boxShadow: cueGlow }}
+                className="w-full h-full relative"
+                style={{ boxShadow: cueGlow, borderRadius: '14px' }}
               >
                 <div
                   className="w-full h-full relative"
@@ -529,25 +531,24 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
                 </div>
               </div>
             </div>
-            {/* Rounded floor strip hiding bottom cut */}
+            {/* Shared floor strip grounding Noor directly under the board */}
             <div
-              className="relative z-20 -mt-2 w-[112px] h-3.5 rounded-full border"
-              style={{ background: '#EADFC9', borderColor: '#12403F22' }}
+              className="relative z-20 -mt-1.5 w-[124px] h-3 rounded-full"
+              style={{ background: '#EADFC9' }}
               aria-hidden="true"
             />
           </div>
 
-          {/* Speech bubble tied to Noor */}
+          {/* Speech bubble attached to Noor with tail pointing toward her */}
           <div
-            className="relative flex-1 min-w-0 rounded-2xl border-2 px-3.5 py-2.5 mb-2"
+            className="relative flex-1 min-w-0 rounded-2xl border-2 px-3.5 py-2.5 mb-1.5"
             style={{ background: '#FFFDF8', borderColor: '#EADFC9' }}
           >
             <span
-              className="hidden sm:block"
               style={{
                 position: 'absolute',
                 insetInlineStart: -8,
-                bottom: 14,
+                bottom: 16,
                 width: 14,
                 height: 14,
                 background: '#FFFDF8',
@@ -558,7 +559,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
               aria-hidden="true"
             />
             <p
-              className="text-[16px] font-extrabold leading-snug"
+              className="text-[15px] font-extrabold leading-snug"
               lang={ar ? 'ar' : 'fr'}
               aria-live="polite"
             >
@@ -573,8 +574,8 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
         </div>
       </div>
 
-      {/* Action controls above fixed bottom navigation */}
-      <div className="relative z-10 w-full max-w-md mx-auto flex flex-col gap-2 text-center shrink-0">
+      {/* Action controls kept cleanly above fixed bottom navigation */}
+      <div className="relative z-10 w-full max-w-md mx-auto flex flex-col gap-1.5 text-center shrink-0">
         {done ? (
           <button
             type="button"
@@ -613,7 +614,7 @@ export const NoorMultiplesLesson: React.FC<{ spec: MultiplesSpec; onDone?: () =>
       {/* Start gate overlay */}
       {voiced && !started && (
         <div
-          className="absolute inset-0 z-30 flex flex-col items-center justify-end pb-[92px] px-5 text-center"
+          className="absolute inset-0 z-30 flex flex-col items-center justify-end pb-[96px] px-5 text-center"
           style={{ background: 'linear-gradient(180deg, rgba(251,244,230,0.12) 15%, rgba(251,244,230,0.97) 55%)' }}
         >
           <p className="text-[17px] font-black mb-0.5">Mademoiselle Noor</p>
