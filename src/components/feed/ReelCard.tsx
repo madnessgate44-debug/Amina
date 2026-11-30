@@ -309,7 +309,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
     })),
     []
   );
-  const railBtn = 'w-12 h-12 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:h-10 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center border border-white/25 active:scale-90 transition-transform';
+  const railBtn = 'w-12 h-12 [@media(max-height:700px)]:w-11 [@media(max-height:700px)]:h-11 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center border border-white/25 active:scale-90 transition-transform';
 
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState<boolean>(false);
@@ -374,7 +374,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
         </div>
 
         {/* The stage: kinetic hook, then the lesson visual */}
-        <div key={reel.id} className={`${STAGE_ROW_CLASSES} ${motion ? 'feed-rise' : ''}`}>
+        <div key={reel.id} className={`${STAGE_ROW_CLASSES} [@media(max-height:700px)]:flex-col [@media(max-height:700px)]:items-stretch [@media(max-height:700px)]:gap-3 ${motion ? 'feed-rise' : ''}`}>
           <div className={STAGE_CONTENT_CLASSES}>
           <h2 dir="auto" className={`${reel.hook.length > 110 ? 'text-[18px]' : reel.hook.length > 60 ? 'text-[22px]' : 'text-[28px]'} font-black leading-[1.2]`} aria-label={reel.hook}>
             {words.map((w, k) => (
@@ -405,8 +405,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
           </div>
           {/* Action rail: a flex sibling of the content, not overlaid */}
-          <div className={`${STAGE_RAIL_CLASSES} [@media(max-height:700px)]:!gap-1`}>
-            <div className="w-12 [@media(max-height:700px)]:w-10 flex flex-col items-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [@media(max-height:700px)]:[&_button]:!w-10 [@media(max-height:700px)]:[&_button]:!h-10 [&_button]:!rounded-full [&_button]:!bg-white/15 [&_button]:!border [&_button]:!border-white/25 [&_button]:!text-white">
+          <div className={`${STAGE_RAIL_CLASSES} [@media(max-height:700px)]:!w-full [@media(max-height:700px)]:!flex-row [@media(max-height:700px)]:!flex-wrap [@media(max-height:700px)]:!items-center [@media(max-height:700px)]:!justify-center [@media(max-height:700px)]:!gap-2.5 [@media(max-height:700px)]:!self-auto`}>
+            <div className="w-12 [@media(max-height:700px)]:w-auto flex flex-col items-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [@media(max-height:700px)]:[&_.flex]:!flex-row [@media(max-height:700px)]:[&_.flex]:!flex-wrap [@media(max-height:700px)]:[&_.flex]:!items-center [@media(max-height:700px)]:[&_.flex]:!justify-center [@media(max-height:700px)]:[&_.flex]:!gap-2.5 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [@media(max-height:700px)]:[&_button]:!w-11 [@media(max-height:700px)]:[&_button]:!h-11 [&_button]:!rounded-full [&_button]:!bg-white/15 [&_button]:!border [&_button]:!border-white/25 [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
                 type="reel"
@@ -416,10 +416,10 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 showLabels
               />
             </div>
-            <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
-              <div className="flex flex-col items-center gap-1 [@media(max-height:700px)]:gap-0.5 rounded-full bg-white/10 border border-white/20 py-1.5 px-1 [@media(max-height:700px)]:py-1" data-testid="emoji-reactions">
+            <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0.5">
+              <div className="flex flex-col items-center gap-1 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:gap-1.5 rounded-full bg-white/10 border border-white/20 py-1.5 px-1 [@media(max-height:700px)]:py-1 [@media(max-height:700px)]:px-1.5" data-testid="emoji-reactions">
                 {([['laugh', Laugh, isAr ? 'ضحك' : language === 'fr' ? 'Rire' : 'Laugh'], ['wow', PartyPopper, isAr ? 'واو' : language === 'fr' ? 'Waouh' : 'Wow'], ['like', ThumbsUp, isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like']] as const).map(([em, Icon, label]) => (
-                  <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" /></button>
+                  <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 [@media(max-height:700px)]:w-11 [@media(max-height:700px)]:h-11 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" /></button>
                 ))}
               </div>
               <span className="max-w-[60px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">
@@ -427,7 +427,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               </span>
             </div>
             {voiceEnabled && (
-              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
+              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0.5">
                 <button
                   type="button"
                   aria-label={muted ? (isAr ? 'تشغيل صوت نور' : language === 'fr' ? 'Activer la voix' : 'Unmute Noor') : (isAr ? 'كتم صوت نور' : language === 'fr' ? 'Couper la voix' : 'Mute Noor')}
@@ -447,15 +447,15 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               </div>
             )}
             {!isCloser && (
-              <button type="button" onClick={onTeachMore} aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'} className={`${railBtn} !bg-teal-400 !text-slate-900`}>
-                <Sparkles className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />
-              </button>
-            )}
-            {!isCloser && (
-              <span className="-mt-2 [@media(max-height:700px)]:-mt-1 max-w-[64px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
+              <div className="flex flex-col items-center [@media(max-height:700px)]:gap-0.5">
+                <button type="button" onClick={onTeachMore} aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'} className={`${railBtn} !bg-teal-400 !text-slate-900`}>
+                  <Sparkles className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />
+                </button>
+                <span className="-mt-2 [@media(max-height:700px)]:mt-0 max-w-[64px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
+              </div>
             )}
             {!isCloser && chosen === null && (
-              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
+              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0.5">
                 <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>
                   <ChevronsDown className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />
                 </button>
