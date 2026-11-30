@@ -311,10 +311,46 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   );
   const railBtn = 'w-12 h-12 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center border border-white/25 active:scale-90 transition-transform';
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState<boolean>(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const updateScrollState = () => {
+      const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+      setHasMoreBelow(remaining > 2);
+    };
+
+    updateScrollState();
+    el.addEventListener('scroll', updateScrollState, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollState) : null;
+    resizeObserver?.observe(el);
+
+    return () => {
+      el.removeEventListener('scroll', updateScrollState);
+      resizeObserver?.disconnect();
+    };
+  }, []);
+
+  const scrollCueLabel = isAr ? 'المزيد' : language === 'fr' ? 'Plus bas' : 'More';
+
+  const handleScrollDown = () => {
+    const el = sectionRef.current;
+    if (!el) return;
+    el.scrollBy({
+      top: Math.round(el.clientHeight * 0.6),
+      behavior: motion ? 'smooth' : 'auto',
+    });
+  };
+
   return (
     <section
+      ref={sectionRef}
       className="h-full snap-start overflow-y-auto relative text-white"
-      style={BOTTOM_FADE_STYLE}
       dir={isAr ? 'rtl' : 'ltr'}
       onFocusCapture={(e) => {
         const container = e.currentTarget;
@@ -367,34 +403,45 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           </div>
           {/* Action rail: a flex sibling of the content, not overlaid */}
           <div className={STAGE_RAIL_CLASSES}>
-            <div className="w-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-transparent [&_button]:!text-white">
+            <div className="w-12 flex flex-col items-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-white/15 [&_button]:!border [&_button]:!border-white/25 [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
                 type="reel"
                 title={reel.hook}
                 subject={reel.subjectName}
                 snippet={reel.show}
+                showLabels
               />
             </div>
-            <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
-              {([['laugh', Laugh, isAr ? 'ضحك' : language === 'fr' ? 'Rire' : 'Laugh'], ['wow', PartyPopper, isAr ? 'واو' : language === 'fr' ? 'Waouh' : 'Wow'], ['like', ThumbsUp, isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like']] as const).map(([em, Icon, label]) => (
-                <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5" /></button>
-              ))}
+            <div className="flex flex-col items-center gap-0.5">
+              <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
+                {([['laugh', Laugh, isAr ? 'ضحك' : language === 'fr' ? 'Rire' : 'Laugh'], ['wow', PartyPopper, isAr ? 'واو' : language === 'fr' ? 'Waouh' : 'Wow'], ['like', ThumbsUp, isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like']] as const).map(([em, Icon, label]) => (
+                  <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5" /></button>
+                ))}
+              </div>
+              <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+                {isAr ? 'تفاعل' : language === 'fr' ? 'Réagir' : 'React'}
+              </span>
             </div>
             {voiceEnabled && (
-              <button
-                type="button"
-                aria-label={muted ? (isAr ? 'تشغيل صوت نور' : language === 'fr' ? 'Activer la voix' : 'Unmute Noor') : (isAr ? 'كتم صوت نور' : language === 'fr' ? 'Couper la voix' : 'Mute Noor')}
-                onClick={() => {
-                  setMuted((m) => {
-                    if (!m) voiceService.cancelSpeech();
-                    return !m;
-                  });
-                }}
-                className={railBtn}
-              >
-                {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
+              <div className="flex flex-col items-center gap-0.5">
+                <button
+                  type="button"
+                  aria-label={muted ? (isAr ? 'تشغيل صوت نور' : language === 'fr' ? 'Activer la voix' : 'Unmute Noor') : (isAr ? 'كتم صوت نور' : language === 'fr' ? 'Couper la voix' : 'Mute Noor')}
+                  onClick={() => {
+                    setMuted((m) => {
+                      if (!m) voiceService.cancelSpeech();
+                      return !m;
+                    });
+                  }}
+                  className={railBtn}
+                >
+                  {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                </button>
+                <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+                  {isAr ? 'الصوت' : language === 'fr' ? 'Voix' : 'Voice'}
+                </span>
+              </div>
             )}
             {!isCloser && (
               <button type="button" onClick={onTeachMore} aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'} className={`${railBtn} !bg-teal-400 !text-slate-900`}>
@@ -405,9 +452,14 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               <span className="-mt-2 max-w-[64px] text-center text-[10px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
             )}
             {!isCloser && chosen === null && (
-              <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>
-                <ChevronsDown className="w-5 h-5" />
-              </button>
+              <div className="flex flex-col items-center gap-0.5">
+                <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>
+                  <ChevronsDown className="w-5 h-5" />
+                </button>
+                <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+                  {isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}
+                </span>
+              </div>
             )}
           </div>
           
@@ -532,6 +584,21 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
         </div>
       </div>
+      {hasMoreBelow && (
+        <div className="sticky bottom-24 z-20 flex justify-center pointer-events-none">
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            aria-label={scrollCueLabel}
+            className={`pointer-events-auto inline-flex items-center gap-1 rounded-full bg-slate-900/85 border border-white/25 px-3 py-1 text-[11px] font-black text-white/95 shadow-md backdrop-blur-sm ${
+              motion ? 'animate-bounce' : ''
+            }`}
+          >
+            <ChevronsDown className="w-3.5 h-3.5" />
+            <span>{scrollCueLabel}</span>
+          </button>
+        </div>
+      )}
     </section>
   );
 };
