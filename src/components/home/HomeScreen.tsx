@@ -149,18 +149,25 @@ export const HomeScreen: React.FC = () => {
           </div>
           <button type="button" onClick={() => setBookOpen((v) => !v)} aria-expanded={bookOpen} className="absolute top-12 end-2 z-50 px-3 py-1.5 min-h-[36px] rounded-full bg-[#12403F] text-white text-[12px] font-extrabold">{isArabic ? '📖 دروس الكتاب' : '📖 Leçons du livre'}</button>
           {bookOpen && (
-            <div className="absolute inset-x-3 top-24 bottom-24 z-50 rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-y-auto p-3 space-y-2" dir={isArabic ? 'rtl' : 'ltr'}>
-              {!bookSubject ? (<>
-                <p className="text-[13px] font-black text-[#12403F]">{isArabic ? 'اختاري المادة' : 'Choisis la matière'}</p>
-                {catalogSubjects.map(([id, name]) => (
-                  <button key={id} type="button" onClick={() => setBookSubject(id)} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[14px] font-extrabold text-[#12403F]">{name} <span className="opacity-60 text-[12px]">({catalog.filter((l) => l.subjectId === id).length})</span></button>
-                ))}
-              </>) : (<>
-                <button type="button" onClick={() => setBookSubject(null)} className="text-[12px] font-bold text-[#12403F] underline">{isArabic ? 'رجوع' : '← Matières'}</button>
-                {catalog.filter((l) => l.subjectId === bookSubject).map((l) => (
-                  <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{(l.multiples || l.ppcm) && <span className="ms-2 text-[12px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
-                ))}
-              </>)}
+            <div className="absolute inset-x-3 top-[38%] bottom-24 z-50 flex flex-col rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+              <div className="sticky top-0 z-10 shrink-0 bg-white/95 backdrop-blur-sm px-3 pt-3 pb-2 border-b border-slate-100">
+                {!bookSubject ? (
+                  <p className="text-[13px] font-black text-[#12403F]">{isArabic ? 'اختاري المادة' : 'Choisis la matière'}</p>
+                ) : (
+                  <button type="button" onClick={() => setBookSubject(null)} className="text-[12px] font-bold text-[#12403F] underline">{isArabic ? 'رجوع' : '← Matières'}</button>
+                )}
+              </div>
+              <div className="flex-1 overflow-y-auto p-3 pt-2 space-y-2">
+                {!bookSubject ? (
+                  catalogSubjects.map(([id, name]) => (
+                    <button key={id} type="button" onClick={() => setBookSubject(id)} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[14px] font-extrabold text-[#12403F]">{name} <span className="opacity-60 text-[12px]">({catalog.filter((l) => l.subjectId === id).length})</span></button>
+                  ))
+                ) : (
+                  catalog.filter((l) => l.subjectId === bookSubject).map((l) => (
+                    <button key={l.id} type="button" onClick={() => { setBookLesson(l.id); setLessonPick('book' as any); setBookOpen(false); }} className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]" dir={l.rtl ? 'rtl' : 'ltr'}>{l.title}{(l.multiples || l.ppcm) && <span className="ms-2 text-[12px] font-black bg-[#FFD25E] rounded-full px-2 py-0.5">{isArabic ? 'شرح بصري' : 'explication visuelle'}</span>}</button>
+                  ))
+                )}
+              </div>
             </div>
           )}
           <button type="button" onClick={() => setNoorSessionOpen(false)} className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold">{isArabic ? 'الرئيسية ←' : '← Accueil'}</button>
