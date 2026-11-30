@@ -142,16 +142,23 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
                   onClick={() => setActiveHotspot((cur) => (cur === h.n ? null : h.n))}
                   aria-label={`${h.n}: ${localized(item.legend!.find((l) => l.n === h.n)!.text, language)}`}
                   aria-pressed={activeHotspot === h.n}
-                  className="absolute w-11 h-11 -translate-x-1/2 -translate-y-1/2 rounded-full grid place-items-center font-black text-[13px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  className="absolute w-11 h-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                   style={{
                     left: `${h.x * 100}%`,
                     top: `${h.y * 100}%`,
-                    background: activeHotspot === h.n ? 'rgba(97,91,255,0.95)' : 'rgba(15,23,42,0.55)',
-                    color: '#fff',
-                    border: '2px solid rgba(255,255,255,0.85)',
                   }}
                 >
-                  {h.n}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1 -end-1 w-5 h-5 rounded-full grid place-items-center font-black text-[10px] leading-none transition-all pointer-events-none"
+                    style={{
+                      background: activeHotspot === h.n ? 'rgba(97,91,255,0.95)' : 'rgba(15,23,42,0.55)',
+                      color: '#fff',
+                      border: '1.5px solid rgba(255,255,255,0.85)',
+                    }}
+                  >
+                    {h.n}
+                  </span>
                 </button>
               ))}
           </>

@@ -63,7 +63,9 @@ export const SaveLikeButton: React.FC<SaveLikeButtonProps> = ({
         <button
           type="button"
           onClick={handleLike}
-          title={isLiked ? (isAr ? 'إلغاء الإعجاب' : 'Unlike') : (isAr ? 'إعجاب' : 'Like')}
+          aria-pressed={isLiked}
+          aria-label={isLiked ? (isAr ? 'إلغاء الإعجاب' : language === 'fr' ? "Je n'aime plus" : 'Unlike') : (isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like')}
+          title={isLiked ? (isAr ? 'إلغاء الإعجاب' : language === 'fr' ? "Je n'aime plus" : 'Unlike') : (isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like')}
           className={`${btnClass} transition-colors ${
             isLiked
               ? 'text-rose-500 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100'
@@ -77,7 +79,8 @@ export const SaveLikeButton: React.FC<SaveLikeButtonProps> = ({
         <button
           type="button"
           onClick={handleOpenSave}
-          title={isSaved ? (isAr ? 'محفوظ في المجموعات' : 'Saved in Collections') : (isAr ? 'حفظ إلى مجموعة' : 'Save to Collection')}
+          aria-label={isSaved ? (isAr ? 'محفوظ في المجموعات' : language === 'fr' ? 'Enregistré dans les collections' : 'Saved in Collections') : (isAr ? 'حفظ إلى مجموعة' : language === 'fr' ? 'Enregistrer dans une collection' : 'Save to Collection')}
+          title={isSaved ? (isAr ? 'محفوظ في المجموعات' : language === 'fr' ? 'Enregistré dans les collections' : 'Saved in Collections') : (isAr ? 'حفظ إلى مجموعة' : language === 'fr' ? 'Enregistrer dans une collection' : 'Save to Collection')}
           className={`${btnClass} transition-colors ${
             isSaved
               ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100'
