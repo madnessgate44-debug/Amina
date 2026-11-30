@@ -101,7 +101,9 @@ assert(
   'the reel scroller is h-full so the viewport, not the content, sets the slide height'
 );
 assert(
-  /className="h-full snap-start overflow-y-auto relative text-white"/.test(reelCard) && /(pb-(24|28|40)|REEL_SCROLL_BOTTOM_PAD)/.test(reelCard),
+  /className="h-full snap-start relative text-white flex flex-col"/.test(reelCard) &&
+    /className="flex-1 min-h-0 overflow-y-auto relative"/.test(reelCard) &&
+    /(pb-(24|28|40)|REEL_SCROLL_BOTTOM_PAD)/.test(reelCard),
   'the reel section is h-full and scrolls its own content so a tall reel cannot push the slide below the fold'
 );
 // A 4-option reel is taller than a 390x844 slide, so with vertical centring and

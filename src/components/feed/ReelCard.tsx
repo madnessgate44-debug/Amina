@@ -309,9 +309,9 @@ export const ReelCard: React.FC<ReelCardProps> = ({
     })),
     []
   );
-  const railBtn = 'w-12 h-12 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center border border-white/25 active:scale-90 transition-transform';
+  const railBtn = 'w-12 h-12 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:h-10 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center border border-white/25 active:scale-90 transition-transform';
 
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState<boolean>(false);
 
   useEffect(() => {
@@ -349,16 +349,19 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
   return (
     <section
-      ref={sectionRef}
-      className="h-full snap-start overflow-y-auto relative text-white"
+      className="h-full snap-start relative text-white flex flex-col"
       dir={isAr ? 'rtl' : 'ltr'}
-      onFocusCapture={(e) => {
-        const container = e.currentTarget;
-        const delta = focusScrollDelta(container.getBoundingClientRect(), (e.target as HTMLElement).getBoundingClientRect());
-        if (delta) container.scrollBy({ top: delta });
-      }}
     >
-      <div className="absolute inset-0 feed-stage-bg" />
+      <div
+        ref={sectionRef}
+        className="flex-1 min-h-0 overflow-y-auto relative"
+        onFocusCapture={(e) => {
+          const container = e.currentTarget;
+          const delta = focusScrollDelta(container.getBoundingClientRect(), (e.target as HTMLElement).getBoundingClientRect());
+          if (delta) container.scrollBy({ top: delta });
+        }}
+      >
+        <div className="absolute inset-0 feed-stage-bg" />
       <div className={`relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col px-4 pt-12 ${REEL_SCROLL_BOTTOM_PAD}`}>
         {/* Topic strip */}
         <div className="flex items-center gap-2 mb-2">
@@ -402,8 +405,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
           </div>
           {/* Action rail: a flex sibling of the content, not overlaid */}
-          <div className={STAGE_RAIL_CLASSES}>
-            <div className="w-12 flex flex-col items-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [&_button]:!rounded-full [&_button]:!bg-white/15 [&_button]:!border [&_button]:!border-white/25 [&_button]:!text-white">
+          <div className={`${STAGE_RAIL_CLASSES} [@media(max-height:700px)]:!gap-1`}>
+            <div className="w-12 [@media(max-height:700px)]:w-10 flex flex-col items-center [&_.flex]:!flex-col [&_.flex]:!gap-0 [&_button]:!min-h-0 [&_button]:!min-w-0 [&_button]:!w-12 [&_button]:!h-12 [@media(max-height:700px)]:[&_button]:!w-10 [@media(max-height:700px)]:[&_button]:!h-10 [&_button]:!rounded-full [&_button]:!bg-white/15 [&_button]:!border [&_button]:!border-white/25 [&_button]:!text-white">
               <SaveLikeButton
                 sourceId={reel.id}
                 type="reel"
@@ -413,18 +416,18 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 showLabels
               />
             </div>
-            <div className="flex flex-col items-center gap-0.5">
-              <div className="flex flex-col items-center gap-1 rounded-full bg-white/10 border border-white/20 py-1.5 px-1" data-testid="emoji-reactions">
+            <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
+              <div className="flex flex-col items-center gap-1 [@media(max-height:700px)]:gap-0.5 rounded-full bg-white/10 border border-white/20 py-1.5 px-1 [@media(max-height:700px)]:py-1" data-testid="emoji-reactions">
                 {([['laugh', Laugh, isAr ? 'ضحك' : language === 'fr' ? 'Rire' : 'Laugh'], ['wow', PartyPopper, isAr ? 'واو' : language === 'fr' ? 'Waouh' : 'Wow'], ['like', ThumbsUp, isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like']] as const).map(([em, Icon, label]) => (
-                  <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5" /></button>
+                  <button key={em} type="button" onClick={() => setEmoji((cur) => (cur === em ? null : em))} aria-pressed={emoji === em} aria-label={label} className={`w-9 h-9 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full flex items-center justify-center text-white transition-transform active:scale-90 ${emoji === em ? '!bg-amber-300 !text-slate-900 scale-110' : ''}`}><Icon className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" /></button>
                 ))}
               </div>
-              <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+              <span className="max-w-[60px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">
                 {isAr ? 'تفاعل' : language === 'fr' ? 'Réagir' : 'React'}
               </span>
             </div>
             {voiceEnabled && (
-              <div className="flex flex-col items-center gap-0.5">
+              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
                 <button
                   type="button"
                   aria-label={muted ? (isAr ? 'تشغيل صوت نور' : language === 'fr' ? 'Activer la voix' : 'Unmute Noor') : (isAr ? 'كتم صوت نور' : language === 'fr' ? 'Couper la voix' : 'Mute Noor')}
@@ -436,27 +439,27 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                   }}
                   className={railBtn}
                 >
-                  {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                  {muted ? <VolumeX className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" /> : <Volume2 className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />}
                 </button>
-                <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+                <span className="max-w-[60px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">
                   {isAr ? 'الصوت' : language === 'fr' ? 'Voix' : 'Voice'}
                 </span>
               </div>
             )}
             {!isCloser && (
               <button type="button" onClick={onTeachMore} aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'} className={`${railBtn} !bg-teal-400 !text-slate-900`}>
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />
               </button>
             )}
             {!isCloser && (
-              <span className="-mt-2 max-w-[64px] text-center text-[10px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
+              <span className="-mt-2 [@media(max-height:700px)]:-mt-1 max-w-[64px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
             )}
             {!isCloser && chosen === null && (
-              <div className="flex flex-col items-center gap-0.5">
+              <div className="flex flex-col items-center gap-0.5 [@media(max-height:700px)]:gap-0">
                 <button type="button" onClick={onSkip} aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'} className={railBtn}>
-                  <ChevronsDown className="w-5 h-5" />
+                  <ChevronsDown className="w-5 h-5 [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4" />
                 </button>
-                <span className="max-w-[60px] text-center text-[10px] font-black text-white/90 leading-tight">
+                <span className="max-w-[60px] text-center text-[10px] [@media(max-height:700px)]:text-[9px] font-black text-white/90 leading-tight">
                   {isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}
                 </span>
               </div>
@@ -584,21 +587,22 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
         </div>
       </div>
-      {hasMoreBelow && (
-        <div className="sticky bottom-24 z-20 flex justify-center pointer-events-none">
+      </div>
+      <div className={`shrink-0 flex justify-center items-center transition-all ${hasMoreBelow ? 'h-9 min-h-[2.25rem] px-2' : 'h-0 overflow-hidden pointer-events-none'}`}>
+        {hasMoreBelow && (
           <button
             type="button"
             onClick={handleScrollDown}
             aria-label={scrollCueLabel}
-            className={`pointer-events-auto inline-flex items-center gap-1 rounded-full bg-slate-900/85 border border-white/25 px-3 py-1 text-[11px] font-black text-white/95 shadow-md backdrop-blur-sm ${
+            className={`min-w-[44px] min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-slate-900/85 border border-white/25 px-3 py-1 text-[11px] font-black text-white/95 shadow-md backdrop-blur-sm ${
               motion ? 'animate-bounce' : ''
             }`}
           >
             <ChevronsDown className="w-3.5 h-3.5" />
             <span>{scrollCueLabel}</span>
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 };
