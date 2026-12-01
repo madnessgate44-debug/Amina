@@ -1463,3 +1463,45 @@ The extracted cover identifies:
 - [UNPROVEN] Whether each subject's 2026/2027 Term 2 Ministry files have been published. Search/index absence is not proof of non-publication.
 - Continue subject-by-subject retrieval. Do not create unit→lesson→concept→objective→exercise rows without inspected, applicable source pages. Keep Ministry baseline, Girard assignment, historical reference and app-authored content separate.
 - No copyrighted textbook pages, lesson text, images, audio or child/school personal data were copied into this artifact.
+
+
+## 37. 1 December 2026 checkpoint — term timing and current repository reconciliation
+
+**Research date:** 2026-12-01. This section supersedes the temporal interpretation in earlier checkpoints where absence of public Term 2 PDFs could be read as a late or failed publication.
+
+### 37.1 Term 2 timing
+
+- [VERIFIED as secondary reporting] The 2026–2027 national calendar places the beginning of Term 2 in February 2027. A 2 November report says 6 February 2027; a later 3 November report quotes the Ministry as confirming 7 February. These reports conflict by one day and neither is the primary Ministry calendar circular:
+  - https://www.almasryalyoum.com/news/details/4399437
+  - https://www.elwatannews.com/news/details/8389256
+- [IN PROGRESS] Retrieve the primary Ministry calendar/circular and Girard's own calendar to resolve the exact date and applicability.
+- [VERIFIED] On 1 December 2026, Term 2 has not yet begun. Consequently, not finding publicly indexed Term 2 books at this date is not evidence of a missed publication deadline or non-existence. It remains a legitimate advance-preparation requirement to obtain Girard's issued booklist, pacing plan, and any available Term 2 teacher materials.
+- The original 48-hour application-rebuild target has elapsed. This calendar correction does not reset that target.
+
+### 37.2 Current public catalogue and subject applicability
+
+- [VERIFIED as secondary index only] The Grade 5 2026–2027 public catalogue currently lists 15 Ministry-linked Term 1 books, last link-review date shown as 2026-10-26: https://miskeg.app/books/general-primary-5/
+- Its subject list includes Islamic and Christian RE, Social Studies, Arabic, English, Library/Research Skills, ICT, Family Management & Entrepreneurship, Agriculture & Entrepreneurship, and English/Arabic/French variants of Mathematics and Science.
+- [UNPROVEN] Catalogue presence does not prove Girard assigns every listed activity, establish the learner's RE track, or identify separate French 1 and French 2 coursebooks.
+- [BLOCKED] No authenticated Girard Term 2 booklist, term distribution, French 1/French 2 coursebook assignment, or actual Religious Education track has been retrieved.
+
+### 37.3 Current-year policy context
+
+- [VERIFIED as secondary reporting] A report dated 2026-08-19 describes Ministry rules for Grades 4–6 in 2026–2027 and lists Arabic, English, Mathematics, Science, Social Studies and Religious Education as core subjects, with additional activities subject to school resources: https://www.almasryalyoum.com/news/details/4341603
+- [UNPROVEN] This is not the primary ministerial decree and does not prove École Girard's specific subject or language programme.
+
+### 37.4 Repository and QA checkpoint
+
+- [VERIFIED] Main advanced on 2026-12-01 through documentation-only PR #217 to `a7518e641a03cb79d0c98660ec293df629ead2d9`. Its CI run succeeded: https://github.com/madnessgate44-debug/Amina/actions/runs/46635693973 . This does not establish application or curriculum acceptance.
+- [VERIFIED] PR #212 remains draft at its prior research branch baseline and is behind current main. Its research must be reconciled with main before merge consideration. No merge is authorized.
+- [VERIFIED] PRs #215 and #216 remain at their 2026-11-27 heads in the open-PR inventory. Their latest recorded CI failures (2026-11-29) include a French lesson leaking into the English feed; the full test suite failed and the production build was skipped. No corrected head or passing rerun is visible.
+- [UNPROVEN] No current OpenHands-authored implementation PR is visible in the open-PR inventory. This does not prove whether an external worker is active.
+- [BLOCKED] Current-year Girard Term 2 source set and school sequence remain unverified. No lesson-map rows are added by this checkpoint.
+
+### 37.5 Ownership and required next evidence
+
+ChatGPT owns source retrieval, source inspection, provenance, Girard applicability, curriculum mapping, pedagogy, product requirements, test strategy, and independent QA. OpenHands implements code only from complete supplied specifications. The user is not a messenger.
+
+OpenHands' next implementation-only report must include the exact branch/commit/PR, changed paths, commands actually executed, unedited test/typecheck/build outputs, CI links, and mobile/browser evidence or a precise environment limitation. It must not be assigned curriculum research or source verification.
+
+No merge or deployment was performed or authorized.
