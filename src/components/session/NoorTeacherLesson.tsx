@@ -19,6 +19,7 @@ import { MUSCLE_STEPS, poseFromSlider } from '../animations/MuscleLessonAnimatio
 
 type Face = 'normal' | 'curious' | 'proud' | 'encouraging' | 'talking' | 'laughing' | 'happy' | 'angry';
 type Seg = { id: string; ms: number; face: Face; pose: ElbowPose; fr: string; ar: string; listen?: boolean };
+type KeyTarget = 'flex' | 'ext' | 'both';
 
 const NEW_FACES = ['talking', 'laughing', 'happy', 'angry'] as const;
 const OLD_FACES = ['normal', 'curious', 'proud', 'encouraging'] as const;
@@ -30,6 +31,24 @@ const SEGS: Seg[] = [
   { id: 'ext', ms: 2624, face: 'encouraging', pose: P(3), fr: 'Et quand je tends le bras, c’est l’extenseur, derrière.', ar: 'ولما أفرد الدراع، الباسطة اللي ورا هي اللي بتتقلص.' },
   { id: 'ask', ms: 3093, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
 ];
+
+const KEY_WORD_MATCHERS: Array<{ pattern: RegExp; target: KeyTarget }> = [
+  { pattern: /^fléchisseurs?$/i, target: 'flex' },
+  { pattern: /^extenseurs?$/i, target: 'ext' },
+  { pattern: /^المثنية$/, target: 'flex' },
+  { pattern: /^الباسطة$/, target: 'ext' },
+  { pattern: /^muscles?$/i, target: 'both' },
+  { pattern: /^عضلتين$/, target: 'both' },
+];
+
+function classifyKeyToken(rawToken: string): KeyTarget | null {
+  const cleaned = rawToken.replace(/[.,!?;:،؛؟«»"’'()]/g, '').trim();
+  if (!cleaned) return null;
+  for (const m of KEY_WORD_MATCHERS) {
+    if (m.pattern.test(cleaned)) return m.target;
+  }
+  return null;
+}
 
 export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const { language } = useApp();
@@ -212,9 +231,105 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
   const mark: 'flex' | 'ext' | null = touched ? (slider > 0.65 ? 'flex' : slider < 0.35 ? 'ext' : null) : seg.id === 'flex' ? 'flex' : seg.id === 'ext' ? 'ext' : null;
   const asking = seg.listen && !touched && !mic && !busy;
   const INK = '#12403F';
+
+  // 1. BOOK PAGE TO LESSON intro + 2. TEXT TURNS INTO ANIMATION
+  const [introRun, setIntroRun] = useState(0);
+  const [pagePhase, setPagePhase] = useState<'idle' | 'reading' | 'turning' | 'chips' | 'done'>('idle');
+  const [chipsLaunched, setChipsLaunched] = useState(false);
+  const prevWaitRef = useRef<boolean>(wait);
+
+  const triggerBookIntro = () => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setChipsLaunched(false);
+    setIntroRun((n) => n + 1);
+    if (reduced) {
+      setPagePhase('turning');
+      window.setTimeout(() => setPagePhase('done'), 450);
+      return;
+    }
+    setPagePhase('reading');
+  };
+
+  useEffect(() => {
+    if (prevWaitRef.current && !wait) {
+      triggerBookIntro();
+    } else if (!wait && pagePhase === 'idle') {
+      triggerBookIntro();
+    }
+    prevWaitRef.current = wait;
+  }, [wait]);
+
+  useEffect(() => {
+    if (wait) return;
+    if (pagePhase === 'reading') {
+      const id = window.setTimeout(() => setPagePhase('turning'), 1600);
+      return () => window.clearTimeout(id);
+    }
+    if (pagePhase === 'turning') {
+      const id = window.setTimeout(() => setPagePhase('chips'), 650);
+      return () => window.clearTimeout(id);
+    }
+    if (pagePhase === 'chips') {
+      const raf = window.requestAnimationFrame(() => setChipsLaunched(true));
+      const id = window.setTimeout(() => setPagePhase('done'), 850);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(id);
+      };
+    }
+  }, [pagePhase, wait, introRun]);
+
+  // 3. SEGMENT TRANSITIONS (450ms board slide/scale + diagonal light sweep)
+  const [segAnimKey, setSegAnimKey] = useState(0);
+  const firstSegRenderRef = useRef(true);
+  useEffect(() => {
+    if (firstSegRenderRef.current) {
+      firstSegRenderRef.current = false;
+      return;
+    }
+    if (!wait) {
+      setSegAnimKey((k) => k + 1);
+    }
+  }, [i, wait]);
+
+  const introText = ar ? SEGS[0].ar : SEGS[0].fr;
+  const introTokens = introText.split(/(\s+)/);
+  const keyChips: Array<{ id: string; label: string; target: 'flex' | 'ext'; idx: number }> = [];
+  introTokens.forEach((tok, idx) => {
+    const tType = classifyKeyToken(tok);
+    const clean = tok.replace(/[.,!?;:،؛؟«»"’'()]/g, '').trim();
+    if (!tType || !clean) return;
+    if (tType === 'both') {
+      keyChips.push({ id: `${idx}-flex`, label: clean, target: 'flex', idx: keyChips.length });
+      keyChips.push({ id: `${idx}-ext`, label: clean, target: 'ext', idx: keyChips.length });
+    } else {
+      keyChips.push({ id: `${idx}-${tType}`, label: clean, target: tType, idx: keyChips.length });
+    }
+  });
+
+  const showBookCard = !wait && (pagePhase === 'reading' || pagePhase === 'turning');
+  const showChips = !wait && pagePhase === 'chips';
+  const boardRevealed = pagePhase !== 'reading';
+
+  // 4. CAPTION WORD REVEAL (staggered 40ms, max 25 words, instant under reduced motion)
+  const captionWords = caption.trim().split(/\s+/).filter(Boolean).slice(0, 25);
+  const reducedMotionPref = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const captionKey = `${i}-${earned ? 'earned' : touched ? 'touched' : 'seg'}-${caption}`;
+
+  const handleReplay = () => {
+    if (onDone) {
+      onDone();
+    } else {
+      setI(0);
+      setT(0);
+      setTouched(false);
+      triggerBookIntro();
+    }
+  };
+
   return (
     <div ref={worldRef} className="flex-1 min-h-0 relative overflow-hidden" dir={ar ? 'rtl' : 'ltr'} style={{ ['--lvl' as any]: 0, background: '#FBF4E6', color: INK }}>
-      <style>{`@keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}@keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}@keyframes noorLean{0%,100%{transform:scale(1.04) translateY(2px)}50%{transform:scale(1.06) translateY(0)}}`}</style>
+      <style>{`@keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}@keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}@keyframes noorLean{0%,100%{transform:scale(1.04) translateY(2px)}50%{transform:scale(1.06) translateY(0)}}@keyframes noorPageTurn{0%{transform:perspective(900px) rotateY(0deg);opacity:1}100%{transform:perspective(900px) rotateY(-100deg);opacity:0}}@keyframes noorPageFade{0%{opacity:1}100%{opacity:0}}@keyframes noorBoardIn{0%{opacity:.25;transform:translateY(8px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes noorBoardSweep{0%{transform:translateX(-130%) skewX(-22deg);opacity:0}25%{opacity:.32}100%{transform:translateX(220%) skewX(-22deg);opacity:0}}@keyframes noorWordUp{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}@media (prefers-reduced-motion: reduce){.noor-anim-turn{animation:noorPageFade .35s ease forwards !important}.noor-anim-board{animation:none !important}.noor-anim-sweep{display:none !important}.noor-anim-word{animation:none !important;opacity:1 !important;transform:none !important}}`}</style>
       {/* Noor: she teaches from the top of the room. Breathing while explaining, leaning in while she asks. */}
       <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: asking ? 'noorLean 2.2s ease-in-out infinite' : 'noorBreath 5s ease-in-out infinite' }}>
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
@@ -235,11 +350,105 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
 
       {/* The board: the lesson lives on it, in the same room. Real diagram only. */}
       {!wait && (
-        <div className="absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden" style={{ top: 226, height: 'min(296px, calc(100dvh - 48px - 226px - 210px))', background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }}
+        <div
+          key={`board-${introRun}-${segAnimKey}`}
+          className="noor-anim-board absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden"
+          style={{
+            top: 226,
+            height: 'min(296px, calc(100dvh - 48px - 226px - 210px))',
+            background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)',
+            borderColor: '#EADFC9',
+            boxShadow: '0 10px 24px rgba(18,64,63,.28)',
+            opacity: boardRevealed ? 1 : 0,
+            animation: boardRevealed ? 'noorBoardIn 450ms cubic-bezier(0.22, 1, 0.36, 1) both' : undefined,
+          }}
           onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 30) / (r.height - 80)))); }}>
-          <div className="absolute inset-x-0 top-1 flex justify-center"><div style={{ width: 'min(318px, calc(max(120px, min(296px, calc(100dvh - 48px - 226px - 210px)) - 12px) * 1.14))' }}><ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} /></div></div>
+          onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 30) / (r.height - 80)))); }}
+        >
+          <div className="absolute inset-x-0 top-1 flex justify-center">
+            <div style={{ width: 'min(318px, calc(max(120px, min(296px, calc(100dvh - 48px - 226px - 210px)) - 12px) * 1.14))' }}>
+              <ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} />
+            </div>
           </div>
+
+          {/* Segment transition light sweep */}
+          <div
+            key={`sweep-${segAnimKey}`}
+            className="noor-anim-sweep absolute inset-0 pointer-events-none"
+            style={{
+              background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%)',
+              animation: 'noorBoardSweep 450ms ease-out forwards',
+            }}
+          />
+
+          {/* Detaching amber chips flying from page position to diagram labels region */}
+          {showChips && keyChips.map((chip) => {
+            const targetTop = chip.target === 'flex' ? '18%' : '76%';
+            const targetStart = '8%';
+            return (
+              <span
+                key={`${introRun}-${chip.id}`}
+                aria-hidden="true"
+                className="absolute px-2 py-0.5 rounded-full text-[11px] font-extrabold pointer-events-none z-20"
+                style={{
+                  top: chipsLaunched ? targetTop : '54%',
+                  insetInlineStart: chipsLaunched ? targetStart : '44%',
+                  opacity: chipsLaunched ? 0 : 1,
+                  transform: chipsLaunched ? 'translate(0, 0) scale(0.84)' : 'translate(0, 0) scale(1)',
+                  transition: `top 700ms cubic-bezier(0.22, 1, 0.36, 1) ${chip.idx * 90}ms, inset-inline-start 700ms cubic-bezier(0.22, 1, 0.36, 1) ${chip.idx * 90}ms, opacity 700ms ease-out ${chip.idx * 90}ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) ${chip.idx * 90}ms`,
+                  background: '#FFD25E',
+                  color: INK,
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.22)',
+                }}
+              >
+                {chip.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Book Page to Lesson intro card over the board area */}
+      {showBookCard && (
+        <div
+          key={`book-${introRun}-${pagePhase}`}
+          className={pagePhase === 'turning' ? 'noor-anim-turn absolute inset-x-3 rounded-[1.25rem] overflow-hidden z-20 pointer-events-none flex items-center justify-center px-6 py-5' : 'absolute inset-x-3 rounded-[1.25rem] overflow-hidden z-20 pointer-events-none flex items-center justify-center px-6 py-5'}
+          style={{
+            top: 226,
+            height: 'min(296px, calc(100dvh - 48px - 226px - 210px))',
+            background: 'linear-gradient(135deg, #FFFDF7 0%, #F7EEDB 55%, #EFE2C6 100%)',
+            boxShadow: '0 12px 26px rgba(18,64,63,.26), inset 10px 0 16px -8px rgba(18,64,63,.28)',
+            transformOrigin: ar ? '100% 50%' : '0% 50%',
+            transform: pagePhase === 'reading' ? 'perspective(900px) rotateY(0deg)' : undefined,
+            animation: pagePhase === 'turning' ? 'noorPageTurn 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards' : undefined,
+          }}
+        >
+          <p
+            className="text-center text-[18px] leading-relaxed font-semibold"
+            style={{
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              color: INK,
+            }}
+          >
+            {introTokens.map((tok, idx) => {
+              const isKey = classifyKeyToken(tok) !== null;
+              if (!isKey) return <React.Fragment key={idx}>{tok}</React.Fragment>;
+              return (
+                <span
+                  key={idx}
+                  style={{
+                    borderBottom: '2.5px solid #F59E0B',
+                    paddingBottom: '1px',
+                    background: 'rgba(255, 210, 94, 0.28)',
+                    borderRadius: '2px',
+                  }}
+                >
+                  {tok}
+                </span>
+              );
+            })}
+          </p>
+        </div>
       )}
 
       {!wait && !touched && <span className="absolute inset-x-0 text-center text-[11px] font-bold opacity-70" style={{ top: 526 }}>{ar ? 'اسحبي الدراع لفوق وتحت' : 'Glisse le bras vers le haut et le bas'}</span>}
@@ -257,7 +466,28 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
             <input type="range" min={0} max={1} step={0.01} value={touched ? slider : 0.5} aria-label={ar ? 'حرّكي الدراع' : 'Bouger le bras'} onChange={(e) => onSlide(Number(e.target.value))} className="w-full h-3" style={{ accentColor: '#0F6B67' }} />
             <div className="flex items-end gap-3 w-full">
               <img src={`/noor/${face}.webp`} alt="" draggable={false} className="shrink-0 w-[52px] h-[64px] rounded-[1.25rem] object-cover object-top border-2" style={{ borderColor: '#FFD25E', background: INK }} />
-              <p className="flex-1 text-start text-[16px] font-extrabold leading-snug min-h-[3.2rem]" lang={ar ? 'ar' : 'fr'} aria-live="polite">{caption}</p>
+              <p
+                key={captionKey}
+                className="flex-1 text-start text-[16px] font-extrabold leading-snug min-h-[3.2rem]"
+                lang={ar ? 'ar' : 'fr'}
+                aria-live="polite"
+                aria-label={caption}
+              >
+                {captionWords.map((word, wIdx) => (
+                  <React.Fragment key={`${wIdx}-${word}`}>
+                    <span
+                      className="noor-anim-word inline-block"
+                      style={{
+                        opacity: reducedMotionPref ? 1 : 0,
+                        animation: reducedMotionPref ? 'none' : `noorWordUp 240ms ease-out ${wIdx * 40}ms forwards`,
+                      }}
+                    >
+                      {word}
+                    </span>
+                    {wIdx < captionWords.length - 1 ? ' ' : ''}
+                  </React.Fragment>
+                ))}
+              </p>
               <div className="shrink-0">
                 {seg.listen && !mic && !busy ? (
                   <button type="button" onClick={startMic} aria-label={ar ? 'اتكلمي مع نور' : 'Parle à Noor'} className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-md" style={{ background: '#FFD25E', color: INK }}><span className="absolute inset-0 rounded-full border-2" style={{ borderColor: '#FFD25E', animation: 'noorRing 1.8s ease-out infinite' }} /><Mic className="w-6 h-6" /></button>
@@ -273,7 +503,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
             {heard && <p className="text-[12px] font-bold" role="status">{ar ? 'التعرف سمع: ' : 'Reconnu : '}« {heard} » <span className="opacity-70">{ar ? '(كلمات مفتاحية، مش ذكاء اصطناعي)' : '(mots-clés, pas d’IA)'}</span></p>}
             {reaction && <p className="text-[14px] font-black" style={{ color: '#9a3412' }} role="status">{reaction === 'unsure' ? (ar ? 'مش متأكدة إني سمعت صح. قوليها تاني بكلمة واحدة: المثنية ولا الباسطة؟' : 'Je ne suis pas sûre d’avoir bien entendu. Redis-le en un mot : fléchisseur ou extenseur ?') : reaction === 'flex' ? (ar ? 'سمعت «المثنية»: صح، بتتقلص لما أثني الكوع.' : 'J’ai entendu « fléchisseur » : oui, il se contracte quand je plie le coude.') : reaction === 'ext' ? (ar ? 'قريب: الباسطة بتتقلص لما أفرد الدراع. جربي تاني.' : 'Presque : l’extenseur se contracte quand je tends le bras. Réessaie.') : (ar ? 'ما فهمتش الكلمة. جربي تاني.' : 'Je n’ai pas reconnu le mot. Réessaie.')}</p>}
             {earned ? (
-              <button type="button" onClick={() => (onDone ? onDone() : (setI(0), setT(0), setTouched(false)))} className="w-full min-h-[46px] rounded-[1.25rem] font-black text-[15px] shadow-md" style={{ background: '#FFD25E', color: INK }}>{ar ? 'تابعي' : 'Continuer'}</button>
+              <button type="button" onClick={handleReplay} className="w-full min-h-[46px] rounded-[1.25rem] font-black text-[15px] shadow-md" style={{ background: '#FFD25E', color: INK }}>{ar ? 'تابعي' : 'Continuer'}</button>
             ) : (
               <p className="text-[11px] font-bold opacity-70" role="status">{asking ? (ar ? 'نور مستنية إجابتك…' : 'Noor attend ta réponse…') : status}</p>
             )}
