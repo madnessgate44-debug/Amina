@@ -10,7 +10,7 @@ of "Log".
 
 ## How the autonomous window works
 
-- Automation id `216fd7ae-94a1-4779-a3cd-e95b6053166b`, cron `0 */2 * * *` (every 2 hours, UTC).
+- Automation id `216fd7ae-94a1-4779-a3cd-e95b6053166b` was described here as cron `0 */2 * * *` (every 2 hours, UTC). That automation runs outside GitHub. Checked 2026-12-01: no workflow in `.github/workflows/` has a `schedule:` or `cron:` trigger, and the newest log entry below is 2026-11-13, so do not assume it is still running.
 - The platform caps a single run at **1800s (30 min)**. The "9-hour window" is therefore a series
   of consecutive runs, not one long run. Each run must ship **one** coherent unit of work
   (merge + deploy + live proof), then record it here.
