@@ -156,7 +156,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       </div>
       <div className="absolute inset-x-0 top-0 h-[250px] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%), linear-gradient(180deg, transparent 88%, #FBF4E6 100%)' }} />
 
-      <span className="absolute top-[206px] start-3 z-10 text-[10px] font-bold px-2 py-1 rounded-full bg-[#12403F] text-white">{ar ? 'نموذج بصري · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}</span>
+      <span className="absolute top-[194px] start-3 z-10 text-[10px] font-bold px-2 py-1 rounded-full bg-[#12403F] text-white">{ar ? 'نموذج بصري · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}</span>
       <div className="absolute top-[206px] end-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-[#12403F]" aria-label="progression">
         {SEGS.map((_, k) => <span key={k} className={`w-2 h-2 rounded-full ${k <= i ? 'bg-amber-300' : 'bg-white/35'}`} />)}
         <Star className={`w-3.5 h-3.5 ms-1 ${earned ? 'fill-amber-300 text-amber-300' : 'text-white/50'}`} />
@@ -164,10 +164,10 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
 
       {/* The board: the lesson lives on it, in the same room. Real diagram only. */}
       {!wait && (
-        <div className="absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden" style={{ top: 226, height: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }}
+        <div className="absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden" style={{ top: 226, height: 'min(296px, calc(100dvh - 48px - 226px - 210px))', background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }}
           onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
           onPointerMove={(e) => { if (e.buttons !== 1) return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 30) / (r.height - 80)))); }}>
-          <div className="absolute inset-x-0 top-1 flex justify-center"><div style={{ width: 318 }}><ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} /></div></div>
+          <div className="absolute inset-x-0 top-1 flex justify-center"><div style={{ width: 'min(318px, calc(max(120px, min(296px, calc(100dvh - 48px - 226px - 210px)) - 12px) * 1.14))' }}><ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} /></div></div>
           </div>
       )}
 

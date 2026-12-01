@@ -155,12 +155,12 @@ export const ElbowDiagram: React.FC<{ pose: ElbowPose; className?: string; ar?: 
       {/* labels with leader lines to the live muscle position */}
       <g fontWeight="800">
         <line x1={labelF.x + 60} y1={labelF.y + 22} x2={fx.mid.x} y2={fx.mid.y} stroke="#fff" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="4 3" />
-        <text x={labelF.x} y={labelF.y} fill="#fecaca" fontSize={15*(big?1.3:1)}>{ar ? 'العضلة المثنية' : 'muscle fléchisseur'}</text>
+        <text x={Math.min(labelF.x, 195)} y={Math.max(labelF.y, 18)} fill="#fecaca" fontSize={15*(big?1.3:1)}>{ar ? 'العضلة المثنية' : 'muscle fléchisseur'}</text>
         <text x={labelF.x} y={labelF.y + 17} fill="#fff" fontSize={13*(big?1.3:1)} opacity=".9">{stateWord(pose.flexor, ar)}</text>
         <line x1={labelE.x + 60} y1={labelE.y - 14} x2={ex.mid.x} y2={ex.mid.y} stroke="#fff" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="4 3" />
         <text x={labelE.x} y={labelE.y} fill="#fecaca" fontSize={15*(big?1.3:1)}>{ar ? 'العضلة الباسطة' : 'muscle extenseur'}</text>
         <text x={labelE.x} y={labelE.y + 17} fill="#fff" fontSize={13*(big?1.3:1)} opacity=".9">{stateWord(pose.extensor, ar)}</text>
-        <text x="386" y="-30" textAnchor="end" fill="#fde68a" fontSize={14*(big?1.3:1)}>{ar ? 'المفصل (الكوع)' : 'articulation (coude)'}</text>
+        <text x="386" y="18" textAnchor="end" fill="#fde68a" fontSize={14*(big?1.3:1)}>{ar ? 'المفصل (الكوع)' : 'articulation (coude)'}</text>
         <line x1="320" y1="38" x2={E.x + 8} y2={E.y - 14} stroke="#fde68a" strokeOpacity=".5" strokeWidth="1.5" strokeDasharray="4 3" />
         <text x="14" y="168" fill="#e9dfc2" fontSize={14*(big?1.3:1)}>{ar ? 'العظم (العضد)' : 'os (humérus)'}</text>
       </g>

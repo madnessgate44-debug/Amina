@@ -141,7 +141,7 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isArabic ? 'rtl' : 'ltr'}>
       {noorSessionOpen && (
-        <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
+        <div className="fixed inset-x-0 top-12 bottom-0 z-40 mx-auto w-full max-w-lg flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
           <div className={`absolute top-2 end-2 z-50 flex gap-1.5 ${(lessonPick as string) === 'book' ? 'hidden' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
             {([['muscles', isArabic ? 'العضلات' : 'Muscles'], ['os', isArabic ? 'العظام' : 'Les os'], ['graines', isArabic ? 'البذور' : 'Graines'], ['arrondi', isArabic ? 'التقريب' : 'Arrondir']] as const).filter(([k]) => k === 'muscles' || k === 'arrondi' || lessonSpecs[k]).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setLessonPick(k)} aria-pressed={lessonPick === k} className={`px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${lessonPick === k ? 'bg-[#FFD25E] text-[#12403F]' : 'bg-[#12403F]/80 text-white'}`}>{label}</button>
@@ -149,7 +149,7 @@ export const HomeScreen: React.FC = () => {
           </div>
           <button type="button" onClick={() => setBookOpen((v) => !v)} aria-expanded={bookOpen} className="absolute top-12 end-2 z-50 px-3 py-1.5 min-h-[36px] rounded-full bg-[#12403F] text-white text-[12px] font-extrabold">{isArabic ? '📖 دروس الكتاب' : '📖 Leçons du livre'}</button>
           {bookOpen && (
-            <div className="absolute inset-x-3 top-[38%] bottom-24 z-50 flex flex-col rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+            <div className="absolute inset-x-3 top-[max(38%,330px)] bottom-24 z-50 flex flex-col rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
               <div className="sticky top-0 z-10 shrink-0 bg-white/95 backdrop-blur-sm px-3 pt-3 pb-2 border-b border-slate-100">
                 {!bookSubject ? (
                   <p className="text-[13px] font-black text-[#12403F]">{isArabic ? 'اختاري المادة' : 'Choisis la matière'}</p>
