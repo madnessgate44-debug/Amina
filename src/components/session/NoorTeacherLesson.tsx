@@ -17,11 +17,15 @@ import { classify } from '../../services/noorKeyword';
 import { transcribeLocal } from '../../services/localWhisper';
 import { MUSCLE_STEPS, poseFromSlider } from '../animations/MuscleLessonAnimation';
 
-type Seg = { id: string; ms: number; face: 'normal' | 'curious' | 'proud' | 'encouraging'; pose: ElbowPose; fr: string; ar: string; listen?: boolean };
+type Face = 'normal' | 'curious' | 'proud' | 'encouraging' | 'talking' | 'laughing' | 'happy' | 'angry';
+type Seg = { id: string; ms: number; face: Face; pose: ElbowPose; fr: string; ar: string; listen?: boolean };
+
+const NEW_FACES = ['talking', 'laughing', 'happy', 'angry'] as const;
+const OLD_FACES = ['normal', 'curious', 'proud', 'encouraging'] as const;
 
 const P = (i: number) => MUSCLE_STEPS[i].pose;
 const SEGS: Seg[] = [
-  { id: 'hello', ms: 3605, face: 'normal', pose: P(0), fr: 'Regarde le tableau avec moi : ton bras bouge grâce à deux muscles.', ar: 'بصّي معايا على السبورة: دراعك بيتحرك بفضل عضلتين.' },
+  { id: 'hello', ms: 3605, face: 'happy', pose: P(0), fr: 'Regarde le tableau avec moi : ton bras bouge grâce à deux muscles.', ar: 'بصّي معايا على السبورة: دراعك بيتحرك بفضل عضلتين.' },
   { id: 'flex', ms: 3371, face: 'normal', pose: P(1), fr: 'Quand je plie le coude, le fléchisseur, devant, se contracte.', ar: 'لما أثني الكوع، المثنية اللي قدام بتتقلص.' },
   { id: 'ext', ms: 2624, face: 'encouraging', pose: P(3), fr: 'Et quand je tends le bras, c’est l’extenseur, derrière.', ar: 'ولما أفرد الدراع، الباسطة اللي ورا هي اللي بتتقلص.' },
   { id: 'ask', ms: 3093, face: 'curious', pose: poseFromSlider(0.5), fr: 'À ton avis, quel muscle se contracte quand tu plies ton bras ?', ar: 'تفتكري أنهي عضلة بتتقلص لما بتثني دراعك؟', listen: true },
@@ -44,6 +48,14 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
   const acRef = useRef<AudioContext | null>(null);
   const anRef = useRef<AnalyserNode | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    NEW_FACES.forEach((nf) => {
+      const img = new Image();
+      img.src = `/noor/${nf}.webp`;
+    });
+  }, []);
+
   // Real audio level (not lip-sync): gently moves Noor and her light while the clip is loud.
   useEffect(() => {
     let raf = 0; const buf = new Uint8Array(256);
@@ -139,7 +151,63 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
   const onSlide = (v: number) => { setSlider(v); setTouched(true); if (v < 0.3) setSeenLow(true); if (v > 0.7) setSeenHigh(true); };
   const react = slider < 0.35 ? (ar ? 'الدراع اتفرد: الباسطة (ورا) بتتقلص.' : 'Bras tendu : c’est l’extenseur, derrière, qui travaille.') : slider > 0.65 ? (ar ? 'الدراع اتثنى: المثنية (قدّام) بتتقلص.' : 'Bras plié : c’est le fléchisseur, devant, qui travaille.') : (ar ? 'كمّلي السحب في الاتجاهين.' : 'Continue dans les deux sens.');
   const caption = earned ? (ar ? 'برافو! لقيتي العضلتين بنفسك.' : 'Bravo ! Tu as trouvé les deux muscles toi-même.') : touched ? react : line;
-  const face = earned ? 'proud' : touched ? (slider > 0.65 || slider < 0.35 ? 'encouraging' : 'curious') : seg.listen ? 'curious' : seg.face;
+
+  const [earnedLaughing, setEarnedLaughing] = useState(false);
+  useEffect(() => {
+    if (!earned) {
+      setEarnedLaughing(false);
+      return;
+    }
+    setEarnedLaughing(true);
+    const id = window.setTimeout(() => setEarnedLaughing(false), 2500);
+    return () => window.clearTimeout(id);
+  }, [earned]);
+
+  const [sternAngry, setSternAngry] = useState(false);
+  useEffect(() => {
+    if (reaction !== 'ext') {
+      setSternAngry(false);
+      return;
+    }
+    setSternAngry(true);
+    const id = window.setTimeout(() => setSternAngry(false), 1200);
+    return () => window.clearTimeout(id);
+  }, [reaction]);
+
+  const baseFace: Face = earned
+    ? (earnedLaughing ? 'laughing' : 'proud')
+    : sternAngry
+      ? 'angry'
+      : touched
+        ? (slider > 0.65 || slider < 0.35 ? 'encouraging' : 'curious')
+        : seg.listen
+          ? 'curious'
+          : seg.face;
+
+  const canAlternateTalk = speaking && (baseFace === 'normal' || baseFace === 'encouraging' || baseFace === 'happy');
+  const [altTalk, setAltTalk] = useState(false);
+
+  useEffect(() => {
+    if (!canAlternateTalk) {
+      setAltTalk(false);
+      return;
+    }
+    const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setAltTalk(false);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setAltTalk((prev) => !prev);
+    }, 350);
+    return () => {
+      window.clearInterval(id);
+      setAltTalk(false);
+    };
+  }, [canAlternateTalk]);
+
+  const face: Face = canAlternateTalk && altTalk ? 'talking' : baseFace;
+
   const wait = hasAudio && !started;
   const mark: 'flex' | 'ext' | null = touched ? (slider > 0.65 ? 'flex' : slider < 0.35 ? 'ext' : null) : seg.id === 'flex' ? 'flex' : seg.id === 'ext' ? 'ext' : null;
   const asking = seg.listen && !touched && !mic && !busy;
@@ -150,8 +218,11 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       {/* Noor: she teaches from the top of the room. Breathing while explaining, leaning in while she asks. */}
       <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden" style={{ transformOrigin: '50% 100%', animation: asking ? 'noorLean 2.2s ease-in-out infinite' : 'noorBreath 5s ease-in-out infinite' }}>
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
-        {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
+        {OLD_FACES.map((f) => (
           <img key={f} src={`/noor/cut/${f}.png`} alt={f === face ? (ar ? 'نور' : 'Miss Noor') : ''} aria-hidden={f !== face} draggable={false} className="absolute bottom-0 left-1/2 w-auto max-w-none" style={{ height: 250, opacity: f === face ? 1 : 0, transition: 'opacity .35s ease', transform: 'translateX(-50%) translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
+        ))}
+        {NEW_FACES.map((f) => (
+          <img key={f} src={`/noor/${f}.webp`} alt={f === face ? (ar ? 'نور' : 'Miss Noor') : ''} aria-hidden={f !== face} draggable={false} className="absolute bottom-0 left-1/2 w-auto max-w-none rounded-3xl object-cover shadow-md" style={{ height: 250, opacity: f === face ? 1 : 0, transition: 'opacity .35s ease', transform: 'translateX(-50%) translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))', transformOrigin: '50% 100%' }} />
         ))}
       </div>
       <div className="absolute inset-x-0 top-0 h-[250px] pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 88% 40%, rgba(255,196,94,calc(.10 + var(--lvl) * .35)), transparent 70%), linear-gradient(180deg, transparent 88%, #FBF4E6 100%)' }} />
@@ -212,3 +283,4 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
     </div>
   );
 };
+
