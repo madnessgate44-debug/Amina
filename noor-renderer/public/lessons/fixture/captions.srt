@@ -1,0 +1,8 @@
+1
+00:00:00,500 --> 00:00:05,540
+Bonjour ! Ceci est une leçon test : Noor présente la montagne et le lac.
+
+2
+00:00:06,840 --> 00:00:10,970
+Bravo ! Tu as vu deux images et entendu Noor. À très vite !
+
