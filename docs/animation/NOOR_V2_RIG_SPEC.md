@@ -14,6 +14,24 @@ Before production rigging, obtain the original editable source (preferred order)
 2. Original Figma character frame with independently editable parts.
 3. A source-quality transparent artwork export plus artist-approved separated parts.
 
+### Current repository assets (verified on main)
+
+The repository currently has these transparent RGBA full-character pose exports under `public/noor/cut/`:
+
+| File | Canvas dimensions | Verified format | Appropriate use |
+|---|---:|---|---|
+| `normal.png` | 360×517 | PNG RGBA | Neutral pose/expression |
+| `talking.png` | 428×520 | PNG RGBA | Speaking expression pose only |
+| `curious.png` | 360×517 | PNG RGBA | Listening/thinking expression pose |
+| `encouraging.png` | 360×517 | PNG RGBA | Encouraging pose |
+| `proud.png` | 360×517 | PNG RGBA | Positive/achievement pose |
+| `happy.png` | 428×520 | PNG RGBA | Happy pose |
+| `laughing.png` | 428×520 | PNG RGBA | Laughing pose |
+| `angry.png` | 428×520 | PNG RGBA | Angry pose (not a default learner-feedback state) |
+| `portrait.png` | 560×603 | PNG RGBA | Larger portrait/host image |
+
+These files have transparency, but each is still a complete pose. The canvas sizes differ (360×517 vs 428×520, plus 560×603 portrait), so they are not a registered sprite sheet and do not provide independent face/limb controls. They may be used for state-based pose selection while the rig is blocked, but they must not be mistaken for rig layers or used to infer missing anatomy.
+
 Do not auto-cut, inpaint, or generatively reconstruct hidden anatomy and call it original artwork. If only a flattened image is available, use it unchanged for portrait/idle presence and request the editable source for articulated motion.
 
 ## 2. Required layer package
