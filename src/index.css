@@ -264,6 +264,11 @@
   animation: noorLoadingProgress 1.6s var(--noor-motion-ease-gentle) infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .noor-screen-enter { animation: none !important; transform: none !important; }
+  .noor-loading-bar span { animation: none !important; transform: none !important; width: 100%; opacity: .65; }
+}
+
 @keyframes noorScreenEnter {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
