@@ -14,9 +14,9 @@ Brand constraint: preserve the approved contemporary Alexandrian teacher artwork
 
 ## 2. Character performance
 
-The approved art set contains separate full-portrait expression illustrations: normal, talking, curious, encouraging, proud, happy, laughing, and angry. These are complete images, not separated head/eye/mouth/arm layers. The current React renderer therefore uses the existing expression image for the requested state and applies restrained whole-portrait motion.
+The approved art set contains transparent full-character pose cutouts at `public/noor/cut/`: normal, talking, curious, encouraging, proud, happy, laughing, and angry. These are complete poses, not separated head/eye/mouth/arm layers. The current React renderer uses these transparent PNGs for the requested state and applies restrained whole-portrait motion.
 
-First implementation: idle float, speaking emphasis, listening tilt, thinking tilt, encouragement pulse, and one-shot celebration. The talking.webp illustration is selected for the speaking state. This is not phoneme-accurate lip-sync.
+First implementation: idle float, speaking emphasis, listening tilt, thinking tilt, encouragement motion, and one-shot celebration. The transparent `talking.png` pose is selected for the speaking state. This is not phoneme-accurate lip-sync.
 
 Next rig phase: inspect original source resolution and transparency; create a registered layered rig from the approved artwork (body, neck/head, hair front/back, eyes, brows, mouth visemes, shoulders, upper/lower arms, hands). Keep the same face proportions, hairstyle, clothing, palette and silhouette. Build a state machine driven by the existing NourState so callers do not need to change. If the original art cannot be separated cleanly, use a consistent frame-based sprite set rather than deforming the face.
 
@@ -43,13 +43,9 @@ No generic zoom-only slideshow. A still illustration may be a source layer, but 
 
 ## 4. Motion tokens
 
-- Micro feedback: 120–180 ms.
-- Standard interface transitions: 240–340 ms.
-- Teaching emphasis: 450–900 ms.
-- Scene changes: 500–900 ms, only when content needs a new focus.
-- Character idle cycles: 3.5–5.0 s, low amplitude.
-- Character gesture: 450–850 ms, finite and state-triggered.
-- Easing: cubic-bezier(.2,.8,.2,1); avoid overshoot for instructional objects.
+Implemented CSS tokens: micro 140 ms, standard 300 ms, scene 850 ms; standard easing `cubic-bezier(0.4, 0, 0.2, 1)`, enter easing `cubic-bezier(0, 0, 0.2, 1)`, gentle easing `cubic-bezier(0.45, 0, 0.55, 1)`. The app shell now applies a 16 px fade/rise on non-immersive tab changes; the immersive Feed is excluded. Existing global reduced-motion CSS collapses animation and transition durations.
+
+Remaining targets: teaching emphasis 450–900 ms; character idle cycles 3.5–5.0 s at low amplitude; finite character gestures 450–850 ms. Avoid overshoot for instructional objects.
 - Animate named properties only. Avoid transition: all.
 - One primary mover per visual region. Motion must teach, orient, or acknowledge.
 
@@ -79,10 +75,11 @@ Acceptance requires:
 
 ## 7. Current known gaps
 
-- Current character artwork is a set of full-portrait expression frames; no verified layered rig or viseme set exists yet.
+- Current character artwork is a set of transparent full-character pose cutouts; no verified separated rig layers or viseme set exists yet. The original Figma file key and source node IDs are still required to finish the source-art inventory.
 - The existing science video uses placeholder local Piper narration.
 - Three Feed clips are experimental and not wired into the production app.
 - The photosynthesis MP4 is 2 fps and is a sequential diagram reveal, not smooth motion.
 - 99 SVG diagrams are static source illustrations.
-- The previous screen-transition recording is not proof of a production transition system.
-- This first code pass has not yet been run through typecheck, tests, browser capture, or Android QA in this session.
+- Only the app-shell tab-enter transition is implemented so far; the full ten-screen transition system and Feed motion still need implementation/verification.
+- First slice verification: TypeScript check, production build and targeted suites pass; repository CI #812 passed blocking typecheck, full `npm test` and build. A 22-second browser preview is hosted at https://noor-motion-preview-forge-fe22.vercel.app/.
+- Android QA, 390×844 / 1365×900 visual matrix and language-specific visual QA remain outstanding.
