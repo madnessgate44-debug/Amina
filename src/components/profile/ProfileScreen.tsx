@@ -311,7 +311,7 @@ export const ProfileScreen: React.FC = () => {
             </div>
             <span
               className={`text-xs font-semibold shrink-0 ${
-                eveningModeEnabled ? 'text-slate-300' : 'text-slate-400 line-through'
+                eveningModeEnabled ? 'text-slate-300' : 'text-slate-500 line-through'
               }`}
             >
               {isAr ? '٩:٠٠ م' : isFr ? '21 h 00' : '9:00 PM'}
@@ -334,7 +334,7 @@ export const ProfileScreen: React.FC = () => {
                     : 'Parent area'}
               </span>
             </div>
-            <EndChevron className="w-4 h-4 text-slate-400 shrink-0" />
+            <EndChevron className="w-4 h-4 text-slate-500 shrink-0" />
           </button>
 
           {/* Row 5: Help & contact */}
@@ -353,7 +353,7 @@ export const ProfileScreen: React.FC = () => {
                     : 'Help & contact'}
               </span>
             </div>
-            <EndChevron className="w-4 h-4 text-slate-400 shrink-0" />
+            <EndChevron className="w-4 h-4 text-slate-500 shrink-0" />
           </button>
 
           {showHelpInfo && (
@@ -465,7 +465,7 @@ export const ProfileScreen: React.FC = () => {
                     : tr(language, 'Personal Achievements')}
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono">
+              <span className="text-[11px] text-slate-500 font-mono">
                 {gamification.badges.filter((b) => b.unlockedAt).length} /{' '}
                 {gamification.badges.length}
               </span>
@@ -480,14 +480,14 @@ export const ProfileScreen: React.FC = () => {
                     className={`p-2.5 rounded-2xl border transition-all flex items-start gap-2 ${
                       isUnlocked
                         ? 'bg-[#343038] border-[#D98E4F]/40 text-white'
-                        : 'bg-[#161E34]/60 border-white/5 text-slate-400 opacity-65'
+                        : 'bg-[#161E34]/60 border-white/5 text-slate-500 opacity-65'
                     }`}
                   >
                     <div
                       className={`p-1.5 rounded-xl shrink-0 ${
                         isUnlocked
                           ? 'bg-[#D98E4F] text-[#151E33]'
-                          : 'bg-white/10 text-slate-400'
+                          : 'bg-white/10 text-slate-500'
                       }`}
                     >
                       <Award className="w-3.5 h-3.5" />
@@ -642,7 +642,7 @@ export const ProfileScreen: React.FC = () => {
               {settings.companionVoiceEnabled ? (
                 <Volume2 className="w-4 h-4 text-[#D98E4F]" />
               ) : (
-                <VolumeX className="w-4 h-4 text-slate-400" />
+                <VolumeX className="w-4 h-4 text-slate-500" />
               )}
               <span className="font-medium text-slate-300">
                 {isAr ? 'صوت الرفيق التعليمي' : tr(language, 'Companion Voice')}
@@ -654,7 +654,7 @@ export const ProfileScreen: React.FC = () => {
               className={`px-3 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 settings.companionVoiceEnabled
                   ? 'bg-[#D98E4F]/20 border-[#D98E4F]/50 text-[#D98E4F]'
-                  : 'bg-[#161E34] border-white/10 text-slate-400'
+                  : 'bg-[#161E34] border-white/10 text-slate-500'
               }`}
             >
               {settings.companionVoiceEnabled
@@ -691,7 +691,7 @@ export const ProfileScreen: React.FC = () => {
                   : tr(language, 'Export Transparent Data (JSON)')}
               </span>
             </div>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-500">
               {isExporting
                 ? isAr
                   ? 'جارِ التصدير...'
@@ -800,7 +800,7 @@ export const ProfileScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowDevPanel(!showDevPanel)}
-            className="w-full py-2.5 px-3 rounded-2xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-[11px] font-bold text-slate-400 flex items-center justify-between transition-all cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-2xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-[11px] font-bold text-slate-500 flex items-center justify-between transition-all cursor-pointer"
           >
             <div className="hidden flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-[#D98E4F]" />

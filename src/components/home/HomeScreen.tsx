@@ -448,7 +448,7 @@ export const HomeScreen: React.FC = () => {
             />
             <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-2.5">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-orange-400">
                   {isArabic
                     ? 'أكملي الدرس'
                     : isFrench
@@ -511,7 +511,7 @@ export const HomeScreen: React.FC = () => {
         <section>
           <div className="rounded-3xl bg-[#162844]/95 border border-white/10 p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden shadow-lg">
             <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-orange-400">
                 {isArabic
                   ? 'كلمة اليوم'
                   : isFrench
@@ -657,7 +657,7 @@ export const HomeScreen: React.FC = () => {
                 <Calendar className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-black text-slate-400">
+                <div className="text-xs font-black text-slate-500">
                   {isArabic
                     ? 'امتحان قريب'
                     : isFrench
@@ -672,7 +672,7 @@ export const HomeScreen: React.FC = () => {
                 <div className="text-xl font-black text-rose-400 leading-none">
                   {nextExam.daysUntil}
                 </div>
-                <div className="text-xs font-bold text-slate-400">
+                <div className="text-xs font-bold text-slate-500">
                   {nextExam.daysUntil === 0
                     ? isArabic
                       ? 'النهاردة'
@@ -721,7 +721,7 @@ export const HomeScreen: React.FC = () => {
                     className="h-14 w-12 shrink-0 object-contain object-bottom"
                   />
                   <div>
-                    <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/25">
+                    <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/25">
                       {isArabic
                         ? 'الخطوة الأولى والأهم'
                         : isFrench
@@ -1014,7 +1014,7 @@ export const HomeScreen: React.FC = () => {
                       <span className="text-orange-400 group-hover:scale-110 transition-transform">
                         <BookOpen className="w-5 h-5" aria-hidden />
                       </span>
-                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-200">
+                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-200">
                         {b.availableLessons}{' '}
                         {isArabic ? 'دروس' : isFrench ? 'leçons' : 'lessons'}
                       </span>
@@ -1026,7 +1026,7 @@ export const HomeScreen: React.FC = () => {
                         ? b.subjectNameFr
                         : b.subjectNameEn}
                     </h4>
-                    <p className="text-xs text-slate-400 truncate">
+                    <p className="text-xs text-slate-500 truncate">
                       {isArabic
                         ? b.bookTitleAr
                         : isFrench && b.bookTitleFr

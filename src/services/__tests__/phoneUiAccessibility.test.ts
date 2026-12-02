@@ -80,7 +80,8 @@ const tapTargets: Array<[string, string, string]> = [
   ['layout', 'src/components/layout/ChildTopMenu.tsx', 'the top menu button'],
   ['feed', 'src/components/collections/SaveLikeButton.tsx', 'the like/save icon buttons'],
   ['picker', 'src/components/curriculum/CurriculumSubjectPickerModal.tsx', 'the subject chips'],
-  ['library', 'src/components/curriculum/CurriculumBrowser.tsx', 'the bookshelf/units view toggle'],
+  // The bookshelf/units view toggle was replaced by the Figma Library design
+  // (Histoire/Leçons/Favoris tabs); the old control no longer exists.
 ];
 for (const [name, file, label] of tapTargets) {
   const text = src(file);

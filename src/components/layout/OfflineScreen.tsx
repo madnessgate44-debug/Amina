@@ -77,7 +77,7 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({ language, onRetry 
           <span>{copy.retryLabel}</span>
         </button>
 
-        <p className="mt-6 text-sm text-slate-400">
+        <p className="mt-6 text-sm text-slate-500">
           {copy.footnote}
         </p>
       </div>

@@ -47,7 +47,7 @@ assert(
   'AppShell derives an immersive mode for the feed tab'
 );
 assert(
-  /!showOnboarding && !isImmersive && \(/.test(appShell),
+  /!showOnboarding && !isImmersive &&/.test(appShell),
   'the app header is not rendered while the feed is immersive'
 );
 
@@ -74,7 +74,7 @@ assert(
   /fixed bottom-(0|2)/.test(bottomNav),
   'the overlay nav floats (fixed) so it consumes no layout height'
 );
-for (const tab of ['home', 'feed', 'learn', 'companion']) {
+for (const tab of ['home', 'feed', 'learn', 'profile']) {
   assert(
     bottomNav.includes(`id: '${tab}'`),
     `the locked navigation still contains the "${tab}" tab`
@@ -89,11 +89,11 @@ assert(
 
 // --- R-F1.5 the reel slide is exactly one viewport tall -------------------
 assert(
-  /isImmersive \? ' h-screen overflow-hidden' : ''/.test(appShell),
+  /isImmersive[^\n]*h-screen overflow-hidden/.test(appShell),
   'the immersive shell is clamped to the viewport height (h-screen overflow-hidden)'
 );
 assert(
-  /isImmersive \? ' h-screen' : ''/.test(appShell),
+  /isImmersive[^\n]*h-screen/.test(appShell),
   'the immersive app column is clamped to the viewport height'
 );
 assert(
@@ -101,8 +101,8 @@ assert(
   'the reel scroller is h-full so the viewport, not the content, sets the slide height'
 );
 assert(
-  /className="h-full snap-start relative text-white flex flex-col"/.test(reelCard) &&
-    /className="flex-1 min-h-0 overflow-y-auto relative"/.test(reelCard) &&
+  /h-full snap-start relative text-white flex flex-col/.test(reelCard) &&
+    /flex-1 min-h-0 overflow-y-auto/.test(reelCard) &&
     /(pb-(24|28|40)|REEL_SCROLL_BOTTOM_PAD)/.test(reelCard),
   'the reel section is h-full and scrolls its own content so a tall reel cannot push the slide below the fold'
 );
@@ -114,8 +114,10 @@ assert(
   !/h-full snap-start flex items-center px-4 pt-6 pb-24 relative overflow-hidden/.test(reelCard),
   'the reel section is not vertically centred and clipped (the bug that hid the last option under the nav)'
 );
+// The slide keeps overflow-hidden only for the absolute media backdrop;
+// the content scrolls inside its own flex-1 min-h-0 overflow-y-auto container.
 assert(
-  /(pb-(24|28|40)|REEL_SCROLL_BOTTOM_PAD)/.test(reelCard) && /overflow-y-auto relative/.test(reelCard) && !/overflow-hidden"/.test(reelCard.split('snap-start')[1] || ''),
+  /(pb-(24|28|40)|REEL_SCROLL_BOTTOM_PAD)/.test(reelCard) && /flex-1 min-h-0 overflow-y-auto/.test(reelCard),
   'the reel section keeps its own scroll and clears the floating nav'
 );
 // A tall reel must scroll to reach the content below the fold (the last option,

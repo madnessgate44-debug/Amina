@@ -365,7 +365,7 @@ export const CurriculumBrowser: React.FC = () => {
                   ? 'Chercher une histoire...'
                   : 'Search for a story...'
             }
-            className="w-full py-3 ps-11 pe-10 text-sm rounded-full bg-[#363B4B] text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#D98E4F]/70 border border-white/5"
+            className="w-full py-3 ps-11 pe-10 text-sm rounded-full bg-[#363B4B] text-white placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#D98E4F]/70 border border-white/5"
           />
           {searchQuery && (
             <button
@@ -455,7 +455,7 @@ export const CurriculumBrowser: React.FC = () => {
                         </h2>
 
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-[11px] font-semibold text-[#D98E4F] truncate">
+                          <span className="text-xs font-semibold text-[#D98E4F] truncate">
                             {getBookSubtitle(b)}
                           </span>
 
@@ -799,7 +799,7 @@ export const CurriculumBrowser: React.FC = () => {
                 </span>
               </span>
               <ChevronDown
-                className={`w-4 h-4 text-slate-400 transition-transform ${showUnitsExplorer || Boolean(searchQuery.trim()) ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 text-slate-500 transition-transform ${showUnitsExplorer || Boolean(searchQuery.trim()) ? 'rotate-180' : ''}`}
               />
             </button>
 

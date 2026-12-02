@@ -20,6 +20,7 @@ import { Reel } from '../../types/reel';
 import { NourState } from '../../types/stage';
 import { Language } from '../../types';
 import { NourCharacter } from '../stage/NourCharacter';
+import { SaveLikeButton } from '../collections/SaveLikeButton';
 import { voiceService } from '../../services/voice/voiceService';
 import {
   HandsFreeState,
@@ -817,6 +818,13 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             <div className="mt-2.5 text-xs text-white/75 flex items-start gap-1.5 pe-16">
               <BookOpen className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#e8923e]" strokeWidth={2} />
               <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
+              <SaveLikeButton
+                sourceId={reel.id}
+                type="reel"
+                title={reel.hook}
+                subject={reel.subjectName}
+                snippet={reel.show}
+              />
             </div>
           </div>
         </div>
