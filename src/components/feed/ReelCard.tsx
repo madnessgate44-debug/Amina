@@ -569,7 +569,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               </div>
               <div
                 key={shownReaction}
-                className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-slate-900/80 backdrop-blur-md border border-white/15 text-white px-3.5 py-2.5 shadow-lg ${motion ? 'feed-pop' : ''}`}
+                className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-slate-900/80 backdrop-blur-md border border-white/15 text-white px-3.5 py-2.5 shadow-lg ${motion ? 'noor-caption-enter' : ''}`} style={motion ? { animationDelay: '400ms' } : undefined}
               >
                 <p className="text-sm font-bold leading-snug text-white">
                   {isReacting && chosen !== null ? '…' : shownReaction.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim()}

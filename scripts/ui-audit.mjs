@@ -300,17 +300,29 @@ for (const profileName of requestedProfiles) {
       await capture(page, names[i - 1] || `nav-${i}`);
     }
 
-    // 9. A lesson / stage screen, if one is reachable from the current screen.
-    const startLesson = page.getByRole('button', { name: /ابدأ|Start|Study|تعلّم|تعلم|درس|Commencer|Étudier/ }).first();
+    // 9. Return to HOME and open the explicit resume-lesson action inside main.
+    await page.locator('nav button').first().click().catch(() => {});
+    await delay(900);
+    const startLesson = page.locator('main').getByRole('button', {
+      name: /أكملي الدرس|Reprendre la leçon|Resume lesson/i,
+    }).first();
     if (await startLesson.count()) {
       await startLesson.click().catch(() => {});
-      await delay(1800);
+      await delay(1200);
+      const lessonVideo = page.locator('video').first();
+      if (await lessonVideo.count()) {
+        await lessonVideo.evaluate((video) => video.play().catch(() => {})).catch(() => {});
+        await delay(1800);
+        report.notes.push('Lesson-player video element found; playback was attempted for the Noor speaking-state capture.');
+      } else {
+        report.notes.push('Resume-lesson action opened, but no video element was found.');
+      }
       await capture(page, '09-lesson-start');
     } else {
-      report.notes.push('No lesson-start button found on the reachable screens.');
+      report.notes.push('Resume-lesson action was not found on HOME; lesson-player verification is incomplete.');
     }
 
-    // 8. Full-page capture of HOME, to see how far the scroll goes.
+    // 10. Full-page capture of HOME, to see how far the scroll goes.
     await page.locator('nav button').first().click().catch(() => {});
     await delay(1000);
     const home = await describe(page);
