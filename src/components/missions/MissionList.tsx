@@ -42,12 +42,12 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
         </div>
         <div>
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            {isAr ? 'لا توجد مهام مجدولة بعد' : 'No missions planned yet'}
+            {isAr ? 'لا توجد مهام مجدولة بعد' : language === 'fr' ? 'Aucune mission prévue pour le moment' : 'No missions planned yet'}
           </h3>
           <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
             {isAr
               ? 'قم بتأكيد ملخص يومك المدرسي أو حدد وقتك لنقوم بجدولة مهامك تلقائياً.'
-              : 'Confirm your school day record or pick your study time to generate daily missions.'}
+              : language === 'fr' ? 'Confirme ta journée d’école ou choisis ton heure d’étude pour créer les missions du jour.' : 'Confirm your school day record or pick your study time to generate daily missions.'}
           </p>
         </div>
       </div>
@@ -64,18 +64,18 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
               <Award className="w-4 h-4" />
             </div>
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'إنجاز مهام اليوم' : "Today's Mission Progress"}
+              {isAr ? 'إنجاز مهام اليوم' : language === 'fr' ? 'Missions du jour' : "Today's Mission Progress"}
             </h3>
           </div>
           <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-            {isAr ? `${completedCount} من ${totalCount} مكتملة` : `${completedCount} of ${totalCount} done`}
+            {isAr ? `${completedCount} من ${totalCount} مكتملة` : language === 'fr' ? `${completedCount} sur ${totalCount} terminées` : `${completedCount} of ${totalCount} done`}
           </span>
         </div>
 
         {/* Progress Bar */}
         <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-linear-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
+            className="h-full bg-indigo-500 transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -107,7 +107,7 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
                   </span>
                   {mission.type === 'homework' && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/50">
-                      {isAr ? 'رقمي / صورة' : 'Digital & Photo'}
+                      {isAr ? 'رقمي / صورة' : language === 'fr' ? 'Numérique et photo' : 'Digital & Photo'}
                     </span>
                   )}
                 </div>
@@ -136,7 +136,7 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                   <p className="leading-snug">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      {isAr ? 'لماذا الآن: ' : 'Why now: '}
+                      {isAr ? 'لماذا الآن: ' : language === 'fr' ? 'Pourquoi maintenant : ' : 'Why now: '}
                     </span>
                     {mission.whyNow}
                   </p>
@@ -147,18 +147,18 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
                 <div className="text-[10px] text-slate-500">
                   {mission.type === 'understand_lesson'
-                    ? isAr ? 'فيديو قصير (Reel)' : 'Short Reel'
+                    ? isAr ? 'فيديو قصير (Reel)' : language === 'fr' ? 'Court extrait' : 'Short Reel'
                     : mission.type === 'homework'
-                    ? isAr ? 'واجب مدرسي' : 'Homework'
+                    ? isAr ? 'واجب مدرسي' : language === 'fr' ? 'Devoir' : 'Homework'
                     : mission.type === 'practice'
-                    ? isAr ? 'تطبيق عملي' : 'Practice'
-                    : isAr ? 'اختبار متكيف' : 'Adaptive Quiz'}
+                    ? isAr ? 'تطبيق عملي' : language === 'fr' ? 'Pratique' : 'Practice'
+                    : isAr ? 'اختبار متكيف' : language === 'fr' ? 'Quiz adaptatif' : 'Adaptive Quiz'}
                 </div>
 
                 {isCompleted ? (
                   <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                     <CheckCircle className="w-4 h-4" />
-                    <span>{isAr ? 'مكتملة بنجاح' : 'Completed'}</span>
+                    <span>{isAr ? 'مكتملة بنجاح' : language === 'fr' ? 'Terminée' : 'Completed'}</span>
                   </div>
                 ) : (
                   <button
@@ -172,10 +172,12 @@ export const MissionList: React.FC<MissionListProps> = ({ missions, onStartMissi
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>
                       {isStarted
-                        ? isAr ? 'متابعة' : 'Resume'
+                        ? mission.type === 'understand_lesson'
+                          ? isAr ? 'إعادة من البداية' : language === 'fr' ? 'Recommencer' : 'Restart'
+                          : isAr ? 'متابعة' : language === 'fr' ? 'Reprendre' : 'Resume'
                         : mission.type === 'homework'
-                        ? isAr ? 'بدء الواجب' : 'Start Homework'
-                        : isAr ? 'بدء المهمة' : 'Start'}
+                        ? isAr ? 'بدء الواجب' : language === 'fr' ? 'Commencer le devoir' : 'Start Homework'
+                        : isAr ? 'بدء المهمة' : language === 'fr' ? 'Commencer' : 'Start'}
                     </span>
                   </button>
                 )}

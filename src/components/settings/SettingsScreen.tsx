@@ -4,6 +4,8 @@
  */
 
 import React, { useState } from 'react';
+import { NoorPageHeader } from '../ui/NoorPageHeader';
+import { isDevMode } from '../../utils/devMode';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
 import { voiceService } from '../../services/voice/voiceService';
@@ -85,22 +87,12 @@ export const SettingsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-5 max-w-lg mx-auto w-full pb-20 space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            <Settings className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              {t.settings.title}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t.settings.subtitle}
-            </p>
-          </div>
-        </div>
-      </div>
+      <NoorPageHeader
+        isAr={isArabic}
+        face="normal"
+        title={t.settings.title}
+        line={t.settings.subtitle}
+      />
 
       {/* 1. Language Toggle */}
       <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -123,7 +115,7 @@ export const SettingsScreen: React.FC = () => {
                 : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400'
             }`}
           >
-            <span>العربية 🇪🇬</span>
+            <span>العربية</span>
             {language === 'ar' && <Check className="w-3.5 h-3.5 text-indigo-600" />}
           </button>
 
@@ -136,7 +128,7 @@ export const SettingsScreen: React.FC = () => {
                 : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400'
             }`}
           >
-            <span>English 🇬🇧</span>
+            <span>English</span>
             {language === 'en' && <Check className="w-3.5 h-3.5 text-indigo-600" />}
           </button>
 
@@ -149,7 +141,7 @@ export const SettingsScreen: React.FC = () => {
                 : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400'
             }`}
           >
-            <span>Français 🇫🇷</span>
+            <span>Français</span>
             {language === 'fr' && <Check className="w-3.5 h-3.5 text-indigo-600" />}
           </button>
         </div>
@@ -164,7 +156,6 @@ export const SettingsScreen: React.FC = () => {
               {t.settings.voiceSection}
             </span>
           </div>
-          <Badge variant="official">Phase 3</Badge>
         </div>
 
         {/* Companion Voice Toggle */}
@@ -315,13 +306,15 @@ export const SettingsScreen: React.FC = () => {
           </div>
           <div className="flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Local IndexedDB</span>
+            <span>{isArabic ? 'محفوظة على جهازك' : language === 'fr' ? 'Sur cet appareil' : 'On this device'}</span>
           </div>
         </div>
 
+        {isDevMode() && (
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           {t.settings.storageEngine}
         </p>
+        )}
 
         {/* My Books — what is sent to the AI, and what never leaves the device. */}
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
@@ -342,11 +335,12 @@ export const SettingsScreen: React.FC = () => {
               <span className="font-bold block text-slate-900 dark:text-slate-100">{student.name}</span>
               <span className="text-[11px] text-slate-500">{student.grade} • {student.country}</span>
             </div>
-            <Badge variant="demo">origin: demo</Badge>
+            {isDevMode() && <Badge variant="demo">origin: demo</Badge>}
           </div>
         )}
 
-        {/* Deliverable 7: Show Evidence Log Toggle */}
+        {isDevMode() && (<>
+{/* Deliverable 7: Show Evidence Log Toggle */}
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <div className="flex items-center justify-between">
             <div>
@@ -374,6 +368,7 @@ export const SettingsScreen: React.FC = () => {
             </button>
           </div>
         </div>
+        </>)}
 
         {/* Deliverable 7: Export My Progress Data Action */}
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
@@ -418,7 +413,7 @@ export const SettingsScreen: React.FC = () => {
       </div>
 
       {/* Developer Panel (Hidden by default / Telemetry) */}
-      <div className="pt-1">
+      <div className="pt-1" hidden={!isDevMode()}>
         <button
           type="button"
           onClick={() => setShowDevPanel(!showDevPanel)}

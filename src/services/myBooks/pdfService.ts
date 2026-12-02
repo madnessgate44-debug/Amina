@@ -23,10 +23,14 @@ export interface PdfDocumentLike {
   numPages: number;
   getPage(n: number): Promise<PdfPageLike>;
   destroy(): Promise<void>;
+  /** Optional: the PDF's own table of contents, when it has one. */
+  getOutline?(): Promise<Array<{ title: string; dest: unknown; items?: unknown[] }> | null>;
+  getDestination?(id: string): Promise<unknown[] | null>;
+  getPageIndex?(ref: unknown): Promise<number>;
 }
 
 export interface PdfPageLike {
-  getTextContent(): Promise<{ items: Array<{ str?: string }> }>;
+  getTextContent(): Promise<{ items: Array<{ str?: string; hasEOL?: boolean; transform?: number[] }> }>;
   getViewport(params: { scale: number }): { width: number; height: number };
   render(params: unknown): { promise: Promise<void> };
 }
@@ -118,4 +122,12 @@ export function isPdfFile(file: File): boolean {
 export function clampPage(pageNumber: number, pageCount: number): number {
   if (!Number.isFinite(pageNumber)) return 1;
   return Math.min(Math.max(1, Math.trunc(pageNumber)), Math.max(1, pageCount));
+}
+
+/** The text blocks (paragraph-like) of one page; [] for a scanned page. */
+export async function getPageBlocks(doc: PdfDocumentLike, pageNumber: number): Promise<string[]> {
+  const { splitIntoBlocks } = await import('./passages');
+  const page = await doc.getPage(pageNumber);
+  const content = await page.getTextContent();
+  return splitIntoBlocks(content.items);
 }

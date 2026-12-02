@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { tr } from '../i18n/frFallback';
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
+import { isDevMode, effectiveSimOffset } from '../utils/devMode';
 import {
   Student,
   Timetable,
@@ -142,7 +144,7 @@ interface AppContextValue {
   getMasteryForConcept: (conceptId: string) => MasteryRecord | null;
   startMission: (mission: Mission) => void;
   closeMissionRunner: () => void;
-  completeMission: (missionId: string, outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework' }) => Promise<void>;
+  completeMission: (missionId: string, outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework'; questionEvidenceRecorded?: boolean }) => Promise<void>;
   skipMission: (missionId: string, reason?: string) => Promise<void>;
   regenerateMissionsForToday: (declaredMinutes?: number) => Promise<void>;
   currentDailyReview: DailyReview | null;
@@ -209,6 +211,9 @@ interface AppContextValue {
   selectedCurriculumLessonId: string | null;
   setSelectedCurriculumLessonId: (id: string | null) => void;
   companionContext: CompanionContext | null;
+  /** Library -> Noor scene: lesson id to open in Noor's teaching scene on Home (consumed by HomeScreen). */
+  noorSceneLessonId: string | null;
+  setNoorSceneLessonId: (id: string | null) => void;
   setCompanionContext: (ctx: CompanionContext | null) => void;
 }
 
@@ -253,6 +258,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [selectedCurriculumLessonId, setSelectedCurriculumLessonId] = useState<string | null>(null);
   const [companionContext, setCompanionContext] = useState<CompanionContext | null>(null);
+  const [noorSceneLessonId, setNoorSceneLessonId] = useState<string | null>(null);
 
   // Phase 7 States
   const [weeklyReviews, setWeeklyReviews] = useState<WeeklyReview[]>([]);
@@ -305,6 +311,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           micPermissionStatus: initialMicStatus,
         };
 
+        if ((settingsWithMic.simulatedDaysOffset || 0) > 0 && !isDevMode()) {
+          // A dev-only simulated clock must never carry over into normal mode.
+          settingsWithMic.simulatedDaysOffset = 0;
+          await storageService.saveSettings({ ...settingsWithMic });
+        }
         setSettings(settingsWithMic);
         updateDocumentDirection(effectiveSettings.language);
 
@@ -327,7 +338,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const studentId = storedStudent.id;
           const rawMastery = await storageService.getAllMasteryRecords(studentId);
           const map: Record<string, MasteryRecord> = {};
-          const daysOffset = effectiveSettings.simulatedDaysOffset || 0;
+          const daysOffset = effectiveSimOffset(effectiveSettings.simulatedDaysOffset);
           for (const item of rawMastery) {
             map[item.conceptId] = daysOffset > 0 ? applyDecay(item, new Date(), daysOffset) : item;
           }
@@ -430,14 +441,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const handleSaveTimetable = async (newTimetable: Timetable) => {
     await storageService.saveTimetable(newTimetable);
     setTimetable(newTimetable);
-    showToast(settings.language === 'ar' ? 'تم حفظ جدول الحصص بنجاح' : 'Timetable saved successfully');
+    showToast(settings.language === 'ar' ? 'تم حفظ جدول الحصص بنجاح' : tr(settings.language, 'Timetable saved successfully'));
   };
 
   const handleSaveDayRecord = async (record: DayRecord) => {
     await storageService.saveDayRecord(record);
     setCurrentDayRecord(record);
     if (record.confirmed) {
-      showToast(settings.language === 'ar' ? 'تم اعتماد وتثبيت سجل اليوم بنجاح!' : 'Day record confirmed and saved successfully!');
+      showToast(settings.language === 'ar' ? 'تم اعتماد وتثبيت سجل اليوم بنجاح!' : tr(settings.language, 'Day record confirmed and saved successfully!'));
       // Re-plan missions from newly confirmed Day Record
       if (student) {
         const planned = planDailyMissions({
@@ -458,7 +469,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const handleDeleteDayRecord = async (id: string) => {
     await storageService.deleteDayRecord(id);
     setCurrentDayRecord(null);
-    showToast(settings.language === 'ar' ? 'تم حذف سجل اليوم' : 'Day record deleted');
+    showToast(settings.language === 'ar' ? 'تم حذف سجل اليوم' : tr(settings.language, 'Day record deleted'));
   };
 
   const handleDismissWelcomeHome = () => {
@@ -548,19 +559,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       [conceptId]: updatedRecord,
     }));
 
+    // The percentage is a learning-model internal. Children see a plain confirmation; the number is dev-only.
     const deltaSign = newEntry.deltaApplied >= 0 ? '+' : '';
-    const deltaDisplay = `${deltaSign}${(newEntry.deltaApplied * 100).toFixed(1)}%`;
+    const deltaSuffix = isDevMode() ? ` (${deltaSign}${(newEntry.deltaApplied * 100).toFixed(1)}%)` : '';
     showToast(
       settings.language === 'ar'
-        ? `تم تسجيل الدليل بنجاح (${deltaDisplay})`
-        : `Evidence recorded (${deltaDisplay})`
+        ? `تم حفظ إجابتك${deltaSuffix}`
+        : settings.language === 'fr'
+        ? `Réponse enregistrée${deltaSuffix}`
+        : `Answer saved${deltaSuffix}`
     );
 
     return updatedRecord;
   };
 
   const handleSimulateDecayDays = async (days: number) => {
-    if (!student?.id) return;
+    if (!student?.id || !isDevMode()) return;
     const newOffset = (settings.simulatedDaysOffset || 0) + days;
     const updated: AppSettings = {
       ...settings,
@@ -626,7 +640,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const handleCompleteMission = async (
     missionId: string,
-    outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework' }
+    outcomeParams?: { score?: number; modality?: 'quiz' | 'reel_check' | 'practice' | 'homework'; questionEvidenceRecorded?: boolean }
   ) => {
     const mission = missionsForToday.find((m) => m.id === missionId);
 
@@ -657,7 +671,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(
         settings.language === 'ar'
           ? `أحسنت يا بطل! تم إنجاز المهمة: ${mission.title}`
-          : `Well done! Completed mission: ${mission.title}`
+          : settings.language === 'fr' ? `Bravo ! Mission terminée : ${mission.title}` : `Well done! Completed mission: ${mission.title}`
       );
     }
   };
@@ -746,7 +760,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(
       settings.language === 'ar'
         ? `تم تخطي المهمة. يمكنك العودة إليها في أي وقت دون ضغط.`
-        : `Mission skipped. You can revisit it later anytime.`
+        : settings.language === 'fr' ? `Mission passée. Tu peux y revenir quand tu veux.` : `Mission skipped. You can revisit it later anytime.`
     );
   };
 
@@ -768,7 +782,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(
       settings.language === 'ar'
         ? `تم تحديث خطة مهام اليوم (${planned.missions.length} مهام)`
-        : `Updated missions plan for today (${planned.missions.length} missions)`
+        : settings.language === 'fr' ? `Plan de missions du jour mis à jour (${planned.missions.length})` : `Updated missions plan for today (${planned.missions.length} missions)`
     );
   };
 
@@ -777,7 +791,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(
         settings.language === 'ar'
           ? 'لا يوجد حساب طالب نشط لتصدير بياناته'
-          : 'No active student account to export data'
+          : tr(settings.language, 'No active student account to export data')
       );
       return;
     }
@@ -796,12 +810,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(
         settings.language === 'ar'
           ? 'تم تصدير وتحميل ملف بيانات التقدم بنجاح!'
-          : 'Progress data exported and downloaded successfully!'
+          : tr(settings.language, 'Progress data exported and downloaded successfully!')
       );
     } catch (err) {
       console.error('Failed to export data:', err);
       showToast(
-        settings.language === 'ar' ? 'فشل تصدير البيانات' : 'Failed to export data'
+        settings.language === 'ar' ? 'فشل تصدير البيانات' : tr(settings.language, 'Failed to export data')
       );
     }
   };
@@ -829,7 +843,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCompanionContext(null);
     setGentleCompanionNudge(null);
     setActiveTab('home');
-    showToast(settings.language === 'ar' ? 'تمت إعادة تعيين الملف الشخصي' : 'Student profile reset');
+    showToast(settings.language === 'ar' ? 'تمت إعادة تعيين الملف الشخصي' : tr(settings.language, 'Student profile reset'));
   };
 
   const handleClearAllData = async () => {
@@ -860,16 +874,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings(defaultSettings);
     updateDocumentDirection('ar');
     setActiveTab('home');
-    showToast(settings.language === 'ar' ? 'تم مسح كافة البيانات بنجاح' : 'All data wiped successfully');
+    showToast(settings.language === 'ar' ? 'تم مسح كافة البيانات بنجاح' : tr(settings.language, 'All data wiped successfully'));
   };
 
   // Phase 7 Computed Spaced Review Schedules
   const allReviewSchedules = useMemo(() => {
     if (!student?.id) return { dueCount: 0, overdueCount: 0, upcomingCount: 0, items: [] };
+    const off = effectiveSimOffset(settings.simulatedDaysOffset);
     return getAllSpacedReviewSchedules(student.id, masteryRecords, {
       language: settings.language,
+      // Dev-only simulated clock; 0 (default) means the real current time.
+      ...(off > 0 ? { currentDate: new Date(Date.now() + off * 86400000) } : {}),
     });
-  }, [student, masteryRecords, settings.language]);
+  }, [student, masteryRecords, settings.language, settings.simulatedDaysOffset]);
 
   const upcomingExams = useMemo(() => {
     if (!examCalendar) return [];
@@ -944,7 +961,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await storageService.saveWeeklyReview(newRev);
     setWeeklyReviews((prev) => [newRev, ...prev.filter((r) => r.id !== newRev.id)]);
     setActiveTab('review');
-    showToast(settings.language === 'ar' ? 'تم تجهيز تقرير الأسبوع بنجاح!' : 'Weekly review ready!');
+    showToast(settings.language === 'ar' ? 'تم تجهيز تقرير الأسبوع بنجاح!' : tr(settings.language, 'Weekly review ready!'));
     return newRev;
   };
 
@@ -966,7 +983,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSavedItems(updatedAll);
     const updatedCols = await storageService.getCollections(studentId);
     setCollections(updatedCols);
-    showToast(settings.language === 'ar' ? 'تم الحفظ في مجموعتك الخاصة' : 'Saved to collection');
+    showToast(settings.language === 'ar' ? 'تم الحفظ في مجموعتك الخاصة' : tr(settings.language, 'Saved to collection'));
     return item;
   };
 
@@ -986,8 +1003,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSavedItems(updatedAll);
     showToast(
       res.isLiked
-        ? settings.language === 'ar' ? 'تمت الإضافة للمفضلة ❤️' : 'Added to favorites ❤️'
-        : settings.language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'
+        ? settings.language === 'ar' ? 'تمت الإضافة للمفضلة ❤️' : tr(settings.language, 'Added to favorites ❤️')
+        : settings.language === 'ar' ? 'تمت الإزالة من المفضلة' : tr(settings.language, 'Removed from favorites')
     );
     return res.isLiked;
   };
@@ -1006,7 +1023,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     await storageService.saveCollection(newCol);
     setCollections((prev) => [...prev, newCol]);
-    showToast(settings.language === 'ar' ? 'تم إنشاء المجموعة بنجاح' : 'Collection created successfully');
+    showToast(settings.language === 'ar' ? 'تم إنشاء المجموعة بنجاح' : tr(settings.language, 'Collection created successfully'));
     return newCol;
   };
 
@@ -1018,7 +1035,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const studentId = student.id;
     const updatedAll = await storageService.getSavedItems(studentId);
     setSavedItems(updatedAll);
-    showToast(settings.language === 'ar' ? 'تم تحديث الملاحظة بنجاح' : 'Note updated successfully');
+    showToast(settings.language === 'ar' ? 'تم تحديث الملاحظة بنجاح' : tr(settings.language, 'Note updated successfully'));
   };
 
   const handleRemoveSavedItem = async (itemId: string) => {
@@ -1027,7 +1044,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const studentId = student.id;
     const updatedAll = await storageService.getSavedItems(studentId);
     setSavedItems(updatedAll);
-    showToast(settings.language === 'ar' ? 'تم حذف العنصر من المحفوظات' : 'Removed from saved items');
+    showToast(settings.language === 'ar' ? 'تم حذف العنصر من المحفوظات' : tr(settings.language, 'Removed from saved items'));
   };
 
   // Phase 7 Parent Account
@@ -1041,7 +1058,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const studentId = student.id;
     const acc = await linkParentAccount(storageService, studentId, data);
     setParentAccount(acc);
-    showToast(settings.language === 'ar' ? 'تم ربط حساب ولي الأمر بنجاح!' : 'Parent account linked successfully!');
+    showToast(settings.language === 'ar' ? 'تم ربط حساب ولي الأمر بنجاح!' : tr(settings.language, 'Parent account linked successfully!'));
   };
 
   const handleVerifyAndEnterParentMode = async (pin: string): Promise<boolean> => {
@@ -1049,7 +1066,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const ok = verifyPin(parentAccount, pin);
     if (ok) {
       setIsParentModeActive(true);
-      showToast(settings.language === 'ar' ? 'مرحباً بك في لوحة ولي الأمر' : 'Welcome to Parent Dashboard');
+      showToast(settings.language === 'ar' ? 'مرحباً بك في لوحة ولي الأمر' : tr(settings.language, 'Welcome to Parent Dashboard'));
     }
     return ok;
   };
@@ -1072,7 +1089,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     await storageService.saveParentAccount(updated);
     setParentAccount(updated);
-    showToast(settings.language === 'ar' ? 'تم تحديث تفضيلات ولي الأمر' : 'Parent preferences updated');
+    showToast(settings.language === 'ar' ? 'تم تحديث تفضيلات ولي الأمر' : tr(settings.language, 'Parent preferences updated'));
     return true;
   };
 
@@ -1084,7 +1101,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await storageService.deleteParentAccount(parentAccount.id);
     setParentAccount(null);
     setIsParentModeActive(false);
-    showToast(settings.language === 'ar' ? 'تم إلغاء ربط حساب ولي الأمر' : 'Parent account unlinked');
+    showToast(settings.language === 'ar' ? 'تم إلغاء ربط حساب ولي الأمر' : tr(settings.language, 'Parent account unlinked'));
     return true;
   };
 
@@ -1175,6 +1192,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSelectedCurriculumLessonId,
       companionContext,
       setCompanionContext,
+      noorSceneLessonId,
+      setNoorSceneLessonId,
     }),
     [
       student,
@@ -1209,6 +1228,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       gentleCompanionNudge,
       selectedCurriculumLessonId,
       companionContext,
+      noorSceneLessonId,
     ]
   );
 

@@ -10,11 +10,15 @@
  * the explanation was never spoken. Extracting it makes the segments available
  * for any lesson at the moment it is chosen, and makes them unit testable.
  */
+import { wrapGuillemets } from '../../utils/guillemets';
+import { quotedLessonTitleFr } from '../teacher/quotedTitle';
+import { trimAtWord } from '../../utils/trimAtWord';
 
 export interface ExplanationLesson {
   id: string;
   titleAr: string;
   titleEn: string;
+  titleFr?: string;
   readingText?: string | null;
   objectives: string[];
   sourceRef: { bookAr: string; bookEn: string };
@@ -41,40 +45,41 @@ export function buildLessonExplanations(
 ): LessonExplanationSet {
   const { isArabic, isFrench, studentName } = ctx;
   const dynamic = ctx.dynamicExplanations || {};
+  const frRef = quotedLessonTitleFr(lesson.titleFr || '');
   const title = isArabic ? lesson.titleAr : lesson.titleEn;
   const book = isArabic ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn;
   const textSnippet = lesson.readingText
-    ? lesson.readingText.slice(0, 300)
+    ? trimAtWord(lesson.readingText, 300)
     : lesson.objectives.join(' — ');
 
   return {
     hook:
       dynamic[`${lesson.id}_hook`] ||
       (isArabic
-        ? `عارفة يا ${studentName}، ورا درس «${title}» سر ممتع جداً! تخيلي لو واجهتي موقف في حياتك ومحتاجة تفهمي إزاي تتصرفي بذكاء؛ الدرس ده في ${book} بيعلمنا القاعدة الذهبية اللي هتخليكي متميزة وتفهمي اللي بيدور حواليكي بسهولة!`
+        ? `يلا نبدأ درس «${title}» من ${book} يا ${studentName}.`
         : isFrench
-        ? `Sais-tu ${studentName}, derrière la leçon «${title}», il y a une énigme captivante! Ce chapitre du manuel ${book} nous montre concrètement comment observer et résoudre des défis avec brio!`
-        : `Did you know, ${studentName}, there is a fascinating secret behind "${title}"? This lesson from ${book} teaches us the golden principle to solve problems and understand our world with confidence!`),
+        ? `On commence ${frRef} du manuel du Ministère, ${studentName}.`
+        : `Let's start "${title}" from ${book}, ${studentName}.`),
     chalkboard:
       dynamic[`${lesson.id}_core`] ||
       (isArabic
-        ? `بصي معايا على السبورة يا ${studentName}: المحور الأساسي لدرسنا هو: ${textSnippet}. أهم حاجة ترتبي أفكارك: قراءة نص الدرس بهدوء، فهم معنى الكلمات الجديدة، وتطبيق القاعدة خطوة بخطوة في تمارين الوزارة.`
+        ? `ده مقتطف من الكتاب يا ${studentName}: ${textSnippet}`
         : isFrench
-        ? `Regarde le tableau avec moi, ${studentName}: Le point central est: ${textSnippet}. L'essentiel est de lire posément et d'appliquer la règle méthodiquement dans les exercices du manuel.`
-        : `Look at the blackboard with me, ${studentName}: The core topic is: ${textSnippet}. The key is to break down the concept into simple steps and apply it to each practice exercise.`),
+        ? `Voici un extrait du livre, ${studentName} : ${textSnippet}`
+        : `Here is an excerpt from the book, ${studentName}: ${textSnippet}`),
     analogy:
       dynamic[`${lesson.id}_analogy`] ||
       (isArabic
-        ? `تعالي نشبه درس «${title}» بمثال من بيتنا ويومنا يا ${studentName}! تخيلي لو بنلعب لعبة تركيب مكعبات أو بنقسم حاجة حلوة مع أصحابنا؛ كل جزء لازم يتحط في مكانه بالظبط عشان الرسمة تطلع مظبوطة، وده بالظبط نفس منطق درس النهاردة!`
+        ? `جرّبي تفكري في مثال من يومك يشبه «${title}» يا ${studentName}.`
         : isFrench
-        ? `Comparons «${title}» à la vie de tous les jours, ${studentName}! Comme lorsqu'on assemble des briques de jeu ou qu'on partage un goûter: chaque élément a sa place précise pour que tout fonctionne à merveille!`
-        : `Let's relate "${title}" to everyday life, ${studentName}! Just like fitting puzzle pieces together or sharing a favorite snack with friends, each step has its exact place so everything works smoothly!`),
+        ? `Essaie de penser à un exemple de ta journée qui ressemble à ${frRef}, ${studentName}.`
+        : `Try to think of an example from your day that looks like "${title}", ${studentName}.`),
     discussion:
       dynamic[`${lesson.id}_discussion`] ||
       (isArabic
         ? `يا ترى يا ${studentName}، لو سألتك: إيه أكتر فكرة لفتت نظرك في درس «${title}»؟ وإزاي نقدر نطبقها في حياتنا النهاردة؟ قولي لي رأيك بالصوت أو بالكتابة!`
         : isFrench
-        ? `À ton avis ${studentName}, quel est le détail le plus marquant dans «${title}»? Dis-le-moi à haute voix ou écris-le!`
+        ? `À ton avis ${studentName}, quel est le détail le plus marquant dans ${frRef}? Dis-le-moi à haute voix ou écris-le!`
         : `What do you think, ${studentName}: what was the most interesting part of "${title}"? Share your thought by voice or typing!`),
   };
 }
@@ -86,10 +91,10 @@ export function buildLessonGreeting(
 ): string {
   const { isArabic, isFrench, studentName } = ctx;
   if (isArabic) {
-    return `أهلاً يا ${studentName}! فتحنا درس «${lesson.titleAr}» من ${lesson.sourceRef.bookAr}! تعالي أشرحلك الدرس كله بصوتي الأول، وبعدها هنسألك أسئلة نتأكد بيها إنك فهمتي!`;
+    return `أهلاً يا ${studentName}! فتحنا درس ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}! تعالي أشرحلك الدرس كله بصوتي الأول، وبعدها هنسألك أسئلة نتأكد بيها إنك فهمتي!`;
   }
   if (isFrench) {
-    return `Bienvenue ${studentName}! Nous avons ouvert la leçon «${lesson.titleEn}». Je vais d'abord tout t'expliquer à voix haute, puis nous ferons les exercices ensemble!`;
+    return `Bienvenue ${studentName}! Nous avons ouvert ${quotedLessonTitleFr(lesson.titleFr || '')}. Je vais d'abord tout t'expliquer à voix haute, puis nous ferons les exercices ensemble!`;
   }
   return `Welcome ${studentName}! We opened "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}! Let me explain the whole lesson out loud first, then we will do the questions together!`;
 }

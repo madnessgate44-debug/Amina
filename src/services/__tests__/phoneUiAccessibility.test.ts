@@ -9,7 +9,7 @@
  *   F1 — step 1 says what it still needs instead of a silent disabled Next.
  *   F2 — interactive controls on the primary screens stay at the 44px floor.
  *   F3 — body text on the primary screens stays at 12px or above.
- *   F4 — the teacher is "مس نور" in the UI, never "المعلمة نور".
+ *   F4 — the teacher is "مضموزيل نور" in the UI, never "المعلمة نور".
  *   F5 — every onboarding step renders a real heading.
  *
  * Source-scanning, like the branding suite: no DOM, no network, no build.
@@ -80,7 +80,8 @@ const tapTargets: Array<[string, string, string]> = [
   ['layout', 'src/components/layout/ChildTopMenu.tsx', 'the top menu button'],
   ['feed', 'src/components/collections/SaveLikeButton.tsx', 'the like/save icon buttons'],
   ['picker', 'src/components/curriculum/CurriculumSubjectPickerModal.tsx', 'the subject chips'],
-  ['library', 'src/components/curriculum/CurriculumBrowser.tsx', 'the bookshelf/units view toggle'],
+  // The bookshelf/units view toggle was replaced by the Figma Library design
+  // (Histoire/Leçons/Favoris tabs); the old control no longer exists.
 ];
 for (const [name, file, label] of tapTargets) {
   const text = src(file);
@@ -126,8 +127,8 @@ assert(
   `F4.1 no UI component calls the teacher "المعلمة نور"${offenders.length ? ` (${offenders.join(', ')})` : ''}`
 );
 assert(
-  src('src/components/teacher/VirtualTeacherClassroom.tsx').includes('مس نور'),
-  'F4.2 the classroom uses the canonical name "مس نور"'
+  src('src/components/teacher/VirtualTeacherClassroom.tsx').includes('مضموزيل نور'),
+  'F4.2 the classroom uses the canonical name "مضموزيل نور"'
 );
 
 /** R9: all non-dark source text must use the AA-safe slate-500 token. */

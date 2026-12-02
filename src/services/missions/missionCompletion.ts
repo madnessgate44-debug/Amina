@@ -23,6 +23,8 @@ export interface ProcessMissionCompletionParams {
   outcomeParams?: {
     score?: number;
     modality?: 'quiz' | 'reel_check' | 'practice' | 'homework';
+    /** Opt-in: the runner already wrote per-question evidence, so no aggregate score evidence is added. */
+    questionEvidenceRecorded?: boolean;
   };
   storage: IStorageService;
   masteryRecords?: Record<string, MasteryRecord>;
@@ -114,7 +116,11 @@ export async function processMissionCompletion(
   // b) evaluated score is explicitly supplied
   // c) concept actually exists in the authoritative curriculum
   let evidenceActuallyAdded = false;
-  if (mission.conceptId && outcomeParams?.score !== undefined) {
+  if (mission.conceptId && outcomeParams?.questionEvidenceRecorded) {
+    // Per-question evidence already exists for this completion; adding a score-derived entry would count
+    // the same answers twice. Outcome, score and gamification below are unchanged.
+    evidenceActuallyAdded = true;
+  } else if (mission.conceptId && outcomeParams?.score !== undefined) {
     const modality: EvidenceModality =
       outcomeParams?.modality === 'quiz'
         ? 'quiz'

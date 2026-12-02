@@ -106,6 +106,8 @@ export function shuffle<T>(input: T[], rand: () => number): T[] {
  * they restart onboarding, and tests are reproducible. Subjects are chosen by
  * seeded shuffle so a child is not always asked about the same three books.
  */
+const RELIGIOUS_SUBJECTS = new Set(['subj_islamic', 'subj_christian']);
+
 export function buildWarmupQuestions(
   lang: Language,
   count = 3,
@@ -113,13 +115,17 @@ export function buildWarmupQuestions(
   lessons: OfficialCurriculumLesson[] = curriculumService.getAllLessons()
 ): WarmupQuestion[] {
   const rand = mulberry32(seed);
+  const hasArabic = (t: string) => /[\u0600-\u06FF]/.test(t);
 
   // Group usable questions by subject.
   const bySubject = new Map<string, WarmupQuestion[]>();
   for (const lesson of lessons) {
     for (const exercise of lesson.exercises || []) {
+      // A level check is neutral: no religious-education questions, and no Arabic-script question in a French/English UI.
+      if (RELIGIOUS_SUBJECTS.has(lesson.subjectId)) continue;
       const q = toWarmupQuestion(lesson, exercise, lang);
       if (!q) continue;
+      if (lang !== 'ar' && (hasArabic(q.prompt) || q.options.some(hasArabic))) continue;
       if (!bySubject.has(q.subjectId)) bySubject.set(q.subjectId, []);
       bySubject.get(q.subjectId)!.push(q);
     }

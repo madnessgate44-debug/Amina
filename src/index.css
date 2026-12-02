@@ -4,14 +4,159 @@
    Names are additive: the palette below is exposed as Tailwind utilities
    (bg-midnight, text-indigo-brand, ...) so existing slate/indigo classes keep working. */
 @theme {
-  --color-midnight: #17233b;
-  --color-indigo-brand: #615bff;
-  --color-teal-clear: #26b8a8;
-  --color-apricot-spark: #ffb86b;
-  --color-cloud: #f6f7fb;
-  --color-paper: #ffffff;
-  --color-mist: #e4e8f1;
-  --color-slate-text: #586277;
+  /* Study-room palette: warm paper, deep teal ink, coral action, sun highlight.
+     The slate/indigo/orange/amber ramps are remapped so every existing class follows. */
+  --color-midnight: #12403F;
+  --color-indigo-brand: #0F6B67;
+  --color-teal-clear: #1D8A82;
+  --color-apricot-spark: #FFD25E;
+  --color-cloud: #FBF4E6;
+  --color-paper: #FFFFFF;
+  --color-mist: #EADFC9;
+  --color-slate-text: #5E7A76;
+  --color-slate-50: #FBF6EA;
+  --color-slate-100: #F4EBD8;
+  --color-slate-200: #EADFC9;
+  --color-slate-300: #D2C6AB;
+  --color-slate-400: #8FA39E;
+  --color-slate-500: #5E7A76;
+  --color-slate-600: #46635F;
+  --color-slate-700: #2F5552;
+  --color-slate-800: #1D4745;
+  --color-slate-900: #12403F;
+  --color-slate-950: #0B2B2A;
+  --color-gray-50: #FBF6EA;
+  --color-gray-100: #F4EBD8;
+  --color-gray-200: #EADFC9;
+  --color-gray-300: #D2C6AB;
+  --color-gray-400: #8FA39E;
+  --color-gray-500: #5E7A76;
+  --color-gray-600: #46635F;
+  --color-gray-700: #2F5552;
+  --color-gray-800: #1D4745;
+  --color-gray-900: #12403F;
+  --color-gray-950: #0B2B2A;
+  --color-zinc-50: #FBF6EA;
+  --color-zinc-100: #F4EBD8;
+  --color-zinc-200: #EADFC9;
+  --color-zinc-300: #D2C6AB;
+  --color-zinc-400: #8FA39E;
+  --color-zinc-500: #5E7A76;
+  --color-zinc-600: #46635F;
+  --color-zinc-700: #2F5552;
+  --color-zinc-800: #1D4745;
+  --color-zinc-900: #12403F;
+  --color-zinc-950: #0B2B2A;
+  --color-neutral-50: #FBF6EA;
+  --color-neutral-100: #F4EBD8;
+  --color-neutral-200: #EADFC9;
+  --color-neutral-300: #D2C6AB;
+  --color-neutral-400: #8FA39E;
+  --color-neutral-500: #5E7A76;
+  --color-neutral-600: #46635F;
+  --color-neutral-700: #2F5552;
+  --color-neutral-800: #1D4745;
+  --color-neutral-900: #12403F;
+  --color-neutral-950: #0B2B2A;
+  --color-indigo-50: #E6F5F1;
+  --color-indigo-100: #D1EDE6;
+  --color-indigo-200: #A9DDD2;
+  --color-indigo-300: #78C7B9;
+  --color-indigo-400: #3FA89B;
+  --color-indigo-500: #1D8A82;
+  --color-indigo-600: #0F6B67;
+  --color-indigo-700: #0C5754;
+  --color-indigo-800: #0A4543;
+  --color-indigo-900: #08403E;
+  --color-indigo-950: #052B2A;
+  --color-violet-50: #E6F5F1;
+  --color-violet-100: #D1EDE6;
+  --color-violet-200: #A9DDD2;
+  --color-violet-300: #78C7B9;
+  --color-violet-400: #3FA89B;
+  --color-violet-500: #1D8A82;
+  --color-violet-600: #0F6B67;
+  --color-violet-700: #0C5754;
+  --color-violet-800: #0A4543;
+  --color-violet-900: #08403E;
+  --color-violet-950: #052B2A;
+  --color-purple-50: #E6F5F1;
+  --color-purple-100: #D1EDE6;
+  --color-purple-200: #A9DDD2;
+  --color-purple-300: #78C7B9;
+  --color-purple-400: #3FA89B;
+  --color-purple-500: #1D8A82;
+  --color-purple-600: #0F6B67;
+  --color-purple-700: #0C5754;
+  --color-purple-800: #0A4543;
+  --color-purple-900: #08403E;
+  --color-purple-950: #052B2A;
+  --color-fuchsia-50: #FFF1EC;
+  --color-fuchsia-100: #FFE0D6;
+  --color-fuchsia-200: #FFC4B0;
+  --color-fuchsia-300: #FBA183;
+  --color-fuchsia-400: #F7835F;
+  --color-fuchsia-500: #F2603E;
+  --color-fuchsia-600: #D94B2B;
+  --color-fuchsia-700: #B63A1F;
+  --color-fuchsia-800: #8F2E19;
+  --color-fuchsia-900: #6E2414;
+  --color-fuchsia-950: #4A180D;
+  --color-pink-50: #FFF1EC;
+  --color-pink-100: #FFE0D6;
+  --color-pink-200: #FFC4B0;
+  --color-pink-300: #FBA183;
+  --color-pink-400: #F7835F;
+  --color-pink-500: #F2603E;
+  --color-pink-600: #D94B2B;
+  --color-pink-700: #B63A1F;
+  --color-pink-800: #8F2E19;
+  --color-pink-900: #6E2414;
+  --color-pink-950: #4A180D;
+  --color-rose-50: #FFF1EC;
+  --color-rose-100: #FFE0D6;
+  --color-rose-200: #FFC4B0;
+  --color-rose-300: #FBA183;
+  --color-rose-400: #F7835F;
+  --color-rose-500: #F2603E;
+  --color-rose-600: #D94B2B;
+  --color-rose-700: #B63A1F;
+  --color-rose-800: #8F2E19;
+  --color-rose-900: #6E2414;
+  --color-rose-950: #4A180D;
+  --color-orange-50: #FFF1EC;
+  --color-orange-100: #FFE0D6;
+  --color-orange-200: #FFC4B0;
+  --color-orange-300: #FBA183;
+  --color-orange-400: #F7835F;
+  --color-orange-500: #F2603E;
+  --color-orange-600: #D94B2B;
+  --color-orange-700: #B63A1F;
+  --color-orange-800: #8F2E19;
+  --color-orange-900: #6E2414;
+  --color-orange-950: #4A180D;
+  --color-amber-50: #FFF9E3;
+  --color-amber-100: #FFF0B8;
+  --color-amber-200: #FFE48A;
+  --color-amber-300: #FFD25E;
+  --color-amber-400: #FFC53A;
+  --color-amber-500: #F2B01E;
+  --color-amber-600: #D18F0E;
+  --color-amber-700: #A66F0B;
+  --color-amber-800: #7D530A;
+  --color-amber-900: #5B3C08;
+  --color-amber-950: #3A2605;
+  --color-yellow-50: #FFF9E3;
+  --color-yellow-100: #FFF0B8;
+  --color-yellow-200: #FFE48A;
+  --color-yellow-300: #FFD25E;
+  --color-yellow-400: #FFC53A;
+  --color-yellow-500: #F2B01E;
+  --color-yellow-600: #D18F0E;
+  --color-yellow-700: #A66F0B;
+  --color-yellow-800: #7D530A;
+  --color-yellow-900: #5B3C08;
+  --color-yellow-950: #3A2605;
 
   --font-sans: 'Tajawal', 'Cairo', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Cairo', 'Tajawal', system-ui, sans-serif;
@@ -61,3 +206,30 @@
 .safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+@keyframes noorTalk {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.015); }
+}
+
+/* Feed stage motion (existing functions only) */
+.feed-stage-bg{background:radial-gradient(120% 70% at 80% 0%,#1D5E5B 0%,#12403F 40%,#081C1C 100%)}
+@keyframes feedRise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes feedWord{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes feedFade{from{opacity:0}to{opacity:1}}
+@keyframes feedPop{0%{opacity:0;transform:scale(.88) translateY(12px)}70%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes feedTile{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes feedShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes feedCorrect{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes feedConfetti{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4) rotate(180deg)}}
+@keyframes feedXp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px) scale(1.2)}}
+.feed-rise{animation:feedRise .5s cubic-bezier(.2,.8,.2,1) both}
+.feed-word{display:inline-block;animation:feedWord .45s cubic-bezier(.2,.8,.2,1) both}
+.feed-fade{animation:feedFade .5s ease both}
+.feed-pop{animation:feedPop .5s cubic-bezier(.2,.9,.3,1.2) both}
+.feed-tile{animation:feedTile .45s cubic-bezier(.2,.8,.2,1) both}
+.feed-shake{animation:feedShake .5s ease both}
+.feed-correct{animation:feedCorrect .5s ease both}
+.feed-confetti{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:feedConfetti .9s ease-out both}
+.feed-xp{animation:feedXp 1.2s ease-out both}
+@media (prefers-reduced-motion: reduce){.feed-rise,.feed-word,.feed-fade,.feed-pop,.feed-tile,.feed-shake,.feed-correct,.feed-confetti,.feed-xp{animation:none!important}}

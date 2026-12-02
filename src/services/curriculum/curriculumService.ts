@@ -100,7 +100,7 @@ export const SUBJECT_METADATA_MAP: Record<string, {
     icon: '🥐',
     color: 'blue',
     bgGradient: 'from-blue-600 via-indigo-700 to-rose-700',
-    termLabel: '1er Semestre',
+    termLabel: '1er semestre',
     badgeAr: 'لغة فرنسية',
     badgeEn: 'Français',
   },
@@ -116,7 +116,7 @@ export const SUBJECT_METADATA_MAP: Record<string, {
     icon: '🔢',
     color: 'teal',
     bgGradient: 'from-teal-600 via-cyan-700 to-blue-800',
-    termLabel: '1er Semestre — Bilingue',
+    termLabel: '1er semestre — Bilingue',
     badgeAr: 'ماث بالفرنسية',
     badgeEn: 'Maths Français',
   },
@@ -132,7 +132,7 @@ export const SUBJECT_METADATA_MAP: Record<string, {
     icon: '🧪',
     color: 'violet',
     bgGradient: 'from-violet-600 via-purple-700 to-pink-800',
-    termLabel: '1er Semestre — Bilingue',
+    termLabel: '1er semestre — Bilingue',
     badgeAr: 'ساينس بالفرنسية',
     badgeEn: 'Sciences Français',
   },
@@ -396,6 +396,12 @@ export class CurriculumService {
    * Return all curriculum concepts in flat format for planning, mastery, and review
    * Derived 100% from Noor's authoritative official curriculum.
    */
+  /** French title for a concept id when the book provides one; otherwise the fallback. */
+  public getConceptNameFr(conceptId: string, fallback: string): string {
+    for (const l of this.lessons) for (const c of l.concepts) if (c.id === conceptId && c.titleFr) return c.titleFr;
+    return fallback;
+  }
+
   public getFlatConcepts(): FlatCurriculumConcept[] {
     const flat: FlatCurriculumConcept[] = [];
     for (const l of this.lessons) {
@@ -412,10 +418,13 @@ export class CurriculumService {
           lessonId: l.id,
           lessonNameAr: l.titleAr,
           lessonNameEn: l.titleEn,
+          lessonNameFr: l.titleFr,
           nameAr: c.titleAr,
           nameEn: c.titleEn,
+          nameFr: c.titleFr,
           descriptionAr: c.sourceText,
           descriptionEn: c.sourceText,
+          descriptionFr: c.sourceTextFr,
           origin: 'official',
         });
       }

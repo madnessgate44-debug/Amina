@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
+import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
+import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
 import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService, SubjectCurriculumSummary } from '../../services/curriculum/curriculumService';
 import { useApp } from '../../context/AppContext';
-import { formatMasteryView } from '../../services/mastery/masteryEngine';
 import { Badge } from '../common/Badge';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { LessonStudyModal } from './LessonStudyModal';
@@ -21,66 +23,220 @@ import {
   ChevronDown,
   ChevronRight,
   GraduationCap,
-  Play,
-  Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  Layers,
-  Filter,
   ArrowRight,
   ArrowLeft,
-  Bookmark,
-  ExternalLink,
-  HelpCircle,
   FileText,
-  Clock,
-  Check,
+  FlaskConical,
+  Sigma,
+  PenLine,
+  Feather,
+  Scroll,
+  Landmark,
+  Heart,
+  X,
+  Bookmark,
+  Compass,
 } from 'lucide-react';
 import { localDateStr } from '../../utils/time';
+
+const FAVORITE_BOOKS_STORAGE_KEY = 'noor_biblio_favorite_books';
+
+function loadFavoriteBookIds(): string[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(FAVORITE_BOOKS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function getSubjectKeyText(b: SubjectCurriculumSummary): string {
+  return `${b.subjectId} ${b.subjectNameEn} ${b.subjectNameFr || ''} ${b.subjectNameAr}`.toLowerCase();
+}
+
+function renderSubjectIcon(b: SubjectCurriculumSummary, colorClass: string) {
+  const key = getSubjectKeyText(b);
+  const props = {
+    className: `w-11 h-11 ${colorClass}`,
+    strokeWidth: 1.5,
+    'aria-hidden': true as const,
+  };
+
+  if (key.includes('math') || key.includes('رياضيات')) {
+    return <Sigma {...props} />;
+  }
+  if (key.includes('sci') || key.includes('علوم')) {
+    return <FlaskConical {...props} />;
+  }
+  if (key.includes('hist') || key.includes('geo') || key.includes('géo') || key.includes('social') || key.includes('دراسات') || key.includes('تاريخ') || key.includes('جغرافيا')) {
+    return <Landmark {...props} />;
+  }
+  if (key.includes('eng') || key.includes('anglais') || key.includes('إنجليز') || key.includes('انجليز')) {
+    return <Feather {...props} />;
+  }
+  if (key.includes('arab') || key.includes('subj_ar') || key.includes('عرب')) {
+    return <Scroll {...props} />;
+  }
+  if (key.includes('fran') || key.includes('french') || key.includes('subj_fr') || key.includes('فرنس')) {
+    return <PenLine {...props} />;
+  }
+  return <BookOpen {...props} />;
+}
+
+function isStorySubject(b: SubjectCurriculumSummary, lessons: OfficialCurriculumLesson[]): boolean {
+  const key = getSubjectKeyText(b);
+  const subjectMatch =
+    key.includes('arab') ||
+    key.includes('subj_ar') ||
+    key.includes('عرب') ||
+    key.includes('fran') ||
+    key.includes('french') ||
+    key.includes('subj_fr') ||
+    key.includes('فرنس') ||
+    key.includes('eng') ||
+    key.includes('anglais') ||
+    key.includes('hist') ||
+    key.includes('social') ||
+    key.includes('story') ||
+    key.includes('قص');
+  if (subjectMatch) return true;
+  return lessons.some((l) => l.subjectId === b.subjectId && Boolean(l.readingText));
+}
 
 export const CurriculumBrowser: React.FC = () => {
   const {
     language,
-    getMasteryForConcept,
     setSelectedCurriculumLessonId,
     setActiveTab,
-    startMission,
+    setNoorSceneLessonId,
     student,
     setCompanionContext,
   } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
+  const termText = (t: string) => (isFr ? (t === 'Term 1' || t.includes('الأول') ? '1er semestre' : t) : t);
 
-  const [activeViewMode, setActiveViewMode] = useState<'bookshelf' | 'units'>('bookshelf');
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
-  const [selectedBookForDetail, setSelectedBookForDetail] = useState<SubjectCurriculumSummary | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [expandedLessons, setExpandedLessons] = useState<Record<string, boolean>>({
-    'off_ar_u1_l1_ana_astatee': true,
-    'off_ar_u1_l2': true,
-    'off_fr_u1_l1_salutations': true,
-    'off_math_u1_l1': true,
-    'off_mathfr_u1_l1_decimaux': true,
-    'off_sci_u1_l1_plant_needs': true,
-    'off_scifr_u1_l1_plantes': true,
-  });
+  const [activeFilter, setActiveFilter] = useState('all' as 'all' | 'stories' | 'lessons' | 'favorites');
+  const [showUnitsExplorer, setShowUnitsExplorer] = useState(false);
+  const [selectedSubjectId, setSelectedSubjectId] = useState('all');
+  const [selectedBookForDetail, setSelectedBookForDetail] = useState(null as SubjectCurriculumSummary | null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [favoriteBookIds, setFavoriteBookIds] = useState(loadFavoriteBookIds);
+  const [expandedLessons, setExpandedLessons] = useState({
+    off_ar_u1_l1_ana_astatee: true,
+    off_ar_u1_l2: true,
+    off_fr_u1_l1_salutations: true,
+    off_math_u1_l1: true,
+    off_mathfr_u1_l1_decimaux: true,
+    off_sci_u1_l1_plant_needs: true,
+    off_scifr_u1_l1_plantes: true,
+  } as Record<string, boolean>);
 
-  const [activeTeachingLessonId, setActiveTeachingLessonId] = useState<string | null>(null);
-  const [activeStudyLesson, setActiveStudyLesson] = useState<OfficialCurriculumLesson | null>(null);
-  const [activePracticeMission, setActivePracticeMission] = useState<Mission | null>(null);
+  const [activeTeachingLessonId, setActiveTeachingLessonId] = useState(null as string | null);
+  const [activeStudyLesson, setActiveStudyLesson] = useState(null as OfficialCurriculumLesson | null);
+  const [activePracticeMission, setActivePracticeMission] = useState(null as Mission | null);
 
   const officialLessons = useMemo(() => curriculumService.getAllLessons(), []);
   const officialSubjectsSummary = useMemo(() => curriculumService.getSubjectsSummary(), []);
 
+  const toggleFavoriteBook = (e: React.MouseEvent, subjectId: string) => {
+    e.stopPropagation();
+    setFavoriteBookIds((prev) => {
+      const next = prev.includes(subjectId) ? prev.filter((id) => id !== subjectId) : [...prev, subjectId];
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(FAVORITE_BOOKS_STORAGE_KEY, JSON.stringify(next));
+        }
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  };
+
   const toggleLesson = (lessonId: string) => {
     setExpandedLessons((prev) => ({ ...prev, [lessonId]: !prev[lessonId] }));
   };
+
+  const getBookTitle = (b: SubjectCurriculumSummary) => {
+    if (isAr) return b.bookTitleAr || b.subjectNameAr;
+    if (isFr) return b.bookTitleFr || b.bookTitleEn || b.subjectNameFr || b.subjectNameEn;
+    return b.bookTitleEn || b.subjectNameEn;
+  };
+
+  const getBookSubtitle = (b: SubjectCurriculumSummary) => {
+    const subjectLabel = isAr
+      ? b.subjectNameAr
+      : isFr
+        ? b.subjectNameFr || b.subjectNameEn
+        : b.subjectNameEn;
+
+    const firstLesson = officialLessons.find((l) => l.subjectId === b.subjectId);
+    const refText = `${firstLesson?.sourceRef?.bookEn || ''} ${firstLesson?.sourceRef?.bookAr || ''} ${b.bookTitleEn || ''} ${b.bookTitleFr || ''}`.toLowerCase();
+
+    let publisher = isAr ? 'الوزارة' : isFr ? 'Ministère' : 'Ministry';
+    if (refText.includes('alex') || refText.includes('zoé') || refText.includes('zoe') || refText.includes('sam')) {
+      publisher = isAr ? 'دار سام' : isFr ? 'Sam Éd.' : 'Sam Ed.';
+    } else if (refText.includes('adwaa') || refText.includes('أضواء')) {
+      publisher = isAr ? 'الأضواء' : 'Al-Adwaa';
+    } else if (refText.includes('selah') || refText.includes('سلاح')) {
+      publisher = isAr ? 'سلاح التلميذ' : 'Selah El-Telmeez';
+    }
+
+    return `${subjectLabel} · ${publisher}`;
+  };
+
+  const filteredBooks = useMemo(() => {
+    let list = officialSubjectsSummary;
+
+    if (activeFilter === 'stories') {
+      list = list.filter((b) => isStorySubject(b, officialLessons));
+    } else if (activeFilter === 'lessons') {
+      list = list.filter((b) => b.totalLessons > 0);
+    } else if (activeFilter === 'favorites') {
+      list = list.filter((b) => favoriteBookIds.includes(b.subjectId));
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((b) => {
+        const bookFields = [
+          b.bookTitleAr,
+          b.bookTitleEn,
+          b.bookTitleFr || '',
+          b.subjectNameAr,
+          b.subjectNameEn,
+          b.subjectNameFr || '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (bookFields.includes(q)) return true;
+        return officialLessons.some(
+          (l) =>
+            l.subjectId === b.subjectId &&
+            (l.titleAr.toLowerCase().includes(q) ||
+              l.titleEn.toLowerCase().includes(q) ||
+              (l.titleFr && l.titleFr.toLowerCase().includes(q)))
+        );
+      });
+    }
+
+    return list;
+  }, [officialSubjectsSummary, officialLessons, activeFilter, favoriteBookIds, searchQuery]);
 
   // Filter official lessons
   const filteredOfficialLessons = useMemo(() => {
     let list = officialLessons;
     if (selectedSubjectId !== 'all') {
       list = list.filter((l) => l.subjectId === selectedSubjectId);
+    }
+    if (activeFilter === 'stories') {
+      list = list.filter((l) => Boolean(l.readingText) || l.subjectId === 'subj_arabic' || l.subjectId === 'subj_french' || l.subjectId === 'subj_english');
+    } else if (activeFilter === 'favorites') {
+      list = list.filter((l) => favoriteBookIds.includes(l.subjectId));
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
@@ -98,7 +254,7 @@ export const CurriculumBrowser: React.FC = () => {
       );
     }
     return list;
-  }, [officialLessons, selectedSubjectId, searchQuery]);
+  }, [officialLessons, selectedSubjectId, activeFilter, favoriteBookIds, searchQuery]);
 
   // Group lessons of current selected subject by unit
   const activeSubjectUnits = useMemo(() => {
@@ -113,12 +269,12 @@ export const CurriculumBrowser: React.FC = () => {
       studentId: student.id,
       date: localDateStr(),
       subject: isAr ? lesson.subjectNameAr : lesson.subjectNameEn,
-      title: (isAr ? 'تمارين وتطبيق: ' : 'Practice Quiz: ') + (isAr ? lesson.titleAr : lesson.titleEn),
+      title: (isAr ? 'تمارين وتطبيق: ' : isFr ? 'Exercices : ' : 'Practice Quiz: ') + (isAr ? lesson.titleAr : lesson.titleEn),
       type: 'quiz',
       estimatedMinutes: 10,
-      whyNow: isAr ? 'تطبيق وتدريب لتثبيت المفهوم' : 'Practice to solidify concept',
+      whyNow: isAr ? 'تطبيق وتدريب لتثبيت المفهوم' : isFr ? 'S’entraîner pour bien retenir la notion' : 'Practice to solidify concept',
       originTag: 'official_curriculum',
-      successCriterion: isAr ? 'حل التمارين بنجاح' : 'Complete practice quiz',
+      successCriterion: isAr ? 'حل التمارين بنجاح' : isFr ? 'Terminer les exercices' : 'Complete practice quiz',
       status: 'pending',
       conceptId: lesson.concepts[0]?.id,
       lessonId: lesson.id,
@@ -133,12 +289,12 @@ export const CurriculumBrowser: React.FC = () => {
       studentId: student.id,
       date: localDateStr(),
       subject: isAr ? lesson.subjectNameAr : lesson.subjectNameEn,
-      title: (isAr ? 'واجب كتاب الوزارة: ' : 'Homework: ') + (isAr ? lesson.titleAr : lesson.titleEn),
+      title: (isAr ? 'واجب كتاب الوزارة: ' : isFr ? 'Devoir : ' : 'Homework: ') + (isAr ? lesson.titleAr : lesson.titleEn),
       type: 'homework',
       estimatedMinutes: 15,
-      whyNow: isAr ? 'واجب مدرسي لتثبيت الدرس' : 'Textbook homework for the lesson',
+      whyNow: isAr ? 'واجب مدرسي لتثبيت الدرس' : isFr ? 'Devoir du manuel pour la leçon' : 'Textbook homework for the lesson',
       originTag: 'official_curriculum',
-      successCriterion: isAr ? 'إنهاء وحل مسائل الواجب' : 'Complete homework exercises',
+      successCriterion: isAr ? 'إنهاء وحل مسائل الواجب' : isFr ? 'Terminer les exercices du devoir' : 'Complete homework exercises',
       status: 'pending',
       conceptId: lesson.concepts[0]?.id,
       lessonId: lesson.id,
@@ -146,466 +302,620 @@ export const CurriculumBrowser: React.FC = () => {
     setActivePracticeMission(dummyMission);
   };
 
+  const filterChips = [
+    { id: 'all' as const, label: isAr ? 'الكل' : isFr ? 'Tout' : 'All' },
+    { id: 'stories' as const, label: isAr ? 'قصص' : isFr ? 'Histoires' : 'Stories' },
+    { id: 'lessons' as const, label: isAr ? 'دروس' : isFr ? 'Leçons' : 'Lessons' },
+    { id: 'favorites' as const, label: isAr ? 'مفضلة' : isFr ? 'Favoris' : 'Favorites' },
+  ];
+
   return (
-    <div className="flex-1 flex flex-col p-3 sm:p-4 space-y-4 max-w-lg mx-auto w-full pb-24" dir={isAr ? 'rtl' : 'ltr'}>
-      {/* 1. Header & Virtual Bookshelf Badge */}
-      <div className="p-4 rounded-3xl bg-linear-to-br from-indigo-950 via-indigo-900 to-purple-950 text-white shadow-xl border border-indigo-700/60 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md text-white flex items-center justify-center text-2xl shadow-sm border border-white/15">
-              📚
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-black text-white">
-                  {isAr ? 'مدرستي — الكتب والمناهج' : isFr ? 'Mon École — Manuels' : 'My School — Books'}
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950 shadow-xs">
-                  {isAr ? 'المنهج المعتمد 🇪🇬' : 'Official Curriculum'}
-                </span>
-              </div>
-              <p className="text-xs text-indigo-200 mt-0.5">
-                {isAr
-                  ? 'جميع كتب وزارة التربية والتعليم الرسمية والكتب الداعمة (الفصل الدراسي الأول)'
-                  : 'Official Ministry of Education Textbooks & Supplementary Guides (Term 1)'}
-              </p>
-            </div>
-          </div>
-        </div>
+    <div
+      className="flex-1 flex flex-col relative min-h-full w-full pb-28"
+      dir={isAr ? 'rtl' : 'ltr'}
+      style={{
+        background: 'linear-gradient(180deg, #313648 0%, #151E33 100%)',
+      }}
+    >
+      {/* Subtle night-sky star texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          backgroundImage:
+            'radial-gradient(1px 1px at 18% 9%, rgba(255,255,255,0.75) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 74% 6%, rgba(255,255,255,0.6) 50%, transparent 51%), radial-gradient(1px 1px at 88% 18%, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1px 1px at 32% 24%, rgba(255,255,255,0.5) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 58% 14%, rgba(255,255,255,0.65) 50%, transparent 51%), radial-gradient(1px 1px at 10% 42%, rgba(255,255,255,0.5) 50%, transparent 51%), radial-gradient(1px 1px at 91% 48%, rgba(255,255,255,0.55) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 44% 64%, rgba(255,255,255,0.45) 50%, transparent 51%)',
+        }}
+      />
 
-        {/* View Mode Switcher: Virtual Bookshelf vs Units Outline */}
-        <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/15">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveViewMode('bookshelf');
-              setSelectedBookForDetail(null);
-            }}
-            className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeViewMode === 'bookshelf'
-                ? 'bg-amber-400 text-slate-950 shadow-sm'
-                : 'bg-white/10 text-white hover:bg-white/15'
-            }`}
-          >
-            <span>📖</span>
-            <span>{isAr ? 'رف الكتب المدرسية' : 'School Bookshelf'}</span>
-          </button>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-15 bg-cover bg-bottom"
+        style={{ backgroundImage: "url('/design/lesson-hero.png')" }}
+      />
+      <div className="relative z-10 flex-1 flex flex-col px-4 pt-5 space-y-4 max-w-lg mx-auto w-full">
+        {/* 1. Header */}
+        <header className="space-y-1 pt-1">
+          <h1 className="text-[28px] font-extrabold tracking-tight text-white leading-tight">
+            {isAr ? 'مكتبتي' : isFr ? 'Ma Bibliothèque' : 'My Library'}
+          </h1>
+          <p className="text-xs text-slate-300">
+            {isAr
+              ? 'كتب العام الماضي — عناوين مؤقتة'
+              : isFr
+                ? "Livres de l'an dernier — titres provisoires"
+                : "Last year's books — provisional titles"}
+          </p>
+        </header>
 
-          <button
-            type="button"
-            onClick={() => setActiveViewMode('units')}
-            className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeViewMode === 'units'
-                ? 'bg-amber-400 text-slate-950 shadow-sm'
-                : 'bg-white/10 text-white hover:bg-white/15'
-            }`}
-          >
-            <span>📑</span>
-            <span>{isAr ? 'فهرس الوحدات والدروس' : 'Units & Lessons'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Search Bar across All Books */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-slate-500 absolute top-3 left-3 rtl:left-auto rtl:right-3" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={
-            isAr
-              ? 'ابحثي في جميع الكتب (كسور، نبات، salutations، décimaux، النيل)...'
-              : isFr ? 'Rechercher dans tous les manuels (fractions, plantes, décimaux)...' : 'Search in all books (fractions, plants, decimals)...'
-          }
-          className="w-full py-2.5 px-9 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 shadow-2xs"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery('')}
-            className="absolute top-2.5 right-3 rtl:right-auto rtl:left-3 text-xs text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 font-bold"
-          >
-            ✕
-          </button>
-        )}
-      </div>
-
-      {/* 3. VIRTUAL BOOKSHELF VIEW (Conceptually: MY SCHOOL -> BOOKS -> UNITS -> LESSONS) */}
-      {activeViewMode === 'bookshelf' && !selectedBookForDetail && !searchQuery && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs font-bold px-1">
-            <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 font-black">
-              <span>📚 كتب مس نور الدراسية (الصف الخامس):</span>
-              <span className="text-indigo-600 dark:text-indigo-400 font-normal">
-                ({officialSubjectsSummary.length} كتب معتمدة)
-              </span>
-            </span>
-          </div>
-
-          {/* Book Cards Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {officialSubjectsSummary.map((b) => (
-              <div
-                key={b.subjectId}
-                onClick={() => {
-                  setSelectedSubjectId(b.subjectId);
-                  setSelectedBookForDetail(b);
-                }}
-                className="group relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col justify-between"
-              >
-                {/* Book Spine / Cover Header */}
-                <div className={`p-3 bg-linear-to-br ${b.bgGradient} text-white space-y-1 relative`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl group-hover:scale-110 transition-transform">
-                      {b.icon}
-                    </span>
-                    <span className="text-xs font-black px-1.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs">
-                      {b.termLabel}
-                    </span>
-                  </div>
-                  <h3 className="text-xs font-black leading-tight pt-1">
-                    {isAr ? b.subjectNameAr : isFr && b.subjectNameFr ? b.subjectNameFr : b.subjectNameEn}
-                  </h3>
-                  <p className="text-xs text-white/80 line-clamp-1">
-                    {isAr ? b.bookTitleAr : isFr && b.bookTitleFr ? b.bookTitleFr : b.bookTitleEn}
-                  </p>
-                </div>
-
-                {/* Book Meta & Action */}
-                <div className="p-2.5 text-xs space-y-2">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>{b.totalLessons} {isAr ? 'دروس مسجلة' : 'Lessons'}</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {b.availableLessons} {isAr ? 'متاح للدراسة' : 'Available'}
-                    </span>
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span>{isAr ? 'افتحي الكتاب 📖' : 'Open Book 📖'}</span>
-                    <span>←</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 4. OPENED VIRTUAL BOOK DETAIL VIEW (Inside a specific book) */}
-      {selectedBookForDetail && !searchQuery && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          {/* Book Top Banner */}
-          <div className={`p-4 rounded-3xl bg-linear-to-br ${selectedBookForDetail.bgGradient} text-white shadow-lg space-y-2 relative overflow-hidden`}>
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setSelectedBookForDetail(null)}
-                className="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center gap-1 transition-all"
-              >
-                {isAr ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
-                <span>{isAr ? 'العودة لرف الكتب' : 'Back to Shelf'}</span>
-              </button>
-
-              <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-white/20 text-white">
-                  {selectedBookForDetail.termLabel}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950">
-                  {isAr ? 'كتاب رسمي معتمد' : 'Official Ministry Book'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-1">
-              <span className="text-3xl">{selectedBookForDetail.icon}</span>
-              <div>
-                <h3 className="text-base font-black">
-                  {isAr ? selectedBookForDetail.subjectNameAr : isFr && selectedBookForDetail.subjectNameFr ? selectedBookForDetail.subjectNameFr : selectedBookForDetail.subjectNameEn}
-                </h3>
-                <p className="text-xs text-white/90">
-                  {isAr ? selectedBookForDetail.bookTitleAr : isFr && selectedBookForDetail.bookTitleFr ? selectedBookForDetail.bookTitleFr : selectedBookForDetail.bookTitleEn}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Units Navigation for this book */}
-          {activeSubjectUnits && (
-            <div className="space-y-3">
-              {activeSubjectUnits.map((u) => (
-                <div
-                  key={u.unitNumber}
-                  className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden"
-                >
-                  {/* Unit Title Header */}
-                  <div className="p-3 bg-slate-50 dark:bg-slate-750 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">
-                        {u.unitNumber}
-                      </span>
-                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                        {isAr ? u.unitNameAr : isFr && u.unitNameFr ? u.unitNameFr : u.unitNameEn}
-                      </h4>
-                    </div>
-                    <span className="text-xs text-slate-500 font-bold">
-                      {u.lessons.length} {isAr ? 'دروس' : 'lessons'}
-                    </span>
-                  </div>
-
-                  {/* Lessons list inside unit */}
-                  <div className="p-2.5 space-y-2">
-                    {u.lessons.map((lesson) => {
-                      const isExpanded = Boolean(expandedLessons[lesson.id]);
-
-                      return (
-                        <div
-                          key={lesson.id}
-                          className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 p-3 space-y-2"
-                        >
-                          {/* Lesson Head */}
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex-1 space-y-0.5">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                                  {isAr ? `الدرس ${lesson.lessonNumber}` : `Lesson ${lesson.lessonNumber}`}
-                                </span>
-                                {lesson.contentStatus === 'pending_materials' ? (
-                                  <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">
-                                    ⏳ {isAr ? 'قيد رفع مواد الوزارة' : 'Materials Pending'}
-                                  </span>
-                                ) : (
-                                  <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                    ✓ {isAr ? 'كامل التمارين والأهداف' : 'Complete'}
-                                  </span>
-                                )}
-                              </div>
-
-                              <h5 className="text-xs font-black text-slate-900 dark:text-slate-100 pt-0.5">
-                                {isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn}
-                              </h5>
-                              <p className="text-xs text-slate-500">
-                                {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
-                              </p>
-                            </div>
-
-                            {/* Save/Like & Toggle */}
-                            <div className="flex items-center gap-1">
-                              <SaveLikeButton
-                                sourceId={lesson.id}
-                                type="lesson"
-                                title={isAr ? lesson.titleAr : lesson.titleEn}
-                                subject={isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
-                                snippet={lesson.readingText?.slice(0, 100) || undefined}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => toggleLesson(lesson.id)}
-                                className="p-1 rounded text-slate-500 hover:text-slate-600"
-                              >
-                                {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Expanded Lesson View */}
-                          {isExpanded && (
-                            <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-3">
-                              {/* Learning Objectives */}
-                              {lesson.objectives && lesson.objectives.length > 0 && (
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-750 text-xs space-y-1">
-                                  <span className="font-bold text-slate-700 dark:text-slate-300 block text-xs">
-                                    🎯 {isAr ? 'أهداف التعلم الوزارية:' : 'Learning Objectives:'}
-                                  </span>
-                                  <ul className="list-disc list-inside space-y-0.5 text-slate-600 dark:text-slate-400 text-xs">
-                                    {lesson.objectives.map((obj, oIdx) => (
-                                      <li key={oIdx}>{obj}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-
-                              {/* Reading Text Preview if available */}
-                              {lesson.readingText && (
-                                <div className="p-2.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-xs space-y-1 text-right rtl:text-right">
-                                  <span className="font-bold text-indigo-950 dark:text-indigo-200 block text-xs">
-                                    📖 {isAr ? 'نص الدرس من كتاب الوزارة:' : 'Textbook Passage:'}
-                                  </span>
-                                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-3">
-                                    {lesson.readingText}
-                                  </p>
-                                </div>
-                              )}
-
-                              {/* Supplementary Learning Resources (Clearly marked as supplementary, NOT official) */}
-                              {lesson.supplementaryResources && lesson.supplementaryResources.length > 0 && (
-                                <div className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 space-y-1.5">
-                                  <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1">
-                                    <span>📘</span>
-                                    <span>{isAr ? 'مصادر خارجية داعمة (تمارين وإثراء):' : 'Supplementary Learning Resources:'}</span>
-                                  </span>
-                                  <div className="space-y-1">
-                                    {lesson.supplementaryResources.map((supp) => (
-                                      <div
-                                        key={supp.id}
-                                        className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 p-1.5 rounded-lg border border-amber-100 dark:border-amber-900"
-                                      >
-                                        <div className="flex items-center gap-1.5">
-                                          <Badge variant="demo">{supp.sourceType === 'al_adwaa' ? 'الأضواء' : 'سلاح التلميذ'}</Badge>
-                                          <span className="font-semibold">{isAr ? supp.sourceNameAr : supp.sourceNameEn}</span>
-                                        </div>
-                                        {supp.page && <span className="text-slate-500">صـ {supp.page}</span>}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* 4 Interactive Modalities for this Lesson */}
-                              <div className="grid grid-cols-3 gap-1.5 pt-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedCurriculumLessonId(lesson.id);
-                                    setCompanionContext({
-                                      source: 'lesson',
-                                      lessonId: lesson.id,
-                                      topic: isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn,
-                                    });
-                                    setActiveTab('companion');
-                                  }}
-                                  className="p-2 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
-                                >
-                                  <span>👩‍🏫</span>
-                                  <span>{isAr ? 'اشرحي لي يا مس نور' : 'Learn with Noor'}</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleLaunchPracticeQuiz(lesson)}
-                                  className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
-                                >
-                                  <span>🎯</span>
-                                  <span>{isAr ? 'تدريبات واختبار' : 'Practice Quiz'}</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleLaunchHomework(lesson)}
-                                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-black text-xs border border-slate-200 dark:border-slate-600 flex items-center justify-center gap-1 transition-all cursor-pointer"
-                                >
-                                  <span>✍️</span>
-                                  <span>{isAr ? 'حل الواجب' : 'Homework'}</span>
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 5. UNITS & LESSONS FLAT VIEW (When user clicks "Units & Lessons" tab or searches) */}
-      {(activeViewMode === 'units' || searchQuery) && (
-        <div className="space-y-3">
-          {/* Subject Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        {/* 2. Search Bar */}
+        <div className="relative">
+          <Search
+            className="w-4 h-4 text-slate-300 absolute top-1/2 -translate-y-1/2 start-4 pointer-events-none"
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              isAr
+                ? 'ابحثي عن قصة...'
+                : isFr
+                  ? 'Chercher une histoire...'
+                  : 'Search for a story...'
+            }
+            className="w-full py-3 ps-11 pe-10 text-sm rounded-full bg-[#363B4B] text-white placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#D98E4F]/70 border border-white/5"
+          />
+          {searchQuery && (
             <button
               type="button"
-              onClick={() => setSelectedSubjectId('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                selectedSubjectId === 'all'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
-              }`}
+              onClick={() => setSearchQuery('')}
+              aria-label={isAr ? 'مسح البحث' : isFr ? 'Effacer la recherche' : 'Clear search'}
+              className="absolute top-1/2 -translate-y-1/2 end-3.5 p-1 rounded-full text-slate-300 hover:text-white transition-colors"
             >
-              {isAr ? `جميع المواد (${officialLessons.length} درساً)` : `All Subjects (${officialLessons.length})`}
+              <X className="w-4 h-4" />
             </button>
+          )}
+        </div>
 
-            {officialSubjectsSummary.map((s) => {
-              const isSelected = selectedSubjectId === s.subjectId;
-
+        {/* 3. Filter Chips Row */}
+        {!selectedBookForDetail && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+            {filterChips.map((chip) => {
+              const isActive = activeFilter === chip.id;
               return (
                 <button
-                  key={s.subjectId}
+                  key={chip.id}
                   type="button"
-                  onClick={() => setSelectedSubjectId(s.subjectId)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                  onClick={() => {
+                    setActiveFilter(chip.id);
+                    if (chip.id === 'lessons') {
+                      setShowUnitsExplorer(true);
+                    }
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#D98E4F] text-[#1A2332] font-bold shadow-sm'
+                      : 'bg-[#171E35] text-slate-300 font-medium hover:bg-[#1D2A44]'
                   }`}
                 >
-                  <span>{s.icon}</span>
-                  <span>{isAr ? s.badgeAr : s.badgeEn}</span>
+                  {chip.label}
                 </button>
               );
             })}
           </div>
+        )}
 
-          {/* Lessons List */}
-          <div className="space-y-2">
-            {filteredOfficialLessons.map((lesson) => (
-              <div
-                key={lesson.id}
-                className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                        {isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {isAr ? `الوحدة ${lesson.unitNumber}` : `Unit ${lesson.unitNumber}`}
-                      </span>
+        {/* 4. 2-COLUMN GRID OF BOOK CARDS (Figma "05 Ma Bibliothèque") */}
+        {!selectedBookForDetail && (
+          <div className="space-y-4">
+            {filteredBooks.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3.5">
+                {filteredBooks.map((b, idx) => {
+                  const isWarm = idx % 2 === 0;
+                  const isFav = favoriteBookIds.includes(b.subjectId);
+
+                  return (
+                    <div
+                      key={b.subjectId}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        setSelectedSubjectId(b.subjectId);
+                        setSelectedBookForDetail(b);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedSubjectId(b.subjectId);
+                          setSelectedBookForDetail(b);
+                        }
+                      }}
+                      className={`group rounded-3xl overflow-hidden flex flex-col cursor-pointer transition-transform active:scale-[0.98] shadow-lg ${
+                        isWarm ? 'bg-[#343038]' : 'bg-[#1D2A44]'
+                      }`}
+                    >
+                      {/* Top Zone (~60% height) */}
+                      <div className="relative h-[126px] w-full flex items-center justify-center bg-white/[0.02]">
+                        {/* Thin 4px accent bar at top-left */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute top-4 start-4 w-7 h-1 rounded-full ${
+                            isWarm ? 'bg-[#D98E4F]' : 'bg-slate-400'
+                          }`}
+                        />
+                        {renderSubjectIcon(b, isWarm ? 'text-[#D98E4F]' : 'text-slate-300')}
+                      </div>
+
+                      {/* Bottom Zone (~40% height) */}
+                      <div className="px-3.5 pb-3.5 pt-2.5 flex-1 flex flex-col justify-between gap-2 min-h-[84px]">
+                        <h2 className="text-[13px] font-bold text-white leading-snug line-clamp-2">
+                          {getBookTitle(b)}
+                        </h2>
+
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-semibold text-[#D98E4F] truncate">
+                            {getBookSubtitle(b)}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavoriteBook(e, b.subjectId)}
+                            aria-label={
+                              isAr
+                                ? isFav
+                                  ? 'إزالة من المفضلة'
+                                  : 'إضافة للمفضلة'
+                                : isFr
+                                  ? isFav
+                                    ? 'Retirer des favoris'
+                                    : 'Ajouter aux favoris'
+                                  : isFav
+                                    ? 'Remove from favorites'
+                                    : 'Add to favorites'
+                            }
+                            className="p-1 -m-1 rounded-full hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                          >
+                            <Heart
+                              strokeWidth={2}
+                              className={
+                                isFav
+                                  ? 'w-4 h-4 fill-[#D98E4F] text-[#D98E4F]'
+                                  : 'w-4 h-4 text-white/60'
+                              }
+                            />
+                          </button>
+                        </div>
+                      </div>
                     </div>
-
-                    <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 pt-0.5">
-                      {isAr ? lesson.titleAr : isFr && lesson.titleFr ? lesson.titleFr : lesson.titleEn}
-                    </h4>
-                    <p className="text-xs text-slate-500">
-                      {isAr ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn}
-                    </p>
-                  </div>
-
-                  <SaveLikeButton
-                    sourceId={lesson.id}
-                    type="lesson"
-                    title={isAr ? lesson.titleAr : lesson.titleEn}
-                    subject={isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
+                  );
+                })}
+              </div>
+            ) : activeFilter === 'favorites' ? (
+              <div className="py-16 px-4 flex flex-col items-center text-center space-y-6">
+                <div className="w-40 h-40 rounded-full bg-white/5 flex items-center justify-center">
+                  <Bookmark
+                    className="w-12 h-12 text-[#D98E4F] fill-[#D98E4F]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
                   />
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
-                  <button
-                    type="button"
-                    onClick={() => setActiveStudyLesson(lesson)}
-                    className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
-                  >
-                    <span>{isAr ? 'عرض تفاصيل الدرس' : 'View Lesson'}</span>
-                    <span>←</span>
-                  </button>
+                <div className="space-y-3 flex flex-col items-center">
+                  <h2 className="text-xl font-extrabold text-white text-center leading-snug whitespace-nowrap">
+                    {isAr
+                      ? 'لسه مفيش حكايات هنا'
+                      : isFr
+                        ? "Aucune histoire ici... pour l'instant"
+                        : 'No stories here... yet'}
+                  </h2>
+                  <p className="text-base font-medium text-slate-300 text-center max-w-xs leading-relaxed">
+                    {isAr
+                      ? 'دوسي على العلامة اللي على أي حكاية عشان تتحفظ في مكتبتك.'
+                      : isFr
+                        ? 'Touche le marque-page sur une histoire pour la garder dans ta Biblio.'
+                        : 'Tap the bookmark on any story to keep it in your Biblio.'}
+                  </p>
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setActiveTeachingLessonId(lesson.id)}
-                    className="px-2.5 py-1 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 text-slate-950 text-xs font-black shadow-xs flex items-center gap-1"
-                  >
-                    <span>👩‍🏫 {isAr ? 'اشرحي يا مس نور' : 'Teach with Noor'}</span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="rounded-full bg-[#D98E4F] text-[#1A2332] font-extrabold text-lg px-8 py-4 flex items-center justify-center gap-2 shadow-lg hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <Compass className="w-5 h-5" strokeWidth={2.25} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'اكتشفي حكايات'
+                      : isFr
+                        ? 'Découvrir des histoires'
+                        : 'Discover stories'}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-[#1D2A44]/80 border border-white/10 p-6 text-center space-y-2">
+                <p className="text-sm font-bold text-white">
+                  {isAr
+                    ? 'لم يتم العثور على كتب مطابقة'
+                    : isFr
+                      ? 'Aucun livre trouvé'
+                      : 'No matching books found'}
+                </p>
+                <p className="text-xs text-slate-300">
+                  {isAr
+                    ? 'جرّبي كلمة بحث أخرى أو عرض الكل.'
+                    : isFr
+                      ? 'Essaie un autre mot-clé ou affiche tout.'
+                      : 'Try another search term or view all books.'}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 5. OPENED VIRTUAL BOOK DETAIL VIEW (Dark-restyled) */}
+        {selectedBookForDetail && (
+          <div className="space-y-4">
+            {/* Book Top Banner */}
+            <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 text-white shadow-lg space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBookForDetail(null)}
+                  className="px-3 py-1.5 rounded-full bg-[#171E35] hover:bg-[#363B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {isAr ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
+                  <span>{isAr ? 'العودة للمكتبة' : isFr ? 'Retour à la bibliothèque' : 'Back to Library'}</span>
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#171E35] text-slate-200">
+                    {termText(selectedBookForDetail.termLabel)}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D98E4F] text-[#1A2332]">
+                    {isAr ? 'كتاب رسمي معتمد' : isFr ? 'Manuel officiel' : 'Official Book'}
+                  </span>
                 </div>
               </div>
-            ))}
+
+              <div className="flex items-center gap-3 pt-1">
+                <div className="w-14 h-14 rounded-2xl bg-[#343038] flex items-center justify-center shrink-0">
+                  {renderSubjectIcon(selectedBookForDetail, 'text-[#D98E4F]')}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-extrabold text-white leading-snug">
+                    {getBookTitle(selectedBookForDetail)}
+                  </h2>
+                  <p className="text-xs font-semibold text-[#D98E4F] mt-0.5">
+                    {getBookSubtitle(selectedBookForDetail)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Units Navigation for this book */}
+            {activeSubjectUnits && (
+              <div className="space-y-3">
+                {activeSubjectUnits.map((u) => (
+                  <div
+                    key={u.unitNumber}
+                    className="rounded-3xl bg-[#1D2A44] border border-white/10 shadow-sm overflow-hidden"
+                  >
+                    {/* Unit Title Header */}
+                    <div className="p-3.5 bg-[#171E35] border-b border-white/10 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-6 h-6 rounded-lg bg-[#D98E4F] text-[#1A2332] font-extrabold text-xs flex items-center justify-center">
+                          {u.unitNumber}
+                        </span>
+                        <h3 className="text-xs font-bold text-white">
+                          {unitNameForLanguage(u as any, isAr ? 'ar' : isFr ? 'fr' : 'en')}
+                        </h3>
+                      </div>
+                      <span className="text-xs text-slate-300 font-semibold">
+                        {u.lessons.length} {isAr ? 'دروس' : isFr ? 'leçons' : 'lessons'}
+                      </span>
+                    </div>
+
+                    {/* Lessons list inside unit */}
+                    <div className="p-3 space-y-2.5">
+                      {u.lessons.map((lesson) => {
+                        const isExpanded = Boolean(expandedLessons[lesson.id]);
+
+                        return (
+                          <div
+                            key={lesson.id}
+                            className="rounded-2xl border border-white/10 bg-[#343038] p-3 space-y-2.5"
+                          >
+                            {/* Lesson Head */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1 space-y-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#171E35] text-[#D98E4F]">
+                                    {isAr ? `الدرس ${lesson.lessonNumber}` : isFr ? `Leçon ${lesson.lessonNumber}` : `Lesson ${lesson.lessonNumber}`}
+                                  </span>
+                                  {lesson.contentStatus === 'pending_materials' ? (
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#363B4B] text-amber-200">
+                                      {isAr ? 'قيد رفع مواد الوزارة' : isFr ? 'Contenus à venir' : 'Materials Pending'}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                                      {isAr ? 'كامل التمارين والأهداف' : isFr ? 'Complet' : 'Complete'}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <h4 className="text-xs font-bold text-white pt-0.5">
+                                  {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
+                                </h4>
+                                <p className="text-xs text-slate-300">
+                                  {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
+                                </p>
+                              </div>
+
+                              {/* Save/Like & Toggle */}
+                              <div className="flex items-center gap-1">
+                                <SaveLikeButton
+                                  sourceId={lesson.id}
+                                  type="lesson"
+                                  title={isAr ? lesson.titleAr : lesson.titleEn}
+                                  subject={isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
+                                  snippet={lesson.readingText?.slice(0, 100) || undefined}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => toggleLesson(lesson.id)}
+                                  className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                                >
+                                  {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Expanded Lesson View */}
+                            {isExpanded && (
+                              <div className="pt-2.5 border-t border-white/10 space-y-3">
+                                {/* Learning Objectives */}
+                                {lesson.objectives && lesson.objectives.length > 0 && (
+                                  <div className="p-2.5 rounded-xl bg-[#171E35] text-xs space-y-1">
+                                    <span className="font-bold text-[#D98E4F] block text-xs">
+                                      {isAr ? 'أهداف التعلم الوزارية:' : isFr ? 'Objectifs d’apprentissage :' : 'Learning Objectives:'}
+                                    </span>
+                                    <ul className="list-disc list-inside space-y-0.5 text-slate-300 text-xs">
+                                      {lesson.objectives.map((obj, oIdx) => (
+                                        <li key={oIdx}>{obj}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+
+                                {/* Reading Text Preview */}
+                                {lesson.readingText && (
+                                  <div className="p-2.5 rounded-xl bg-[#1D2A44] border border-white/10 text-xs space-y-1">
+                                    <span className="font-bold text-white block text-xs">
+                                      {isAr ? 'نص الدرس من كتاب الوزارة:' : isFr ? 'Extrait du manuel :' : 'Textbook Passage:'}
+                                    </span>
+                                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
+                                      {lesson.readingText}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Supplementary Learning Resources */}
+                                {lesson.supplementaryResources && lesson.supplementaryResources.length > 0 && (
+                                  <div className="p-2.5 rounded-xl bg-[#171E35] border border-[#D98E4F]/30 space-y-1.5">
+                                    <span className="text-xs font-bold text-[#D98E4F] flex items-center gap-1">
+                                      <span>{isAr ? 'مصادر خارجية داعمة (تمارين وإثراء):' : isFr ? 'Ressources complémentaires :' : 'Supplementary Learning Resources:'}</span>
+                                    </span>
+                                    <div className="space-y-1">
+                                      {lesson.supplementaryResources.map((supp) => (
+                                        <div
+                                          key={supp.id}
+                                          className="flex items-center justify-between text-xs text-slate-200 bg-[#363B4B] p-1.5 rounded-lg"
+                                        >
+                                          <div className="flex items-center gap-1.5">
+                                            <Badge variant="demo">{supp.sourceType === 'al_adwaa' ? 'الأضواء' : 'سلاح التلميذ'}</Badge>
+                                            <span className="font-semibold">{isAr ? supp.sourceNameAr : supp.sourceNameEn}</span>
+                                          </div>
+                                          {supp.page && <span className="text-slate-300">صـ {supp.page}</span>}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Interactive Modalities for this Lesson */}
+                                <div className="grid grid-cols-3 gap-1.5 pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
+                                        setNoorSceneLessonId(lesson.id);
+                                        setActiveTab('home');
+                                        return;
+                                      }
+                                      setSelectedCurriculumLessonId(lesson.id);
+                                      setCompanionContext({
+                                        source: 'lesson',
+                                        lessonId: lesson.id,
+                                        topic: titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english'),
+                                      });
+                                      setActiveTab('companion');
+                                    }}
+                                    className="p-2 rounded-xl bg-[#D98E4F] hover:opacity-95 text-[#1A2332] font-bold text-xs shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                  >
+                                    <span>{isAr ? 'اشرحي لي يا نور' : isFr ? 'Avec Noor' : 'With Noor'}</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleLaunchPracticeQuiz(lesson)}
+                                    className="p-2 rounded-xl bg-[#1D2A44] hover:bg-[#243454] text-white font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                  >
+                                    <span>{isAr ? 'تدريبات' : isFr ? 'Exercices' : 'Practice'}</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleLaunchHomework(lesson)}
+                                    className="p-2 rounded-xl bg-[#171E35] hover:bg-[#363B4B] text-slate-200 font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                  >
+                                    <span>{isAr ? 'الواجب' : isFr ? 'Devoir' : 'Homework'}</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+
+        {/* 6. EXTRA SECTION BELOW THE GRID: Units & Lessons Explorer (Restyled Dark, All Features Preserved) */}
+        {!selectedBookForDetail && !(activeFilter === 'favorites' && filteredOfficialLessons.length === 0) && (
+          <div className="pt-2 space-y-3">
+            <button
+              type="button"
+              onClick={() => setShowUnitsExplorer((prev) => !prev)}
+              className="w-full py-3 px-4 rounded-2xl bg-[#171E35] hover:bg-[#1D2A44] border border-white/10 text-slate-200 text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#D98E4F]" aria-hidden="true" />
+                <span>
+                  {isAr
+                    ? `فهرس الوحدات والدروس (${filteredOfficialLessons.length})`
+                    : isFr
+                      ? `Index des unités et leçons (${filteredOfficialLessons.length})`
+                      : `Units & Lessons Index (${filteredOfficialLessons.length})`}
+                </span>
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-slate-500 transition-transform ${showUnitsExplorer || Boolean(searchQuery.trim()) ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {(showUnitsExplorer || Boolean(searchQuery.trim())) && (
+              <div className="space-y-3">
+                {/* Subject Filter Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSubjectId('all')}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      selectedSubjectId === 'all'
+                        ? 'bg-[#D98E4F] text-[#1A2332] shadow-xs'
+                        : 'bg-[#171E35] text-slate-300 hover:bg-[#1D2A44]'
+                    }`}
+                  >
+                    {isAr
+                      ? `جميع المواد (${officialLessons.length})`
+                      : isFr
+                        ? `Toutes les matières (${officialLessons.length})`
+                        : `All Subjects (${officialLessons.length})`}
+                  </button>
+
+                  {officialSubjectsSummary.map((s) => {
+                    const isSelected = selectedSubjectId === s.subjectId;
+                    return (
+                      <button
+                        key={s.subjectId}
+                        type="button"
+                        onClick={() => setSelectedSubjectId(s.subjectId)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#D98E4F] text-[#1A2332] shadow-xs'
+                            : 'bg-[#171E35] text-slate-300 hover:bg-[#1D2A44]'
+                        }`}
+                      >
+                        <span>
+                          {isAr
+                            ? s.badgeAr
+                            : isFr
+                              ? officialLessons.find((l) => l.subjectId === s.subjectId)?.subjectNameFr || s.badgeEn
+                              : s.badgeEn}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Lessons List */}
+                <div className="space-y-2.5">
+                  {filteredOfficialLessons.map((lesson) => (
+                    <div
+                      key={lesson.id}
+                      className="p-3.5 rounded-2xl bg-[#1D2A44] border border-white/10 shadow-xs space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#171E35] text-[#D98E4F]">
+                              {isAr ? lesson.subjectNameAr : isFr ? lesson.subjectNameFr || lesson.subjectNameEn : lesson.subjectNameEn}
+                            </span>
+                            <span className="text-xs text-slate-300">
+                              {isAr ? `الوحدة ${lesson.unitNumber}` : isFr ? `Unité ${lesson.unitNumber}` : `Unit ${lesson.unitNumber}`}
+                            </span>
+                          </div>
+
+                          <h4 className="text-xs font-bold text-white pt-0.5">
+                            {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
+                          </h4>
+                          <p className="text-xs text-slate-300">
+                            {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
+                          </p>
+                        </div>
+
+                        <SaveLikeButton
+                          sourceId={lesson.id}
+                          type="lesson"
+                          title={isAr ? lesson.titleAr : lesson.titleEn}
+                          subject={isAr ? lesson.subjectNameAr : lesson.subjectNameEn}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => setActiveStudyLesson(lesson)}
+                          className="text-xs font-bold text-slate-200 hover:text-white hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{isAr ? 'عرض تفاصيل الدرس' : isFr ? 'Voir la leçon' : 'View Lesson'}</span>
+                          <span>{isAr ? '←' : '→'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
+                              setNoorSceneLessonId(lesson.id);
+                              setActiveTab('home');
+                              return;
+                            }
+                            setActiveTeachingLessonId(lesson.id);
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-[#D98E4F] text-[#1A2332] text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer"
+                        >
+                          <GraduationCap className="inline w-4 h-4" />
+                          <span>{isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Full Modal Runners */}
       {activeTeachingLessonId && (

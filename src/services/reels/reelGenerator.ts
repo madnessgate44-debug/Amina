@@ -362,7 +362,7 @@ export function buildWinCloser(lang: Language, subjectNameIn: string, sourceLabe
     subjectName: subjectNameIn,
     lessonTitle: '',
     hook: lang === 'ar' ? 'خلصنا جلسة النهارده!' : lang === 'fr' ? 'Fin de la session !' : 'That’s the session!',
-    show: lang === 'ar' ? '🎉' : '🎉',
+    show: lang === 'ar' ? 'برافو!' : lang === 'fr' ? 'Bravo !' : 'Well done!',
     noorLine: lang === 'ar'
       ? 'شغلك النهارده جميل. نرتاح ونكمل بكرة؟'
       : lang === 'fr'

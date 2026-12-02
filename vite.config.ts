@@ -10,6 +10,7 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        phonemizer: path.resolve(__dirname, 'src/services/noorVoice/phonemizerStub.ts'),
       },
     },
     server: {

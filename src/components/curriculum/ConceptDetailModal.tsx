@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { isDevMode, effectiveSimOffset } from '../../utils/devMode';
 import {
   FlatCurriculumConcept,
   MasteryRecord,
@@ -141,7 +142,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
 
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                {isAr ? concept.nameAr : concept.nameEn}
+                {isAr ? concept.nameAr : concept.nameFr && language === 'fr' ? concept.nameFr : concept.nameEn}
               </h3>
               {/* Mandatory Origin Badge */}
               <Badge variant="demo" size="sm">
@@ -165,7 +166,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
         {/* Modal Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Mastery Card - Probabilistic with NEVER naked percentage */}
-          <div className="p-4 rounded-xl bg-linear-to-br from-indigo-50/70 to-slate-50 dark:from-slate-800 dark:to-slate-800/80 border border-indigo-100 dark:border-slate-700 space-y-3">
+          <div className="p-4 rounded-xl bg-indigo-50/70 dark:from-slate-800 dark:to-slate-800/80 border border-indigo-100 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className={`px-2.5 py-1 rounded-full text-xs font-bold shadow-xs ${getStatusBadgeClass()}`}>
@@ -211,7 +212,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
                 <Clock className="w-3.5 h-3.5 text-slate-500" />
                 <span>{t.curriculum.lastPracticedLabel}: {formattedLastUpdated}</span>
               </span>
-              {settings.simulatedDaysOffset && settings.simulatedDaysOffset > 0 ? (
+              {effectiveSimOffset(settings.simulatedDaysOffset) > 0 ? (
                 <span className="text-amber-600 dark:text-amber-400 font-bold font-mono text-[10px]">
                   +{settings.simulatedDaysOffset}d {isAr ? 'تلاشي نشط' : 'decay active'}
                 </span>
@@ -246,7 +247,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
                 <SaveLikeButton
                   sourceId={concept.id}
                   type="concept"
-                  title={isAr ? concept.nameAr : concept.nameEn}
+                  title={isAr ? concept.nameAr : concept.nameFr && language === 'fr' ? concept.nameFr : concept.nameEn}
                   subject={isAr ? concept.subjectNameAr : concept.subjectNameEn}
                   snippet={isAr ? concept.descriptionAr : concept.descriptionEn}
                   size="md"
@@ -255,8 +256,8 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
             </div>
           </div>
 
-          {/* Time Decay Simulation Controls */}
-          <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-2">
+          {/* Time Decay Simulation Controls (dev mode only) */}
+          {isDevMode() && <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
                 <TrendingDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -296,7 +297,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
                 </button>
               )}
             </div>
-          </div>
+          </div>}
 
           {/* Evidence Simulation Tool (Interactive Model Tester) */}
           <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3">

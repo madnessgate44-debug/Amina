@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { SubjectGlyph } from '../ui/SubjectGlyph';
+import { isDevMode } from '../../utils/devMode';
 import React, { useState, useMemo } from 'react';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { FlatCurriculumConcept, MasteryThreshold, ConfidenceBand } from '../../types';
@@ -40,6 +42,7 @@ export const KnowledgeMap: React.FC = () => {
 
   const flatConcepts = useMemo(() => curriculumService.getFlatConcepts(), []);
   const allSubjects = useMemo(() => curriculumService.getSubjectsSummary(), []);
+  const [openSubjects, setOpenSubjects] = useState<Record<string, boolean>>({});
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [activeConcept, setActiveConcept] = useState<FlatCurriculumConcept | null>(null);
@@ -71,9 +74,12 @@ export const KnowledgeMap: React.FC = () => {
 
   // Filter subjects
   const filteredSubjects = useMemo(() => {
-    if (selectedSubjectId === 'all') return allSubjects;
-    return allSubjects.filter((s) => s.subjectId === selectedSubjectId);
-  }, [allSubjects, selectedSubjectId]);
+    const withEvidence = (id: string) => flatConcepts.filter((c) => c.subjectId === id && (masteryRecords[c.id]?.evidenceCount ?? 0) > 0).length;
+    // Subjects the child has started come first; ties keep curriculum order.
+    const ordered = [...allSubjects].sort((a, b) => withEvidence(b.subjectId) - withEvidence(a.subjectId));
+    if (selectedSubjectId === 'all') return ordered;
+    return ordered.filter((s) => s.subjectId === selectedSubjectId);
+  }, [allSubjects, selectedSubjectId, flatConcepts, masteryRecords]);
 
   return (
     <div className="flex-1 flex flex-col p-4 space-y-4 max-w-lg mx-auto w-full pb-24">
@@ -88,13 +94,15 @@ export const KnowledgeMap: React.FC = () => {
               <h2 className="text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <span>{t.curriculum.knowledgeMapTitle}</span>
                 <Badge variant="official" size="sm">
-                  {isAr ? 'المنهج الرسمي' : 'Official Curriculum'}
+                  {isAr ? 'المنهج الرسمي' : isFrench ? 'Programme officiel' : 'Official Curriculum'}
                 </Badge>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isAr
                   ? 'نموذج إتقان احتمالي ذكي يرفض النسب المجردة ويتتبع التلاشي الزمني'
-                  : 'Probabilistic mastery engine with confidence bands and decay tracking'}
+                  : isFrench
+                    ? 'Une estimation prudente de la maîtrise, qui tient compte de la confiance et du temps'
+                    : 'Probabilistic mastery engine with confidence bands and decay tracking'}
               </p>
             </div>
           </div>
@@ -162,11 +170,12 @@ export const KnowledgeMap: React.FC = () => {
               {stats.unstartedCount}
             </span>
             <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">
-              {isAr ? 'لم يبدأ' : 'Unstarted'}
+              {isAr ? 'لم يبدأ' : isFrench ? 'Pas commencé' : 'Unstarted'}
             </span>
           </div>
         </div>
 
+        {isDevMode() && (<>
         {/* Model Anti-Slop Rule Card */}
         <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/40 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-800 leading-relaxed">
           <span className="font-bold text-slate-700 dark:text-slate-200">
@@ -176,8 +185,10 @@ export const KnowledgeMap: React.FC = () => {
             ? 'لا يعرض النظام نسبة مئوية مجردة أبداً. الدرجة العالية ذات اليقين المنخفض لا تُصنف كمتقن، وتنجرف نحو 0.5 بمرور الوقت دون مراجعة.'
             : 'The UI never shows a naked percentage. High score with low confidence is NOT mastered and decays toward 0.5 without review.'}
         </p>
+        </>)}
       </div>
 
+      {isDevMode() && (<>
       {/* Time Decay Simulator Header Banner */}
       <div className="p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800/60 space-y-2">
         <div className="flex items-center justify-between">
@@ -221,6 +232,7 @@ export const KnowledgeMap: React.FC = () => {
           )}
         </div>
       </div>
+      </>)}
 
       {/* Filter by Subject */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -246,7 +258,7 @@ export const KnowledgeMap: React.FC = () => {
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            <span>{s.icon}</span>
+            <SubjectGlyph icon={s.icon} />
             <span>{isAr ? s.subjectNameAr : isFrench ? (s.subjectNameFr || s.subjectNameEn) : s.subjectNameEn}</span>
           </button>
         ))}
@@ -257,29 +269,33 @@ export const KnowledgeMap: React.FC = () => {
         {filteredSubjects.map((subject) => {
           const units = curriculumService.getUnitsForSubject(subject.subjectId);
           const subjectConceptsCount = flatConcepts.filter((c) => c.subjectId === subject.subjectId).length;
+          const isOpen = selectedSubjectId !== 'all' || Boolean(openSubjects[subject.subjectId]);
           return (
             <div
               key={subject.subjectId}
               className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden"
             >
               {/* Subject Banner */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-base">{subject.icon}</span>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                    {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
-                  </h3>
-                  <Badge variant="official" size="sm">
-                    {isAr ? 'منهج رسمي' : 'Official'}
-                  </Badge>
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpenSubjects((o) => ({ ...o, [subject.subjectId]: !isOpen }))} className="w-full text-start p-3 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between min-h-[48px]">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <SubjectGlyph icon={subject.icon} className="w-5 h-5 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-snug">
+                      {isAr ? subject.subjectNameAr : isFrench ? (subject.subjectNameFr || subject.subjectNameEn) : subject.subjectNameEn}
+                    </h3>
+                    <span className="inline-block mt-0.5 whitespace-nowrap"><Badge variant="official" size="sm">
+                      {isAr ? 'منهج رسمي' : isFrench ? 'Officiel' : 'Official'}
+                    </Badge></span>
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono text-slate-500">
-                  {subjectConceptsCount} {isAr ? 'مفهوماً' : 'concepts'}
+                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5 shrink-0 whitespace-nowrap ms-2">
+                  {subjectConceptsCount} {isAr ? 'مفهوماً' : isFrench ? 'notions' : 'concepts'}
+                  <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                 </span>
-              </div>
+              </button>
 
               {/* Units & Concepts Grid */}
-              <div className="p-3 space-y-4">
+              {isOpen && <div className="p-3 space-y-4">
                 {units.map((unit) => (
                   <div key={unit.unitNumber} className="space-y-2">
                     <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-1">
@@ -413,7 +429,7 @@ export const KnowledgeMap: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
+            </div>}
           </div>
         );
       })}

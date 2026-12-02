@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
+import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
+import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
 import { tutorSpeechService, EncouragementType } from '../../services/voice/tutorSpeechService';
 import { soundEffects } from '../../services/sound/soundEffects';
@@ -33,11 +36,14 @@ interface LessonStudyModalProps {
 export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onClose }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
+  const srcDir = (txt?: string) => (isAr && txt && !/[\u0600-\u06FF]/.test(txt) ? ({ dir: 'ltr' as const, lang: 'fr', className: 'text-left' }) : ({} as { dir?: 'ltr'; lang?: string; className?: string }));
+  const frNote = isAr && !/[\u0600-\u06FF]/.test(lesson.readingText || lesson.objectives?.[0] || 'x') ? 'نص الكتاب الأصلي بالفرنسية، وعناوين التطبيق بالعربية.' : '';
   const isFr = language === 'fr';
   const speechLanguage = lesson.instructionLanguage || lesson.contentLanguage || language;
   const teacherGuide = lesson.teacherGuide;
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
 
+  const [animatedOpen, setAnimatedOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'explanation' | 'vocab' | 'practice' | 'resources' | 'exercises'>('explanation');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [revealedGuideAnswers, setRevealedGuideAnswers] = useState<Record<string, boolean>>({});
@@ -51,7 +57,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   // Announce lesson entrance on mount
   useEffect(() => {
     const welcomeText = isAr
-      ? `أهلاً يا ${studentName}! فتحنا درس: «${lesson.titleAr}» من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
+      ? `أهلاً يا ${studentName}! فتحنا درس: ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
       : isFr
       ? `Bonjour ${studentName} ! Nous étudions « ${lesson.titleFr || lesson.titleEn} ». Lis l’explication, observe l’exemple et réponds aux exercices.`
       : `Welcome ${studentName}! We opened the lesson: "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}. Ready to explore together!`;
@@ -113,9 +119,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
       className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
       dir={isAr ? 'rtl' : 'ltr'}
     >
+      {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
       <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Top Header */}
-        <div className="bg-linear-to-r from-indigo-700 via-indigo-600 to-purple-700 text-white p-4 flex items-center justify-between shrink-0">
+        <div className="bg-indigo-700 text-white p-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-xl shadow-xs">
               📚
@@ -127,12 +134,19 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 <span>{isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}</span>
               </span>
               <h2 className="text-sm sm:text-base font-black leading-tight text-white">
-                {isAr ? lesson.titleAr : isFr ? (lesson.titleFr || lesson.titleEn) : lesson.titleEn}
+                {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
+            {lesson.id === MUSCLE_LESSON_ID && <button
+              type="button"
+              onClick={() => setAnimatedOpen(true)}
+              className="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-black transition-colors cursor-pointer"
+            >
+              {isAr ? 'شرح متحرك مع نور' : isFr ? 'Explication animée' : 'Animated explanation'}
+            </button>}
             <button
               type="button"
               onClick={onClose}
@@ -156,7 +170,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                   : `${studentName}, read the lesson text and explore concepts with real-world examples.`
                 : activeTab === 'vocab'
                 ? isAr
-                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مس نور.`
+                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مضموزيل نور.`
                   : isFr
                   ? `Écoute chaque mot de vocabulaire et lis sa définition en français.`
                   : `Tap any vocabulary word to hear Miss Noor pronounce and explain its definition.`
@@ -289,7 +303,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 </h4>
                 <ul className="space-y-1 pr-4 rtl:pr-4 ltr:pl-4 list-disc text-xs text-slate-700 dark:text-slate-300 font-medium">
                   {lesson.objectives.map((obj, i) => (
-                    <li key={i}>{obj}</li>
+                    <li key={i} {...srcDir(obj)}>{obj}</li>
                   ))}
                 </ul>
               </div>
@@ -314,7 +328,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                       <span>{isAr ? 'استمعي للنص كاملاً' : isFr ? 'Écouter l’explication' : 'Read Aloud'}</span>
                     </button>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium whitespace-pre-line">
+                  {frNote && <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">{frNote}</p>}
+                  <p {...srcDir(lesson.readingText)} className={`text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}>
                     {lesson.readingText}
                   </p>
                 </div>
@@ -331,7 +346,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                       <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 flex items-center justify-center text-xs font-bold">
                         {concept.conceptNumber}
                       </span>
-                      <span>{isAr ? concept.titleAr : isFr ? (concept.titleFr || concept.titleEn) : concept.titleEn}</span>
+                      <span>{titleForLanguage(concept, isAr ? 'ar' : isFr ? 'fr' : 'en')}</span>
                     </h4>
 
                     <button
@@ -397,7 +412,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isAr
-                    ? 'هذه ملخصات تعليمية من إعداد مس نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
+                    ? 'هذه ملخصات تعليمية من إعداد مضموزيل نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
                     : isFr
                     ? 'Ces résumés sont créés par Miss Noor à partir des pages indiquées. Ils ne sont ni des reproductions du manuel ni un guide officiel du ministère.'
                     : 'These are Miss Noor-authored summaries of the cited pages, not reproduced textbook text or an official Ministry teacher guide.'}
@@ -513,7 +528,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-5 animate-in fade-in duration-200">
               <section className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/20 p-3 space-y-1">
                 <p className="text-xs font-black text-indigo-800 dark:text-indigo-200">
-                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مس نور' : 'Miss Noor-authored teaching material'}
+                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مضموزيل نور' : 'Miss Noor-authored teaching material'}
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isFr
@@ -529,7 +544,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
               <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 space-y-2">
                 <h3 className="text-sm font-black text-indigo-700 dark:text-indigo-300">
-                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مس نور' : 'Miss Noor explanation'}
+                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مضموزيل نور' : 'Miss Noor explanation'}
                 </h3>
                 <p lang="fr" className="text-sm leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line">
                   {teacherGuide.explanationFr}
@@ -618,7 +633,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-4 animate-in fade-in duration-200">
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {isAr
-                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مس نور!'
+                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مضموزيل نور!'
                   : isFr
                   ? 'Exercices de Miss Noor rédigés à partir des notions du manuel. Réponds et écoute le retour.'
                   : 'Miss Noor exercises based on the lesson. Answer each question to receive audio feedback!'}

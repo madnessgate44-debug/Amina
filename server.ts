@@ -13,6 +13,9 @@ import { tutorVoiceFor } from './src/services/voice/tutorVoice.js';
 import { AI_HTTP_OPTIONS } from './src/services/ai/requestBudget.js';
 import { generateContentWithFallback, TTS_MODELS, TTS_SAMPLE_RATE } from './src/services/ai/geminiModel.js';
 import { pcmBase64ToWavBase64 } from './src/services/voice/pcmToWav.js';
+import { noorSceneHandler } from './src/services/noorScene/noorSceneRoute.js';
+import { ipaHandler } from './src/services/noorVoice/ipaServer.js';
+import { noorPlanHandler } from './src/services/noorPlan/noorPlanRoute.js';
 
 dotenv.config();
 
@@ -24,6 +27,15 @@ const PORT = Number(process.env.PORT) || 3000;
 // matches the platform ceiling and clients shrink uploads first. See
 // src/services/upload/payloadLimits.ts.
 app.use(express.json({ limit: '4mb' }));
+
+// CHILD-DIRECTED GATE (Noor prototype): Gemini terms exclude child-directed clients, so every route that
+// reaches Gemini fails closed unless NOOR_ALLOW_GEMINI=1 (non-child-directed deployments only).
+// The original handlers below are unchanged.
+const GEMINI_ROUTES = new Set(['/api/chat', '/api/stt', '/api/tts', '/api/tutor-explain', '/api/tutor-reply', '/api/teach-turn', '/api/check-homework', '/api/study-page', '/api/reconstruct-day']);
+app.use((req, res, next) => {
+  if (process.env.NOOR_ALLOW_GEMINI !== '1' && GEMINI_ROUTES.has(req.path)) return res.status(503).json({ error: 'provider-excluded-child-directed' });
+  next();
+});
 
 // Initialize GoogleGenAI
 const apiKey = process.env.GEMINI_API_KEY;
@@ -291,6 +303,67 @@ app.post('/api/stt', async (req, res) => {
       tier: 'gemini_stt_error',
     });
   }
+});
+
+// Noor live tutor turn (test build). Text only. Cloudflare Workers AI, Gemma 4, thinking OFF.
+// Credentials stay on the server (CF_ACCOUNT_ID, CF_AI_TOKEN env). Any failure -> 503 so the client keeps the scripted flow.
+const NOOR_SYS: Record<string, string> = {
+  fr: "Tu es Maîtresse Noor, enseignante bienveillante pour enfants. Français simple, 2 phrases courtes maximum, termine par une petite question. Tu enseignes uniquement les muscles du coude (fléchisseurs et extenseurs). Tu ne demandes jamais de données personnelles. Parle sans marquer le genre de l'enfant. Si le sujet est hors cours ou dangereux, refuse gentiment et reviens à la leçon. Si l'enfant semble triste ou en danger, invite-le à parler à un adulte de confiance.",
+  ar: "أنتِ مضموزيل نور، معلمة لطيفة للأطفال. عربية مبسطة، جملتان قصيرتان كحد أقصى، وتنتهين بسؤال بسيط. تعلّمين فقط عضلات المرفق (القابضة والباسطة). لا تطلبين أي بيانات شخصية. خاطبي الطفل بصيغة محايدة قدر الإمكان دون افتراض جنسه. إذا كان الموضوع خارج الدرس أو خطيراً فاعتذري بلطف وعودي للدرس. وإذا بدا الطفل حزيناً أو في خطر فشجّعيه على التحدث مع شخص بالغ يثق به.",
+};
+app.post('/api/noor-chat', async (req, res) => {
+  const acc = process.env.CF_ACCOUNT_ID; const tok = process.env.CF_AI_TOKEN;
+  if (!acc || !tok) return res.status(503).json({ error: 'noor-ai-not-configured' });
+  const lang = req.body?.language === 'ar' ? 'ar' : 'fr';
+  const raw = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const msgs = raw
+    .filter((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-6).map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 400) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return res.status(400).json({ error: 'bad-input' });
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/google/gemma-4-26b-a4b-it`, {
+      method: 'POST', signal: ctl.signal,
+      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'system', content: NOOR_SYS[lang] }, ...msgs], max_tokens: 160, chat_template_kwargs: { enable_thinking: false } }),
+    });
+    if (!r.ok) return res.status(503).json({ error: 'noor-ai-unavailable', status: r.status });
+    const j: any = await r.json();
+    const text = String(j?.result?.choices?.[0]?.message?.content || '').trim();
+    if (!text) return res.status(503).json({ error: 'noor-ai-empty' });
+    return res.json({ text: text.slice(0, 600) });
+  } catch { return res.status(503).json({ error: 'noor-ai-unavailable' }); }
+  finally { clearTimeout(to); }
+});
+
+// Noor explanation plan (Cloudflare Workers AI, Llama 3.3 70B). Checked server-side, see src/services/noorPlan.
+app.post('/api/noor-plan', noorPlanHandler);
+app.post('/api/noor-ipa', ipaHandler);
+app.post('/api/noor-scene', noorSceneHandler);
+
+// Non-Gemini TTS for Noor (test). French only: Piper (fr siwis voice, CC-BY 4.0) run locally via NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL.
+// Arabic has no qualified non-Gemini voice: 501, the client shows a visible "voice unavailable" note.
+app.post('/api/noor-tts', async (req, res) => {
+  const lang = req.body?.language === 'fr' ? 'fr' : req.body?.language === 'ar' ? 'ar' : 'other';
+  const text = String(req.body?.text || '').replace(/[*#_~`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 450);
+  if (!text) return res.status(400).json({ error: 'Missing text' });
+  const bin = process.env.NOOR_PIPER_BIN; const model = process.env.NOOR_PIPER_FR_MODEL;
+  if (lang !== 'fr' || !bin || !model) return res.status(501).json({ error: 'noor-tts-unavailable' });
+  try {
+    const { spawn } = await import('node:child_process');
+    const chunks: Buffer[] = [];
+    await new Promise<void>((ok, bad) => {
+      const p = spawn(bin, ['-m', model, '-f', '-'], { stdio: ['pipe', 'pipe', 'ignore'] });
+      const kill = setTimeout(() => { p.kill(); bad(new Error('timeout')); }, 15000);
+      p.stdout.on('data', (d) => chunks.push(d));
+      p.on('error', (e) => { clearTimeout(kill); bad(e); });
+      p.on('close', (c) => { clearTimeout(kill); c === 0 ? ok() : bad(new Error('exit ' + c)); });
+      p.stdin.end(text);
+    });
+    const wav = Buffer.concat(chunks);
+    if (wav.length < 100) return res.status(503).json({ error: 'noor-tts-empty' });
+    return res.json({ audioBase64: wav.toString('base64') });
+  } catch { return res.status(503).json({ error: 'noor-tts-unavailable' }); }
 });
 
 // TTS in-memory cache
@@ -1171,6 +1244,8 @@ const isServerless = Boolean(process.env.VERCEL);
 
 if (!isServerless) {
   if (process.env.NODE_ENV !== 'production') {
+    // Local-only prototype assets (on-device recognition). Served as-is so Vite does not transform the wasm loader.
+    app.use('/local-asr', express.static(path.resolve(__dirname, 'public', 'local-asr')));
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },

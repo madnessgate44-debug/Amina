@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
+import { titleForLanguage } from '../curriculum/frenchDisplay';
 import {
   Student,
   DayRecord,
@@ -17,6 +19,7 @@ import { OfficialCurriculumLesson, CurriculumLessonConcept } from '../../types/t
 import { curriculumService } from '../curriculum/curriculumService';
 import { formatMasteryView } from '../mastery/masteryEngine';
 import { localDateStr } from '../../utils/time';
+import { quotedLessonTitleFr } from './quotedTitle';
 
 export type ErrorDiagnosisType =
   | 'misconception'
@@ -112,6 +115,8 @@ export interface TargetedTeachingContent {
   keyRuleAr: string;
   keyRuleEn: string;
   keyRuleFr: string;
+  /** True when this card is the generic fallback (concept text + boilerplate), not a lesson-specific scripted explanation. */
+  isGenericTemplate?: boolean;
   strategy: TeachingStrategy;
 }
 
@@ -426,17 +431,17 @@ export function buildDiagnosticForConcept(
     return {
       id: `diag_${cId}`,
       conceptId: cId,
-      promptAr: 'في السلسلة الغذائية (نبات ⬅️ أرنب ⬅️ ثعلب)، ما هو المصدر الأولي الذي انطلقت منه كل طاقة السلسلة؟',
-      promptEn: 'In the food chain (plant ⬅️ rabbit ⬅️ fox), what is the primary source of all energy?',
-      promptFr: 'Dans la chaîne alimentaire (plante ⬅️ lapin ⬅️ renard), quelle est la source primaire d’énergie ?',
+      promptAr: 'في السلسلة الغذائية (نبات ⬅أرنب ⬅ثعلب)، ما هو المصدر الأولي الذي انطلقت منه كل طاقة السلسلة؟',
+      promptEn: 'In the food chain (plant ⬅rabbit ⬅fox), what is the primary source of all energy?',
+      promptFr: 'Dans la chaîne alimentaire (plante ⬅lapin ⬅renard), quelle est la source primaire d’énergie ?',
       thinkingPromptAr: `إزاي الطاقة بتتنقل بين الكائنات دي يا ${studentName}؟ اشرحي لي فكرتك.`,
       thinkingPromptEn: `How does energy flow between these organisms, ${studentName}? Explain.`,
       thinkingPromptFr: `Comment l’énergie circule-t-elle, ${studentName} ?`,
       correctAnswerTextAr: 'الشمس هي مصدر الطاقة الأولي لجميع الكائنات الحية',
       correctAnswerTextEn: 'The Sun is the primary source of energy for all living things',
       correctAnswerTextFr: 'Le Soleil est la source primaire d’énergie',
-      underlyingConceptAr: 'انتقال الطاقة: الشمس ⬅️ النبات (منتج) ⬅️ المستهلكات ⬅️ المحللات',
-      underlyingConceptEn: 'Energy flow: Sun ⬅️ Producer ⬅️ Consumers ⬅️ Decomposers',
+      underlyingConceptAr: 'انتقال الطاقة: الشمس ⬅النبات (منتج) ⬅المستهلكات ⬅المحللات',
+      underlyingConceptEn: 'Energy flow: Sun ⬅Producer ⬅Consumers ⬅Decomposers',
       options: [
         {
           textAr: 'الشمس، لأن النبات يمتص طاقتها ثم تنتقل للأرنب ومنه إلى الثعلب',
@@ -687,8 +692,8 @@ export function buildDiagnosticForConcept(
   const qPromptAr =
     firstExercise?.question ||
     (conceptKeyPoint
-      ? `في درس «${lesson.titleAr}»، ما هي الحقيقة الأساسية المتعلقة بـ «${concept?.titleAr || lesson.titleAr}»؟`
-      : `ما هو المحور الأساسي لدرس «${lesson.titleAr}» في ${lesson.sourceRef.bookAr}؟`);
+      ? `في درس ${wrapGuillemets(lesson.titleAr)}، ما هي الحقيقة الأساسية المتعلقة بـ ${wrapGuillemets(concept?.titleAr || lesson.titleAr)}؟`
+      : `ما هو المحور الأساسي لدرس ${wrapGuillemets(lesson.titleAr)} في ${lesson.sourceRef.bookAr}؟`);
   const qPromptEn =
     firstExercise?.question ||
     `What is the core principle of "${concept?.titleEn || lesson.titleEn}" in ${lesson.sourceRef.bookEn}?`;
@@ -1084,7 +1089,7 @@ export function buildRecheckQuestionForConcept(
   return {
     id: `recheck_${cId}`,
     conceptId: cId,
-    promptAr: secondEx?.question || `تطبيق جديد على درس «${lesson.titleAr}»: ما هي النتيجة الصحيحة؟`,
+    promptAr: secondEx?.question || `تطبيق جديد على درس ${wrapGuillemets(lesson.titleAr)}: ما هي النتيجة الصحيحة؟`,
     promptEn: secondEx?.question || `New application for "${lesson.titleEn}": what is correct?`,
     promptFr: secondEx?.question || `Nouvelle application de «${lesson.titleEn}» : quelle est la réponse ?`,
     thinkingPromptAr: `اشرحي لي يا ${studentName} إزاي طبقتي القاعدة اللي شرحناها هنا؟`,
@@ -1170,15 +1175,15 @@ export function buildTargetedIntervention(
   // 1. Fractions Misconception: Larger Denominator = Smaller Pieces
   if (isFraction && (diagnosisType === 'misconception' || strategy === 'visual_model')) {
     return {
-      headlineAr: `رسم توضيحي للمقام مع مس نور 🍕`,
-      headlineEn: `Visual Denominator Model with Miss Noor 🍕`,
-      headlineFr: `Modèle visuel du dénominateur avec Maîtresse Noor 🍕`,
+      headlineAr: `رسم توضيحي للمقام مع مضموزيل نور`,
+      headlineEn: `Visual Denominator Model with Miss Noor`,
+      headlineFr: `Modèle visuel du dénominateur avec Maîtresse Noor`,
       coreExplanationAr: `عارفة يا ${studentName}، في الأعداد العادية ٥ أكبر من ٣. لكن في الكسور، الرقم اللي تحت (المقام) بيعبر عن عدد القطع اللي بنقسم عليها الحاجه كلها! لو قسمنا نفس البيتزا على ٣ أصحاب، كل واحد هياخد شريحة كبيرة ومشبعة. لكن لو قسمنا نفس البيتزا على ٥ أصحاب، هنضطر نصغّر كل قطعة عشان تكفي الجميع!`,
       coreExplanationEn: `In regular whole numbers, 5 is larger than 3. But in fractions, the bottom number (denominator) represents how many slices we divide the whole into! Sharing a pizza among 3 gives each friend a big generous slice. Sharing among 5 forces us to cut much smaller pieces!`,
       coreExplanationFr: `En nombres entiers, 5 est plus grand que 3. Mais dans les fractions, le dénominateur indique en combien de parts on découpe ! Plus on partage entre amis, plus chaque part est petite !`,
-      contrastOrAnalogyAr: `نموذج المقارنة البصرية:\n🍰 (١/٣): البيتزا مقطوعة لـ ٣ قطع كبيرة فقط.\n🍕 (١/٥): نفس البيتزا مقطوعة لـ ٥ قطع أصغر حجماً.\nالقاعدة الذهبية: كلما زاد المقام، صغر حجم الجزء المتساوي!`,
-      contrastOrAnalogyEn: `Visual contrast:\n🍰 (1/3): Pizza divided into only 3 big slices.\n🍕 (1/5): Same pizza divided into 5 smaller slices.\nGolden Rule: Larger denominator = Smaller slice!`,
-      contrastOrAnalogyFr: `Contraste visuel :\n🍰 1/3 = 3 grandes parts.\n🍕 1/5 = 5 petites parts.\nRègle d'or : Plus le dénominateur est grand, plus la part est petite !`,
+      contrastOrAnalogyAr: `نموذج المقارنة البصرية:\n(١/٣): البيتزا مقطوعة لـ ٣ قطع كبيرة فقط.\n(١/٥): نفس البيتزا مقطوعة لـ ٥ قطع أصغر حجماً.\nالقاعدة الذهبية: كلما زاد المقام، صغر حجم الجزء المتساوي!`,
+      contrastOrAnalogyEn: `Visual contrast:\n(1/3): Pizza divided into only 3 big slices.\n(1/5): Same pizza divided into 5 smaller slices.\nGolden Rule: Larger denominator = Smaller slice!`,
+      contrastOrAnalogyFr: `Contraste visuel :\n1/3 = 3 grandes parts.\n1/5 = 5 petites parts.\nRègle d'or : Plus le dénominateur est grand, plus la part est petite !`,
       keyRuleAr: `المقام الأكبر = قطع أصغر حجماً! (١/٣ > ١/٥)`,
       keyRuleEn: `Larger denominator = Smaller slices! (1/3 > 1/5)`,
       keyRuleFr: `Plus grand dénominateur = parts plus petites ! (1/3 > 1/5)`,
@@ -1189,9 +1194,9 @@ export function buildTargetedIntervention(
   // 2. Decimals Place Value Misconception: Tenths vs Hundredths vs Thousandths
   if (isDecimal && (diagnosisType === 'misconception' || strategy === 'step_by_step_procedure')) {
     return {
-      headlineAr: `ترتيب الخانات العشرية خطوة بخطوة 📝`,
-      headlineEn: `Decimal Place Value Step-by-Step 📝`,
-      headlineFr: `Les rangs décimaux pas à pas 📝`,
+      headlineAr: `ترتيب الخانات العشرية خطوة بخطوة`,
+      headlineEn: `Decimal Place Value Step-by-Step`,
+      headlineFr: `Les rangs décimaux pas à pas`,
       coreExplanationAr: `بعد الفاصلة العشرية، كل خانة لها اسم وقيمة محددة يا ${studentName}:\n١. الخانة الأولى بعد الفاصلة: أجزاء من عشرة (Dixièmes - 0,1).\n٢. الخانة الثانية بعد الفاصلة: أجزاء من مئة (Centièmes - 0,01).\n٣. الخانة الثالثة بعد الفاصلة: أجزاء من ألف (Millièmes - 0,001).\nفي العدد 0,875: الرقم 8 أجزاء من عشرة، و7 أجزاء من مئة، و5 أجزاء من ألف!`,
       coreExplanationEn: `After the decimal point, each position has a specific place value:\n1. First place: Tenths (0.1)\n2. Second place: Hundredths (0.01)\n3. Third place: Thousandths (0.001)\nIn 0.875: 8 is tenths, 7 is hundredths, 5 is thousandths!`,
       coreExplanationFr: `Après la virgule :\n1. Premier rang = Dixièmes (0,1)\n2. Deuxième rang = Centièmes (0,01)\n3. Troisième rang = Millièmes (0,001)\nDans 0,875 : 8 dixièmes, 7 centièmes, 5 millièmes !`,
@@ -1208,9 +1213,9 @@ export function buildTargetedIntervention(
   // 3. Science: Plants & Photosynthesis (Sunlight vs Soil)
   if (isScience && (diagnosisType === 'misconception' || strategy === 'visual_model')) {
     return {
-      headlineAr: `سر مطبخ النبات الأخضر والطاقة الشمسية ☀️🌱`,
-      headlineEn: `The Green Plant Kitchen & Solar Power ☀️🌱`,
-      headlineFr: `La cuisine végétale et l'énergie solaire ☀️🌱`,
+      headlineAr: `سر مطبخ النبات الأخضر والطاقة الشمسية`,
+      headlineEn: `The Green Plant Kitchen & Solar Power`,
+      headlineFr: `La cuisine végétale et l'énergie solaire`,
       coreExplanationAr: `كتير من الناس بيفكروا إن النبات بياكل التراب كطعام جاهز يا ${studentName}، لكن الحقيقة العلمية مدهشة:\nالجذور بتمتص بس الماء والأملاح المعدنية من التربة، وبتبعتها عبر أنابيب الخشب (Xylem) للورقة.\nوفي الورقة الخضراء، مادة الكلوروفيل بتمتص ضوء الشمس زي الفرن الشمسي، وبتخلط المية مع ثاني أكسيد الكربون لصنع سكر الجلوكوز!`,
       coreExplanationEn: `Many think plants eat soil directly, ${studentName}, but the real science is fascinating:\nRoots only absorb water and minerals from soil and send them through xylem tubes up to leaves.\nIn green leaves, chlorophyll absorbs sunlight like a solar oven, combining water and CO2 to bake glucose sugar!`,
       coreExplanationFr: `La plante ne mange pas la terre ! Les racines absorbent l'eau et les sels minéraux. Les feuilles captent la lumière du soleil pour fabriquer le sucre glucose par photosynthèse !`,
@@ -1227,14 +1232,14 @@ export function buildTargetedIntervention(
   // 4. French: Name vs Age Confusion (s'appeler vs avoir l'âge)
   if (isFrench && (diagnosisType === 'vocabulary_confusion' || strategy === 'bilingual_vocabulary')) {
     return {
-      headlineAr: `التمييز بين السؤال عن الاسم والعمر بالفرنسية 📘`,
-      headlineEn: `Name vs Age in French: S'appeler vs Avoir 📘`,
-      headlineFr: `Différencier Nom et Âge en Français 📘`,
-      coreExplanationAr: `في اللغة الفرنسية يا ${studentName}، لازم نميز بين سؤالين مهمين:\n١. «Comment tu t’appelles ?» ⬅️ السؤال عن الاسم (الرد: Je m’appelle Sara).\n٢. «Quel âge as-tu ?» ⬅️ السؤال عن السن والعمر (الرد: J’ai 10 ans).\nكلمة «appeler» تعني ينادي أو يسمى، وكلمة «âge» و «ans» تعني العمر والسنوات!`,
-      coreExplanationEn: `In French, ${studentName}, distinguish between two key questions:\n1. "Comment tu t’appelles ?" ⬅️ Asking for name (Answer: Je m’appelle Sara).\n2. "Quel âge as-tu ?" ⬅️ Asking for age (Answer: J’ai 10 ans).\n"Appeler" means to call by name; "âge / ans" means age and years!`,
-      coreExplanationFr: `Ne confonds pas :\n1. «Comment tu t’appelles ?» ➔ Je m’appelle...\n2. «Quel âge as-tu ?» ➔ J’ai ... ans.`,
-      contrastOrAnalogyAr: `تذكري دائماً:\n• t'appelles ➔ الاسم (مثال: Sara)\n• âge / ans ➔ 10 (الرقم والعمر)`,
-      contrastOrAnalogyEn: `Always remember:\n• t'appelles ➔ the name (e.g. Sara)\n• âge / ans ➔ 10 (Age number)`,
+      headlineAr: `التمييز بين السؤال عن الاسم والعمر بالفرنسية`,
+      headlineEn: `Name vs Age in French: S'appeler vs Avoir`,
+      headlineFr: `Différencier Nom et Âge en Français`,
+      coreExplanationAr: `في اللغة الفرنسية يا ${studentName}، لازم نميز بين سؤالين مهمين:\n١. «Comment tu t’appelles ?» ⬅السؤال عن الاسم (الرد: Je m’appelle Sara).\n٢. «Quel âge as-tu ?» ⬅السؤال عن السن والعمر (الرد: J’ai 10 ans).\nكلمة «appeler» تعني ينادي أو يسمى، وكلمة «âge» و «ans» تعني العمر والسنوات!`,
+      coreExplanationEn: `In French, ${studentName}, distinguish between two key questions:\n1. "Comment tu t’appelles ?" ⬅Asking for name (Answer: Je m’appelle Sara).\n2. "Quel âge as-tu ?" ⬅Asking for age (Answer: J’ai 10 ans).\n"Appeler" means to call by name; "âge / ans" means age and years!`,
+      coreExplanationFr: `Ne confonds pas :\n1. «Comment tu t’appelles ?» Je m’appelle...\n2. «Quel âge as-tu ?» J’ai ... ans.`,
+      contrastOrAnalogyAr: `تذكري دائماً:\n• t'appelles الاسم (مثال: Sara)\n• âge / ans 10 (الرقم والعمر)`,
+      contrastOrAnalogyEn: `Always remember:\n• t'appelles the name (e.g. Sara)\n• âge / ans 10 (Age number)`,
       contrastOrAnalogyFr: `• t'appelles = prénom\n• ans = âge`,
       keyRuleAr: `s'appeler للاسم | avoir ans للعمر`,
       keyRuleEn: `s'appeler for name | avoir ans for age`,
@@ -1245,9 +1250,9 @@ export function buildTargetedIntervention(
 
   // 5. Default Targeted Intervention from Concept Metadata
   return {
-    headlineAr: `شرح مركز ومبسط لقاعدة درس «${lesson.titleAr}» 💡`,
-    headlineEn: `Targeted Concept Breakdown for "${lesson.titleEn}" 💡`,
-    headlineFr: `Explication ciblée pour «${lesson.titleEn}» 💡`,
+    headlineAr: `شرح مركز ومبسط لقاعدة درس ${wrapGuillemets(lesson.titleAr)}`,
+    headlineEn: `Targeted Concept Breakdown for "${lesson.titleEn}"`,
+    headlineFr: `Explication ciblée pour «${lesson.titleEn}»`,
     coreExplanationAr: `يا ${studentName}، القاعدة الأساسية في كتاب الوزارة هي: ${concept?.sourceText || lesson.objectives[0] || 'تطبيق الخطوات المنهجية بدقة'}. المهم نركز على تسلسل الخطوات وفهم المعنى قبل الحل.`,
     coreExplanationEn: `The core textbook principle, ${studentName}, is: ${concept?.sourceText || lesson.objectives[0] || 'Methodical application'}. Focus on the step sequence and understanding.`,
     coreExplanationFr: `Le principe fondamental est : ${concept?.sourceText || lesson.objectives[0] || 'Application rigoureuse'}.`,
@@ -1257,6 +1262,7 @@ export function buildTargetedIntervention(
     keyRuleAr: concept?.keyPoints?.[0] || lesson.objectives[0] || 'التركيز والتطبيق المنهجي المباشر',
     keyRuleEn: concept?.keyPoints?.[0] || 'Methodical focus and application',
     keyRuleFr: 'Rigueur et méthode',
+    isGenericTemplate: true,
     strategy: strategy || 'guided_practice',
   };
 }
@@ -1689,7 +1695,7 @@ export function buildNormalizedTeacherContext(
     recommendedNextAction = nextPendingMission.title;
   } else if (contextSource === 'weakness') {
     recommendedReason = isAr
-      ? `لاحظنا أن مفهوم «${targetConcept?.titleAr || targetLesson?.titleAr || ''}» يحتاج إلى زاوية شرح إيضاحية بديلة.`
+      ? `لاحظنا أن مفهوم ${wrapGuillemets(targetConcept?.titleAr || targetLesson?.titleAr || '')} يحتاج إلى زاوية شرح إيضاحية بديلة.`
       : `Concept needs alternative explanatory perspective.`;
     recommendedNextAction = isAr ? 'إعادة تثبيت المفهوم بنموذج بصري ومثال' : 'Re-anchor concept with visual model';
   } else if (dueReviews.length > 0) {
@@ -1699,7 +1705,7 @@ export function buildNormalizedTeacherContext(
     recommendedNextAction = isAr ? 'مراجعة سريعة وتثبيت الإتقان' : 'Quick refresh and mastery re-check';
   } else if (targetLesson) {
     recommendedReason = isAr
-      ? `متابعة التسلسل الطبيعي في كتاب الوزارة لـ «${targetLesson.titleAr}».`
+      ? `متابعة التسلسل الطبيعي في كتاب الوزارة لـ ${wrapGuillemets(targetLesson.titleAr)}.`
       : `Following official curriculum textbook progression.`;
     recommendedNextAction = isAr ? 'استكشاف الدرس وحل تمارين الوزارة' : 'Explore lesson and solve textbook practice';
   } else {
@@ -1711,6 +1717,7 @@ export function buildNormalizedTeacherContext(
 
   // 7. Synthesize Proactive Opening Speech
   let proactiveOpeningSpeech = '';
+  const frTitle = targetLesson ? titleForLanguage(targetLesson, 'fr', targetLesson.subjectId === 'subj_english') : '';
   const didStudyTodayAtSchool =
     Boolean(currentDayRecord?.confirmed) &&
     Boolean(targetLesson) &&
@@ -1720,34 +1727,34 @@ export function buildNormalizedTeacherContext(
 
   if (didStudyTodayAtSchool && targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `يا أهلاً يا ${studentName}! شفت في سجل يومك المؤكد إنك درستي «${targetLesson.titleAr}» في المدرسة النهاردة. قبل ما نفتح التمارين، عايزة أسألك سؤال استكشافي ذكي عشان نتأكد إن الفكرة الأساسية واضحة في دماغك ومفيش أي التباس!`
+      ? `يا أهلاً يا ${studentName}! شفت في سجل يومك المؤكد إنك درستي ${wrapGuillemets(targetLesson.titleAr)} في المدرسة النهاردة. قبل ما نفتح التمارين، عايزة أسألك سؤال استكشافي ذكي عشان نتأكد إن الفكرة الأساسية واضحة في دماغك ومفيش أي التباس!`
       : isFr
-      ? `Bonjour ${studentName}! J'ai vu dans ton journal confirmé que tu as étudié «${targetLesson.titleEn}» à l'école aujourd'hui. Avant de passer aux exercices, commençons par une petite question diagnostique pour vérifier tes repères !`
+      ? `Bonjour ${studentName}! J'ai vu dans ton journal confirmé que tu as étudié ${quotedLessonTitleFr(frTitle)} à l'école aujourd'hui. Avant de passer aux exercices, commençons par une petite question diagnostique pour vérifier tes repères !`
       : `Hello ${studentName}! I noticed in your confirmed school record that you studied "${targetLesson.titleEn}" at school today. Before we jump into practice, let's start with a quick diagnostic question to see exactly what clicked!`;
   } else if (targetLesson && pendingHomework.length > 0 && pendingHomework.some((h) => h.subject.includes(targetLesson.subjectNameAr))) {
     proactiveOpeningSpeech = isAr
       ? `أهلاً يا ${studentName}! عندك واجب مسجل في «${targetLesson.sourceRef.bookAr}». تعالي نختبر فهمك للفكرة المحورية الأول بسؤال بسيط عشان تحلي الواجب بسرعة وبدون تردد!`
       : isFr
-      ? `Bonjour ${studentName}! Tu as des devoirs pour «${targetLesson.sourceRef.bookEn}». Vérifions la notion clé ensemble pour que tu puisses les faire en toute autonomie !`
+      ? `Bonjour ${studentName}! Tu as des devoirs pour la leçon ${quotedLessonTitleFr(frTitle)}. Vérifions la notion clé ensemble pour que tu puisses les faire en toute autonomie !`
       : `Hello ${studentName}! You have homework recorded for "${targetLesson.sourceRef.bookEn}". Let's test the core concept first so you can complete it smoothly!`;
   } else if (masteryState && (masteryState.threshold === 'needs_review' || masteryState.score < 0.6) && targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `يا هلا ببطلتنا ${studentName}! درس «${targetLesson.titleAr}» محتاج مننا زاوية شرح جديدة وممتعة. جهزت لك سؤال تشخيصي لطيف يحدد بالظبط النقطة اللي محتاجة توضيح!`
+      ? `يا هلا ببطلتنا ${studentName}! درس ${wrapGuillemets(targetLesson.titleAr)} محتاج مننا زاوية شرح جديدة وممتعة. جهزت لك سؤال تشخيصي لطيف يحدد بالظبط النقطة اللي محتاجة توضيح!`
       : isFr
-      ? `Bonjour ${studentName}! La leçon «${targetLesson.titleEn}» mérite un nouvel éclairage. Faisons un petit test amical pour voir exactement ce qu'on va consolider !`
+      ? `Bonjour ${studentName}! La leçon ${quotedLessonTitleFr(frTitle)} mérite un nouvel éclairage. Faisons un petit test amical pour voir exactement ce qu'on va consolider !`
       : `Hello ${studentName}! "${targetLesson.titleEn}" calls for a fresh, engaging angle. Let's start with a diagnostic check to pinpoint exactly where to focus!`;
   } else if (targetLesson) {
     proactiveOpeningSpeech = isAr
-      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور 👩‍🏫 خطوتنا الدراسية الآن هي درس «${targetLesson.titleAr}» من ${targetLesson.sourceRef.bookAr}. يلا نكتشف مستوانا بسؤال تشخيصي سريع قبل الشرح!`
+      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور خطوتنا الدراسية الآن هي درس ${wrapGuillemets(targetLesson.titleAr)} من ${targetLesson.sourceRef.bookAr}. يلا نكتشف مستوانا بسؤال تشخيصي سريع قبل الشرح!`
       : isFr
-      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor 👩‍🏫 Notre étape actuelle est «${targetLesson.titleEn}». Commençons par un rapide diagnostic avant le tableau !`
-      : `Welcome, ${studentName}! I'm Miss Noor 👩‍🏫 Our current lesson is "${targetLesson.titleEn}" from ${targetLesson.sourceRef.bookEn}. Let's check where we stand with a quick diagnostic!`;
+      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor. Notre étape actuelle est ${quotedLessonTitleFr(frTitle)}. Commençons par un rapide diagnostic avant le tableau !`
+      : `Welcome, ${studentName}! I'm Miss Noor Our current lesson is "${targetLesson.titleEn}" from ${targetLesson.sourceRef.bookEn}. Let's check where we stand with a quick diagnostic!`;
   } else {
     proactiveOpeningSpeech = isAr
-      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور 👩‍🏫 لم يتم تحديد درس حالياً من المنهج. تعالي نستكشف رف الكتب والمواد الدراسية لنبدأ!`
+      ? `أهلاً يا ${studentName}! أنا معلمتكِ نور لم يتم تحديد درس حالياً من المنهج. تعالي نستكشف رف الكتب والمواد الدراسية لنبدأ!`
       : isFr
-      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor 👩‍🏫 Aucune leçon n'est sélectionnée. Choisissons un livre pour commencer !`
-      : `Welcome ${studentName}! I'm Miss Noor 👩‍🏫 No lesson is currently selected. Let's explore your curriculum books to get started!`;
+      ? `Bienvenue ${studentName}! Je suis Maîtresse Noor. Aucune leçon n'est sélectionnée. Choisissons un livre pour commencer !`
+      : `Welcome ${studentName}! I'm Miss Noor No lesson is currently selected. Let's explore your curriculum books to get started!`;
   }
 
   // 8. Generate Curriculum Diagnostic Question, Targeted Teaching, and Recheck Question

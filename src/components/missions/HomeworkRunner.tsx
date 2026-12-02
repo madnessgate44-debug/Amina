@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { isDevMode } from '../../utils/devMode';
+import { tr } from '../../i18n/frFallback';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -245,7 +247,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       // Correct answer!
       setGuidanceMessage({
         type: 'success',
-        text: isAr ? 'إجابة صحيحة وممتازة! أحسنت العمل.' : 'Correct answer! Excellent work.',
+        text: isAr ? 'إجابة صحيحة وممتازة! أحسنت العمل.' : tr(language, 'Correct answer! Excellent work.'),
       });
 
       // Determine independence level for mastery evidence
@@ -286,8 +288,13 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       };
       setSubmission(updatedSub);
       await storageService.saveHomeworkSubmission(updatedSub);
+      if (currentQuestionIndex === questions.length - 1) {
+        const doneItem: HomeworkItem = { ...homeworkItem, status: 'completed', updatedAt: new Date().toISOString() };
+        setHomeworkItem(doneItem);
+        await storageService.saveHomeworkItem(doneItem);
+      }
 
-      showToast(isAr ? 'تم تقييم إجابتك وتحديث إتقان الدرس!' : 'Answer evaluated & mastery updated!');
+      showToast(isAr ? 'تم تقييم إجابتك وتحديث إتقان الدرس!' : tr(language, 'Answer evaluated & mastery updated!'));
     } else {
       // Wrong or partial answer: APPLY HINT-FIRST POLICY (Deliverable 3)
       setHasMadeCorrection(true);
@@ -345,7 +352,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       });
     }
 
-    showToast(isAr ? 'تم إظهار الحل والشرح النموذجي' : 'Full answer & explanation revealed');
+    showToast(isAr ? 'تم إظهار الحل والشرح النموذجي' : tr(language, 'Full answer & explanation revealed'));
   };
 
   // 4. Offer similar practice question after reveal
@@ -358,7 +365,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       return copy;
     });
     initQuestionAnswers(similar);
-    showToast(isAr ? 'تم تجهيز مسألة مماثلة للتدريب وإثبات الإتقان!' : 'Prepared similar problem for practice!');
+    showToast(isAr ? 'تم تجهيز مسألة مماثلة للتدريب وإثبات الإتقان!' : tr(language, 'Prepared similar problem for practice!'));
   };
 
   // 5. Photo Homework Flow (Deliverable 2)
@@ -422,7 +429,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
         // High confidence correct
         setGuidanceMessage({
           type: 'success',
-          text: isAr ? 'تم التحقق من الصورة بنجاح: إجابتك صحيحة!' : 'Photo verified: Your answer is correct!',
+          text: isAr ? 'تم التحقق من الصورة بنجاح: إجابتك صحيحة!' : tr(language, 'Photo verified: Your answer is correct!'),
         });
 
         const finalIndependence: EvidenceIndependence = isRevealed ? 'revealed' : newAttemptCount > 1 ? 'hinted' : 'unassisted';
@@ -493,7 +500,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
       if (isPayloadTooLargeStatus(Number(err?.status)) || /413/.test(String(err?.message || ''))) {
         showToast(payloadTooLargeMessage(language));
       } else {
-        showToast(isAr ? 'تعذر الاتصال بفحص الصور خلال 15 ثانية، يمكنك المتابعة رقمياً' : 'Photo check timed out after 15s, you can continue digitally');
+        showToast(isAr ? 'تعذر الاتصال بفحص الصور خلال 15 ثانية، يمكنك المتابعة رقمياً' : tr(language, 'Photo check timed out after 15s, you can continue digitally'));
       }
     } finally {
       setIsEvaluatingPhoto(false);
@@ -546,7 +553,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
     setPhotoEvaluation(null);
     if (submission) {
       await storageService.deleteHomeworkPhoto(submission.id);
-      showToast(isAr ? 'تم حذف صورة الواجب بنجاح من جهازك' : 'Homework photo deleted from local storage');
+      showToast(isAr ? 'تم حذف صورة الواجب بنجاح من جهازك' : tr(language, 'Homework photo deleted from local storage'));
     }
   };
 
@@ -626,7 +633,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           </div>
           <div className="space-y-2">
             <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              {isAr ? 'الواجب غير متوفر حالياً' : 'Homework Not Yet Available'}
+              {isAr ? 'الواجب غير متوفر حالياً' : tr(language, 'Homework Not Yet Available')}
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isAr
@@ -634,9 +641,9 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 : 'Could not link this homework item to a confirmed curriculum concept. To maintain pedagogical integrity, questions are never fabricated.'}
             </p>
           </div>
-          <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-right rtl:text-right w-full">
+          <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-start w-full">
             <span className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              {isAr ? 'الوصف المسجل:' : 'Logged Description:'}
+              {isAr ? 'الوصف المسجل:' : tr(language, 'Logged Description:')}
             </span>
             "{homeworkItem.description}"
           </div>
@@ -645,13 +652,13 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
               onClick={onClose}
               className="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold hover:bg-slate-300 transition-all"
             >
-              {isAr ? 'المحاولة لاحقاً' : 'Retry Later'}
+              {isAr ? 'المحاولة لاحقاً' : tr(language, 'Retry Later')}
             </button>
             <button
               onClick={() => onSkip()}
               className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all"
             >
-              {isAr ? 'تخطي المهمة' : 'Skip Mission'}
+              {isAr ? 'تخطي المهمة' : tr(language, 'Skip Mission')}
             </button>
           </div>
         </div>
@@ -670,10 +677,10 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-xs font-bold">{mission.subject}</span>
-              <Badge variant="demo">{isAr ? 'واجب اليوم' : "Today's Homework"}</Badge>
+              <Badge variant="demo">{isAr ? 'واجب اليوم' : tr(language, "Today's Homework")}</Badge>
               {attemptCount > 0 && (
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
-                  {isAr ? `المحاولة ${attemptCount}` : `Attempt ${attemptCount}`}
+                  {isAr ? `المحاولة ${attemptCount}` : language === 'fr' ? `Essai ${attemptCount}` : `Attempt ${attemptCount}`}
                 </span>
               )}
             </div>
@@ -694,7 +701,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              {isAr ? 'حل رقمي' : 'Digital'}
+              {isAr ? 'حل رقمي' : tr(language, 'Digital')}
             </button>
             <button
               onClick={() => setActiveMode('photo')}
@@ -705,7 +712,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
               }`}
             >
               <Camera className="w-3 h-3" />
-              <span>{isAr ? 'تصوير الواجب' : 'Photo'}</span>
+              <span>{isAr ? 'تصوير الواجب' : tr(language, 'Photo')}</span>
             </button>
           </div>
 
@@ -721,7 +728,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           <span className="font-semibold text-slate-600 dark:text-slate-300">
             {isAr
               ? `السؤال ${currentQuestionIndex + 1} من ${questions.length}`
-              : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
+              : language === 'fr' ? `Question ${currentQuestionIndex + 1} sur ${questions.length}` : `Question ${currentQuestionIndex + 1} of ${questions.length}`}
           </span>
           <div className="flex items-center gap-1">
             {questions.map((_, idx) => (
@@ -749,20 +756,20 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
               <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
                 <span className="capitalize">
                   {currentQuestion.type === 'multiple_choice'
-                    ? isAr ? 'اختيار من متعدد' : 'Multiple Choice'
+                    ? isAr ? 'اختيار من متعدد' : tr(language, 'Multiple Choice')
                     : currentQuestion.type === 'short_answer'
-                    ? isAr ? 'إجابة قصيرة' : 'Short Answer'
+                    ? isAr ? 'إجابة قصيرة' : tr(language, 'Short Answer')
                     : currentQuestion.type === 'matching'
-                    ? isAr ? 'توصيل' : 'Matching'
+                    ? isAr ? 'توصيل' : tr(language, 'Matching')
                     : currentQuestion.type === 'fill_in_the_blank'
-                    ? isAr ? 'أكمل الفراغ' : 'Fill in the Blank'
+                    ? isAr ? 'أكمل الفراغ' : tr(language, 'Fill in the Blank')
                     : currentQuestion.type === 'ordering'
-                    ? isAr ? 'ترتيب' : 'Ordering'
-                    : isAr ? 'إجابة صوتية' : 'Voice Response'}
+                    ? isAr ? 'ترتيب' : tr(language, 'Ordering')
+                    : isAr ? 'إجابة صوتية' : tr(language, 'Voice Response')}
                 </span>
                 {isRevealed && (
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">
-                    {isAr ? 'تم كشف الحل' : 'Revealed'}
+                    {isAr ? 'تم كشف الحل' : tr(language, 'Revealed')}
                   </span>
                 )}
               </div>
@@ -781,7 +788,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       <button
                         key={idx}
                         onClick={() => setCurrentAnswer(opt)}
-                        className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold text-right rtl:text-right transition-all flex items-center justify-between ${
+                        className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold text-start transition-all flex items-center justify-between ${
                           currentAnswer === opt
                             ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-900 dark:text-indigo-200 font-bold'
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-400'
@@ -801,8 +808,8 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       type="text"
                       value={currentAnswer}
                       onChange={(e) => setCurrentAnswer(e.target.value)}
-                      placeholder={isAr ? 'اكتب إجابتك هنا...' : 'Type your answer here...'}
-                      className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500 text-right rtl:text-right"
+                      placeholder={isAr ? 'اكتب إجابتك هنا...' : tr(language, 'Type your answer here...')}
+                      className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500 text-start"
                     />
                   </div>
                 )}
@@ -810,7 +817,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 {/* 3. Fill in the Blank */}
                 {currentQuestion.type === 'fill_in_the_blank' && (
                   <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs sm:text-sm">
-                    <div className="leading-loose text-slate-800 dark:text-slate-200 text-right rtl:text-right">
+                    <div className="leading-loose text-slate-800 dark:text-slate-200 text-start">
                       <span>{currentQuestion.blanks?.beforeText} </span>
                       <input
                         type="text"
@@ -828,7 +835,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 {currentQuestion.type === 'matching' && currentQuestion.matchingPairs && (
                   <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
                     <span className="text-[11px] font-bold text-slate-500 block">
-                      {isAr ? 'اختر النظير المطابق لكل عنصر:' : 'Match each left item with its partner:'}
+                      {isAr ? 'اختر النظير المطابق لكل عنصر:' : tr(language, 'Match each left item with its partner:')}
                     </span>
                     {currentQuestion.matchingPairs.map((pair, idx) => (
                       <div
@@ -845,7 +852,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                           }
                           className="text-xs p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500"
                         >
-                          <option value="">{isAr ? '-- اختر --' : '-- Select --'}</option>
+                          <option value="">{isAr ? '-- اختر --' : tr(language, '-- Select --')}</option>
                           {currentQuestion.matchingPairs?.map((p, pIdx) => (
                             <option key={pIdx} value={p.right}>
                               {p.right}
@@ -861,7 +868,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 {currentQuestion.type === 'ordering' && (
                   <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                     <span className="text-[11px] font-bold text-slate-500 block">
-                      {isAr ? 'استخدم الأسهم لترتيب الخطوات:' : 'Use arrows to arrange the correct order:'}
+                      {isAr ? 'استخدم الأسهم لترتيب الخطوات:' : tr(language, 'Use arrows to arrange the correct order:')}
                     </span>
                     {orderingList.map((item, idx) => (
                       <div
@@ -911,7 +918,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                 {currentQuestion.type === 'voice_response' && (
                   <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-center">
                     <p className="text-xs text-slate-500">
-                      {isAr ? 'اضغط وتحدث بصوتك للإجابة على السؤال:' : 'Tap and speak to answer the question:'}
+                      {isAr ? 'اضغط وتحدث بصوتك للإجابة على السؤال:' : tr(language, 'Tap and speak to answer the question:')}
                     </p>
                     <button
                       onClick={handleToggleVoiceRecord}
@@ -925,13 +932,13 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                     </button>
                     {isRecording && (
                       <span className="text-[11px] text-rose-500 font-bold block animate-pulse">
-                        {isAr ? 'جارِ الاستماع...' : 'Listening...'}
+                        {isAr ? 'جارِ الاستماع...' : tr(language, 'Listening...')}
                       </span>
                     )}
                     {currentAnswer && (
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs text-right rtl:text-right font-medium">
+                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs text-start font-medium">
                         <span className="text-[10px] text-slate-500 block mb-0.5">
-                          {isAr ? 'النص المنطوق:' : 'Spoken Transcript:'}
+                          {isAr ? 'النص المنطوق:' : tr(language, 'Spoken Transcript:')}
                         </span>
                         "{currentAnswer}"
                       </div>
@@ -945,7 +952,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{isAr ? 'تحقق من الإجابة' : 'Check Answer'}</span>
+                  <span>{isAr ? 'تحقق من الإجابة' : tr(language, 'Check Answer')}</span>
                 </button>
               </div>
             )}
@@ -958,7 +965,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">
-                      {isAr ? 'تنويه التعرف البصري (جهد تقريبي): ' : 'Best-effort OCR Note: '}
+                      {isAr ? 'تنويه التعرف البصري (جهد تقريبي): ' : tr(language, 'Best-effort OCR Note: ')}
                     </span>
                     {isAr
                       ? 'التعرف على الخط اليدوي للغة العربية يتم بأفضل جهد ممكن وقد لا يكون دقيقاً بنسبة 100%. سنعرض لك ما قرأناه لتأكيده دائماً دون إصدار أحكام متسرعة.'
@@ -974,10 +981,10 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {isAr ? 'التقط صورة لدفتر الواجب' : 'Take a photo of your notebook'}
+                        {isAr ? 'التقط صورة لدفتر الواجب' : tr(language, 'Take a photo of your notebook')}
                       </h4>
                       <p className="text-[10px] text-slate-500 mt-0.5">
-                        {isAr ? 'تأكد من وضوح الإضاءة واستقامة الصفحة' : 'Ensure good lighting and page framing'}
+                        {isAr ? 'تأكد من وضوح الإضاءة واستقامة الصفحة' : tr(language, 'Ensure good lighting and page framing')}
                       </p>
                     </div>
 
@@ -996,12 +1003,13 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                         className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
                       >
                         <Camera className="w-3.5 h-3.5" />
-                        <span>{isAr ? 'فتح الكاميرا / اختيار صورة' : 'Open Camera / Pick Photo'}</span>
+                        <span>{isAr ? 'فتح الكاميرا / اختيار صورة' : tr(language, 'Open Camera / Pick Photo')}</span>
                       </button>
                     </div>
 
                     {/* Test Harness low confidence simulator toggle */}
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-[10px] text-slate-500">
+                    {isDevMode() && (
+<div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-[10px] text-slate-500">
                       <label className="flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1009,9 +1017,10 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                           onChange={(e) => setSimulateLowConfidence(e.target.checked)}
                           className="rounded text-indigo-600"
                         />
-                        <span>{isAr ? 'محاكاة خط غير واضح (< 0.5) للاختبار' : 'Simulate low confidence (< 0.5)'}</span>
+                        <span>{isAr ? 'محاكاة خط غير واضح (< 0.5) للاختبار' : tr(language, 'Simulate low confidence (< 0.5)')}</span>
                       </label>
                     </div>
+)}
                   </div>
                 ) : (
                   /* Photo Preview & Consent */
@@ -1021,7 +1030,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       <button
                         onClick={handleDeletePhoto}
                         className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 text-rose-400 hover:text-rose-200 transition-all"
-                        title={isAr ? 'حذف الصورة' : 'Delete photo'}
+                        title={isAr ? 'حذف الصورة' : tr(language, 'Delete photo')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1030,7 +1039,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                     {/* Storage Consent Toggle (Deliverable 2 requirement) */}
                     <div className="flex items-center justify-between text-[11px] p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                       <span className="text-slate-600 dark:text-slate-300">
-                        {isAr ? 'حفظ الصورة في سجلي الدراسي للرجوع إليها' : 'Save photo in learning history'}
+                        {isAr ? 'حفظ الصورة في سجلي الدراسي للرجوع إليها' : tr(language, 'Save photo in learning history')}
                       </span>
                       <input
                         type="checkbox"
@@ -1046,7 +1055,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                         className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 flex items-center justify-center gap-1"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>{isAr ? 'إعادة التصوير' : 'Retake'}</span>
+                        <span>{isAr ? 'إعادة التصوير' : tr(language, 'Retake')}</span>
                       </button>
                       <button
                         disabled={isEvaluatingPhoto}
@@ -1058,7 +1067,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                         ) : (
                           <CheckCircle className="w-3.5 h-3.5" />
                         )}
-                        <span>{isEvaluatingPhoto ? (isAr ? 'جارِ التحليل...' : 'Evaluating...') : (isAr ? 'فحص الواجب الآن' : 'Check Photo')}</span>
+                        <span>{isEvaluatingPhoto ? (isAr ? 'جارِ التحليل...' : tr(language, 'Evaluating...')) : (isAr ? 'فحص الواجب الآن' : tr(language, 'Check Photo'))}</span>
                       </button>
                     </div>
 
@@ -1078,7 +1087,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700 dark:text-slate-300">
-                        {isAr ? 'نتائج الفحص البصري:' : 'Visual OCR Result:'}
+                        {isAr ? 'نتائج الفحص البصري:' : tr(language, 'Visual OCR Result:')}
                       </span>
                       <span
                         className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
@@ -1089,7 +1098,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                             : 'bg-rose-100 text-rose-800'
                         }`}
                       >
-                        {isAr ? 'دقة القراءة: ' : 'Confidence: '}
+                        {isAr ? 'دقة القراءة: ' : tr(language, 'Confidence: ')}
                         {Math.round(photoEvaluation.extractionConfidence * 100)}%
                       </span>
                     </div>
@@ -1107,43 +1116,43 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                             type="text"
                             value={clarifiedStudentText}
                             onChange={(e) => setClarifiedStudentText(e.target.value)}
-                            placeholder={isAr ? 'اكتب ما كتبته في الدفتر هنا...' : 'Type what you wrote in notebook...'}
-                            className="flex-1 p-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 text-xs text-right rtl:text-right"
+                            placeholder={isAr ? 'اكتب ما كتبته في الدفتر هنا...' : tr(language, 'Type what you wrote in notebook...')}
+                            className="flex-1 p-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-300 text-xs text-start"
                           />
                           <button
                             onClick={handleConfirmClarifiedText}
                             className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs"
                           >
-                            {isAr ? 'تأكيد' : 'Confirm'}
+                            {isAr ? 'تأكيد' : tr(language, 'Confirm')}
                           </button>
                         </div>
                       </div>
                     ) : (
                       /* Legible OCR extraction */
                       <div className="space-y-2">
-                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs space-y-1 text-right rtl:text-right">
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs space-y-1 text-start">
                           <span className="text-[10px] text-slate-500 block font-bold">
-                            {isAr ? 'النص المستخرج من صورتك:' : 'Extracted Text:'}
+                            {isAr ? 'النص المستخرج من صورتك:' : tr(language, 'Extracted Text:')}
                           </span>
                           <p className="font-bold text-slate-900 dark:text-slate-100">
-                            "{photoEvaluation.extractedAnswerText || (isAr ? 'لا يوجد نص محدد' : 'No specific text')}"
+                            "{photoEvaluation.extractedAnswerText || (isAr ? 'لا يوجد نص محدد' : tr(language, 'No specific text'))}"
                           </p>
                         </div>
 
                         {/* Separate Handwriting Quality Evaluation (Does not penalize academic score) */}
                         {photoEvaluation.handwritingQuality && (
-                          <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 text-right rtl:text-right">
+                          <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 text-start">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                                 <span>✍️</span>
-                                <span>{isAr ? 'تقييم جودة الخط اليدوي (منفصل تماماً عن صحة الحل):' : 'Handwriting Quality (Separated from Academic Correctness):'}</span>
+                                <span>{isAr ? 'تقييم جودة الخط اليدوي (منفصل تماماً عن صحة الحل):' : tr(language, 'Handwriting Quality (Separated from Academic Correctness):')}</span>
                               </span>
                               <Badge variant={photoEvaluation.handwritingQuality === 'neat' ? 'official' : photoEvaluation.handwritingQuality === 'readable' ? 'demo' : 'warning'}>
                                 {photoEvaluation.handwritingQuality === 'neat'
-                                  ? (isAr ? 'خط أنيق وممتاز' : 'Neat')
+                                  ? (isAr ? 'خط أنيق وممتاز' : tr(language, 'Neat'))
                                   : photoEvaluation.handwritingQuality === 'readable'
-                                  ? (isAr ? 'خط مقروء وواضح' : 'Readable')
-                                  : (isAr ? 'يحتاج تنظيماً وترتيباً' : 'Needs Practice')}
+                                  ? (isAr ? 'خط مقروء وواضح' : tr(language, 'Readable'))
+                                  : (isAr ? 'يحتاج تنظيماً وترتيباً' : tr(language, 'Needs Practice'))}
                               </Badge>
                             </div>
                             {photoEvaluation.handwritingFeedback && (
@@ -1185,16 +1194,16 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   )}
                   <h4 className="text-xs font-bold">
                     {guidanceMessage.type === 'success'
-                      ? isAr ? 'إجابة ممتازة' : 'Great Job'
+                      ? isAr ? 'إجابة ممتازة' : tr(language, 'Great Job')
                       : guidanceMessage.type === 'reveal'
-                      ? isAr ? 'الحل الكامل والشرح النموذجي' : 'Full Explanation & Target Answer'
+                      ? isAr ? 'الحل الكامل والشرح النموذجي' : tr(language, 'Full Explanation & Target Answer')
                       : guidanceMessage.type === 'worked_step'
-                      ? isAr ? 'خطوة تمهيدية للمساعدة (بدون إظهار الناتج النهائي)' : 'Worked Step (Approach only)'
-                      : isAr ? 'تلميح للمحاولة الأولى (تذكير بالقاعدة)' : 'First Attempt Hint'}
+                      ? isAr ? 'خطوة تمهيدية للمساعدة (بدون إظهار الناتج النهائي)' : tr(language, 'Worked Step (Approach only)')
+                      : isAr ? 'تلميح للمحاولة الأولى (تذكير بالقاعدة)' : tr(language, 'First Attempt Hint')}
                   </h4>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed text-right rtl:text-right">
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed text-start">
                   {guidanceMessage.text}
                 </p>
 
@@ -1209,7 +1218,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                     className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'دعني أراجع مجدداً' : 'Let me look again'}</span>
+                    <span>{isAr ? 'دعني أراجع مجدداً' : tr(language, 'Let me look again')}</span>
                   </button>
 
                   {/* Student Dispute Verdict Button (Failure mode 1b) */}
@@ -1219,7 +1228,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 bg-amber-50/60 dark:bg-amber-950/40 text-xs font-bold hover:bg-amber-100 transition-all flex items-center gap-1"
                     >
                       <ShieldAlert className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'اعتراض على التقييم' : 'Dispute verdict'}</span>
+                      <span>{isAr ? 'اعتراض على التقييم' : tr(language, 'Dispute verdict')}</span>
                     </button>
                   )}
 
@@ -1230,7 +1239,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       className="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 flex items-center gap-1"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'اسأل الرفيق للشرح' : 'Ask Companion'}</span>
+                      <span>{isAr ? 'اسأل الرفيق للشرح' : tr(language, 'Ask Companion')}</span>
                     </button>
                   )}
 
@@ -1241,7 +1250,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       className="px-3 py-1.5 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-xs font-bold hover:bg-purple-200 flex items-center gap-1"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'ورّيني الحل' : 'Show me'}</span>
+                      <span>{isAr ? 'ورّيني الحل' : tr(language, 'Show me')}</span>
                     </button>
                   )}
 
@@ -1252,7 +1261,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                       className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'تجربة مسألة مماثلة' : 'Try Similar Problem'}</span>
+                      <span>{isAr ? 'تجربة مسألة مماثلة' : tr(language, 'Try Similar Problem')}</span>
                     </button>
                   )}
                 </div>
@@ -1262,27 +1271,27 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
                   <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 space-y-2 mt-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
                       <ShieldAlert className="w-4 h-4 text-amber-600" />
-                      <span>{isAr ? 'هل تعتقد أن الإجابة صحيحة أو تم تقييمها خطأ؟' : 'Do you believe this evaluation is in error?'}</span>
+                      <span>{isAr ? 'هل تعتقد أن الإجابة صحيحة أو تم تقييمها خطأ؟' : tr(language, 'Do you believe this evaluation is in error?')}</span>
                     </div>
                     <input
                       type="text"
                       value={disputeNote}
                       onChange={(e) => setDisputeNote(e.target.value)}
-                      placeholder={isAr ? 'اكتب ملاحظتك (مثال: بسطت الكسر بطريقة صحيحة...)' : 'Add a note (e.g. simplified fraction correctly...)'}
-                      className="w-full p-2 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-right rtl:text-right"
+                      placeholder={isAr ? 'اكتب ملاحظتك (مثال: بسطت الكسر بطريقة صحيحة...)' : tr(language, 'Add a note (e.g. simplified fraction correctly...)')}
+                      className="w-full p-2 text-xs rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-start"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => setIsDisputeOpen(false)}
                         className="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-700"
                       >
-                        {isAr ? 'إلغاء' : 'Cancel'}
+                        {isAr ? 'إلغاء' : tr(language, 'Cancel')}
                       </button>
                       <button
                         onClick={handleDisputeVerdict}
                         className="px-3 py-1 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow-xs"
                       >
-                        {isAr ? 'تأكيد الاعتراض' : 'Confirm Dispute'}
+                        {isAr ? 'تأكيد الاعتراض' : tr(language, 'Confirm Dispute')}
                       </button>
                     </div>
                   </div>
@@ -1313,7 +1322,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30 flex items-center gap-1"
         >
           {isAr ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
-          <span>{isAr ? 'السابق' : 'Previous'}</span>
+          <span>{isAr ? 'السابق' : tr(language, 'Previous')}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -1321,7 +1330,7 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
             onClick={onSkip}
             className="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800"
           >
-            {isAr ? 'تخطي' : 'Skip'}
+            {isAr ? 'تخطي' : tr(language, 'Skip')}
           </button>
 
           <button
@@ -1330,8 +1339,8 @@ export const HomeworkRunner: React.FC<HomeworkRunnerProps> = ({
           >
             <span>
               {currentQuestionIndex === questions.length - 1
-                ? isAr ? 'إنهاء الواجب' : 'Finish Homework'
-                : isAr ? 'التالي' : 'Next'}
+                ? isAr ? 'إنهاء الواجب' : tr(language, 'Finish Homework')
+                : isAr ? 'التالي' : tr(language, 'Next')}
             </span>
             {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
           </button>

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/frFallback';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -302,11 +303,11 @@ export function formatMasteryView(
   if (!record || record.evidenceCount === 0) {
     return {
       score: 0.5,
-      percentageText: isArabic ? 'لم يبدأ بعد' : 'Not started',
+      percentageText: isArabic ? 'لم يبدأ بعد' : tr(language, 'Not started'),
       confidence: 0,
       confidencePercentageText: '0%',
       confidenceBand: 'low',
-      confidenceBandLabel: isArabic ? 'ثقة غير كافية' : 'Insufficient confidence',
+      confidenceBandLabel: isArabic ? 'ثقة غير كافية' : tr(language, 'Insufficient confidence'),
       threshold: 'learning',
       thresholdLabel: isArabic ? 'جديد / قيد التعلم' : 'New / Learning',
       compositeLabel: isArabic ? 'لم يبدأ بعد (دون أدلة)' : 'Not started (no evidence yet)',
@@ -322,13 +323,13 @@ export function formatMasteryView(
   let bandLabel = '';
   switch (band) {
     case 'high':
-      bandLabel = isArabic ? 'ثقة عالية' : 'High confidence';
+      bandLabel = isArabic ? 'ثقة عالية' : tr(language, 'High confidence');
       break;
     case 'medium':
-      bandLabel = isArabic ? 'ثقة متوسطة' : 'Medium confidence';
+      bandLabel = isArabic ? 'ثقة متوسطة' : tr(language, 'Medium confidence');
       break;
     case 'low':
-      bandLabel = isArabic ? 'ثقة مبدئية / أولية' : 'Low confidence';
+      bandLabel = isArabic ? 'ثقة مبدئية / أولية' : tr(language, 'Low confidence');
       break;
   }
 

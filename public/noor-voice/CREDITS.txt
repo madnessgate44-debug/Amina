@@ -1,0 +1,8 @@
+Voice credits (Miss Noor, French lesson clips)
+- Speech synthesis model: Kokoro-82M by hexgrad, Apache-2.0 (https://huggingface.co/hexgrad/Kokoro-82M)
+- Voice: ff_siwis. Per the Kokoro VOICES.md, trained on the SIWIS French Speech Synthesis Database (<11 h),
+  released under CC BY 4.0: Yamagishi, J., Honnet, P.-E., Garner, P., Lazaridis, A. (2017), University of Edinburgh,
+  https://doi.org/10.7488/ds/1705 . Synthesized offline at build time (scripts/build-noor-voice.py); the clips are
+  generated audio, not recordings of the speakers. Phonemisation uses espeak-ng at build time only.
+- Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Changes: the SIWIS recordings were used only to train a speech model; these clips are new synthesized speech, not the original recordings.
+- Attribution is shown on the lesson start screen and kept here.

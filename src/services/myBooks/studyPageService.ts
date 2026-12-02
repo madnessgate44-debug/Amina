@@ -10,6 +10,7 @@
  * on the device.
  */
 
+import { aiRoutesEnabled } from '../../utils/aiGate';
 import { ImportedBook } from '../../types';
 import { resolveStudiedPage } from './pageContent';
 import { PdfDocumentLike } from './pdfService';
@@ -39,6 +40,8 @@ export interface StudyPageRequest {
   /** Overridable for tests. */
   pdfDoc?: PdfDocumentLike;
   fetchImpl?: typeof fetch;
+  /** Learner-selected passage text. When set, only this text (not the whole page) is sent. */
+  selectedText?: string;
 }
 
 /** True when the resolved payload is a page image rather than extracted text. */
@@ -55,14 +58,24 @@ export interface StudyPagePayloadSummary {
  * fails, so the reader can stay a plain viewer instead of showing an error.
  */
 export async function requestStudyPage(req: StudyPageRequest): Promise<StudyPageResult> {
-  const content = await resolveStudiedPage({
-    book: req.book,
-    pageNumber: req.pageNumber,
-    pdfDoc: req.pdfDoc,
-  });
+  const selected = req.selectedText?.trim();
+  const content = selected
+    ? { pageNumber: req.pageNumber, text: selected.slice(0, 3000) }
+    : await resolveStudiedPage({
+        book: req.book,
+        pageNumber: req.pageNumber,
+        pdfDoc: req.pdfDoc,
+      });
 
   if (!content) {
     return { cards: [], pageNumber: req.pageNumber, degraded: true };
+  }
+
+  // Client-side guard: while AI explanation is off (the default in this prototype), build
+  // nothing and send nothing. The server also refuses, but that is after the bytes would
+  // already have left the browser. Tests inject fetchImpl and are unaffected.
+  if (!req.fetchImpl && !aiRoutesEnabled()) {
+    return { cards: [], pageNumber: content.pageNumber, degraded: true };
   }
 
   const body: Record<string, unknown> = {
@@ -116,4 +129,31 @@ export async function summarizeStudyPagePayload(req: {
     usedText: Boolean(content?.text),
     usedImage: Boolean(content?.imageDataUrl),
   };
+}
+
+/** Most pages one "passage" selection may cover. Each page is still sent on its own. */
+export const MAX_PASSAGE_PAGES = 4;
+
+/** Clamps a learner-chosen passage to valid pages, ordered, and at most MAX_PASSAGE_PAGES long. */
+export function clampPassage(from: number, to: number, totalPages: number): { from: number; to: number } {
+  const total = Math.max(1, totalPages);
+  const a = Math.min(Math.max(1, Math.floor(from) || 1), total);
+  const b = Math.min(Math.max(a, Math.floor(to) || a), total);
+  return { from: a, to: Math.min(b, a + MAX_PASSAGE_PAGES - 1) };
+}
+
+/**
+ * Explains a chosen passage (a page range). The privacy rule is unchanged: each
+ * page goes to the server as its own single-page request, never the whole book.
+ */
+export async function requestStudyPassage(
+  req: Omit<StudyPageRequest, 'pageNumber' | 'mode'> & { from: number; to: number; totalPages: number },
+): Promise<{ parts: StudyPageResult[]; degraded: boolean }> {
+  const total = req.totalPages;
+  const { from, to } = clampPassage(req.from, req.to, total);
+  const parts: StudyPageResult[] = [];
+  for (let n = from; n <= to; n++) {
+    parts.push(await requestStudyPage({ ...req, pageNumber: n, mode: 'explain' }));
+  }
+  return { parts, degraded: parts.some((x) => x.degraded) };
 }

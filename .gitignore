@@ -17,3 +17,4 @@ artifacts/**/*.png
 # Scratch space for one-off probes and generated logs
 tmpgen/
 .tmp/
+public/local-asr/

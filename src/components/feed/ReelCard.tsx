@@ -9,6 +9,12 @@
  * when the user prefers reduced motion.
  */
 
+import { STAGE_ROW_CLASSES, STAGE_CONTENT_CLASSES, STAGE_RAIL_CLASSES } from './stripLayout';
+import { focusScrollDelta } from './focusClearance';
+import { reelMediaFrameClasses } from './mediaFrameLayout';
+import { REEL_SCROLL_BOTTOM_PAD } from './reelLayout';
+import { BOTTOM_FADE_STYLE } from './bottomFade';
+import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Reel } from '../../types/reel';
 import { NourState } from '../../types/stage';
@@ -27,7 +33,7 @@ import { ReelVisual } from './ReelVisual';
 import { ReelMedia } from './ReelMedia';
 import { mediaForConcept } from '../../data/media/mediaCatalog';
 import { EducationalMediaItem } from '../../types/media';
-import { Sparkles, Check, X as XIcon, BookOpen, Volume2, VolumeX } from 'lucide-react';
+import { Heart, Bookmark, Share2, Laugh, PartyPopper, ThumbsUp, Sparkles, Check, X as XIcon, BookOpen, Volume2, VolumeX, ChevronsDown } from 'lucide-react';
 
 interface ReelCardProps {
   reel: Reel;
@@ -71,6 +77,24 @@ const REASON_LABEL: Record<string, { ar: string; en: string; fr: string }> = {
   closer: { ar: 'خلصنا!', en: 'All done!', fr: 'Terminé !' },
 };
 
+function formatDurationLabel(reel: Reel): string {
+  const rawSec =
+    typeof (reel as { durationSeconds?: number }).durationSeconds === 'number'
+      ? (reel as { durationSeconds?: number }).durationSeconds!
+      : typeof (reel as { durationSec?: number }).durationSec === 'number'
+      ? (reel as { durationSec?: number }).durationSec!
+      : 34;
+  const totalSec = Math.max(1, Math.round(rawSec));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function formatCountDisplay(count: number, isAr: boolean): string {
+  if (!isAr) return String(count);
+  return String(count).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)] ?? d);
+}
+
 export const ReelCard: React.FC<ReelCardProps> = ({
   reel,
   isAr,
@@ -85,7 +109,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   handsFreeEnabled = false,
   onReactionSpoken,
 }) => {
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [chosen, setChosen] = useState(null as number | null);
   const [xpPop, setXpPop] = useState(false);
   const [muted, setMuted] = useState(false);
   // Guard so the advance signal fires exactly once per reel.
@@ -102,10 +126,14 @@ export const ReelCard: React.FC<ReelCardProps> = ({
     onReactionSpokenRef.current?.();
   };
   // The live reaction to the child's answer, once it arrives.
-  const [reaction, setReaction] = useState<string | null>(null);
+  const [reaction, setReaction] = useState(null as string | null);
+  // Emoji reaction: local to this card, no counts, not stored or shared.
+  const [emoji, setEmoji] = useState(null as 'laugh' | 'wow' | 'like' | null);
   const [namedMisconception, setNamedMisconception] = useState(false);
   const [offlineTeacher, setOfflineTeacher] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
+  const [bookmarkedLocal, setBookmarkedLocal] = useState(false);
+  const [shareCount, setShareCount] = useState(12);
 
   // The educational media this reel should show, if any. Real media wins over
   // the text-derived canvas: a curriculum illustration, animation or narration
@@ -120,14 +148,69 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   // Hands-free turn taking: the microphone opens on its own once Noor has
   // stopped speaking, so a young learner can answer without finding a button.
   // Same state machine the teaching modal uses, so the two cannot drift.
-  const [handsFree, setHandsFree] = useState<HandsFreeState>(() => initialHandsFreeState());
-  const handsFreeOn = handsFreeEnabled && voiceEnabled && !muted && handsFree.enabled;
+  const [handsFree, setHandsFree] = useState(() => initialHandsFreeState());
+  const { settings: appSettings, savedItems, toggleLikeContent, setActiveTab } = useApp();
+  const micDenied = appSettings.micPermissionStatus === 'denied';
+  const handsFreeOn = handsFreeEnabled && voiceEnabled && !muted && handsFree.enabled && !micDenied;
   const dispatchHandsFree = (event: Parameters<typeof reduceHandsFree>[1]) =>
     setHandsFree((prev) => reduceHandsFree(prev, event));
 
+  const existingSavedItem = React.useMemo(
+    () => (savedItems || []).find((item) => item.sourceId === reel.id && item.type === 'reel'),
+    [savedItems, reel.id]
+  );
+  const isLiked = Boolean(existingSavedItem?.isLiked);
+  const isBookmarked = existingSavedItem
+    ? existingSavedItem.collectionIds.length > 0 || bookmarkedLocal
+    : bookmarkedLocal;
+
+  const baseLikes = 128;
+  const baseSaves = 45;
+  const displayLikesCount = baseLikes + (isLiked ? 1 : 0);
+  const displaySavesCount = baseSaves + (isBookmarked ? 1 : 0);
+
+  const handleHeartPress = () => {
+    void toggleLikeContent(reel.id, {
+      type: 'reel',
+      title: reel.hook,
+      subject: reel.subjectName,
+      snippet: reel.show,
+    });
+  };
+
+  const handleBookmarkPress = () => {
+    setBookmarkedLocal((prev) => !prev);
+  };
+
+  const handleSharePress = async () => {
+    const shareText = reel.show ? `${reel.hook} — ${reel.show}` : reel.hook;
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : undefined;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({
+          title: reel.hook,
+          text: shareText,
+          url: shareUrl,
+        });
+        setShareCount((c) => c + 1);
+        return;
+      }
+    } catch {
+      // Fall back to clipboard or count increment below.
+    }
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(shareUrl ? `${shareText}\n${shareUrl}` : shareText);
+      }
+    } catch {
+      // No-op fallback if clipboard is unavailable.
+    }
+    setShareCount((c) => c + 1);
+  };
+
   // Noor's narration is a real audio element, not just a hidden player: the
   // child can replay her line, and the reel genuinely carries audio media.
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef(null as HTMLAudioElement | null);
   const [hasAudio, setHasAudio] = useState(false);
   const markAudio = () => setHasAudio(true);
 
@@ -259,11 +342,6 @@ export const ReelCard: React.FC<ReelCardProps> = ({
     return () => window.clearTimeout(t);
   }, [reaction, voiceEnabled, muted, language]);
 
-  // The reel asks a question: the microphone opens only after Noor has finished
-  // speaking (see the narration effect above), so there is no timer here. The
-  // card is keyed by reel id in the feed, so each question starts with a fresh
-  // turn state.
-
   // A spoken answer resolves through the same path as a tap, so the diagnosis,
   // the quota rules and the feed's evidence stay identical.
   const handleSpokenAnswer = (transcript: string) => {
@@ -286,197 +364,488 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   // Until the reaction arrives, keep showing Noor's own line.
   const shownReaction = reaction ?? (chosen === null ? reel.noorLine : reel.reactionWrong);
 
+  const isQuestion = Boolean(reel.options && reel.options.length > 0);
+  const hasArtwork = Boolean(mediaItem) || !isQuestion;
+  const compactOptions = isQuestion && reel.options!.every((o) => o.text.length <= 22) && reel.options!.length <= 4;
+  const motion = !reducedMotion;
+  const words = reel.hook.split(/\s+/).filter(Boolean);
+  const confetti = React.useMemo(
+    () => Array.from({ length: 16 }, (_, k) => ({
+      dx: Math.round(Math.cos((k / 16) * Math.PI * 2) * (70 + (k % 3) * 28)),
+      dy: Math.round(Math.sin((k / 16) * Math.PI * 2) * (70 + (k % 3) * 28)) - 20,
+      color: ['#fbbf24', '#34d399', '#e8923e', '#38bdf8', '#f472b6'][k % 5],
+      delay: (k % 4) * 30,
+    })),
+    []
+  );
+  const railCircleBtn =
+    'w-12 h-12 rounded-full bg-slate-900/70 backdrop-blur-md text-white flex items-center justify-center border border-white/15';
+
+  const sectionRef = useRef(null as HTMLDivElement | null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const updateScrollState = () => {
+      const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+      setHasMoreBelow(remaining > 2);
+    };
+
+    updateScrollState();
+    el.addEventListener('scroll', updateScrollState, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollState) : null;
+    resizeObserver?.observe(el);
+
+    return () => {
+      el.removeEventListener('scroll', updateScrollState);
+      resizeObserver?.disconnect();
+    };
+  }, []);
+
+  const scrollCueLabel = isAr ? 'المزيد' : language === 'fr' ? 'Plus bas' : 'More';
+  const screenTitle = isAr ? 'اكتشف' : language === 'fr' ? 'Découvertes' : 'Discoveries';
+  const durationLabel = formatDurationLabel(reel);
+  const metaChipText = isAr
+    ? `${reel.subjectName} • ${formatCountDisplay(Number(durationLabel.split(':')[0]), true)}:${formatCountDisplay(Number(durationLabel.split(':')[1]), true)}`
+    : `${reel.subjectName} • ${durationLabel}`;
+
+  const handleScrollDown = () => {
+    const el = sectionRef.current;
+    if (!el) return;
+    el.scrollBy({
+      top: Math.round(el.clientHeight * 0.6),
+      behavior: motion ? 'smooth' : 'auto',
+    });
+  };
+
   return (
     <section
-      className="h-full snap-start overflow-y-auto px-4 pt-6 pb-28 relative"
+      className="h-full snap-start relative text-white flex flex-col overflow-hidden"
       dir={isAr ? 'rtl' : 'ltr'}
     >
-      <div className="absolute inset-0 bg-linear-to-br from-slate-950 via-indigo-950/50 to-slate-950" />
-      <div className="relative z-10 max-w-md mx-auto w-full">
-        <div className="flex items-start gap-2 mb-3">
-          <NourCharacter state={noorState} outfit="arabic" size="sm" />
-          <div className="flex-1 min-w-0">
-            {reasonText && (
-              <div className="inline-block text-[12px] uppercase tracking-widest text-amber-300 font-black mb-1">
-                {reasonText}
-              </div>
-            )}
-            <div className="rounded-2xl rounded-bl-md bg-white text-slate-900 px-4 py-3 shadow-xl">
-              <div className="flex items-center gap-1.5 text-violet-600 text-[12px] font-black uppercase tracking-wider mb-1">
-                <Sparkles className="w-3 h-3" />
-                <span>{isAr ? 'نور' : 'Noor'}</span>
-              </div>
-              <p className="text-[15px] font-bold leading-relaxed">
-                {isReacting && chosen !== null ? (isAr ? '…' : '…') : shownReaction}
-              </p>
-              {namedMisconception && (
-                <div className="mt-2 inline-block text-[11px] font-black text-violet-700 bg-violet-100 px-2 py-0.5 rounded-lg">
-                  {isAr ? '🔍 عرفنا الغلطة' : reel.language === 'fr' ? '🔍 Erreur identifiée' : '🔍 Misconception named'}
-                </div>
-              )}
-              {offlineTeacher && (
-                <div className="mt-2 inline-block text-[11px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg">
-                  {isAr ? '🎒 معلمة بدون إنترنت' : reel.language === 'fr' ? '🎒 Maîtresse hors ligne' : '🎒 Offline teacher'}
-                </div>
-              )}
-            </div>
-          </div>
+      <img
+        src="/design/night-sky.png"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+      />
+      {!hasArtwork && (
+        <img
+          src="/noor/cut/portrait.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-44 end-4 h-40 w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+        />
+      )}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/40 pointer-events-none"
+      />
+
+      <div
+        ref={sectionRef}
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto"
+        onFocusCapture={(e) => {
+          const container = e.currentTarget;
+          const delta = focusScrollDelta(container.getBoundingClientRect(), (e.target as HTMLElement).getBoundingClientRect());
+          if (delta) container.scrollBy({ top: delta });
+        }}
+      >
+        <div className="pointer-events-none sticky top-0 z-20 flex justify-center pt-3 pb-1">
+          <h1
+            className="text-lg font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+          >
+            {screenTitle}
+          </h1>
         </div>
 
-        <div className="rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/15 p-5 shadow-2xl">
-          <div className="text-[12px] uppercase tracking-widest text-cyan-300 font-black mb-2">
-            {reel.subjectName}
-          </div>
-          <h2 className="text-[22px] font-black leading-snug text-white">{reel.hook}</h2>
-          {reel.show && reel.show !== reel.hook && (
-            <p className="text-[14px] text-slate-300 mt-2 leading-relaxed">{reel.show}</p>
-          )}
-          {mediaItem ? (
-            <ReelMedia
-              item={mediaItem}
-              language={language}
-              isAr={isAr}
-              reducedMotion={reducedMotion}
-            />
-          ) : (
-            <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} />
-          )}
+        <div className={`relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col justify-between px-4 pt-2 ${REEL_SCROLL_BOTTOM_PAD}`}>
+          {/* Middle stage: media, rail, caption, reaction row, and quiz/answer controls */}
+          <div className="my-auto flex flex-col">
+            <div key={reel.id} className={`${STAGE_ROW_CLASSES} ${motion ? 'feed-rise' : ''}`}>
+              <div className={STAGE_CONTENT_CLASSES}>
+                <div className={`${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
+                  <div className={reelMediaFrameClasses(Boolean(mediaItem))}>
+                    {mediaItem ? (
+                      <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
+                    ) : isQuestion ? null : (
+                      <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none !bg-transparent" />
+                    )}
+                  </div>
+                </div>
+              </div>
 
-          {/* Noor's spoken line as real audio media. Hidden unless the tutor
-              produced audio, so it never shows a dead player. */}
-          <audio
-            ref={audioRef}
-            controls={hasAudio}
-            preload="none"
-            className={hasAudio ? 'mt-3 w-full h-9' : 'hidden'}
-            aria-label={isAr ? 'صوت مس نور' : 'Miss Noor audio'}
-          />
-
-          {reel.options && reel.options.length > 0 && (
-            <div className="mt-4 space-y-2.5">
-              {reel.options.map((opt, i) => {
-                const isChosen = chosen === i;
-                const revealCorrect = chosen !== null && i === correctIndex;
-                const revealWrong = isChosen && i !== correctIndex;
-                return (
+              {/* Action rail: end side in LTR, start side in RTL via logical layout */}
+              <div className={`${STAGE_RAIL_CLASSES} items-center gap-3.5`}>
+                <div className="flex flex-col items-center gap-1">
                   <button
-                    key={i}
                     type="button"
-                    onClick={() => handlePick(i)}
-                    disabled={chosen !== null}
-                    className={`w-full min-h-[44px] px-4 py-3 rounded-2xl text-start text-[15px] font-bold flex items-center justify-between gap-2 transition-all ${
-                      revealCorrect
-                        ? 'bg-emerald-500 text-white'
-                        : revealWrong
-                        ? 'bg-rose-500/80 text-white'
-                        : 'bg-white/15 text-white hover:bg-white/25'
-                    }`}
+                    onClick={handleHeartPress}
+                    aria-pressed={isLiked}
+                    aria-label={isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like'}
+                    className={railCircleBtn}
                   >
-                    <span>{opt.text}</span>
-                    {revealCorrect && <Check className="w-5 h-5 shrink-0" />}
-                    {revealWrong && <XIcon className="w-5 h-5 shrink-0" />}
+                    <Heart
+                      className="w-5 h-5 text-white"
+                      strokeWidth={2}
+                      fill={isLiked ? '#e8923e' : 'none'}
+                    />
                   </button>
-                );
-              })}
-            </div>
-          )}
+                  <span className="text-xs font-semibold text-white tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                    {formatCountDisplay(displayLikesCount, isAr)}
+                  </span>
+                </div>
 
-          {chosen !== null && chosen === correctIndex && xpPop && (
-            <div className={`mt-3 text-center text-emerald-300 font-black text-[16px] ${reducedMotion ? '' : 'animate-bounce'}`}>
-              +XP ✨
-            </div>
-          )}
+                <div className="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleBookmarkPress}
+                    aria-pressed={isBookmarked}
+                    aria-label={isAr ? 'حفظ' : language === 'fr' ? 'Enregistrer' : 'Bookmark'}
+                    className={railCircleBtn}
+                  >
+                    <Bookmark
+                      className="w-5 h-5 text-white"
+                      strokeWidth={2}
+                      fill={isBookmarked ? '#e8923e' : 'none'}
+                    />
+                  </button>
+                  <span className="text-xs font-semibold text-white tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                    {formatCountDisplay(displaySavesCount, isAr)}
+                  </span>
+                </div>
 
-          {/* Spoken turn: answer out loud, no button press needed. The same
-              control is the fallback when the mic cannot open on its own. */}
-          {reel.options && reel.options.length > 0 && chosen === null && voiceEnabled && (
-            <div className="mt-4 flex items-center gap-3">
-              <VoiceInputControl
-                buttonSize="md"
-                handsFree={handsFreeOn}
-                listenSignal={handsFree.listenToken}
-                onTranscriptConfirmed={handleSpokenAnswer}
-                onTranscriptUnusable={() => dispatchHandsFree({ type: 'transcript_empty' })}
-              />
-              <span className="text-[13px] text-slate-300">
-                {handsFreeOn
-                  ? isAr
-                    ? 'قولي إجابتك بصوتك — أنا سامعاك'
-                    : reel.language === 'fr'
-                    ? 'Dis ta réponse à voix haute — je t’écoute'
-                    : 'Say your answer out loud — I am listening'
-                  : isAr
-                  ? 'أو اضغطي المايك وقولي إجابتك'
-                  : reel.language === 'fr'
-                  ? 'Ou appuie sur le micro et réponds'
-                  : 'Or tap the mic and say your answer'}
-              </span>
-            </div>
-          )}
+                <div className="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleSharePress}
+                    aria-label={isAr ? 'مشاركة' : language === 'fr' ? 'Partager' : 'Share'}
+                    className={railCircleBtn}
+                  >
+                    <Share2 className="w-5 h-5 text-white" strokeWidth={2} />
+                  </button>
+                  <span className="text-xs font-semibold text-white tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                    {formatCountDisplay(shareCount, isAr)}
+                  </span>
+                </div>
 
-          <div className="mt-5 flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[12px] text-slate-500 flex items-center gap-1">
-              <BookOpen className="w-3 h-3" />
-              {reel.sourceLabel}
-            </span>
-            <SaveLikeButton
-              sourceId={reel.id}
-              type="reel"
-              title={reel.hook}
-              subject={reel.subjectName}
-              snippet={reel.show}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('companion')}
+                  aria-label={isAr ? 'كلمي نور' : language === 'fr' ? 'Parler à Noor' : 'Talk to Noor'}
+                  className="relative w-11 h-11 rounded-full ring-1 ring-white bg-slate-900/70 shrink-0 shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8923e]"
+                >
+                  <span className="block w-full h-full rounded-full overflow-hidden">
+                    <img
+                      src="/noor/cut/portrait.png"
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 end-0.5 w-3 h-3 rounded-full bg-[#e8923e] ring-2 ring-slate-900"
+                  />
+                </button>
+              </div>
+            </div>
+
+            <audio
+              ref={audioRef}
+              controls={hasAudio}
+              preload="none"
+              className={hasAudio ? 'mt-3 w-full h-9' : 'hidden'}
+              aria-label={isAr ? 'صوت مضموزيل نور' : 'Miss Noor audio'}
             />
-            {voiceEnabled && (
+
+            {/* Noor caption & reaction strip */}
+            <div className="flex items-end gap-2.5 mt-3">
+              <div className="shrink-0 -mb-1">
+                <NourCharacter state={noorState} outfit="arabic" size="sm" />
+              </div>
+              <div
+                key={shownReaction}
+                className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-slate-900/80 backdrop-blur-md border border-white/15 text-white px-3.5 py-2.5 shadow-lg ${motion ? 'feed-pop' : ''}`}
+              >
+                <p className="text-sm font-bold leading-snug text-white">
+                  {isReacting && chosen !== null ? '…' : shownReaction.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim()}
+                </p>
+                {(namedMisconception || offlineTeacher) && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {namedMisconception && (
+                      <span className="text-xs font-bold text-[#e8923e] bg-slate-950/70 border border-[#e8923e]/40 px-2 py-0.5 rounded-full">
+                        {isAr ? 'عرفنا الغلطة' : reel.language === 'fr' ? 'Erreur identifiée' : 'Misconception named'}
+                      </span>
+                    )}
+                    {offlineTeacher && (
+                      <span className="text-xs font-bold text-white/90 bg-slate-950/70 border border-white/15 px-2 py-0.5 rounded-full">
+                        {isAr ? 'معلمة بدون إنترنت' : reel.language === 'fr' ? 'Maîtresse hors ligne' : 'Offline teacher'}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Reaction & utility row: preserves laugh/wow/like, voice mute, ask Noor, and skip */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div
+                className="inline-flex items-center gap-1 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 p-1"
+                data-testid="emoji-reactions"
+              >
+                {(
+                  [
+                    ['laugh', Laugh, isAr ? 'ضحك' : language === 'fr' ? 'Rire' : 'Laugh'],
+                    ['wow', PartyPopper, isAr ? 'واو' : language === 'fr' ? 'Waouh' : 'Wow'],
+                    ['like', ThumbsUp, isAr ? 'إعجاب' : language === 'fr' ? "J'aime" : 'Like'],
+                  ] as const
+                ).map(([em, Icon, label]) => {
+                  const active = emoji === em;
+                  return (
+                    <button
+                      key={em}
+                      type="button"
+                      onClick={() => setEmoji((cur) => (cur === em ? null : em))}
+                      aria-pressed={active}
+                      aria-label={label}
+                      className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-white ${
+                        active ? 'bg-[#e8923e] text-slate-950' : 'hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" strokeWidth={2} />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {voiceEnabled && (
+                  <button
+                    type="button"
+                    aria-label={
+                      muted
+                        ? isAr
+                          ? 'تشغيل صوت نور'
+                          : language === 'fr'
+                          ? 'Activer la voix'
+                          : 'Unmute Noor'
+                        : isAr
+                        ? 'كتم صوت نور'
+                        : language === 'fr'
+                        ? 'Couper la voix'
+                        : 'Mute Noor'
+                    }
+                    onClick={() => {
+                      setMuted((m) => {
+                        if (!m) voiceService.cancelSpeech();
+                        return !m;
+                      });
+                    }}
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    {muted ? <VolumeX className="w-4 h-4" strokeWidth={2} /> : <Volume2 className="w-4 h-4" strokeWidth={2} />}
+                    <span>{isAr ? 'الصوت' : language === 'fr' ? 'Voix' : 'Voice'}</span>
+                  </button>
+                )}
+
+                {!isCloser && (
+                  <button
+                    type="button"
+                    onClick={onTeachMore}
+                    aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'}
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/80 backdrop-blur-md border border-[#e8923e]/60 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#e8923e]" strokeWidth={2} />
+                    <span>{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
+                  </button>
+                )}
+
+                {!isCloser && chosen === null && (
+                  <button
+                    type="button"
+                    onClick={onSkip}
+                    aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <ChevronsDown className="w-4 h-4" strokeWidth={2} />
+                    <span>{isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Answers: dark navy chips, white bold labels, orange accents */}
+            {isQuestion && (
+              <div className={`mt-3 ${compactOptions ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5'} relative`}>
+                {reel.options!.map((opt, i) => {
+                  const isChosen = chosen === i;
+                  const revealCorrect = chosen !== null && i === correctIndex;
+                  const revealWrong = isChosen && i !== correctIndex;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => handlePick(i)}
+                      disabled={chosen !== null}
+                      style={motion ? { animationDelay: `${500 + i * 90}ms` } : undefined}
+                      className={`relative w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[15px] font-bold flex items-center justify-between gap-2 backdrop-blur-md ${motion ? 'feed-tile' : ''} ${
+                        revealCorrect
+                          ? 'bg-[#e8923e] text-slate-950 border-2 border-[#e8923e] ' + (motion ? 'feed-correct' : '')
+                          : revealWrong
+                          ? 'bg-rose-950/90 text-white border-2 border-rose-400/70 ' + (motion ? 'feed-shake' : '')
+                          : chosen !== null
+                          ? 'bg-slate-900/50 text-white/50 border border-white/10'
+                          : 'bg-slate-900/80 text-white border border-white/20 hover:border-[#e8923e]/70'
+                      }`}
+                    >
+                      <span dir={/[\u0600-\u06FF]/.test(opt.text) ? 'rtl' : 'ltr'} className="flex-1 text-start">
+                        {opt.text}
+                      </span>
+                      {revealCorrect && <Check className="w-5 h-5 shrink-0" strokeWidth={2.5} />}
+                      {revealWrong && <XIcon className="w-5 h-5 shrink-0 text-rose-300" strokeWidth={2.5} />}
+                      {revealCorrect && motion && (
+                        <span className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                          {confetti.map((c, k) => (
+                            <i
+                              key={k}
+                              className="feed-confetti"
+                              style={{
+                                ['--dx' as string]: `${c.dx}px`,
+                                ['--dy' as string]: `${c.dy}px`,
+                                background: c.color,
+                                animationDelay: `${c.delay}ms`,
+                              }}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                {chosen !== null && chosen === correctIndex && xpPop && (
+                  <div className={`absolute -top-8 start-1/2 -translate-x-1/2 text-[#e8923e] font-extrabold text-[18px] ${motion ? 'feed-xp' : ''}`}>
+                    +XP
+                  </div>
+                )}
+              </div>
+            )}
+
+            {isQuestion && chosen === null && voiceEnabled && (
+              <div className="mt-3 flex items-center gap-3 rounded-2xl bg-slate-900/75 backdrop-blur-md border border-white/15 px-3 py-2">
+                <VoiceInputControl
+                  buttonSize="md"
+                  handsFree={handsFreeOn}
+                  listenSignal={handsFree.listenToken}
+                  onTranscriptConfirmed={handleSpokenAnswer}
+                  onTranscriptUnusable={() => dispatchHandsFree({ type: 'transcript_empty' })}
+                />
+                <span className="text-[13px] text-white/85">
+                  {micDenied
+                    ? isAr
+                      ? 'الميكروفون مقفول. اختاري إجابتك من الأزرار.'
+                      : reel.language === 'fr'
+                      ? 'Le micro est désactivé. Choisis ta réponse avec les boutons.'
+                      : 'The microphone is off. Choose your answer with the buttons.'
+                    : handsFreeOn
+                    ? isAr
+                      ? 'قولي إجابتك بصوتك — أنا سامعاك'
+                      : reel.language === 'fr'
+                      ? 'Dis ta réponse à voix haute — je t’écoute'
+                      : 'Say your answer out loud — I am listening'
+                    : isAr
+                    ? 'أو اضغطي المايك وقولي إجابتك'
+                    : reel.language === 'fr'
+                    ? 'Ou appuie sur le micro et réponds'
+                    : 'Or tap the mic and say your answer'}
+                </span>
+              </div>
+            )}
+
+            {isCloser && (
               <button
                 type="button"
-                aria-label={muted ? 'Unmute Noor' : 'Mute Noor'}
-                onClick={() => {
-                  setMuted((m) => {
-                    if (!m) voiceService.cancelSpeech();
-                    return !m;
-                  });
-                }}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white/10 text-slate-200 hover:bg-white/20"
+                onClick={onFinish}
+                className="mt-4 min-h-[52px] px-4 py-3 rounded-2xl bg-[#e8923e] text-slate-950 text-[16px] font-extrabold"
               >
-                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                {isAr ? 'خلصنا — نرجع للرئيسية' : reel.language === 'fr' ? 'Terminé — retour à l’accueil' : 'Done — back home'}
               </button>
             )}
-            <div className="flex items-center gap-2">
-              {!isCloser && (
-                <button
-                  type="button"
-                  onClick={onTeachMore}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white/15 text-white text-[14px] font-black hover:bg-white/25"
-                >
-                  {isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'}
-                </button>
+          </div>
+
+          {/* Bottom-anchored info block: subject-duration chip, bold title, max-2-line subtitle */}
+          <div className="w-full text-start mt-6 mb-3">
+            <div className="mb-2 flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center rounded-full bg-slate-900/80 backdrop-blur-md border border-white/10 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                {metaChipText}
+              </span>
+              {reasonText && (
+                <span className="inline-flex items-center rounded-full bg-slate-900/70 backdrop-blur-md border border-[#e8923e]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#e8923e]">
+                  {reasonText}
+                </span>
               )}
-              {chosen === null && (
-                <button
-                  type="button"
-                  onClick={isCloser ? onFinish : onSkip}
-                  className={
-                    isCloser
-                      ? 'min-h-[44px] px-4 py-2 rounded-xl bg-white text-slate-950 text-[14px] font-black hover:bg-white/90'
-                      : 'min-h-[44px] px-3 py-2 rounded-xl bg-transparent text-slate-300 text-[14px] font-bold hover:text-white'
-                  }
+            </div>
+
+            <h2
+              dir="auto"
+              className="w-full text-start text-2xl font-extrabold leading-snug text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              aria-label={reel.hook}
+            >
+              {words.map((w, k) => (
+                <span
+                  key={k}
+                  aria-hidden="true"
+                  className={`me-[0.28em] ${motion ? 'feed-word' : 'inline-block'}`}
+                  style={motion ? { animationDelay: `${120 + k * 60}ms` } : undefined}
                 >
-                  {isCloser
-                    ? isAr
-                      ? 'خلصنا — نرجع للرئيسية'
-                      : reel.language === 'fr'
-                      ? 'Terminé — retour à l’accueil'
-                      : 'Done — back home'
-                    : isAr
-                    ? 'تخطّي'
-                    : reel.language === 'fr'
-                    ? 'Passer'
-                    : 'Skip'}
-                </button>
-              )}
+                  {w}
+                </span>
+              ))}
+            </h2>
+
+            {reel.show && reel.show !== reel.hook && (
+              <p
+                className={`w-full text-start text-sm text-white/85 mt-1.5 leading-relaxed line-clamp-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] ${motion ? 'feed-fade' : ''}`}
+                style={motion ? { animationDelay: `${200 + words.length * 70}ms` } : undefined}
+              >
+                {reel.show}
+              </p>
+            )}
+
+            <div className="mt-2.5 text-xs text-white/75 flex items-start gap-1.5 pe-16">
+              <BookOpen className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#e8923e]" strokeWidth={2} />
+              <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
+              <SaveLikeButton
+                sourceId={reel.id}
+                type="reel"
+                title={reel.hook}
+                subject={reel.subjectName}
+                snippet={reel.show}
+              />
             </div>
           </div>
         </div>
+      </div>
+
+      <div
+        className={`relative z-10 shrink-0 flex justify-center items-center ${
+          hasMoreBelow ? 'h-9 min-h-[2.25rem] px-2' : 'h-0 overflow-hidden pointer-events-none'
+        }`}
+      >
+        {hasMoreBelow && (
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            aria-label={scrollCueLabel}
+            className="min-w-[44px] min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-slate-900/80 border border-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-md"
+          >
+            <ChevronsDown className="w-3.5 h-3.5 text-[#e8923e]" strokeWidth={2} />
+            <span>{scrollCueLabel}</span>
+          </button>
+        )}
       </div>
     </section>
   );

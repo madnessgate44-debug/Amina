@@ -21,7 +21,7 @@ interface ReelVisualProps {
   className?: string;
 }
 
-const CANVAS_HEIGHT = 150;
+const CANVAS_HEIGHT = 190;
 
 export const ReelVisual: React.FC<ReelVisualProps> = ({ reel, isAr, reducedMotion, className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -57,7 +57,7 @@ export const ReelVisual: React.FC<ReelVisualProps> = ({ reel, isAr, reducedMotio
 
   return (
     <figure
-      className={`mt-4 rounded-2xl border border-white/15 bg-white/5 overflow-hidden ${className}`}
+      className={`mt-4 rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden ${className}`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       <canvas
@@ -66,8 +66,8 @@ export const ReelVisual: React.FC<ReelVisualProps> = ({ reel, isAr, reducedMotio
         role="img"
         aria-label={`${kindLabel}: ${model.title}. ${model.caption}`}
       />
-      <figcaption className="flex items-center justify-between gap-2 px-3 py-1.5 text-[12px] text-slate-500 border-t border-white/10">
-        <span className="font-black text-cyan-300 uppercase tracking-widest">{kindLabel}</span>
+      <figcaption className="flex items-center justify-between gap-2 px-3 py-1.5 text-[12px] text-slate-600 border-t border-slate-200">
+        <span className="font-black text-teal-800 uppercase tracking-widest">{kindLabel}</span>
         <span className="truncate">{model.sourceLabel}</span>
       </figcaption>
     </figure>

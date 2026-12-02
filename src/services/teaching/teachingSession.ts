@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { wrapGuillemets } from '../../utils/guillemets';
 import {
   TeachingSession,
   SessionStep,
@@ -128,7 +129,7 @@ export class TeachingSessionEngine {
       const resumeGreeting = isFr
         ? `Rebonjour cher ami ! La dernière fois, nous explorions «${conceptTitle(currentConcept, isFr)}» de la leçon «${lessonTitle(lesson, isFr)}» (${sourceBookLabel(lesson, isFr)}). Es-tu prêt à continuer ?`
         : isAr
-        ? `أهلاً بك مجدداً يا بطل! في المرة السابقة كنا ندرس معاً «${currentConcept.titleAr}» من درس «${lesson.titleAr}» (${lesson.sourceRef.bookAr}). هل تحب أن نكمل من حيث توقفنا؟`
+        ? `أهلاً بك مجدداً يا بطل! في المرة السابقة كنا ندرس معاً ${wrapGuillemets(currentConcept.titleAr)} من درس ${wrapGuillemets(lesson.titleAr)} (${lesson.sourceRef.bookAr}). هل تحب أن نكمل من حيث توقفنا؟`
         : `Welcome back, friend! Last time we were exploring "${conceptTitle(currentConcept, isFr)}" from "${lessonTitle(lesson, isFr)}" (${sourceBookLabel(lesson, isFr)}). Ready to pick up right where we left off?`;
 
       const greetingTurn: TutorTurn = {
@@ -155,7 +156,7 @@ export class TeachingSessionEngine {
     const greetingText = isFr
       ? `Bonjour cher ami ! Je suis ton tuteur et compagnon d'apprentissage. Aujourd'hui, nous allons étudier ensemble une belle leçon de ton manuel : «${lessonTitle(lesson, isFr)}» (${sourceBookLabel(lesson, isFr)}). Prêt à commencer ?`
       : isAr
-      ? `أهلاً بك يا بطل! أنا رفيقك التعليمي ومعلمك الخصوصي. اليوم سنجلس معاً لنتعلم بهدوء درساً ممتعاً من كتابك المدرسي: «${lesson.titleAr}» (${lesson.sourceRef.bookAr}). جاهز لنبدأ؟`
+      ? `أهلاً بك يا بطل! أنا رفيقك التعليمي ومعلمك الخصوصي. اليوم سنجلس معاً لنتعلم بهدوء درساً ممتعاً من كتابك المدرسي: ${wrapGuillemets(lesson.titleAr)} (${lesson.sourceRef.bookAr}). جاهز لنبدأ؟`
       : `Hello there! I am your personal study companion and tutor. Today we will sit down together to explore a great lesson from your textbook: "${lessonTitle(lesson, isFr)}" (${sourceBookLabel(lesson, isFr)}). Ready to begin?`;
 
     const greetingTurn: TutorTurn = {
@@ -317,7 +318,7 @@ export class TeachingSessionEngine {
         replyText = isFr
           ? `Très bien ! Ouvrons notre manuel (${sourceBookLabel(lesson, isFr)}) pour notre première notion : «${conceptTitle(currentConcept, isFr)}».\n\n📖 Texte du manuel :\n"${conceptSourceText(currentConcept, isFr)}"\n\n📌 Points clés :\n${conceptKeyPoints(currentConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nPrends le temps d'assimiler ceci, et dis-moi quand tu es prêt !`
           : isAr
-          ? `رائع جداً! الآن لنفتح كتابنا (${lesson.sourceRef.bookAr}) ونبدأ بالفكرة الأولى: «${currentConcept.titleAr}».\n\n📖 من نص الكتاب المدرسي:\n"${conceptSourceText(currentConcept, isFr)}"\n\n📌 النقاط الجوهرية:\n${conceptKeyPoints(currentConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\n(خذ نفساً هادئاً، وعندما تكون مستعداً اخبرني لننتقل للخطوة التالية!)`
+          ? `رائع جداً! الآن لنفتح كتابنا (${lesson.sourceRef.bookAr}) ونبدأ بالفكرة الأولى: ${wrapGuillemets(currentConcept.titleAr)}.\n\n📖 من نص الكتاب المدرسي:\n"${conceptSourceText(currentConcept, isFr)}"\n\n📌 النقاط الجوهرية:\n${conceptKeyPoints(currentConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\n(خذ نفساً هادئاً، وعندما تكون مستعداً اخبرني لننتقل للخطوة التالية!)`
           : `Great! Now let’s open our textbook (${sourceBookLabel(lesson, isFr)}) to our first concept: "${conceptTitle(currentConcept, isFr)}".\n\n📖 From the textbook:\n"${conceptSourceText(currentConcept, isFr)}"\n\n📌 Key Points:\n${conceptKeyPoints(currentConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nTake your time to absorb this! Tell me when you're ready to continue.`;
         break;
       }
@@ -328,7 +329,7 @@ export class TeachingSessionEngine {
         replyText = isFr
           ? `Maintenant cher ami, avec tes propres mots et sans mémorisation : qu'as-tu compris de «${conceptTitle(currentConcept, isFr)}» ? (Explique-moi librement, je t'écoute !)`
           : isAr
-          ? `الآن يا صديقي، بكلماتك البسيطة الخاصة وبدون حفظ حرفي: ما الذي فهمته من كلامنا عن «${currentConcept.titleAr}»؟ (احكِ لي بحرية، لا توجد إجابة خطأ هنا!)`
+          ? `الآن يا صديقي، بكلماتك البسيطة الخاصة وبدون حفظ حرفي: ما الذي فهمته من كلامنا عن ${wrapGuillemets(currentConcept.titleAr)}؟ (احكِ لي بحرية، لا توجد إجابة خطأ هنا!)`
           : `Now friend, in your own words without memorization: what did you understand about "${conceptTitle(currentConcept, isFr)}"? (Tell me freely, I am listening!)`;
         break;
       }
@@ -378,7 +379,7 @@ export class TeachingSessionEngine {
           replyText = isFr
             ? `Bravo pour tes efforts persévérants ! 🌟 Nous avons noté «${conceptTitle(currentConcept, isFr)}» pour une révision calme demain sans surcharge. Ton confort passe avant tout !`
             : isAr
-            ? `أحسنت المحاولة والجهد الكبير يا بطل! 🌟 وضعنا مفهوم «${currentConcept.titleAr}» في بطاقة (المراجعة اللاحقة) لنمر عليه غداً بروقان وبدون أي إجهاد. صحتك وراحتك هي الأهم دائماً!`
+            ? `أحسنت المحاولة والجهد الكبير يا بطل! 🌟 وضعنا مفهوم ${wrapGuillemets(currentConcept.titleAr)} في بطاقة (المراجعة اللاحقة) لنمر عليه غداً بروقان وبدون أي إجهاد. صحتك وراحتك هي الأهم دائماً!`
             : `Wonderful effort and persistence! 🌟 We flagged "${conceptTitle(currentConcept, isFr)}" for a calm review tomorrow so you never feel overloaded. Your comfort always comes first!`;
         } else {
           // Continue climbing the escalation ladder
@@ -419,7 +420,7 @@ export class TeachingSessionEngine {
           replyText = isFr
             ? `Excellente explication de «${conceptTitle(currentConcept, isFr)}» ! 🌟 Tu as relié l'idée aux points essentiels du cours.`
             : isAr
-            ? `شرح قوي ومبني على الفكرة الأساسية في «${currentConcept.titleAr}»! 🌟 دلوقتي عندنا دليل حقيقي على الفهم، مش مجرد إجابة صحيحة.`
+            ? `شرح قوي ومبني على الفكرة الأساسية في ${wrapGuillemets(currentConcept.titleAr)}! 🌟 دلوقتي عندنا دليل حقيقي على الفهم، مش مجرد إجابة صحيحة.`
             : `Strong explanation of "${conceptTitle(currentConcept, isFr)}"! 🌟 You connected the idea to the key points, so we have real evidence of understanding.`;
 
           if (session.currentConceptIndex < lesson.concepts.length - 1) {
@@ -427,7 +428,7 @@ export class TeachingSessionEngine {
             replyText += isFr
               ? `\n\n✨ Passons maintenant à «${conceptTitle(nextConcept, isFr)}» ?`
               : isAr
-              ? `\n\n✨ والآن ننتقل للمفهوم التالي: «${nextConcept.titleAr}»؟`
+              ? `\n\n✨ والآن ننتقل للمفهوم التالي: ${wrapGuillemets(nextConcept.titleAr)}؟`
               : `\n\n✨ Shall we move to the next concept: "${conceptTitle(nextConcept, isFr)}"?`;
           } else {
             isSessionCompleted = true;
@@ -435,7 +436,7 @@ export class TeachingSessionEngine {
             replyText += isFr
               ? `\n\n🎉 Félicitations ! Toutes les notions de «${lessonTitle(lesson, isFr)}» sont maintenant vérifiées.`
               : isAr
-              ? `\n\n🎉 ممتاز! تم التحقق من فهم جميع مفاهيم درس «${lesson.titleAr}».`
+              ? `\n\n🎉 ممتاز! تم التحقق من فهم جميع مفاهيم درس ${wrapGuillemets(lesson.titleAr)}.`
               : `\n\n🎉 Excellent! All concepts in "${lessonTitle(lesson, isFr)}" have now been verified.`;
           }
         } else {
@@ -485,7 +486,7 @@ export class TeachingSessionEngine {
           replyText = isFr
             ? `En route ! La notion suivante dans notre manuel (${sourceBookLabel(lesson, isFr)}) est : «${conceptTitle(nextConcept, isFr)}».\n\n📖 Texte :\n"${conceptSourceText(nextConcept, isFr)}"\n\n📌 Points clés :\n${conceptKeyPoints(nextConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nQu'en penses-tu ?`
             : isAr
-            ? `على بركة الله! المفهوم التالي في كتابنا (${lesson.sourceRef.bookAr}) هو: «${nextConcept.titleAr}».\n\n📖 من نص الدرس:\n"${conceptSourceText(nextConcept, isFr)}"\n\n📌 النقاط الرئيسية:\n${conceptKeyPoints(nextConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nما رأيك في هذه النقطة؟`
+            ? `على بركة الله! المفهوم التالي في كتابنا (${lesson.sourceRef.bookAr}) هو: ${wrapGuillemets(nextConcept.titleAr)}.\n\n📖 من نص الدرس:\n"${conceptSourceText(nextConcept, isFr)}"\n\n📌 النقاط الرئيسية:\n${conceptKeyPoints(nextConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nما رأيك في هذه النقطة؟`
             : `Let's proceed! The next concept in our textbook (${sourceBookLabel(lesson, isFr)}) is: "${conceptTitle(nextConcept, isFr)}".\n\n📖 Text:\n"${conceptSourceText(nextConcept, isFr)}"\n\n📌 Key Points:\n${conceptKeyPoints(nextConcept, isFr).map((p) => `• ${p}`).join('\n')}\n\nWhat are your thoughts on this?`;
 
           const tutorTurn: TutorTurn = {
@@ -693,7 +694,7 @@ export class TeachingSessionEngine {
           text: isFr
             ? `Prenons un exemple de la vie quotidienne :\n${concept.dailyLifeExampleFr || 'Pensons à une situation de la vie quotidienne qui illustre cette notion.'}\n\nTu vois ? C'est exactement ce que signifie «${conceptTitle(concept, isFr)}». Qu'en penses-tu ?`
             : isAr
-            ? `دعنا نأخذ مثالاً من حياتك اليومية:\n${concept.dailyLifeExampleAr}\n\nأرأيت؟ هذا بالضبط ما يقصده درس «${concept.titleAr}». ما رأيك في هذا المثال؟`
+            ? `دعنا نأخذ مثالاً من حياتك اليومية:\n${concept.dailyLifeExampleAr}\n\nأرأيت؟ هذا بالضبط ما يقصده درس ${wrapGuillemets(concept.titleAr)}. ما رأيك في هذا المثال؟`
             : `Let's connect this to real daily life:\n${concept.dailyLifeExampleEn}\n\nSee? That is exactly what "${concept.titleEn}" is talking about. How does that sound?`,
         };
       }
@@ -717,7 +718,7 @@ export class TeachingSessionEngine {
           text: isFr
             ? `Une image vaut mille mots ! J'ai tracé ce schéma visuel tiré de ton manuel (${sourceBookLabel(lesson, isFr)}) :\n«${visualData.titleEn}».\n\nObserve le schéma : que remarques-tu ?`
             : isAr
-            ? `الصورة بألف كلمة! رسمت لك هذا المخطط البصري من كتابك المدرسي (${lesson.sourceRef.bookAr}):\n«${visualData.titleAr}».\n\nتأمل الرسم المعروض أمامك وقل لي ماذا ترى؟`
+            ? `الصورة بألف كلمة! رسمت لك هذا المخطط البصري من كتابك المدرسي (${lesson.sourceRef.bookAr}):\n${wrapGuillemets(visualData.titleAr)}.\n\nتأمل الرسم المعروض أمامك وقل لي ماذا ترى؟`
             : `A picture is worth a thousand words! I rendered this structured diagram from your textbook (${sourceBookLabel(lesson, isFr)}):\n"${visualData.titleEn}".\n\nLook at the diagram and tell me what stands out to you?`,
         };
       }
@@ -740,7 +741,7 @@ export class TeachingSessionEngine {
           text: isFr
             ? `Tu es remarquable et tu as donné le meilleur de toi-même ! 🌟 Nous programmons «${conceptTitle(concept, isFr)}» pour une révision calme demain, en toute sérénité. Ton bien-être passe toujours en premier !`
             : isAr
-            ? `أنت رائع وبذلت وسعك اليوم! 🌟 سنضع مفهوم «${concept.titleAr}» في المراجعة الهادئة غداً لنعود إليها براحة ودون أي ضغط. راحتك وصحتك أهم من أي شيء!`
+            ? `أنت رائع وبذلت وسعك اليوم! 🌟 سنضع مفهوم ${wrapGuillemets(concept.titleAr)} في المراجعة الهادئة غداً لنعود إليها براحة ودون أي ضغط. راحتك وصحتك أهم من أي شيء!`
             : `You did great and gave it your honest effort! 🌟 We will flag "${concept.titleEn}" for a calm spaced review tomorrow so you can rest. Your well-being comes first!`,
         };
       }

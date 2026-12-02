@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { NoorPageHeader } from '../ui/NoorPageHeader';
 import { useApp } from '../../context/AppContext';
 import { storageService } from '../../services/storage';
 import { ensureDefaultCollections } from '../../services/collections/collectionService';
 import { Collection, SavedItem } from '../../types';
 import { Heart, Bookmark } from 'lucide-react';
+import { tr } from '../../i18n/frFallback';
 
 export const CollectionsScreen: React.FC = () => {
   const { language, student } = useApp();
@@ -29,14 +31,16 @@ export const CollectionsScreen: React.FC = () => {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-5 max-w-lg mx-auto w-full pb-24 space-y-4" dir={isAr ? 'rtl' : 'ltr'}>
-      <div>
-        <h1 className="text-2xl font-black">{isAr ? 'المحفوظات والمجموعات' : 'Saved & Collections'}</h1>
-        <p className="text-xs text-slate-500 mt-1">{isAr ? 'كل ما حفظتيه من عالمك الدراسي في مكان واحد.' : 'Everything you saved from your learning world, in one place.'}</p>
-      </div>
+      <NoorPageHeader
+        isAr={isAr}
+        face="proud"
+        title={isAr ? 'المحفوظات والمجموعات' : tr(language, 'Saved & Collections')}
+        line={isAr ? 'كل ما حفظتيه من عالمك الدراسي في مكان واحد.' : tr(language, 'Everything you saved from your learning world, in one place.')}
+      />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {collections.map((collection) => (
           <button key={collection.id} type="button" onClick={() => setSelectedId(collection.id)} className={`shrink-0 px-3 py-2 rounded-xl text-xs font-black border ${selectedId === collection.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}>
-            {isAr ? collection.nameAr || collection.name : collection.name}
+            {isAr ? collection.nameAr || collection.name : tr(language, collection.name)}
           </button>
         ))}
       </div>
@@ -44,7 +48,7 @@ export const CollectionsScreen: React.FC = () => {
         {visible.length === 0 ? (
           <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
             <Bookmark className="w-7 h-7 mx-auto mb-2" />
-            {isAr ? 'لسه مفيش حاجات محفوظة هنا.' : 'Nothing saved here yet.'}
+            {isAr ? 'لسه مفيش حاجات محفوظة هنا.' : tr(language, 'Nothing saved here yet.')}
           </div>
         ) : visible.map((item) => (
           <div key={item.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">

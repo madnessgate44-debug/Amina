@@ -159,7 +159,7 @@ assert(
 const productHits: string[] = [];
 for (const file of componentFiles) {
   const text = readFileSync(file, 'utf8');
-  if (/Miss Noor|مس نور/.test(text)) productHits.push(file);
+  if (/Miss Noor|مضموزيل نور/.test(text)) productHits.push(file);
 }
 assert(productHits.length > 0, '3.1 the product name Miss Noor appears in the UI');
 
