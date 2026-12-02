@@ -12,6 +12,7 @@ import { ENGLISH_CURRICULUM_2026_LESSONS } from './curriculum/englishCurriculum2
 import { MATH_FR_CURRICULUM_2026_LESSONS } from './curriculum/mathFrCurriculum2026';
 import { SCIENCE_FR_CURRICULUM_LESSONS as LEGACY_SCIENCE_FR_CURRICULUM_LESSONS } from './curriculum/scienceFrCurriculum';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from './curriculum/scienceFrCurriculum2026';
+import { SCIENCE_FR_TERM2_CURRICULUM_2026_LESSONS } from './curriculum/scienceFrTerm2Curriculum2026';
 import { SOCIAL_STUDIES_CURRICULUM_LESSONS } from './curriculum/socialStudiesCurriculum';
 import { SOCIAL_STUDIES_CURRICULUM_2026_LESSONS } from './curriculum/socialStudiesCurriculum2026';
 import { LIBRARIES_CURRICULUM_2026_LESSONS } from './curriculum/librariesCurriculum2026';
@@ -154,6 +155,19 @@ export const OFFICIAL_CURRICULUM_LESSONS: OfficialCurriculumLesson[] = [
   // numbered lessons. Old mismatched Science records stay registered only as
   // unavailable compatibility IDs; learners must not be sent to those topics.
   ...SCIENCE_FR_CURRICULUM_2026_LESSONS.map((lesson) => ({
+    ...lesson,
+    subjectId: 'subj_science',
+    subjectNameAr: 'العلوم',
+    subjectNameEn: 'Science',
+    subjectNameFr: 'Sciences',
+    curriculumSource: 'egyptian_national' as const,
+    instructionLanguage: 'fr' as const,
+    contentLanguage: 'fr' as const,
+    assessmentLanguage: 'fr' as const,
+    track: 'french_bilingual' as const,
+  })),
+  // Term 2 (PROVISIONAL, 2025-2026 edition until the 2026-2027 book is released).
+  ...SCIENCE_FR_TERM2_CURRICULUM_2026_LESSONS.map((lesson) => ({
     ...lesson,
     subjectId: 'subj_science',
     subjectNameAr: 'العلوم',
