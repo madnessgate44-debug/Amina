@@ -91,6 +91,8 @@ const BOOK_PREFIX_FR: Record<string, string> = {
   "Arabic Ministry Book": "Manuel officiel d'arabe",
   "Christian Religious Education, Grade 5, Term 1 (Ministry of Education)":
     "Éducation religieuse chrétienne, 5e année, semestre 1 (Ministère de l'Éducation)",
+  "Grade 5 Science in French, Term 2 (provisional 2025–2026 edition)":
+    "Sciences en français 5e année, semestre 2 (édition provisoire 2025–2026)",
   "Egypt Ministry Grade 5 Science in French — Term 1 (2026–2027)":
     "Sciences en français 5e année en Égypte — Semestre 1 (2026–2027)",
   "English (Connect 5), Grade 5, Term 1 (Ministry of Education)":

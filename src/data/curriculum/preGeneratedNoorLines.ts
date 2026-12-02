@@ -22,6 +22,7 @@
 
 import type { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from './scienceFrCurriculum2026';
+import { SCIENCE_FR_TERM2_CURRICULUM_2026_LESSONS } from './scienceFrTerm2Curriculum2026';
 import { ARABIC_CURRICULUM_2026_LESSONS } from './arabicCurriculum2026';
 import { ENGLISH_CURRICULUM_2026_LESSONS } from './englishCurriculum2026';
 import { SOCIAL_STUDIES_CURRICULUM_2026_LESSONS } from './socialStudiesCurriculum2026';
@@ -323,7 +324,7 @@ const BASE_PRE_GENERATED_NOOR_LINES: Record<string, PreGeneratedNoorLines> = {
  * available without a live model key or paid generation quota.
  */
 const CURRENT_SCIENCE_NOOR_LINES = Object.fromEntries(
-  SCIENCE_FR_CURRICULUM_2026_LESSONS.flatMap((lesson) =>
+  [...SCIENCE_FR_CURRICULUM_2026_LESSONS, ...SCIENCE_FR_TERM2_CURRICULUM_2026_LESSONS].flatMap((lesson) =>
     lesson.concepts.map((concept, index) => {
       const keyPoint = concept.titleAr;
       return [
