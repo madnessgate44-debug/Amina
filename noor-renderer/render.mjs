@@ -14,6 +14,7 @@ const SERVER_TIMEOUT_MS = Number(process.env.SERVER_TIMEOUT_MS || 60000);
 const RENDER_TIMEOUT_MS = Number(process.env.RENDER_TIMEOUT_MS || 420000);
 const FRAME_POLL_MS = 1000;
 const REQUIRED_STABLE_POLLS = 8;
+const FPS = 20;
 
 let vite;
 let browser;
@@ -58,7 +59,22 @@ function listFrames() {
     .sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4)));
 }
 
-async function waitForRender() {
+function expectedFrameCount() {
+  const runtimeSource = fs.readFileSync('src/scenes/lesson_runtime.ts', 'utf8');
+  const indexSource = fs.readFileSync('src/scenes/render_index.ts', 'utf8');
+  const runtimeMatch = runtimeSource.match(/export const RUNTIME: any = (\\{[\\s\\S]*\\});/);
+  const sceneMatch = indexSource.match(/ONLY_SCENE\\s*=\\s*(\\d+)/);
+  if (!runtimeMatch || !sceneMatch) throw new Error('Cannot determine expected scene duration from generated runtime/index.');
+  const runtime = JSON.parse(runtimeMatch[1]);
+  const sceneIndex = Number(sceneMatch[1]);
+  const scene = runtime.scenes?.[sceneIndex];
+  if (!scene || !Number.isFinite(scene.duration) || scene.duration <= 0) {
+    throw new Error(`Invalid scene duration for scene index ${sceneIndex}.`);
+  }
+  return Math.ceil(scene.duration * FPS);
+}
+
+async function waitForRender(expectedFrames) {
   const deadline = Date.now() + RENDER_TIMEOUT_MS;
   let previousCount = -1;
   let stablePolls = 0;
@@ -68,7 +84,7 @@ async function waitForRender() {
     await sleep(FRAME_POLL_MS);
     const frames = listFrames();
     latestCount = frames.length;
-    if (latestCount > 10 && latestCount === previousCount) {
+    if (latestCount >= expectedFrames && latestCount === previousCount) {
       stablePolls += 1;
     } else {
       stablePolls = 0;
@@ -77,7 +93,7 @@ async function waitForRender() {
     if (stablePolls >= REQUIRED_STABLE_POLLS) return frames;
   }
 
-  throw new Error(`Render did not reach a stable frame set within ${RENDER_TIMEOUT_MS}ms (last count: ${latestCount}).`);
+  throw new Error(`Render did not reach its expected ${expectedFrames} frames and a stable frame set within ${RENDER_TIMEOUT_MS}ms (last count: ${latestCount}).`);
 }
 
 function run(command, args) {
@@ -128,17 +144,20 @@ try {
   await sleep(1000);
   await clickRender(page, 2);
 
-  const frames = await waitForRender();
-  if (frames.length <= 10) throw new Error(`Renderer produced too few frames: ${frames.length}`);
+  const expectedFrames = expectedFrameCount();
+  const frames = await waitForRender(expectedFrames);
+  if (frames.length < expectedFrames) {
+    throw new Error(`Renderer produced ${frames.length} frames; expected at least ${expectedFrames}.`);
+  }
 
   await cleanup();
   browser = undefined;
   vite = undefined;
 
   run('ffmpeg', [
-    '-y', '-framerate', '20', '-i', 'output/project/%06d.png',
+    '-y', '-framerate', String(FPS), '-i', 'output/project/%06d.png',
     '-frames:v', String(frames.length), '-c:v', 'libx264',
-    '-pix_fmt', 'yuv420p', '-crf', '20', '-r', '20', OUT,
+    '-pix_fmt', 'yuv420p', '-crf', '20', '-r', String(FPS), OUT,
   ]);
 
   if (!fs.existsSync(OUT) || fs.statSync(OUT).size === 0) {
