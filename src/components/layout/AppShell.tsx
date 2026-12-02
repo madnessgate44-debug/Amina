@@ -21,7 +21,7 @@ import { OnboardingFlow } from '../onboarding/OnboardingFlow';
 import { FeedScreen } from '../feed/FeedScreen';
 import { VirtualTeacherClassroom } from '../teacher/VirtualTeacherClassroom';
 import { SplashScreen } from '../splash/SplashScreen';
-import { Bot, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export const AppShell: React.FC = () => {
   const {
@@ -44,20 +44,48 @@ export const AppShell: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-[#615bff] flex items-center justify-center text-white shadow-lg animate-pulse mb-4">
-          <Bot className="w-8 h-8" />
+      <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#313648] to-[#151E33] flex flex-col items-center justify-center px-6 text-center">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
+          style={{ backgroundImage: "url('/design/night-sky.png')" }}
+        />
+        <div className="relative z-10 flex flex-col items-center">
+          <img
+            src="/noor/cut/portrait.png"
+            alt="Noor"
+            className="w-56 h-56 rounded-full ring-4 ring-white/80 object-cover object-top shadow-2xl mb-8"
+          />
+          <div
+            aria-hidden="true"
+            className="w-12 h-12 rounded-full border-4 border-white/15 border-t-[#D98E4F] animate-spin mb-6"
+          />
+          <p className="text-lg font-bold text-white mb-2">
+            {isArabic
+              ? 'أنسة نور بتجهّز الدرس...'
+              : language === 'fr'
+              ? 'Mlle Noor prépare la leçon...'
+              : 'Miss Noor is preparing the lesson...'}
+          </p>
+          <p className="text-sm text-slate-300 font-medium mb-6">
+            {isArabic
+              ? 'ثواني قليلة كمان...'
+              : language === 'fr'
+              ? 'Encore quelques secondes...'
+              : 'A few more seconds...'}
+          </p>
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="w-2 h-2 rounded-full bg-[#D98E4F] animate-pulse" />
+            <span
+              className="w-2 h-2 rounded-full bg-white/20 animate-pulse"
+              style={{ animationDelay: '200ms' }}
+            />
+            <span
+              className="w-2 h-2 rounded-full bg-white/20 animate-pulse"
+              style={{ animationDelay: '400ms' }}
+            />
+          </div>
         </div>
-        <p className="text-sm font-extrabold text-slate-700 dark:text-slate-200 mb-1">
-          {isArabic ? 'مضموزيل نور تستيقظ…' : language === 'fr' ? 'Mademoiselle Noor se réveille…' : 'Miss Noor is waking up…'}
-        </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-          {isArabic
-            ? 'التحميل الأول قد يستغرق لحظة'
-            : language === 'fr'
-            ? 'Le premier chargement peut prendre un instant'
-            : 'The first load can take a moment'}
-        </p>
       </div>
     );
   }
