@@ -55,15 +55,15 @@ function listFrames() {
   const directory = 'output/project';
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory)
-    .filter((file) => /^\\d+\\.png$/.test(file))
+    .filter((file) => /^\d+\.png$/.test(file))
     .sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4)));
 }
 
 function expectedFrameCount() {
   const runtimeSource = fs.readFileSync('src/scenes/lesson_runtime.ts', 'utf8');
   const indexSource = fs.readFileSync('src/scenes/render_index.ts', 'utf8');
-  const runtimeMatch = runtimeSource.match(/export const RUNTIME: any = (\\{[\\s\\S]*\\});/);
-  const sceneMatch = indexSource.match(/ONLY_SCENE\\s*=\\s*(\\d+)/);
+  const runtimeMatch = runtimeSource.match(/export const RUNTIME: any = (\{[\s\S]*\});/);
+  const sceneMatch = indexSource.match(/ONLY_SCENE\s*=\s*(\d+)/);
   if (!runtimeMatch || !sceneMatch) throw new Error('Cannot determine expected scene duration from generated runtime/index.');
   const runtime = JSON.parse(runtimeMatch[1]);
   const sceneIndex = Number(sceneMatch[1]);
@@ -71,7 +71,7 @@ function expectedFrameCount() {
   if (!scene || !Number.isFinite(scene.duration) || scene.duration <= 0) {
     throw new Error(`Invalid scene duration for scene index ${sceneIndex}.`);
   }
-  return Math.ceil(scene.duration * FPS);
+  return Math.max(1, Math.floor(scene.duration * FPS));
 }
 
 async function waitForRender(expectedFrames) {
