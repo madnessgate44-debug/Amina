@@ -502,8 +502,14 @@ function* recap(view, s) {
 const TEMPLATES = {hook, wonder, explain, diagram, question, recap};
 
 export default makeScene2D(function* (view) {
-  const idx = ONLY_SCENE >= 0 && ONLY_SCENE < RUNTIME.scenes.length ? ONLY_SCENE : 0;
+  if (!Number.isInteger(ONLY_SCENE) || ONLY_SCENE < 0 || ONLY_SCENE >= RUNTIME.scenes.length) {
+    throw new Error(`Invalid ONLY_SCENE index ${ONLY_SCENE}; runtime contains ${RUNTIME.scenes.length} scenes.`);
+  }
+  const idx = ONLY_SCENE;
   const s = RUNTIME.scenes[idx] as any;
-  const tpl = (TEMPLATES as any)[s.type] ?? hook;
+  const tpl = (TEMPLATES as any)[s.type];
+  if (typeof tpl !== 'function') {
+    throw new Error(`Unsupported lesson scene type "${s.type}" at index ${idx}.`);
+  }
   yield* tpl(view, s);
 });
