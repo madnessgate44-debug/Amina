@@ -50,13 +50,13 @@ def write_actual_captions(lid, n, video_durations, audio_durations):
         end = min(start + audio_durations[i], scene_start + video_durations[i])
         if text and end > start:
             captions.append(
-                f'{len(captions) + 1}\\n{srt_time(start)} --> {srt_time(end)}\\n{text}\\n'
+                f'{len(captions) + 1}\n{srt_time(start)} --> {srt_time(end)}\n{text}\n'
             )
         scene_start += video_durations[i]
 
     captions_path = f'public/lessons/{lid}/captions.srt'
     with open(captions_path, 'w', encoding='utf-8') as output:
-        output.write('\\n'.join(captions) + ('\\n' if captions else ''))
+        output.write('\n'.join(captions) + ('\n' if captions else ''))
 
 def assemble(lid, n, out):
     base = f'public/lessons/{lid}'
@@ -74,8 +74,8 @@ def assemble(lid, n, out):
         audio_durations.append(audio_duration)
         lead = int(LEAD_IN * p.framerate) * p.sampwidth * p.nchannels
         total = int(video_duration * p.framerate) * p.sampwidth * p.nchannels
-        body = b'\\x00' * lead + frames
-        body += b'\\x00' * max(0, total - len(body))
+        body = b'\x00' * lead + frames
+        body += b'\x00' * max(0, total - len(body))
         parts.append(body[:total])
 
     with wave.open(f'{R}-audio.wav', 'wb') as w:
@@ -83,7 +83,7 @@ def assemble(lid, n, out):
         w.writeframes(b''.join(parts))
 
     lst = ''.join(
-        f"file '{os.path.abspath(R + '-s' + str(i) + '.mp4')}'\\n"
+        f"file '{os.path.abspath(R + '-s' + str(i) + '.mp4')}'\n"
         for i in range(n)
     )
     with open(f'{R}-concat.txt', 'w', encoding='utf-8') as concat_file:
