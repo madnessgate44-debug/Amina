@@ -300,14 +300,24 @@ for (const profileName of requestedProfiles) {
       await capture(page, names[i - 1] || `nav-${i}`);
     }
 
-    // 9. A lesson / stage screen, if one is reachable from the current screen.
-    const startLesson = page.getByRole('button', { name: /ابدأ|Start|Study|تعلّم|تعلم|درس|Commencer|Étudier/ }).first();
+    // 9. Open a real lesson card from the main content; never match the bottom-nav "درس" tab.
+    const startLesson = page.locator('main').getByRole('button', {
+      name: /اقرأ هذا الدرس|ابدأ هذا الدرس|ابدأ الدرس|Start lesson|Study lesson|Read this lesson|Commencer la leçon|Étudier cette leçon/i,
+    }).first();
     if (await startLesson.count()) {
       await startLesson.click().catch(() => {});
-      await delay(1800);
+      await delay(1200);
+      const lessonVideo = page.locator('video').first();
+      if (await lessonVideo.count()) {
+        await lessonVideo.evaluate((video) => video.play().catch(() => {})).catch(() => {});
+        await delay(1800);
+        report.notes.push('Lesson-player video element found; playback was attempted for the Noor speaking-state capture.');
+      } else {
+        report.notes.push('Lesson card opened, but no video element was found.');
+      }
       await capture(page, '09-lesson-start');
     } else {
-      report.notes.push('No lesson-start button found on the reachable screens.');
+      report.notes.push('No lesson card action found inside main content; lesson-player verification is incomplete.');
     }
 
     // 8. Full-page capture of HOME, to see how far the scroll goes.
