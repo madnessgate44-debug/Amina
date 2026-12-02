@@ -43,7 +43,7 @@ No generic zoom-only slideshow. A still illustration may be a source layer, but 
 
 ## 4. Motion tokens
 
-Implemented CSS tokens: micro 140 ms, standard 300 ms, scene 850 ms; standard easing `cubic-bezier(0.4, 0, 0.2, 1)`, enter easing `cubic-bezier(0, 0, 0.2, 1)`, gentle easing `cubic-bezier(0.45, 0, 0.55, 1)`. The app shell now applies a 16 px fade/rise on non-immersive tab changes; the immersive Feed is excluded. Existing global reduced-motion CSS collapses animation and transition durations.
+Implemented CSS tokens: micro 140 ms, standard 300 ms, scene 850 ms; standard easing `cubic-bezier(0.4, 0, 0.2, 1)`, enter easing `cubic-bezier(0, 0, 0.2, 1)`, gentle easing `cubic-bezier(0.45, 0, 0.55, 1)`. The app shell now applies a 16 px fade/rise on non-immersive tab changes; the immersive Feed is excluded. The loading state now uses the thinking-state Noor cutout and a calm indeterminate progress bar. Existing global reduced-motion CSS collapses animation and transition durations; the loading bar becomes static and the screen-enter motion is disabled.
 
 Remaining targets: teaching emphasis 450–900 ms; character idle cycles 3.5–5.0 s at low amplitude; finite character gestures 450–850 ms. Avoid overshoot for instructional objects.
 - Animate named properties only. Avoid transition: all.
