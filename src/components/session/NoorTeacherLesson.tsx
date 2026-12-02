@@ -57,12 +57,10 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [mic, setMic] = useState(false);
-  const [mode, setMode] = useState<'world' | 'stage' | 'map'>('world');
   const [slider, setSlider] = useState(0.5);
   const [touched, setTouched] = useState(false);
   const [micNote, setMicNote] = useState('');
   const [heard, setHeard] = useState('');
-  const recRef = useRef<any>(null);
   const [started, setStarted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const acRef = useRef<AudioContext | null>(null);
@@ -77,7 +75,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
     });
   }, []);
 
-  // Real audio level: gently moves Noor and her light while the clip is loud.
+  // Real audio level: gently updates --lvl while the clip is loud (no idle looping).
   useEffect(() => {
     let raf = 0;
     const buf = new Uint8Array(256);
@@ -269,83 +267,28 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       ? react
       : line;
 
-  // Expression timers (minimum 700ms hold; talking alternation 750ms per state, 450ms cross-fade)
-  const [earnedLaughing, setEarnedLaughing] = useState(false);
-  useEffect(() => {
-    if (!earned) {
-      setEarnedLaughing(false);
-      return;
-    }
-    setEarnedLaughing(true);
-    const id = window.setTimeout(() => setEarnedLaughing(false), 2500);
-    return () => window.clearTimeout(id);
-  }, [earned]);
+  const wait = hasAudio && !started;
 
-  const [sternAngry, setSternAngry] = useState(false);
-  useEffect(() => {
-    if (reaction !== 'ext') {
-      setSternAngry(false);
-      return;
-    }
-    setSternAngry(true);
-    const id = window.setTimeout(() => setSternAngry(false), 1400);
-    return () => window.clearTimeout(id);
-  }, [reaction]);
-
-  const baseFace: Face = earned
-    ? earnedLaughing
-      ? 'laughing'
-      : 'proud'
-    : sternAngry
-      ? 'angry'
-      : touched
-        ? slider > 0.65 || slider < 0.35
-          ? 'encouraging'
-          : 'curious'
+  // Event-driven expressions only:
+  // - lesson starts / playback / listen starts -> segment/listening/idle face
+  // - correct answer / Bravo moment -> 'proud' (earned) or 'happy' (reaction === 'flex')
+  // - error or mic near-miss -> 'encouraging' (reaction === 'ext' | 'unsure' | 'other')
+  // Holds ONE expression during narration without alternating or timers.
+  const eventFace: Face = earned
+    ? 'proud'
+    : reaction === 'flex'
+      ? 'happy'
+      : reaction === 'ext' || reaction === 'unsure' || reaction === 'other'
+        ? 'encouraging'
         : seg.listen
           ? 'curious'
           : seg.face;
 
-  const canAlternateTalk = speaking && (baseFace === 'normal' || baseFace === 'encouraging' || baseFace === 'happy');
-  const [altTalk, setAltTalk] = useState(false);
-
+  const [face, setFace] = useState<Face>(eventFace);
   useEffect(() => {
-    if (!canAlternateTalk) {
-      setAltTalk(false);
-      return;
-    }
-    const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      setAltTalk(false);
-      return;
-    }
-    const id = window.setInterval(() => {
-      setAltTalk((prev) => !prev);
-    }, 750);
-    return () => {
-      window.clearInterval(id);
-      setAltTalk(false);
-    };
-  }, [canAlternateTalk]);
+    setFace(eventFace);
+  }, [eventFace]);
 
-  const desiredFace: Face = canAlternateTalk && altTalk ? 'talking' : baseFace;
-
-  // Enforce >= 700ms minimum interval between any face change
-  const [face, setFace] = useState<Face>(desiredFace);
-  const lastFaceChangeRef = useRef<number>(Date.now());
-  useEffect(() => {
-    if (desiredFace === face) return;
-    const now = Date.now();
-    const elapsedSinceChange = now - lastFaceChangeRef.current;
-    const waitMs = Math.max(0, 700 - elapsedSinceChange);
-    const id = window.setTimeout(() => {
-      lastFaceChangeRef.current = Date.now();
-      setFace(desiredFace);
-    }, waitMs);
-    return () => window.clearTimeout(id);
-  }, [desiredFace, face]);
-
-  const wait = hasAudio && !started;
   const mark: 'flex' | 'ext' | null = touched
     ? slider > 0.65
       ? 'flex'
@@ -394,12 +337,10 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       return () => window.clearTimeout(id);
     }
     if (pagePhase === 'turning') {
-      // 70% of 800ms rotation = 560ms -> start 300ms crossfade while card finishes rotating
       const id = window.setTimeout(() => setPagePhase('crossfade'), 560);
       return () => window.clearTimeout(id);
     }
     if (pagePhase === 'crossfade') {
-      // 300ms cross-fade completes -> unmount card and launch key-word chips
       const id = window.setTimeout(() => setPagePhase('chips'), 300);
       return () => window.clearTimeout(id);
     }
@@ -441,10 +382,6 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
     }
   });
 
-  // Strict non-overlapping visibility:
-  // reading & turning (0..70%): card opacity 1, board opacity 0
-  // crossfade (70%..100% + 300ms): card fades 1->0, board fades 0->1
-  // chips & done: card unmounted, board opacity 1
   const showBookCard = !wait && (pagePhase === 'reading' || pagePhase === 'turning' || pagePhase === 'crossfade');
   const cardIsRotating = pagePhase === 'turning' || pagePhase === 'crossfade';
   const cardFadingOut = pagePhase === 'crossfade';
@@ -467,12 +404,12 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
     }
   };
 
-  // Layout geometry derived from --stageH so small (360x640) and tall (390x844, 412x915) phones fit cleanly without gaps or overlap
+  // Expanded board budget: compact --stageH so the teal board dominates the vertical stage
+  // between Noor and the slider at both 360x640 and 390x844/412x915.
   const stageHExpr = 'var(--stageH)';
-  const boardTopExpr = `calc(${stageHExpr} - 18px)`;
-  // Reserve space below board: hint (20px) + bottom controls (~168px including pb-[84px]) = ~188px
-  const boardHeightExpr = `clamp(180px, calc(100% - (${stageHExpr} - 18px) - 188px), 360px)`;
-  const hintTopExpr = `calc(${stageHExpr} - 18px + ${boardHeightExpr} + 3px)`;
+  const boardTopExpr = `calc(${stageHExpr} - 12px)`;
+  const boardHeightExpr = `clamp(210px, calc(100% - (${stageHExpr} - 12px) - 166px), 440px)`;
+  const hintTopExpr = `calc(${stageHExpr} - 12px + ${boardHeightExpr} + 2px)`;
 
   const shoulderMask = 'linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%)';
 
@@ -483,15 +420,13 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       dir={ar ? 'rtl' : 'ltr'}
       style={{
         ['--lvl' as any]: 0,
-        ['--stageH' as any]: 'clamp(160px, 30dvh, 250px)',
+        ['--stageH' as any]: 'clamp(112px, 19dvh, 152px)',
         background: '#FBF4E6',
         color: INK,
       }}
     >
       <style>{`
-        @keyframes noorBreath{0%,100%{transform:scale(1.0) translateY(0)}50%{transform:scale(1.02) translateY(-3px)}}
         @keyframes noorRing{from{transform:scale(.8);opacity:.7}to{transform:scale(1.7);opacity:0}}
-        @keyframes noorLean{0%,100%{transform:scale(1.04) translateY(2px)}50%{transform:scale(1.06) translateY(0)}}
         @keyframes noorPageRotate{0%{transform:perspective(1000px) rotateY(0deg)}100%{transform:perspective(1000px) rotateY(-95deg)}}
         @keyframes noorBoardIn{0%{transform:translateY(8px) scale(.985)}100%{transform:translateY(0) scale(1)}}
         @keyframes noorBoardSweep{0%{transform:translateX(-130%) skewX(-22deg);opacity:0}25%{opacity:.32}100%{transform:translateX(220%) skewX(-22deg);opacity:0}}
@@ -504,13 +439,11 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
         }
       `}</style>
 
-      {/* Noor stage: height driven by --stageH, image scaled to 92% of stage height for headroom */}
+      {/* Noor stage: completely still (no idle breathing or leaning loop) */}
       <div
         className="absolute inset-x-0 top-0 overflow-hidden"
         style={{
           height: stageHExpr,
-          transformOrigin: '50% 100%',
-          animation: asking ? 'noorLean 2.2s ease-in-out infinite' : 'noorBreath 5s ease-in-out infinite',
         }}
       >
         <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #EADFC9 0%, #FBF4E6 75%)' }} />
@@ -525,10 +458,10 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
               draggable={false}
               className="absolute bottom-0 left-1/2 w-auto max-w-none"
               style={{
-                height: '92%',
+                height: '94%',
                 opacity: f === face ? 1 : 0,
                 transition: 'opacity 450ms ease',
-                transform: 'translateX(-50%) translateY(calc(var(--lvl) * -3px)) scale(calc(1 + var(--lvl) * 0.012))',
+                transform: 'translateX(-50%)',
                 transformOrigin: '50% 100%',
                 WebkitMaskImage: isNew ? shoulderMask : undefined,
                 maskImage: isNew ? shoulderMask : undefined,
@@ -547,14 +480,14 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
 
       {/* Dev badge & progress dots positioned relative to --stageH */}
       <span
-        className="absolute start-3 z-10 text-[10px] font-bold px-2 py-1 rounded-full bg-[#12403F] text-white"
-        style={{ top: `calc(${stageHExpr} - 46px)` }}
+        className="absolute start-2 z-10 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#12403F] text-white"
+        style={{ top: `calc(${stageHExpr} - 34px)` }}
       >
         {ar ? 'نموذج بصري · مش ذكاء اصطناعي' : 'Maquette · voix pré-enregistrée · pas d’IA'}
       </span>
       <div
-        className="absolute end-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-[#12403F]"
-        style={{ top: `calc(${stageHExpr} - 40px)` }}
+        className="absolute end-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#12403F]"
+        style={{ top: `calc(${stageHExpr} - 30px)` }}
         aria-label="progression"
       >
         {SEGS.map((_, k) => (
@@ -563,11 +496,11 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
         <Star className={`w-3.5 h-3.5 ms-1 ${earned ? 'fill-amber-300 text-amber-300' : 'text-white/50'}`} />
       </div>
 
-      {/* The board: stays at opacity 0 until page turn passes 70%, then 300ms cross-fade */}
+      {/* The board: fills most of the width and vertical space between Noor and the slider */}
       {!wait && (
         <div
           key={`board-${introRun}-${segAnimKey}`}
-          className="noor-anim-board absolute inset-x-3 touch-none select-none rounded-[1.25rem] border-[3px] overflow-hidden"
+          className="noor-anim-board absolute inset-x-1.5 touch-none select-none rounded-[1.15rem] border-[3px] overflow-hidden"
           style={{
             top: boardTopExpr,
             height: boardHeightExpr,
@@ -587,10 +520,8 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
             onSlide(Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 24) / Math.max(40, r.height - 48))));
           }}
         >
-          <div className="absolute inset-0 flex items-center justify-center p-1.5">
-            <div className="h-full flex items-center justify-center" style={{ width: `min(100%, calc(${boardHeightExpr} * 1.12))` }}>
-              <ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} />
-            </div>
+          <div className="absolute inset-0 flex items-center justify-center px-2 py-1">
+            <ElbowDiagram pose={pose} ar={ar} bare big highlight={mark} className="w-full h-full" />
           </div>
 
           {/* Segment transition light sweep */}
@@ -606,8 +537,8 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
           {/* Detaching amber chips flying from page position to diagram labels region */}
           {showChips &&
             keyChips.map((chip) => {
-              const targetTop = chip.target === 'flex' ? '14%' : '76%';
-              const targetStart = '7%';
+              const targetTop = chip.target === 'flex' ? '12%' : '76%';
+              const targetStart = '5%';
               return (
                 <span
                   key={`${introRun}-${chip.id}`}
@@ -635,7 +566,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
       {showBookCard && (
         <div
           key={`book-${introRun}`}
-          className={`${cardIsRotating ? 'noor-anim-turn ' : ''}absolute inset-x-3 rounded-[1.25rem] overflow-hidden z-20 pointer-events-none flex items-center justify-center px-6 py-5`}
+          className={`${cardIsRotating ? 'noor-anim-turn ' : ''}absolute inset-x-1.5 rounded-[1.15rem] overflow-hidden z-20 pointer-events-none flex items-center justify-center px-6 py-5`}
           style={{
             top: boardTopExpr,
             height: boardHeightExpr,
@@ -722,7 +653,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
         </span>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 pb-[84px] px-4 max-w-md mx-auto flex flex-col items-center gap-1.5 text-center">
+      <div className="absolute inset-x-0 bottom-0 pb-[74px] px-3 max-w-md mx-auto flex flex-col items-center gap-1 text-center">
         {wait ? (
           <>
             <p className="text-[15px] font-bold">{ar ? 'نور مستنياكي' : 'Noor t’attend'}</p>
@@ -753,17 +684,17 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
               className="w-full h-3"
               style={{ accentColor: '#0F6B67' }}
             />
-            <div className="flex items-end gap-3 w-full">
+            <div className="flex items-end gap-2.5 w-full">
               <img
                 src={`/noor/${face}.webp`}
                 alt=""
                 draggable={false}
-                className="shrink-0 w-[52px] h-[64px] rounded-[1.25rem] object-cover object-top border-2"
+                className="shrink-0 w-[48px] h-[58px] rounded-[1.15rem] object-cover object-top border-2"
                 style={{ borderColor: '#FFD25E', background: INK }}
               />
               <p
                 key={captionKey}
-                className="flex-1 text-start text-[16px] font-extrabold leading-snug min-h-[3.1rem]"
+                className="flex-1 text-start text-[15px] font-extrabold leading-snug min-h-[2.8rem]"
                 lang={ar ? 'ar' : 'fr'}
                 aria-live="polite"
                 aria-label={caption}
@@ -789,37 +720,37 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
                     type="button"
                     onClick={startMic}
                     aria-label={ar ? 'اتكلمي مع نور' : 'Parle à Noor'}
-                    className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-md"
+                    className="relative w-12 h-12 rounded-full flex items-center justify-center shadow-md"
                     style={{ background: '#FFD25E', color: INK }}
                   >
                     <span
                       className="absolute inset-0 rounded-full border-2"
                       style={{ borderColor: '#FFD25E', animation: 'noorRing 1.8s ease-out infinite' }}
                     />
-                    <Mic className="w-6 h-6" />
+                    <Mic className="w-5 h-5" />
                   </button>
                 ) : mic ? (
                   <button
                     type="button"
                     onClick={stopMic}
                     aria-label={ar ? 'وقّف الميكروفون' : 'Arrêter le micro'}
-                    className="relative w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-md"
+                    className="relative w-12 h-12 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-md"
                   >
                     <span
                       className="absolute inset-0 rounded-full border-2 border-rose-400"
                       style={{ animation: 'noorRing 1.2s ease-out infinite' }}
                     />
-                    <Square className="w-5 h-5 fill-white" />
+                    <Square className="w-4 h-4 fill-white" />
                   </button>
                 ) : (
                   <button
                     type="button"
                     aria-label={playing ? 'pause' : 'lecture'}
                     onClick={() => setPlaying((p) => !p)}
-                    className="w-11 h-11 rounded-full flex items-center justify-center border"
+                    className="w-10 h-10 rounded-full flex items-center justify-center border"
                     style={{ background: '#fff', borderColor: '#EADFC9' }}
                   >
-                    {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                    {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                   </button>
                 )}
               </div>
@@ -841,7 +772,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
               </p>
             )}
             {reaction && (
-              <p className="text-[14px] font-black" style={{ color: '#9a3412' }} role="status">
+              <p className="text-[13px] font-black" style={{ color: '#9a3412' }} role="status">
                 {reaction === 'unsure'
                   ? ar
                     ? 'مش متأكدة إني سمعت صح. قوليها تاني بكلمة واحدة: المثنية ولا الباسطة؟'
@@ -863,7 +794,7 @@ export const NoorTeacherLesson: React.FC<{ onDone?: () => void }> = ({ onDone })
               <button
                 type="button"
                 onClick={handleReplay}
-                className="w-full min-h-[44px] rounded-[1.25rem] font-black text-[15px] shadow-md"
+                className="w-full min-h-[42px] rounded-[1.25rem] font-black text-[15px] shadow-md"
                 style={{ background: '#FFD25E', color: INK }}
               >
                 {ar ? 'تابعي' : 'Continuer'}
