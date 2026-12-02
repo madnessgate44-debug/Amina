@@ -6,7 +6,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { NavigationTab } from '../../types';
-import { Home, Sparkles, BookOpen, Play } from 'lucide-react';
+import { Home, BookOpen, Play, User } from 'lucide-react';
 
 interface BottomNavProps {
   /**
@@ -22,10 +22,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ overlay = false }) => {
   const isFrench = language === 'fr';
 
   const navItems: { id: NavigationTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: isArabic ? 'الرئيسية' : isFrench ? 'Accueil' : 'Home', icon: <Home className="w-5 h-5" /> },
-    { id: 'feed', label: isArabic ? 'الموجز' : isFrench ? 'Fil' : 'Feed', icon: <Play className="w-5 h-5" /> },
-    { id: 'learn', label: isArabic ? 'المكتبة' : isFrench ? 'Bibliothèque' : 'Library', icon: <BookOpen className="w-5 h-5" /> },
-    { id: 'companion', label: isArabic ? 'نور' : isFrench ? 'Noor' : 'Noor', icon: <Sparkles className="w-5 h-5" /> },
+    { id: 'home', label: isArabic ? 'الرئيسية' : isFrench ? 'Accueil' : 'Home', icon: <Home className="w-5 h-5" strokeWidth={2} /> },
+    { id: 'learn', label: isArabic ? 'مكتبتي' : isFrench ? 'Biblio' : 'Library', icon: <BookOpen className="w-5 h-5" strokeWidth={2} /> },
+    { id: 'feed', label: isArabic ? 'فيديوهات' : isFrench ? 'Feed' : 'Feed', icon: <Play className="w-5 h-5" strokeWidth={2} /> },
+    { id: 'profile', label: isArabic ? 'حسابي' : isFrench ? 'Profil' : 'Profile', icon: <User className="w-5 h-5" strokeWidth={2} /> },
   ];
 
   return (
@@ -40,7 +40,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ overlay = false }) => {
               onClick={() => setActiveTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
               className={`flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-[1.5rem] transition-all cursor-pointer ${
-                isActive ? 'bg-amber-300 text-slate-900' : 'text-slate-300'
+                isActive ? 'text-[#e8923e]' : 'text-slate-400'
               }`}
             >
               {item.icon}

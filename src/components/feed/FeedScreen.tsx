@@ -1,4 +1,3 @@
-// src/components/feed/FeedScreen.tsx
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -39,6 +38,8 @@ type FeedCard =
   | { kind: 'lesson'; id: string; title: string; subject: string; lessonId: string; purpose: string }
   | { kind: 'mission'; id: string; mission: Mission; purpose: string };
 
+type FeedSignalMap = Map<string, FeedConceptState>;
+
 export const FeedScreen: React.FC = () => {
   const {
     language,
@@ -57,20 +58,20 @@ export const FeedScreen: React.FC = () => {
   } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
-  const [activeLesson, setActiveLesson] = useState<string | null>(null);
-  const [activeMission, setActiveMission] = useState<Mission | null>(null);
+  const [activeLesson, setActiveLesson] = useState(null as string | null);
+  const [activeMission, setActiveMission] = useState(null as Mission | null);
 
   // Reel session state.
-  const [queue, setQueue] = useState<Reel[] | null>(null);
+  const [queue, setQueue] = useState(null as Reel[] | null);
   const [cursor, setCursor] = useState(0);
   const consecutiveWrong = useRef(0);
   // Per-concept session state for the learning signals, reset when the queue is
   // rebuilt. Kept in a ref so a reel answer never re-renders the whole feed.
-  const feedSignalState = useRef(new Map<string, FeedConceptState>());
+  const feedSignalState = useRef(new Map() as FeedSignalMap);
   // The session the cursor currently belongs to. The queue rebuilds after every
   // answer, so the cursor is only rewound when the SESSION changes — otherwise
   // the child is bounced back to reel 1 on each tap.
-  const activeSessionRef = useRef<string | null>(null);
+  const activeSessionRef = useRef(null as string | null);
   // Latest cursor, read by the queue effect without making it a dependency.
   const cursorRef = useRef(0);
   cursorRef.current = cursor;
@@ -90,7 +91,7 @@ export const FeedScreen: React.FC = () => {
     [savedItems]
   );
   const likedKey = likedSubjects.join('|');
-  const likedRef = useRef<string[]>(likedSubjects);
+  const likedRef = useRef(likedSubjects);
   likedRef.current = likedSubjects;
 
   const sessionMinutes = student?.onboarding?.sessionLengthMinutes || 10;
@@ -152,7 +153,7 @@ export const FeedScreen: React.FC = () => {
   }, [sessionKey]);
 
   // Legacy fallback cards (kept for when the engine yields nothing to show).
-  const feed = useMemo<FeedCard[]>(() => {
+  const feed: FeedCard[] = useMemo(() => {
     const cards: FeedCard[] = [];
     const lessons = curriculumService.getAvailableLessons();
 
@@ -340,7 +341,22 @@ export const FeedScreen: React.FC = () => {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory bg-slate-950 text-white" dir={isAr ? 'rtl' : 'ltr'}>
       <section className="min-h-full snap-start flex flex-col justify-center px-5 py-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-slate-950" />
+        <img
+          src="/design/night-sky.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        />
+        <img
+          src="/noor/cut/portrait.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-24 end-4 h-40 w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/40 pointer-events-none"
+        />
         <div className="relative z-10 max-w-md mx-auto w-full">
           <div className="flex items-center justify-center gap-2 text-[#e8923e] text-sm font-extrabold mb-4">
             <Sparkles className="w-4 h-4" strokeWidth={2} />
@@ -363,8 +379,24 @@ export const FeedScreen: React.FC = () => {
       </section>
 
       {feed.length === 0 ? (
-        <section className="min-h-full snap-start flex items-center px-6">
-          <div className="max-w-md mx-auto w-full rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-6">
+        <section className="min-h-full snap-start flex items-center px-6 relative overflow-hidden">
+          <img
+            src="/design/night-sky.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          />
+          <img
+            src="/noor/cut/portrait.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-24 end-4 h-40 w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/40 pointer-events-none"
+          />
+          <div className="relative z-10 max-w-md mx-auto w-full rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-6">
             <BookOpen className="w-8 h-8 text-[#e8923e] mb-3" strokeWidth={2} />
             <h2 className="text-xl font-extrabold text-white">{isAr ? 'نور محتاجة تعرف درس النهارده' : isFr ? 'Noor a besoin de la leçon du jour' : 'Noor needs today’s school lesson first'}</h2>
             <p className="text-sm text-white/85 mt-2">{isAr ? 'افتحي الرئيسية وسجلي اللي حصل في المدرسة.' : isFr ? 'Ouvre l\'Accueil et dis à Noor ce qui s\'est passé à l\'école.' : 'Open Home and tell Noor what happened at school.'}</p>
@@ -376,7 +408,22 @@ export const FeedScreen: React.FC = () => {
       ) : (
         feed.map((card) => (
           <section key={card.id} className="min-h-full snap-start flex items-center px-5 py-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-slate-950" />
+            <img
+              src="/design/night-sky.png"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            />
+            <img
+              src="/noor/cut/portrait.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-24 end-4 h-40 w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/40 pointer-events-none"
+            />
             <div className="relative z-10 max-w-md mx-auto w-full">
               <div className="flex items-end justify-center gap-3 mb-4">
                 <div className="mb-5 max-w-[68%] rounded-2xl rounded-bs-md bg-slate-900/85 backdrop-blur-md border border-white/15 text-white px-4 py-3">

@@ -1,4 +1,3 @@
-// src/components/layout/AppShell.tsx
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
