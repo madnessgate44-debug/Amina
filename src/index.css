@@ -266,6 +266,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .noor-screen-enter { animation: none !important; transform: none !important; }
+  .noor-caption-enter { animation: none !important; transform: none !important; }
   .noor-loading-bar span { animation: none !important; transform: none !important; width: 100%; opacity: .65; }
 }
 
@@ -275,6 +276,14 @@
 }
 .noor-screen-enter {
   animation: noorScreenEnter var(--noor-motion-duration-standard) var(--noor-motion-ease-standard) both;
+}
+
+@keyframes noorCaptionEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.noor-caption-enter {
+  animation: noorCaptionEnter 300ms var(--noor-motion-ease-standard) both;
 }
 
 /* Miss Noor character motion: restrained, state-driven and reduced-motion safe. */
