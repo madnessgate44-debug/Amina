@@ -2,7 +2,6 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-
 import React from 'react';
 import { NourState, SubjectOutfit } from '../../types/stage';
 
@@ -14,30 +13,37 @@ interface NourCharacterProps {
   onClick?: () => void;
 }
 
-/**
- * The teacher. The art is the approved contemporary Alexandrian teacher
- * (uncovered dark wavy hair, blue blouse, cream cardigan) from the approved
- * expression sheet. One identity on every screen: the state only picks the
- * expression. The subject outfit is intentionally ignored so she never changes.
- *
- * Expressions available: normal, proud, curious, encouraging.
- * Source: concept art generated for this project (AI-generated, not a layered
- * production rig, so there is no lip-sync; "talking" uses a gentle motion).
- */
-const EXPRESSION: Record<string, 'normal' | 'proud' | 'curious' | 'encouraging'> = {
+const EXPRESSION: Record<NourState, 'normal' | 'talking' | 'curious' | 'encouraging' | 'proud'> = {
   idle: 'normal',
-  talking: 'normal',
+  talking: 'talking',
   listening: 'curious',
   thinking: 'curious',
   confused: 'curious',
   excited: 'encouraging',
-  encouraging: 'encouraging',
   celebrating: 'proud',
-  proud: 'proud',
+  gentle_correct: 'encouraging',
+  encouraging: 'encouraging',
 };
 
-export const expressionForState = (state: string) => EXPRESSION[state] || 'normal';
+const MOTION_CLASS: Record<NourState, string> = {
+  idle: 'noor-character--idle',
+  talking: 'noor-character--speaking',
+  listening: 'noor-character--listening',
+  thinking: 'noor-character--thinking',
+  confused: 'noor-character--thinking',
+  excited: 'noor-character--encouraging',
+  celebrating: 'noor-character--celebrating',
+  gentle_correct: 'noor-character--encouraging',
+  encouraging: 'noor-character--encouraging',
+};
 
+export const expressionForState = (state: string) => EXPRESSION[state as NourState] || 'normal';
+
+/**
+ * Uses the approved expression artwork without redrawing the character.
+ * Current assets are full portraits rather than separated rig layers, so
+ * motion is deliberately restrained and does not claim phoneme-accurate lip-sync.
+ */
 export const NourCharacter: React.FC<NourCharacterProps> = ({
   state = 'idle',
   className = '',
@@ -50,25 +56,29 @@ export const NourCharacter: React.FC<NourCharacterProps> = ({
     lg: 'w-44 h-60 sm:w-52 sm:h-72',
   } as const;
   const expression = expressionForState(state);
-  const motion =
-    state === 'talking'
-      ? 'animate-[noorTalk_1.1s_ease-in-out_infinite]'
-      : state === 'celebrating' || state === 'excited'
-        ? 'animate-bounce'
-        : '';
+  const motionClass = MOTION_CLASS[state] || MOTION_CLASS.idle;
 
   return (
     <div
       onClick={onClick}
-      className={`relative inline-block select-none ${onClick ? 'cursor-pointer' : ''} ${sizeMap[size]} ${className}`}
-      role="img"
-      aria-label={`مضموزيل نور — ${state}`}
+      className={'noor-character relative inline-block select-none ' +
+        (onClick ? 'cursor-pointer ' : '') + sizeMap[size] + ' ' + className}
+      role={onClick ? 'button' : 'img'}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClick();
+        }
+      } : undefined}
+      aria-label={'مادموازيل نور — ' + state}
+      data-noor-state={state}
     >
       <img
-        src={`/noor/${expression}.webp`}
+        src={'/noor/' + expression + '.webp'}
         alt=""
         draggable={false}
-        className={`h-full w-full rounded-3xl object-cover object-top shadow-lg ${motion}`}
+        className={'noor-character__portrait h-full w-full rounded-3xl object-cover object-top shadow-lg ' + motionClass}
       />
     </div>
   );
