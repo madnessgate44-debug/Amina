@@ -776,7 +776,7 @@ export const CurriculumBrowser: React.FC = () => {
         )}
 
         {/* 6. EXTRA SECTION BELOW THE GRID: Units & Lessons Explorer (Restyled Dark, All Features Preserved) */}
-        {!selectedBookForDetail && (
+        {!selectedBookForDetail && !(activeFilter === 'favorites' && filteredOfficialLessons.length === 0) && (
           <div className="pt-2 space-y-3">
             <button
               type="button"
