@@ -75,7 +75,34 @@ Acceptance requires:
 
 ## 7. Current known gaps
 
-- Current character artwork is a set of transparent full-character pose cutouts; no verified separated rig layers or viseme set exists yet. The original Figma file key and source node IDs are still required to finish the source-art inventory.
+- [V] Instinct identified the Figma source as `Mademoiselle Noor — App Design`, file key `opFaCjLw04tFVn139mdl6z`, URL https://www.figma.com/design/opFaCjLw04tFVn139mdl6z/. The 30 ordered 390×844 comps are on page `02 — Écrans (FR)`, container `Frame 1` (node `14:12`), as a 6×5 grid. All are single flat PNG fills; Noor, tab bar and icons are baked into the images. The 30 node IDs are recorded in the source inventory below.
+- [V] Instinct confirms no editable Noor v2 PSD/AI/Figma component is currently recovered. Available art is `public/noor/*.webp` expression portraits and `public/noor/cut/*.png` transparent full-pose cutouts. Artist-approved layered export remains a hard dependency for articulated rigging and accurate visemes. No redraw, inpainting or generated anatomy.
+- [V] The L1–L3 lesson-film renderer is not in the repo; its render script and scene/narration sources remain on the pipeline agent's machine. The manifest schema and pilot output are documented below; `animations/motion-canvas-generic-test/` and `animations/build-media.sh` are separate tools and must not be represented as the lesson renderer.
+- [V] The three Feed clips all map to manifest `sci-g5t2-l1` (Science FR G5 Term 2, Concept 3.1 Leçon 1). They remain draft-only, unwired and unmerged. Do not render another batch until a new lesson ID is selected.
+
+### Figma screen-composition inventory (reported by Instinct; not yet independently re-read due Figma MCP Starter call limit)
+
+File: `Mademoiselle Noor — App Design` — https://www.figma.com/design/opFaCjLw04tFVn139mdl6z/
+Page: `02 — Écrans (FR)`; container: `Frame 1`, node `14:12`; 30 frames, 390×844, 6×5 grid. Every frame is a single flat PNG fill, not layered UI or character artwork.
+
+| Screen | FR | EN | AR |
+|---|---:|---:|---:|
+| 01-splash | `9:2` | `12:4` | `12:5` |
+| 02-hero | `12:2` | `9:3` | `9:4` |
+| 03-feed | `9:5` | `9:6` | `9:7` |
+| 04-accueil | `9:8` | `9:9` | `9:10` |
+| 05-biblio | `9:11` | `12:6` | `12:7` |
+| 06-profil | `12:8` | `12:9` | `12:10` |
+| 07-question | `12:11` | `12:3` | `14:2` |
+| 08-loading | `14:4` | `14:5` | `14:6` |
+| 09-empty | `14:7` | `14:8` | `14:9` |
+| 10-error | `14:10` | `14:11` | `14:3` |
+
+### Existing lesson-film manifest contract (reported by Instinct; renderer implementation not yet exported)
+
+Example manifest: `chatgpt-home/review/animation-package/metadata/noor-lesson-manifest.json` on branch `review/animation-media-package`. Top-level fields: `id`, `title`, `language`, `voice`, `voiceLabel`, `size: [540,960]`, `scenes`. Scene types: `hook`, `wonder`, `explain`, `diagram`, `question`, `recap`. Voice pilot: local offline Piper `fr_FR-siwis-medium`, labelled `placeholder-local-piper`; audio timing is computed from synthesized audio. Pipeline contract: manifest → per-scene MP4 parts → assembled film + SRT captions; pilot outputs `videos/sci-g5t2-l1.mp4` (540×960, 20fps, AAC, 88s) and `subtitles/sci-g5t2-l1.srt`; ffprobe JSON in `metadata/ffprobe/`.
+
+The actual renderer script and scene-image/narration sources have not been committed/exported. Instinct has been asked to package the real renderer, dependencies, fixture and deterministic build command without changing the existing L1–L3 outputs.
 - The existing science video uses placeholder local Piper narration.
 - Three Feed clips are experimental and not wired into the production app.
 - The photosynthesis MP4 is 2 fps and is a sequential diagram reveal, not smooth motion.
