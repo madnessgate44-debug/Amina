@@ -233,3 +233,54 @@
 .feed-confetti{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:feedConfetti .9s ease-out both}
 .feed-xp{animation:feedXp 1.2s ease-out both}
 @media (prefers-reduced-motion: reduce){.feed-rise,.feed-word,.feed-fade,.feed-pop,.feed-tile,.feed-shake,.feed-correct,.feed-confetti,.feed-xp{animation:none!important}}
+
+/* Miss Noor character motion: restrained, state-driven and reduced-motion safe. */
+.noor-character { transform: translateZ(0); }
+.noor-character__portrait {
+  transform-origin: 50% 88%;
+  backface-visibility: hidden;
+}
+@keyframes noorCharacterIdle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(0, -3px, 0) rotate(-0.25deg) scale(1.004); }
+}
+@keyframes noorCharacterSpeaking {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -2px, 0) rotate(0.35deg); }
+}
+@keyframes noorCharacterListening {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-0.55deg) translateY(1px); }
+}
+@keyframes noorCharacterThinking {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.65deg); }
+}
+@keyframes noorCharacterEncouraging {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.008); }
+}
+@keyframes noorCharacterCelebrate {
+  0% { transform: scale(0.985) rotate(0deg); }
+  35% { transform: scale(1.025) rotate(-0.8deg); }
+  70% { transform: scale(1.01) rotate(0.65deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.noor-character--idle { animation: noorCharacterIdle 4.8s ease-in-out infinite; }
+.noor-character--speaking { animation: noorCharacterSpeaking 1.8s ease-in-out infinite; }
+.noor-character--listening { animation: noorCharacterListening 3.6s ease-in-out infinite; }
+.noor-character--thinking { animation: noorCharacterThinking 3.2s ease-in-out infinite; }
+.noor-character--encouraging { animation: noorCharacterEncouraging 2.4s ease-in-out infinite; }
+.noor-character--celebrating { animation: noorCharacterCelebrate 680ms cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .noor-character--idle,
+  .noor-character--speaking,
+  .noor-character--listening,
+  .noor-character--thinking,
+  .noor-character--encouraging,
+  .noor-character--celebrating {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
