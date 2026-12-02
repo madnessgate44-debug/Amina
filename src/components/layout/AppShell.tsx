@@ -23,6 +23,7 @@ import { VirtualTeacherClassroom } from '../teacher/VirtualTeacherClassroom';
 import { SplashScreen } from '../splash/SplashScreen';
 import { Sparkles } from 'lucide-react';
 import { OfflineScreen } from './OfflineScreen';
+import { NourCharacter } from '../stage/NourCharacter';
 
 export const AppShell: React.FC = () => {
   const {
@@ -64,15 +65,10 @@ export const AppShell: React.FC = () => {
           style={{ backgroundImage: "url('/design/night-sky.png')" }}
         />
         <div className="relative z-10 flex flex-col items-center">
-          <img
-            src="/noor/cut/portrait.png"
-            alt="Noor"
-            className="w-56 h-56 rounded-full ring-4 ring-white/80 object-cover object-top shadow-2xl mb-8"
-          />
-          <div
-            aria-hidden="true"
-            className="w-12 h-12 rounded-full border-4 border-white/15 border-t-[#D98E4F] animate-spin mb-6"
-          />
+          <NourCharacter state="thinking" size="lg" className="mb-6" />
+          <div aria-hidden="true" className="noor-loading-bar mb-6">
+            <span />
+          </div>
           <p className="text-lg font-bold text-white mb-2">
             {isArabic
               ? 'أنسة نور بتجهّز الدرس...'
