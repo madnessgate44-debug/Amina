@@ -40,9 +40,9 @@ const MOTION_CLASS: Record<NourState, string> = {
 export const expressionForState = (state: string) => EXPRESSION[state as NourState] || 'normal';
 
 /**
- * Uses the approved expression artwork without redrawing the character.
- * Current assets are full portraits rather than separated rig layers, so
- * motion is deliberately restrained and does not claim phoneme-accurate lip-sync.
+ * Uses the approved transparent cutout expression artwork. The images are still
+ * complete character poses, not separated limbs or facial rig layers; motion is
+ * restrained and does not claim phoneme-accurate lip-sync.
  */
 export const NourCharacter: React.FC<NourCharacterProps> = ({
   state = 'idle',
@@ -75,10 +75,10 @@ export const NourCharacter: React.FC<NourCharacterProps> = ({
       data-noor-state={state}
     >
       <img
-        src={'/noor/' + expression + '.webp'}
+        src={'/noor/cut/' + expression + '.png'}
         alt=""
         draggable={false}
-        className={'noor-character__portrait h-full w-full rounded-3xl object-cover object-top shadow-lg ' + motionClass}
+        className={'noor-character__portrait h-full w-full object-contain object-bottom drop-shadow-lg ' + motionClass}
       />
     </div>
   );
