@@ -234,6 +234,24 @@
 .feed-xp{animation:feedXp 1.2s ease-out both}
 @media (prefers-reduced-motion: reduce){.feed-rise,.feed-word,.feed-fade,.feed-pop,.feed-tile,.feed-shake,.feed-correct,.feed-confetti,.feed-xp{animation:none!important}}
 
+/* Miss Noor motion tokens: shared timing contract for app and character transitions. */
+:root {
+  --noor-motion-duration-micro: 140ms;
+  --noor-motion-duration-standard: 300ms;
+  --noor-motion-duration-scene: 850ms;
+  --noor-motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --noor-motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --noor-motion-ease-gentle: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+@keyframes noorScreenEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.noor-screen-enter {
+  animation: noorScreenEnter var(--noor-motion-duration-standard) var(--noor-motion-ease-standard) both;
+}
+
 /* Miss Noor character motion: restrained, state-driven and reduced-motion safe. */
 .noor-character { transform: translateZ(0); }
 .noor-character__portrait {
@@ -266,12 +284,12 @@
   70% { transform: scale(1.01) rotate(0.65deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
-.noor-character--idle { animation: noorCharacterIdle 4.8s ease-in-out infinite; }
-.noor-character--speaking { animation: noorCharacterSpeaking 1.8s ease-in-out infinite; }
-.noor-character--listening { animation: noorCharacterListening 3.6s ease-in-out infinite; }
-.noor-character--thinking { animation: noorCharacterThinking 3.2s ease-in-out infinite; }
-.noor-character--encouraging { animation: noorCharacterEncouraging 2.4s ease-in-out infinite; }
-.noor-character--celebrating { animation: noorCharacterCelebrate 680ms cubic-bezier(.2,.8,.2,1) both; }
+.noor-character--idle { animation: noorCharacterIdle 4.8s var(--noor-motion-ease-gentle) infinite; }
+.noor-character--speaking { animation: noorCharacterSpeaking 1.8s var(--noor-motion-ease-gentle) infinite; }
+.noor-character--listening { animation: noorCharacterListening 3.6s var(--noor-motion-ease-gentle) infinite; }
+.noor-character--thinking { animation: noorCharacterThinking 3.2s var(--noor-motion-ease-gentle) infinite; }
+.noor-character--encouraging { animation: noorCharacterEncouraging 2.4s var(--noor-motion-ease-gentle) infinite; }
+.noor-character--celebrating { animation: noorCharacterCelebrate 680ms var(--noor-motion-ease-enter) both; }
 @media (prefers-reduced-motion: reduce) {
   .noor-character--idle,
   .noor-character--speaking,
