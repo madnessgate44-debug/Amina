@@ -1094,7 +1094,6 @@ export const HomeScreen: React.FC = () => {
         <LessonPlayer
           videoSrc="/lessons/sci-g5t2-l1.mp4"
           captionsSrc="/lessons/sci-g5t2-l1.srt"
-          portraitSrc="/noor/cut/portrait.png"
           language={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
           questionEndSec={78.0}
           onQuestionScene={handleLessonQuestionScene}
