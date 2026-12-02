@@ -1,0 +1,81 @@
+{
+  "id": "sci-g5t2-l1",
+  "title": "Comment la biosphère interagit-elle avec l'hydrosphère ?",
+  "language": "fr",
+  "voice": "fr_FR-siwis-medium",
+  "voiceLabel": "placeholder-local-piper",
+  "size": [540, 960],
+  "scenes": [
+    {
+      "type": "hook",
+      "visual": "earth.png",
+      "motion": "push-in",
+      "narration": "Regarde la Terre vue de l'espace. Tu vois comme elle est bleue ? Aujourd'hui, on répond à une grande question : comment la biosphère interagit-elle avec l'hydrosphère ?",
+      "interaction": null
+    },
+    {
+      "type": "wonder",
+      "visual": "garden.png",
+      "motion": "parallax",
+      "narration": "Chaque jour, tu utilises l'eau dans ta vie. Observe cette photo. Et toi, qu'est-ce que tu te demandes sur l'eau et ses utilisations ?",
+      "interaction": {"kind": "record", "prompt": "Enregistre n'importe quelle question sur l'eau et ses utilisations."}
+    },
+    {
+      "type": "explain",
+      "character": "noor.png",
+      "infographic": {"kind": "water-fill", "fraction": 0.75},
+      "narration": "L'eau se trouve partout : dans les lacs, les fleuves, les mers, les océans, et même sous la terre. Elle recouvre presque les trois quarts de notre planète. C'est pour ça que, vue de l'espace, la Terre ressemble à une boule bleue.",
+      "interaction": null
+    },
+    {
+      "type": "explain",
+      "character": "noor.png",
+      "infographic": {"kind": "states-cycle", "items": ["drop", "snow", "vapor"]},
+      "narration": "L'eau peut changer d'état : liquide, solide comme la glace, ou vapeur dans l'air. Elle passe d'un état à l'autre, tout autour de nous.",
+      "interaction": null
+    },
+    {
+      "type": "explain",
+      "character": "noor.png",
+      "infographic": {"kind": "balance"},
+      "narration": "Et retiens bien : la quantité d'eau sur Terre ne change jamais. Elle change d'état, mais elle reste toujours la même. On peut recycler l'eau, on ne peut pas fabriquer de nouvelle eau.",
+      "interaction": null
+    },
+    {
+      "type": "explain",
+      "character": "noor.png",
+      "infographic": {"kind": "uses"},
+      "narration": "On utilise l'eau pour boire, pour préparer les aliments, pour se laver, pour le ménage, pour transporter les marchandises par bateau, et pour l'industrie. Tous les animaux et les plantes ont besoin d'eau pour survivre.",
+      "interaction": null
+    },
+    {
+      "type": "diagram",
+      "visual": "lake.png",
+      "motion": "pan",
+      "focus": [0.5, 0.55],
+      "narration": "Il y a plusieurs genres de plans d'eau : le lac, le fleuve, l'océan, et l'eau souterraine, qui coule sous la terre entre les roches.",
+      "interaction": null
+    },
+    {
+      "type": "question",
+      "character": "noor.png",
+      "narration": "À toi ! Peux-tu associer chaque plan d'eau à sa description ?",
+      "interaction": {
+        "kind": "match",
+        "prompt": "Associe chaque plan d'eau à sa description.",
+        "pairs": [
+          ["Lac", "Un plan d'eau entouré par la terre de toutes les directions ; il est souvent doux et parfois salé."],
+          ["Fleuve", "L'eau qui s'écoule d'une région de haute altitude à une autre région d'altitude plus basse."],
+          ["Océan (ou Mer)", "Un énorme plan d'eau salée."],
+          ["Eau souterraine", "L'eau qui se trouve sous la surface de la terre et s'infiltre entre les roches poreuses."]
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "visuals": ["earth.png", "garden.png", "lake.png"],
+      "narration": "Bravo ! Souviens-toi : l'eau est partout, elle change d'état, mais sa quantité reste toujours la même. À très vite !",
+      "interaction": null
+    }
+  ]
+}
