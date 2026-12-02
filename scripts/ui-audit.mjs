@@ -300,9 +300,16 @@ for (const profileName of requestedProfiles) {
       await capture(page, names[i - 1] || `nav-${i}`);
     }
 
-    // 9. Open a real lesson card from the main content; never match the bottom-nav "درس" tab.
+    // 9. Return to HOME, open Science, then target a lesson action inside main (never the bottom nav).
+    await page.locator('nav button').first().click().catch(() => {});
+    await delay(900);
+    const scienceSubject = page.locator('main').getByRole('button', { name: /العلوم|Science/i }).first();
+    if (await scienceSubject.count()) {
+      await scienceSubject.click().catch(() => {});
+      await delay(1200);
+    }
     const startLesson = page.locator('main').getByRole('button', {
-      name: /اقرأ هذا الدرس|ابدأ هذا الدرس|ابدأ الدرس|Start lesson|Study lesson|Read this lesson|Commencer la leçon|Étudier cette leçon/i,
+      name: /ابدأ|Start|Study|تعلّم|تعلم|درس|Commencer|Étudier|Read this lesson/i,
     }).first();
     if (await startLesson.count()) {
       await startLesson.click().catch(() => {});
@@ -313,14 +320,14 @@ for (const profileName of requestedProfiles) {
         await delay(1800);
         report.notes.push('Lesson-player video element found; playback was attempted for the Noor speaking-state capture.');
       } else {
-        report.notes.push('Lesson card opened, but no video element was found.');
+        report.notes.push('Lesson action clicked, but no video element was found.');
       }
       await capture(page, '09-lesson-start');
     } else {
-      report.notes.push('No lesson card action found inside main content; lesson-player verification is incomplete.');
+      report.notes.push('No lesson action found inside the Science screen; lesson-player verification is incomplete.');
     }
 
-    // 8. Full-page capture of HOME, to see how far the scroll goes.
+    // 10. Full-page capture of HOME, to see how far the scroll goes.
     await page.locator('nav button').first().click().catch(() => {});
     await delay(1000);
     const home = await describe(page);
