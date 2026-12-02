@@ -79,8 +79,10 @@ await lessonVideo.evaluate((video) => {
   return video.play();
 });
 await page.waitForTimeout(1_500);
+console.log('Lesson player close button visible:', await page.locator('button[aria-label="Close"]').isVisible().catch(() => false));
 console.log('Lesson player heading visible:', await page.getByText('درس نور', { exact: true }).isVisible().catch(() => false));
-console.log('Lesson video state:', await lessonVideo.evaluate((video) => ({ src: video.currentSrc, paused: video.paused, time: video.currentTime, duration: video.duration })));
+console.log('Lesson video state:', await lessonVideo.evaluate((video) => ({ src: video.currentSrc, paused: video.paused, time: video.currentTime, duration: video.duration, box: video.getBoundingClientRect().toJSON() })));
+console.log('Noor character box:', await page.locator('.noor-character').first().boundingBox().catch(() => null));
 await page.screenshot({ path: 'artifacts/noor-lesson-player-state.png' });
 await page.waitForTimeout(8_500);
 const recorded = page.video();
