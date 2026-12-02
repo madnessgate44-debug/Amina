@@ -4,7 +4,7 @@
  */
 
 import { HomeScreen } from '../home/HomeScreen';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { BottomNav } from './BottomNav';
 import { ChildTopMenu } from './ChildTopMenu';
@@ -22,6 +22,7 @@ import { FeedScreen } from '../feed/FeedScreen';
 import { VirtualTeacherClassroom } from '../teacher/VirtualTeacherClassroom';
 import { SplashScreen } from '../splash/SplashScreen';
 import { Sparkles } from 'lucide-react';
+import { OfflineScreen } from './OfflineScreen';
 
 export const AppShell: React.FC = () => {
   const {
@@ -35,6 +36,18 @@ export const AppShell: React.FC = () => {
   } = useApp();
 
   const [splashDismissed, setSplashDismissed] = useState(false);
+  const [isOffline, setIsOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
+
+  useEffect(() => {
+    const goOffline = () => setIsOffline(true);
+    const goOnline = () => setIsOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
 
   const handleSplashDismissed = useCallback(() => {
     setSplashDismissed(true);
@@ -140,7 +153,9 @@ export const AppShell: React.FC = () => {
               ) : (
                 <>
                   {activeTab === 'home' && <HomeScreen />}
-                  {activeTab === 'feed' && <FeedScreen />}
+                  {activeTab === 'feed' && (isOffline
+                    ? <OfflineScreen language={language} onRetry={() => setIsOffline(typeof navigator !== 'undefined' && navigator.onLine === false)} />
+                    : <FeedScreen />)}
                   {activeTab === 'learn' && <CurriculumBrowser />}
                   {activeTab === 'companion' && <VirtualTeacherClassroom />}
                   {activeTab === 'missions' && <MissionsScreen mode="missions" />}
