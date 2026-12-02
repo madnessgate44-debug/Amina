@@ -89,7 +89,6 @@ function findActiveCueText(cues: SrtCue[], timeSec: number): string {
 export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   videoSrc,
   captionsSrc,
-  portraitSrc,
   language,
   questionEndSec,
   onQuestionScene,
