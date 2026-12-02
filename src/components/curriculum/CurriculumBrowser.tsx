@@ -34,6 +34,8 @@ import {
   Landmark,
   Heart,
   X,
+  Bookmark,
+  Compass,
 } from 'lucide-react';
 import { localDateStr } from '../../utils/time';
 
@@ -485,33 +487,66 @@ export const CurriculumBrowser: React.FC = () => {
                   );
                 })}
               </div>
+            ) : activeFilter === 'favorites' ? (
+              <div className="py-16 px-4 flex flex-col items-center text-center space-y-6">
+                <div className="w-40 h-40 rounded-full bg-white/5 flex items-center justify-center">
+                  <Bookmark
+                    className="w-12 h-12 text-[#D98E4F] fill-[#D98E4F]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div className="space-y-3 flex flex-col items-center">
+                  <h2 className="text-2xl font-extrabold text-white text-center leading-snug">
+                    {isAr
+                      ? 'لسه مفيش حكايات هنا'
+                      : isFr
+                        ? "Aucune histoire ici... pour l'instant"
+                        : 'No stories here... yet'}
+                  </h2>
+                  <p className="text-base font-medium text-slate-300 text-center max-w-xs leading-relaxed">
+                    {isAr
+                      ? 'دوسي على العلامة اللي على أي حكاية عشان تتحفظ في مكتبتك.'
+                      : isFr
+                        ? 'Touche le marque-page sur une histoire pour la garder dans ta Biblio.'
+                        : 'Tap the bookmark on any story to keep it in your Biblio.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="rounded-full bg-[#D98E4F] text-[#1A2332] font-extrabold text-lg px-8 py-4 flex items-center justify-center gap-2 shadow-lg hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <Compass className="w-5 h-5" strokeWidth={2.25} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'اكتشفي حكايات'
+                      : isFr
+                        ? 'Découvrir des histoires'
+                        : 'Discover stories'}
+                  </span>
+                </button>
+              </div>
             ) : (
               <div className="rounded-3xl bg-[#1D2A44]/80 border border-white/10 p-6 text-center space-y-2">
                 <p className="text-sm font-bold text-white">
-                  {activeFilter === 'favorites'
-                    ? isAr
-                      ? 'لا توجد كتب مفضلة بعد'
-                      : isFr
-                        ? 'Aucun favori pour le moment'
-                        : 'No favorites yet'
-                    : isAr
-                      ? 'لم يتم العثور على كتب مطابقة'
-                      : isFr
-                        ? 'Aucun livre trouvé'
-                        : 'No matching books found'}
+                  {isAr
+                    ? 'لم يتم العثور على كتب مطابقة'
+                    : isFr
+                      ? 'Aucun livre trouvé'
+                      : 'No matching books found'}
                 </p>
                 <p className="text-xs text-slate-300">
-                  {activeFilter === 'favorites'
-                    ? isAr
-                      ? 'اضغطي على أيقونة القلب لحفظ الكتب هنا.'
-                      : isFr
-                        ? 'Appuie sur le cœur d’un livre pour l’ajouter ici.'
-                        : 'Tap the heart on any book to save it here.'
-                    : isAr
-                      ? 'جرّبي كلمة بحث أخرى أو عرض الكل.'
-                      : isFr
-                        ? 'Essaie un autre mot-clé ou affiche tout.'
-                        : 'Try another search term or view all books.'}
+                  {isAr
+                    ? 'جرّبي كلمة بحث أخرى أو عرض الكل.'
+                    : isFr
+                      ? 'Essaie un autre mot-clé ou affiche tout.'
+                      : 'Try another search term or view all books.'}
                 </p>
               </div>
             )}
