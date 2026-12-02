@@ -132,6 +132,20 @@ export const MissionRunnerModal: React.FC<MissionRunnerModalProps> = ({ mission,
     );
   }
 
+  // Quiz missions run full-bleed to match the approved 07 design (no modal frame).
+  if (!tutorActive && mission.type !== 'homework') {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-[#151E33]">
+        <QuizRunner
+          mission={mission}
+          onComplete={handleCompleteMission}
+          onSkip={handleSkipMission}
+          onExplainDifferently={() => handleTriggerTutor()}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col h-[90vh] max-h-[720px] overflow-hidden relative">

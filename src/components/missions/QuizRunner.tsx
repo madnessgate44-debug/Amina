@@ -236,7 +236,7 @@ export const QuizRunner = ({
       {/* Question Card Overlapping Portrait Bottom */}
       <div className="relative z-10 -mt-14 w-full max-w-md mx-auto px-4">
         <div className="bg-[#F5EDDF] rounded-3xl px-6 py-5 sm:px-7 sm:py-6 shadow-2xl text-center">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          <h2 dir="auto" className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
             {isAr ? currentQ.promptAr : currentQ.promptEn}
           </h2>
         </div>
@@ -284,7 +284,7 @@ export const QuizRunner = ({
                   >
                     {letter}
                   </span>
-                  <span className="text-sm sm:text-[15px] leading-snug break-words">{opt}</span>
+                  <span dir="auto" className="text-sm sm:text-[15px] leading-snug break-words">{opt}</span>
                 </div>
 
                 {((isAnswered && isCorrect) || (!isAnswered && isSelected)) && (
