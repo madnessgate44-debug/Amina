@@ -1,3 +1,4 @@
+// src/components/feed/FeedScreen.tsx
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -32,7 +33,7 @@ import { ReelCard } from './ReelCard';
 import { NoorSummon } from './NoorSummon';
 import { NOOR_DOCK_CLASSES, noorDockStyle } from './feedDock';
 import { ProgressBand } from './ProgressBand';
-import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle, Flame, Star } from 'lucide-react';
+import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle } from 'lucide-react';
 
 type FeedCard =
   | { kind: 'lesson'; id: string; title: string; subject: string; lessonId: string; purpose: string }
@@ -49,9 +50,7 @@ export const FeedScreen: React.FC = () => {
     masteryRecords,
     upcomingExams,
     recordEvidence,
-    toastMessage,
     awardReelXp,
-    gamification,
     setActiveTab,
     startMission,
     savedItems,
@@ -67,7 +66,7 @@ export const FeedScreen: React.FC = () => {
   const consecutiveWrong = useRef(0);
   // Per-concept session state for the learning signals, reset when the queue is
   // rebuilt. Kept in a ref so a reel answer never re-renders the whole feed.
-  const feedSignalState = useRef<Map<string, FeedConceptState>>(new Map());
+  const feedSignalState = useRef(new Map<string, FeedConceptState>());
   // The session the cursor currently belongs to. The queue rebuilds after every
   // answer, so the cursor is only rewound when the SESSION changes — otherwise
   // the child is bounced back to reel 1 on each tap.
@@ -276,60 +275,60 @@ export const FeedScreen: React.FC = () => {
 
   if (currentReel) {
     return (
-      <div className="flex-1 min-h-0 h-full flex flex-col bg-slate-950 text-slate-900">
+      <div className="flex-1 min-h-0 h-full flex flex-col bg-slate-950 text-white" dir={isAr ? 'rtl' : 'ltr'}>
         <div className="sr-only" aria-live="polite">{announcement}</div>
-        <ProgressBand current={cursor + 1} total={queue!.length} />
         <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory">
-        {playOpen ? (
-          <PlayCard
-            key={`play-${playSlot}`}
-            card={buildPlayBreak(playSlot, isAr ? 'ar' : isFr ? 'fr' : 'en', OFFICIAL_CURRICULUM_LESSONS)}
-            lang={isAr ? 'ar' : isFr ? 'fr' : 'en'}
-            onDone={() => {
-              setPlayOpen(false);
-              setPlaySlot((n) => n + 1);
-              setCursor((c) => (queue && c + 1 < queue.length ? c + 1 : c));
-            }}
-          />
-        ) : (
-        <ReelCard
-          key={currentReel.id}
-          reel={currentReel}
-          isAr={isAr}
-          language={language}
-          reducedMotion={reducedMotion}
-          voiceEnabled={settings.companionVoiceEnabled}
-          handsFreeEnabled={settings.companionVoiceEnabled}
-          onAnswer={(correct) => {
-            void handleReelAnswer(currentReel, correct);
-          }}
-          onAnswerOutcome={({ correct, namedMisconception }) => {
-            handleReelOutcome(currentReel, correct, namedMisconception);
-          }}
-          onReactionSpoken={() => {
-            if (currentReel.kind !== 'win_closer') advance();
-          }}
-          onTeachMore={() => {
-            if (currentReel.lessonId && currentReel.lessonId !== 'closer') {
-              setActiveLesson(currentReel.lessonId);
-            }
-          }}
-          onSkip={advance}
-          onFinish={() => setActiveTab('home')}
-        />
-        )}
+          {playOpen ? (
+            <PlayCard
+              key={`play-${playSlot}`}
+              card={buildPlayBreak(playSlot, isAr ? 'ar' : isFr ? 'fr' : 'en', OFFICIAL_CURRICULUM_LESSONS)}
+              lang={isAr ? 'ar' : isFr ? 'fr' : 'en'}
+              onDone={() => {
+                setPlayOpen(false);
+                setPlaySlot((n) => n + 1);
+                setCursor((c) => (queue && c + 1 < queue.length ? c + 1 : c));
+              }}
+            />
+          ) : (
+            <ReelCard
+              key={currentReel.id}
+              reel={currentReel}
+              isAr={isAr}
+              language={language}
+              reducedMotion={reducedMotion}
+              voiceEnabled={settings.companionVoiceEnabled}
+              handsFreeEnabled={settings.companionVoiceEnabled}
+              onAnswer={(correct) => {
+                void handleReelAnswer(currentReel, correct);
+              }}
+              onAnswerOutcome={({ correct, namedMisconception }) => {
+                handleReelOutcome(currentReel, correct, namedMisconception);
+              }}
+              onReactionSpoken={() => {
+                if (currentReel.kind !== 'win_closer') advance();
+              }}
+              onTeachMore={() => {
+                if (currentReel.lessonId && currentReel.lessonId !== 'closer') {
+                  setActiveLesson(currentReel.lessonId);
+                }
+              }}
+              onSkip={advance}
+              onFinish={() => setActiveTab('home')}
+            />
+          )}
         </div>
+        <ProgressBand current={cursor + 1} total={queue!.length} />
         <div className={NOOR_DOCK_CLASSES} style={noorDockStyle()}>
-        <NoorSummon
-          isAr={isAr}
-          isFr={isFr}
-          canExplain={Boolean(currentReel.lessonId && currentReel.lessonId !== 'closer')}
-          onExplain={() => {
-            if (currentReel.lessonId && currentReel.lessonId !== 'closer') setActiveLesson(currentReel.lessonId);
-          }}
-          onNext={advance}
-          onTalk={() => setActiveTab('companion')}
-        />
+          <NoorSummon
+            isAr={isAr}
+            isFr={isFr}
+            canExplain={Boolean(currentReel.lessonId && currentReel.lessonId !== 'closer')}
+            onExplain={() => {
+              if (currentReel.lessonId && currentReel.lessonId !== 'closer') setActiveLesson(currentReel.lessonId);
+            }}
+            onNext={advance}
+            onTalk={() => setActiveTab('companion')}
+          />
         </div>
         {activeLesson && (
           <TeachingSessionModal lessonId={activeLesson} onClose={() => setActiveLesson(null)} />
@@ -341,14 +340,14 @@ export const FeedScreen: React.FC = () => {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory bg-slate-950 text-white" dir={isAr ? 'rtl' : 'ltr'}>
       <section className="min-h-full snap-start flex flex-col justify-center px-5 py-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-violet-950" />
+        <div className="absolute inset-0 bg-slate-950" />
         <div className="relative z-10 max-w-md mx-auto w-full">
-          <div className="flex items-center justify-center gap-2 text-amber-300 text-sm font-black mb-4">
-            <Sparkles className="w-4 h-4" />
+          <div className="flex items-center justify-center gap-2 text-[#e8923e] text-sm font-extrabold mb-4">
+            <Sparkles className="w-4 h-4" strokeWidth={2} />
             <span>{isAr ? 'نور دخلت معاكِ الحصة' : isFr ? 'Noor t\'accompagne dans la leçon' : 'Noor is teaching you now'}</span>
           </div>
-          <div className="mx-auto max-w-sm rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/15 p-5 text-center">
-            <p className="text-lg font-black leading-relaxed">
+          <div className="mx-auto max-w-sm rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-5 text-center">
+            <p className="text-lg font-extrabold leading-relaxed text-white">
               {isAr
                 ? `"يلا يا ${student?.name || ''} — هوريكي حاجة، وبعدها عايزة أشوفك بتفكري إزاي."`
                 : isFr
@@ -356,8 +355,8 @@ export const FeedScreen: React.FC = () => {
                 : `“Come on, ${student?.name || ''}. Watch what I’m showing you, then show me how you think.”`}
             </p>
           </div>
-          <div className="mt-6 flex items-center justify-center gap-2 text-slate-500 text-xs">
-            <ArrowDown className="w-4 h-4 animate-bounce" />
+          <div className="mt-6 flex items-center justify-center gap-2 text-white/75 text-xs font-semibold">
+            <ArrowDown className="w-4 h-4 text-[#e8923e]" strokeWidth={2} />
             <span>{isAr ? 'اسحبي لأعلى — نور هتكمّل معاكي خطوة بخطوة' : isFr ? 'Glisse vers le haut — Noor t\'accompagne pas à pas' : 'Swipe up — Noor will guide you step by step'}</span>
           </div>
         </div>
@@ -365,11 +364,11 @@ export const FeedScreen: React.FC = () => {
 
       {feed.length === 0 ? (
         <section className="min-h-full snap-start flex items-center px-6">
-          <div className="max-w-md mx-auto w-full rounded-3xl bg-white/10 border border-white/10 p-6">
-            <BookOpen className="w-8 h-8 text-indigo-300 mb-3" />
-            <h2 className="text-xl font-black">{isAr ? 'نور محتاجة تعرف درس النهارده' : isFr ? 'Noor a besoin de la leçon du jour' : 'Noor needs today’s school lesson first'}</h2>
-            <p className="text-sm text-slate-300 mt-2">{isAr ? 'افتحي الرئيسية وسجلي اللي حصل في المدرسة.' : isFr ? 'Ouvre l\'Accueil et dis à Noor ce qui s\'est passé à l\'école.' : 'Open Home and tell Noor what happened at school.'}</p>
-            <button onClick={() => setActiveTab('home')} className="mt-5 px-4 py-2.5 rounded-2xl bg-white text-slate-950 text-sm font-black">
+          <div className="max-w-md mx-auto w-full rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-6">
+            <BookOpen className="w-8 h-8 text-[#e8923e] mb-3" strokeWidth={2} />
+            <h2 className="text-xl font-extrabold text-white">{isAr ? 'نور محتاجة تعرف درس النهارده' : isFr ? 'Noor a besoin de la leçon du jour' : 'Noor needs today’s school lesson first'}</h2>
+            <p className="text-sm text-white/85 mt-2">{isAr ? 'افتحي الرئيسية وسجلي اللي حصل في المدرسة.' : isFr ? 'Ouvre l\'Accueil et dis à Noor ce qui s\'est passé à l\'école.' : 'Open Home and tell Noor what happened at school.'}</p>
+            <button onClick={() => setActiveTab('home')} className="mt-5 px-4 py-2.5 rounded-2xl bg-[#e8923e] text-slate-950 text-sm font-extrabold">
               {isAr ? 'الصفحة الرئيسية' : isFr ? 'Accueil' : 'Go Home'}
             </button>
           </div>
@@ -380,12 +379,12 @@ export const FeedScreen: React.FC = () => {
             <div className="absolute inset-0 bg-slate-950" />
             <div className="relative z-10 max-w-md mx-auto w-full">
               <div className="flex items-end justify-center gap-3 mb-4">
-                <div className="mb-5 max-w-[68%] rounded-2xl rounded-bl-md bg-white text-slate-900 px-4 py-3 shadow-xl">
-                  <div className="flex items-center gap-1.5 text-violet-600 text-[10px] font-black uppercase tracking-wider mb-1">
-                    <MessageCircle className="w-3 h-3" />
+                <div className="mb-5 max-w-[68%] rounded-2xl rounded-bs-md bg-slate-900/85 backdrop-blur-md border border-white/15 text-white px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[#e8923e] text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                    <MessageCircle className="w-3.5 h-3.5" strokeWidth={2} />
                     <span>{isAr ? 'نور' : 'Noor'}</span>
                   </div>
-                  <p className="text-sm font-bold leading-relaxed">
+                  <p className="text-sm font-bold leading-relaxed text-white">
                     {card.kind === 'mission'
                       ? (isAr ? 'تعالي نجرب دي. بعد كده هسألك إنتِ فكرتي إزاي.' : isFr ? 'Essayons ceci. Ensuite je te demanderai comment tu as réfléchi.' : 'Let’s try this. Then I’ll ask you how you thought about it.')
                       : (isAr ? 'أنا عايزة أشرحلك الدرس ده بطريقتنا، مش مجرد تقريه.' : isFr ? 'Je veux t\'expliquer cette leçon à notre façon, pas seulement te la montrer.' : 'I want to teach this with you, not just show you the page.')}
@@ -394,23 +393,23 @@ export const FeedScreen: React.FC = () => {
               </div>
 
               {card.kind === 'mission' ? (
-                <div className="rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/15 p-6 shadow-2xl">
-                  <div className="text-[11px] uppercase tracking-widest text-amber-300 font-black mb-3">{card.purpose}</div>
-                  <h2 className="text-3xl font-black leading-tight">{card.mission.title}</h2>
-                  <p className="text-slate-300 text-sm mt-3">{card.mission.whyNow}</p>
-                  <button onClick={() => runMission(card.mission)} className="mt-7 w-full rounded-2xl bg-white text-slate-950 py-3 font-black flex items-center justify-center gap-2">
-                    <Play className="w-4 h-4" /> {isAr ? 'يلا نبدأ' : isFr ? 'Commençons' : 'Let’s learn'}
+                <div className="rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-6">
+                  <div className="text-xs uppercase tracking-wider text-[#e8923e] font-extrabold mb-3">{card.purpose}</div>
+                  <h2 className="text-2xl font-extrabold leading-tight text-white">{card.mission.title}</h2>
+                  <p className="text-white/85 text-sm mt-3 line-clamp-2">{card.mission.whyNow}</p>
+                  <button onClick={() => runMission(card.mission)} className="mt-7 w-full rounded-2xl bg-[#e8923e] text-slate-950 py-3 font-extrabold flex items-center justify-center gap-2">
+                    <Play className="w-4 h-4" strokeWidth={2} /> {isAr ? 'يلا نبدأ' : isFr ? 'Commençons' : 'Let’s learn'}
                   </button>
                 </div>
               ) : (
-                <div className="rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/15 p-6 shadow-2xl">
-                  <div className="text-[11px] uppercase tracking-widest text-cyan-300 font-black mb-3">{card.purpose}</div>
-                  <div className="text-xs text-slate-500">{card.subject}</div>
-                  <h2 className="text-3xl font-black leading-tight mt-2">{card.title}</h2>
-                  <p className="text-slate-300 text-sm mt-3">{isAr ? 'نور هتبدأ معاكِ، تسألك، تسمع تفكيرك، وتغيّر الشرح حسب إجابتك.' : isFr ? 'Noor va t\'accompagner, te questionner, écouter ton raisonnement et adapter l\'explication.' : 'Noor will teach, question you, listen to your reasoning, and adapt.'}</p>
+                <div className="rounded-3xl bg-slate-900/80 backdrop-blur-md border border-white/15 p-6">
+                  <div className="text-xs uppercase tracking-wider text-[#e8923e] font-extrabold mb-3">{card.purpose}</div>
+                  <div className="text-xs text-white/75 font-semibold">{card.subject}</div>
+                  <h2 className="text-2xl font-extrabold leading-tight mt-2 text-white">{card.title}</h2>
+                  <p className="text-white/85 text-sm mt-3 line-clamp-2">{isAr ? 'نور هتبدأ معاكِ، تسألك، تسمع تفكيرك، وتغيّر الشرح حسب إجابتك.' : isFr ? 'Noor va t\'accompagner, te questionner, écouter ton raisonnement et adapter l\'explication.' : 'Noor will teach, question you, listen to your reasoning, and adapt.'}</p>
                   <div className="mt-6 flex items-center justify-between gap-3">
-                    <button onClick={() => setActiveLesson(card.lessonId)} className="flex-1 rounded-2xl bg-white text-slate-950 py-3 font-black flex items-center justify-center gap-2">
-                      <BookOpen className="w-4 h-4" /> {isAr ? 'اتعلمي مع نور' : isFr ? 'Apprendre avec Noor' : 'Learn with Noor'}
+                    <button onClick={() => setActiveLesson(card.lessonId)} className="flex-1 rounded-2xl bg-[#e8923e] text-slate-950 py-3 font-extrabold flex items-center justify-center gap-2">
+                      <BookOpen className="w-4 h-4" strokeWidth={2} /> {isAr ? 'اتعلمي مع نور' : isFr ? 'Apprendre avec Noor' : 'Learn with Noor'}
                     </button>
                   </div>
                 </div>
@@ -426,8 +425,8 @@ export const FeedScreen: React.FC = () => {
 
       {activeMission && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="w-full max-w-lg h-[90vh] bg-white dark:bg-slate-900 rounded-3xl overflow-hidden relative">
-            <button onClick={() => setActiveMission(null)} className="absolute right-3 top-3 z-10 p-2 rounded-full bg-slate-900/80 text-white"><X className="w-4 h-4" /></button>
+          <div className="w-full max-w-lg h-[90vh] bg-slate-950 text-white border border-white/15 rounded-3xl overflow-hidden relative">
+            <button onClick={() => setActiveMission(null)} className="absolute end-3 top-3 z-10 p-2 rounded-full bg-slate-900/80 text-white border border-white/15"><X className="w-4 h-4" strokeWidth={2} /></button>
             {activeMission.type === 'homework' ? (
               <HomeworkRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onClose={() => setActiveMission(null)} />
             ) : activeMission.lessonId ? (

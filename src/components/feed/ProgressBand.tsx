@@ -1,3 +1,4 @@
+// src/components/feed/ProgressBand.tsx
 import React from 'react';
 
 export interface ProgressBandProps {
@@ -19,18 +20,27 @@ export const ProgressBand: React.FC<ProgressBandProps> = ({
   const safeTotal = Math.max(1, toSafeInt(total, 1));
   const rawCurrent = toSafeInt(current, 1);
   const safeCurrent = Math.min(safeTotal, Math.max(1, rawCurrent));
+  const percent = Math.min(100, Math.max(0, (safeCurrent / safeTotal) * 100));
 
   const displayText = `${safeCurrent}/${safeTotal}`;
   const ariaLabel = label ?? `${safeCurrent} / ${safeTotal}`;
 
   return (
-    <div className="shrink-0 flex justify-center pt-2 pb-1 pointer-events-none">
-      <span
+    <div className="shrink-0 w-full px-4 pt-1.5 pb-1 pointer-events-none select-none">
+      <div
+        role="progressbar"
+        aria-valuenow={safeCurrent}
+        aria-valuemin={1}
+        aria-valuemax={safeTotal}
         aria-label={ariaLabel}
-        className="text-[12px] font-bold text-slate-800 bg-white border border-slate-300 shadow-sm px-3 py-1 rounded-full"
+        title={displayText}
+        className="w-full h-1 rounded-full bg-white/20 overflow-hidden"
       >
-        {displayText}
-      </span>
+        <div
+          className="h-full rounded-full bg-[#e8923e]"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
     </div>
   );
 };
