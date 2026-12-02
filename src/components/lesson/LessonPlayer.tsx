@@ -5,7 +5,6 @@ import { NourCharacter } from '../stage/NourCharacter';
 interface LessonPlayerProps {
   videoSrc: string;        // e.g. '/lessons/sci-g5t2-l1.mp4'
   captionsSrc: string;     // e.g. '/lessons/sci-g5t2-l1.srt'
-  portraitSrc: string;     // e.g. '/noor/cut/portrait.png'
   language: 'ar' | 'fr' | 'en';
   questionEndSec: number;  // e.g. 78.0
   onQuestionScene: () => void;
