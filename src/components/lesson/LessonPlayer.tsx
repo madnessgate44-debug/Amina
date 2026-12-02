@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, X } from 'lucide-react';
+import { NourCharacter } from '../stage/NourCharacter';
 
 interface LessonPlayerProps {
   videoSrc: string;        // e.g. '/lessons/sci-g5t2-l1.mp4'
@@ -315,15 +316,15 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         ) : null}
       </div>
 
-      {/* Noor portrait */}
+      {/* Noor's approved cutout changes pose while the lesson narration plays. This is not audio-synchronised lip-sync. */}
       <div className="pointer-events-none absolute top-14 right-3 z-10">
         {isPlaying ? (
-          <span className="absolute -inset-1 rounded-full ring-2 ring-[#D98E4F]/60 animate-pulse" />
+          <span aria-hidden="true" className="absolute top-1 left-1/2 z-0 h-16 w-16 -translate-x-1/2 rounded-full ring-2 ring-[#D98E4F]/60 animate-pulse" />
         ) : null}
-        <img
-          src={portraitSrc}
-          alt={title}
-          className="relative w-14 h-14 rounded-full ring-2 ring-[#D98E4F] object-cover object-top shadow-lg"
+        <NourCharacter
+          state={isPlaying ? 'talking' : 'listening'}
+          size="sm"
+          className="relative z-10"
         />
       </div>
 
