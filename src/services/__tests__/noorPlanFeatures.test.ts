@@ -77,11 +77,13 @@ test('feed queue builder accepts likedSubjects and still returns reels', () => {
   assert.ok(a.reels.length > 0 && b.reels.length === a.reels.length);
 });
 
-test('feed renders the summonable Noor control and the shell keeps four tabs', () => {
+test('nav follows the Figma design: Noor floats on Accueil only, shell keeps four tabs', () => {
   const feed = readFileSync(new URL('../../components/feed/FeedScreen.tsx', import.meta.url), 'utf8');
-  assert.ok(feed.includes('<NoorSummon'));
+  assert.ok(!feed.includes('<NoorSummon'));
+  const home = readFileSync(new URL('../../components/home/HomeScreen.tsx', import.meta.url), 'utf8');
+  assert.ok(home.includes('Floating Noor Avatar Button'));
   const nav = readFileSync(new URL('../../components/layout/BottomNav.tsx', import.meta.url), 'utf8');
-  for (const id of ["'home'", "'feed'", "'learn'", "'companion'"]) assert.ok(nav.includes(`id: ${id}`));
+  for (const id of ["'home'", "'feed'", "'learn'", "'profile'"]) assert.ok(nav.includes(`id: ${id}`));
 });
 
 test('Arabic brand name is the agreed one and the old one is gone from UI sources', () => {
