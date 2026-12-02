@@ -265,16 +265,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .noor-screen-enter { animation: none !important; transform: none !important; }
+  .noor-screen-enter { animation: none !important; transform: none !important; top: 0 !important; }
   .noor-caption-enter { animation: none !important; transform: none !important; }
   .noor-loading-bar span { animation: none !important; transform: none !important; width: 100%; opacity: .65; }
 }
 
 @keyframes noorScreenEnter {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; top: 16px; }
+  to { opacity: 1; top: 0; }
 }
 .noor-screen-enter {
+  position: relative;
+  top: 0;
   animation: noorScreenEnter var(--noor-motion-duration-standard) var(--noor-motion-ease-standard) both;
 }
 
