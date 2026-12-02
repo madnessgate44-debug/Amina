@@ -327,6 +327,11 @@ export const CurriculumBrowser: React.FC = () => {
         }}
       />
 
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-15 bg-cover bg-bottom"
+        style={{ backgroundImage: "url('/design/lesson-hero.png')" }}
+      />
       <div className="relative z-10 flex-1 flex flex-col px-4 pt-5 space-y-4 max-w-lg mx-auto w-full">
         {/* 1. Header */}
         <header className="space-y-1 pt-1">
@@ -498,7 +503,7 @@ export const CurriculumBrowser: React.FC = () => {
                 </div>
 
                 <div className="space-y-3 flex flex-col items-center">
-                  <h2 className="text-2xl font-extrabold text-white text-center leading-snug">
+                  <h2 className="text-xl font-extrabold text-white text-center leading-snug whitespace-nowrap">
                     {isAr
                       ? 'لسه مفيش حكايات هنا'
                       : isFr

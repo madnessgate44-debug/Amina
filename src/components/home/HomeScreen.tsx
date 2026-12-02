@@ -541,7 +541,7 @@ export const HomeScreen: React.FC = () => {
         {/* 5. Existing Interactive Sections (Restyled Dark, Never Removed) */}
         <div className="pt-2 space-y-4">
           {/* Noor Check-In + Quick Book Session Entry */}
-          <section className="rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
+          <section className="hidden rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
             <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
               <NoorCheckIn
                 lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
@@ -651,7 +651,7 @@ export const HomeScreen: React.FC = () => {
           </div>
 
           {/* Upcoming Exam Countdown */}
-          {nextExam && (
+          {false && nextExam && (
             <section className="rounded-3xl bg-[#162844]/85 border border-white/10 p-4 flex items-center gap-3">
               <span className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-300 shrink-0">
                 <Calendar className="w-4 h-4" />
@@ -941,15 +941,15 @@ export const HomeScreen: React.FC = () => {
           </section>
 
           {/* Confirmed Day Snapshot */}
-          {hasConfirmedDayRecord && currentDayRecord && (
+          {false && (hasConfirmedDayRecord && currentDayRecord && (
             <ConfirmedDayRecordCard
-              record={currentDayRecord}
+              record={currentDayRecord!}
               onEdit={() => setShowEditModal(true)}
             />
-          )}
+          ))}
 
           {/* Today's Study Plan Queue */}
-          <section className="rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
+          <section className="hidden rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
               <Sparkles className="h-4 w-4 text-orange-400 shrink-0" />
               <span>
@@ -967,7 +967,7 @@ export const HomeScreen: React.FC = () => {
           </section>
 
           {/* Virtual Bookshelf Quick Entry */}
-          <section className="p-4 rounded-3xl bg-[#162844]/85 border border-white/10 shadow-sm space-y-3">
+          <section className="hidden p-4 rounded-3xl bg-[#162844]/85 border border-white/10 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-white">

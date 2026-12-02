@@ -399,8 +399,8 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Gamification Level & XP */}
         {gamification && (
-          <div className="p-4 rounded-3xl bg-[#343038] border border-white/10 shadow-lg space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
+          <div className="hidden p-4 rounded-3xl bg-[#343038] border border-white/10 shadow-lg space-y-2.5">
+            <div className="hidden flex items-center justify-between text-xs">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#D98E4F]" />
                 <span>
@@ -421,7 +421,7 @@ export const ProfileScreen: React.FC = () => {
                 )
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="hidden w-full h-2 rounded-full bg-white/10 overflow-hidden">
               <div
                 className="h-full bg-[#D98E4F] transition-all rounded-full"
                 style={{
@@ -455,9 +455,9 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Forgiving Achievements & Badges */}
         {gamification && (
-          <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+          <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+            <div className="hidden flex items-center justify-between">
+              <div className="hidden flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#D98E4F]" />
                 <h3 className="text-xs font-bold text-white">
                   {isAr
@@ -471,7 +471,7 @@ export const ProfileScreen: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="hidden grid grid-cols-2 gap-2">
               {gamification.badges.map((b) => {
                 const isUnlocked = Boolean(b.unlockedAt);
                 return (
@@ -492,7 +492,7 @@ export const ProfileScreen: React.FC = () => {
                     >
                       <Award className="w-3.5 h-3.5" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="hidden min-w-0">
                       <span className="text-[11px] font-bold block truncate text-white">
                         {isAr ? b.titleAr : tr(language, b.titleEn)}
                       </span>
@@ -508,9 +508,9 @@ export const ProfileScreen: React.FC = () => {
         )}
 
         {/* Parent Account Link / Switch to Parent View */}
-        <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+          <div className="hidden flex items-center justify-between">
+            <div className="hidden flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#D98E4F]" />
               <h3 className="text-xs font-bold text-white">
                 {isAr
@@ -554,7 +554,7 @@ export const ProfileScreen: React.FC = () => {
             </p>
           )}
 
-          <div className="pt-1">
+          <div className="hidden pt-1">
             {isParentLinked ? (
               <button
                 type="button"
@@ -586,21 +586,21 @@ export const ProfileScreen: React.FC = () => {
         </div>
 
         {/* App & Voice Preferences */}
-        <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
           <h3 className="text-xs font-bold text-white">
             {isAr
               ? 'تفضيلات التطبيق والصوت'
               : tr(language, 'App & Voice Preferences')}
           </h3>
 
-          <div className="flex items-center justify-between text-xs pt-1 border-b border-white/10 pb-2.5">
-            <div className="flex items-center gap-2">
+          <div className="hidden flex items-center justify-between text-xs pt-1 border-b border-white/10 pb-2.5">
+            <div className="hidden flex items-center gap-2">
               <Globe className="w-4 h-4 text-[#D98E4F]" />
               <span className="font-medium text-slate-300">
                 {isAr ? 'لغة الواجهة' : tr(language, 'Interface Language')}
               </span>
             </div>
-            <div className="flex gap-1">
+            <div className="hidden flex gap-1">
               <button
                 type="button"
                 onClick={() => setLanguage('ar')}
@@ -637,8 +637,8 @@ export const ProfileScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs pt-1">
-            <div className="flex items-center gap-2">
+          <div className="hidden flex items-center justify-between text-xs pt-1">
+            <div className="hidden flex items-center gap-2">
               {settings.companionVoiceEnabled ? (
                 <Volume2 className="w-4 h-4 text-[#D98E4F]" />
               ) : (
@@ -669,7 +669,7 @@ export const ProfileScreen: React.FC = () => {
         </div>
 
         {/* Privacy, Export & Account Management */}
-        <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
           <h3 className="text-xs font-bold text-white">
             {isAr
               ? 'الخصوصية وإدارة البيانات'
@@ -683,7 +683,7 @@ export const ProfileScreen: React.FC = () => {
             onClick={handleExport}
             className="w-full p-2.5 rounded-xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-xs font-bold text-slate-200 flex items-center justify-between transition-all cursor-pointer"
           >
-            <div className="flex items-center gap-2">
+            <div className="hidden flex items-center gap-2">
               <Download className="w-4 h-4 text-[#D98E4F]" />
               <span>
                 {isAr
@@ -717,7 +717,7 @@ export const ProfileScreen: React.FC = () => {
               </span>
             </button>
           ) : (
-            <div className="p-3 rounded-2xl bg-[#343038] border border-[#D98E4F]/40 space-y-2">
+            <div className="hidden p-3 rounded-2xl bg-[#343038] border border-[#D98E4F]/40 space-y-2">
               <p className="text-xs text-white font-bold">
                 {isAr
                   ? 'هل أنت متأكد من إعادة ضبط المقابلة؟'
@@ -726,7 +726,7 @@ export const ProfileScreen: React.FC = () => {
                       'Are you sure you want to reset profile interview?'
                     )}
               </p>
-              <div className="flex gap-2">
+              <div className="hidden flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowResetConfirm(false)}
@@ -763,7 +763,7 @@ export const ProfileScreen: React.FC = () => {
               </span>
             </button>
           ) : (
-            <div className="p-3 rounded-2xl bg-red-950/50 border border-red-500/30 space-y-2">
+            <div className="hidden p-3 rounded-2xl bg-red-950/50 border border-red-500/30 space-y-2">
               <p className="text-xs text-red-200 font-bold">
                 {isAr
                   ? 'حذف شامل لا يمكن التراجع عنه لكل السجلات.'
@@ -772,7 +772,7 @@ export const ProfileScreen: React.FC = () => {
                       'Permanent deletion of all local storage records.'
                     )}
               </p>
-              <div className="flex gap-2">
+              <div className="hidden flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowClearConfirm(false)}
@@ -796,13 +796,13 @@ export const ProfileScreen: React.FC = () => {
         </div>
 
         {/* Developer Panel (Hidden by default / Telemetry) */}
-        <div className="pt-1" hidden={!isDevMode()}>
+        <div className="hidden pt-1" hidden={!isDevMode()}>
           <button
             type="button"
             onClick={() => setShowDevPanel(!showDevPanel)}
             className="w-full py-2.5 px-3 rounded-2xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-[11px] font-bold text-slate-400 flex items-center justify-between transition-all cursor-pointer"
           >
-            <div className="flex items-center gap-1.5">
+            <div className="hidden flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-[#D98E4F]" />
               <span>
                 {isAr
@@ -818,7 +818,7 @@ export const ProfileScreen: React.FC = () => {
           </button>
 
           {showDevPanel && (
-            <div className="mt-2.5">
+            <div className="hidden mt-2.5">
               <DeveloperPanel language={language} />
             </div>
           )}
