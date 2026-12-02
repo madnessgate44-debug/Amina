@@ -148,6 +148,7 @@ export const AppShell: React.FC = () => {
             )}
 
             <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              <div key={showOnboarding ? "onboarding" : activeTab} className={"flex min-h-0 flex-1 flex-col" + (isImmersive ? "" : " noor-screen-enter")}>
               {showOnboarding ? (
                 <OnboardingFlow />
               ) : (
@@ -169,6 +170,7 @@ export const AppShell: React.FC = () => {
                   {activeTab === 'settings' && <SettingsScreen />}
                 </>
               )}
+              </div>
             </main>
 
             {!showOnboarding && <BottomNav overlay={isImmersive} />}
