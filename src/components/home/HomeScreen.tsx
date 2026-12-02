@@ -424,9 +424,9 @@ export const HomeScreen: React.FC = () => {
               <Flame className="w-4 h-4 text-orange-400 shrink-0" />
               <span>
                 {isArabic
-                  ? `${streakDays} أيام على التوالي`
+                  ? (streakDays === 1 ? 'يوم واحد على التوالي' : `${streakDays} أيام على التوالي`)
                   : isFrench
-                  ? `${streakDays} jours de suite`
+                  ? `${streakDays} ${streakDays > 1 ? 'jours' : 'jour'} de suite`
                   : `${streakDays}-day streak`}
               </span>
             </div>
@@ -533,7 +533,7 @@ export const HomeScreen: React.FC = () => {
               src="/noor/cut/portrait.png"
               alt={isArabic ? 'نور' : 'Noor'}
               draggable={false}
-              className="h-28 w-auto object-contain shrink-0 self-end -mb-4 sm:-mb-5"
+              className="h-36 w-auto object-contain shrink-0 self-end -mb-4 sm:-mb-5"
             />
           </div>
         </section>
@@ -542,9 +542,8 @@ export const HomeScreen: React.FC = () => {
         <div className="pt-2 space-y-4">
           {/* Noor Check-In + Quick Book Session Entry */}
           <section className="rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
-            <div className="rounded-2xl bg-white/95 p-3">
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
               <NoorCheckIn
-                variant="light"
                 lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
                 onGo={(a) =>
                   setActiveTab(

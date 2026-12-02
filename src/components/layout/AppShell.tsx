@@ -77,7 +77,7 @@ export const AppShell: React.FC = () => {
           <SplashScreen onDismissed={handleSplashDismissed} />
         ) : (
           <>
-            {!showOnboarding && !isImmersive && (
+            {!showOnboarding && !isImmersive && activeTab !== 'home' && activeTab !== 'learn' && (
               <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-2xl bg-[#615bff] text-white flex items-center justify-center shadow-md">
