@@ -29,8 +29,6 @@ import { QuizRunner } from '../missions/QuizRunner';
 import { HomeworkRunner } from '../missions/HomeworkRunner';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { ReelCard } from './ReelCard';
-import { NoorSummon } from './NoorSummon';
-import { NOOR_DOCK_CLASSES, noorDockStyle } from './feedDock';
 import { ProgressBand } from './ProgressBand';
 import { Play, BookOpen, Sparkles, ArrowDown, X, MessageCircle } from 'lucide-react';
 
@@ -319,18 +317,6 @@ export const FeedScreen: React.FC = () => {
           )}
         </div>
         <ProgressBand current={cursor + 1} total={queue!.length} />
-        <div className={NOOR_DOCK_CLASSES} style={noorDockStyle()}>
-          <NoorSummon
-            isAr={isAr}
-            isFr={isFr}
-            canExplain={Boolean(currentReel.lessonId && currentReel.lessonId !== 'closer')}
-            onExplain={() => {
-              if (currentReel.lessonId && currentReel.lessonId !== 'closer') setActiveLesson(currentReel.lessonId);
-            }}
-            onNext={advance}
-            onTalk={() => setActiveTab('companion')}
-          />
-        </div>
         {activeLesson && (
           <TeachingSessionModal lessonId={activeLesson} onClose={() => setActiveLesson(null)} />
         )}
