@@ -300,16 +300,11 @@ for (const profileName of requestedProfiles) {
       await capture(page, names[i - 1] || `nav-${i}`);
     }
 
-    // 9. Return to HOME, open Science, then target a lesson action inside main (never the bottom nav).
+    // 9. Return to HOME and open the explicit resume-lesson action inside main.
     await page.locator('nav button').first().click().catch(() => {});
     await delay(900);
-    const scienceSubject = page.locator('main').getByRole('button', { name: /العلوم|Science/i }).first();
-    if (await scienceSubject.count()) {
-      await scienceSubject.click().catch(() => {});
-      await delay(1200);
-    }
     const startLesson = page.locator('main').getByRole('button', {
-      name: /ابدأ|Start|Study|تعلّم|تعلم|درس|Commencer|Étudier|Read this lesson/i,
+      name: /أكملي الدرس|Reprendre la leçon|Resume lesson/i,
     }).first();
     if (await startLesson.count()) {
       await startLesson.click().catch(() => {});
@@ -320,11 +315,11 @@ for (const profileName of requestedProfiles) {
         await delay(1800);
         report.notes.push('Lesson-player video element found; playback was attempted for the Noor speaking-state capture.');
       } else {
-        report.notes.push('Lesson action clicked, but no video element was found.');
+        report.notes.push('Resume-lesson action opened, but no video element was found.');
       }
       await capture(page, '09-lesson-start');
     } else {
-      report.notes.push('No lesson action found inside the Science screen; lesson-player verification is incomplete.');
+      report.notes.push('Resume-lesson action was not found on HOME; lesson-player verification is incomplete.');
     }
 
     // 10. Full-page capture of HOME, to see how far the scroll goes.
