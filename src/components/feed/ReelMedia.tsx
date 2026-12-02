@@ -120,7 +120,7 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
           <>
             {status === 'loading' && (
               <div className="absolute inset-0 grid place-items-center text-slate-600">
-                <Loader2 className="w-6 h-6 animate-spin" />
+                <Loader2 className="w-6 h-6 animate-pulse" />
               </div>
             )}
             <img
@@ -150,7 +150,7 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1 -end-1 w-5 h-5 rounded-full grid place-items-center font-black text-[10px] leading-none transition-all pointer-events-none"
+                    className="absolute -top-1 -end-1 w-5 h-5 rounded-full grid place-items-center font-black text-[10px] leading-none transition-colors pointer-events-none"
                     style={{
                       background: activeHotspot === h.n ? 'rgba(97,91,255,0.95)' : 'rgba(15,23,42,0.55)',
                       color: '#fff',
