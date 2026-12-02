@@ -1,0 +1,44 @@
+name: Noor Character Motion Preview
+on:
+  push:
+    branches:
+      - work/noor-animation-system
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start Miss Noor preview server
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/noor-preview-server.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/preview-noor-motion.html >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/noor-preview-server.log
+          exit 1
+      - name: Record browser preview
+        run: node scripts/record-noor-motion-preview.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noor-character-motion-preview
+          path: artifacts/noor-character-motion-preview.webm
+          if-no-files-found: error
+          retention-days: 14
+      - name: Write run summary
+        run: |
+          echo "## Miss Noor character motion preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "Captured a 22-second browser recording of the approved Noor expressions and current state-driven portrait motion." >> "$GITHUB_STEP_SUMMARY"
+          echo "This preview does not claim a layered character rig or audio-synchronised lip-sync." >> "$GITHUB_STEP_SUMMARY"
+          echo "Download the **noor-character-motion-preview** artifact from this run." >> "$GITHUB_STEP_SUMMARY"
