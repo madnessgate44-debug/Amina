@@ -1,0 +1,23 @@
+/* Excerpt of src/index.css lines 214-235: feed stage motion + keyframes. The noorTalk keyframe (character motion) is deliberately excluded. */
+
+/* Feed stage motion (existing functions only) */
+.feed-stage-bg{background:radial-gradient(120% 70% at 80% 0%,#1D5E5B 0%,#12403F 40%,#081C1C 100%)}
+@keyframes feedRise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes feedWord{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes feedFade{from{opacity:0}to{opacity:1}}
+@keyframes feedPop{0%{opacity:0;transform:scale(.88) translateY(12px)}70%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes feedTile{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes feedShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes feedCorrect{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes feedConfetti{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4) rotate(180deg)}}
+@keyframes feedXp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px) scale(1.2)}}
+.feed-rise{animation:feedRise .5s cubic-bezier(.2,.8,.2,1) both}
+.feed-word{display:inline-block;animation:feedWord .45s cubic-bezier(.2,.8,.2,1) both}
+.feed-fade{animation:feedFade .5s ease both}
+.feed-pop{animation:feedPop .5s cubic-bezier(.2,.9,.3,1.2) both}
+.feed-tile{animation:feedTile .45s cubic-bezier(.2,.8,.2,1) both}
+.feed-shake{animation:feedShake .5s ease both}
+.feed-correct{animation:feedCorrect .5s ease both}
+.feed-confetti{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:feedConfetti .9s ease-out both}
+.feed-xp{animation:feedXp 1.2s ease-out both}
+@media (prefers-reduced-motion: reduce){.feed-rise,.feed-word,.feed-fade,.feed-pop,.feed-tile,.feed-shake,.feed-correct,.feed-confetti,.feed-xp{animation:none!important}}
