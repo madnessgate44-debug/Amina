@@ -317,14 +317,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </div>
 
       {/* Noor's approved cutout changes pose while the lesson narration plays. This is not audio-synchronised lip-sync. */}
-      <div className="pointer-events-none absolute bottom-20 right-2 z-10">
+      <div className="pointer-events-none absolute bottom-20 right-0 z-10">
         {isPlaying ? (
-          <span aria-hidden="true" className="absolute top-1 left-1/2 z-0 h-16 w-16 -translate-x-1/2 rounded-full ring-2 ring-[#D98E4F]/60 animate-pulse" />
+          <span aria-hidden="true" className="absolute top-2 left-1/2 z-0 h-20 w-20 -translate-x-1/2 rounded-full ring-2 ring-[#D98E4F]/60 animate-pulse" />
         ) : null}
         <NourCharacter
           state={isPlaying ? 'talking' : 'listening'}
-          size="md"
-          className="relative z-10 !w-28 !h-40"
+          size="lg"
+          className="relative z-10"
         />
       </div>
 
