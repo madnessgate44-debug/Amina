@@ -25,6 +25,7 @@ import { DayRecordFlowModal } from '../dayRecord/DayRecordFlowModal';
 import { EditDayRecordModal } from '../dayRecord/EditDayRecordModal';
 import { ConfirmedDayRecordCard } from '../dayRecord/ConfirmedDayRecordCard';
 import { MissionRunnerModal } from '../missions/MissionRunnerModal';
+import { LessonPlayer } from '../lesson/LessonPlayer';
 import { MissionList } from '../missions/MissionList';
 import { DailyReviewModal } from './DailyReviewModal';
 import { getEffectiveTimeOfDay } from '../../utils/time';
@@ -173,16 +174,15 @@ export const HomeScreen: React.FC = () => {
       ? Math.max(15, Math.round((completedMissionsCount / missionsForToday.length) * 100))
       : 65;
 
+  const [lessonPlayerOpen, setLessonPlayerOpen] = useState(false);
   const handleResumeLesson = () => {
+    setLessonPlayerOpen(true);
+  };
+  const handleLessonQuestionScene = () => {
+    setLessonPlayerOpen(false);
     if (nextPendingMission) {
       startMission(nextPendingMission);
-      return;
     }
-    setBookLesson(null);
-    setBookSubject(null);
-    setLessonPick('muscles');
-    setBookOpen(false);
-    setNoorSessionOpen(true);
   };
 
   const subjectCards = [
@@ -1090,6 +1090,17 @@ export const HomeScreen: React.FC = () => {
         />
       )}
 
+      {lessonPlayerOpen && (
+        <LessonPlayer
+          videoSrc="/lessons/sci-g5t2-l1.mp4"
+          captionsSrc="/lessons/sci-g5t2-l1.srt"
+          portraitSrc="/noor/cut/portrait.png"
+          language={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
+          questionEndSec={78.0}
+          onQuestionScene={handleLessonQuestionScene}
+          onClose={() => setLessonPlayerOpen(false)}
+        />
+      )}
       {activeMissionRunnerOpen && activeMission && (
         <MissionRunnerModal
           mission={activeMission}
