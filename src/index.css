@@ -244,6 +244,26 @@
   --noor-motion-ease-gentle: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
+@keyframes noorLoadingProgress {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+.noor-loading-bar {
+  width: 96px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,.16);
+}
+.noor-loading-bar span {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: inherit;
+  background: #D98E4F;
+  animation: noorLoadingProgress 1.6s var(--noor-motion-ease-gentle) infinite;
+}
+
 @keyframes noorScreenEnter {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
