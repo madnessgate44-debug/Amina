@@ -165,7 +165,7 @@ test('3.2 explanations are built for the lesson being opened, not a stale one', 
   const set = buildLessonExplanations(other, { isArabic: true, isFrench: false, studentName: 'سلمى' });
   assert.ok(set.hook.includes('درس آخر'), 'hook used the wrong lesson');
   assert.ok(set.analogy.includes('درس آخر'), 'analogy used the wrong lesson');
-  // The blackboard quotes the reading text, so give the two lessons different text.
+  // Miss Noor explains in her own words: the Ministry text must never be read aloud.
   const a = buildLessonExplanations(
     { ...lesson, id: 'a', readingText: 'نص الدرس الأول.' },
     { isArabic: true, isFrench: false, studentName: 'سلمى' }
@@ -174,9 +174,10 @@ test('3.2 explanations are built for the lesson being opened, not a stale one', 
     { ...lesson, id: 'b', readingText: 'نص الدرس الثاني.' },
     { isArabic: true, isFrench: false, studentName: 'سلمى' }
   );
-  assert.ok(a.chalkboard.includes('نص الدرس الأول'), 'blackboard did not quote the right reading text');
-  assert.ok(b.chalkboard.includes('نص الدرس الثاني'), 'blackboard did not quote the right reading text');
+  assert.ok(!a.chalkboard.includes('نص الدرس الأول'), 'blackboard read the textbook text aloud');
+  assert.ok(!b.chalkboard.includes('نص الدرس الثاني'), 'blackboard read the textbook text aloud');
   assert.ok(!a.chalkboard.includes('نص الدرس الثاني'), 'blackboard leaked another lesson\'s text');
+  assert.ok(a.chalkboard.includes('درس آخر') === false, 'sanity');
 });
 
 test('3.3 AI-refined segments override the defaults', () => {
@@ -195,12 +196,14 @@ test('3.3 AI-refined segments override the defaults', () => {
   assert.strictEqual(set.analogy, 'تشبيه مخصص.');
 });
 
-test('3.4 a null readingText does not crash and falls back to objectives', () => {
+test('3.4 a null readingText does not crash and never falls back to reading text', () => {
   const set = buildLessonExplanations(
     { ...lesson, readingText: null },
     { isArabic: true, isFrench: false, studentName: 'سلمى' }
   );
-  assert.ok(set.chalkboard.includes('هدف أول'), 'objectives were not used as the fallback');
+  assert.ok(set.chalkboard.length > 20, 'chalkboard explanation was empty');
+  assert.ok(!set.chalkboard.includes('هدف أول'), 'chalkboard fell back to reading objectives aloud');
+  assert.ok(!set.chalkboard.includes('نص الدرس'), 'chalkboard read lesson text aloud');
 });
 
 test('3.5 the classroom opens on the teaching station, not the quiz', () => {
