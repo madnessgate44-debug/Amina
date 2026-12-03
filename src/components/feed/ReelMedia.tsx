@@ -64,14 +64,14 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   if (item.type === 'video') {
     if (reducedMotion && item.playback?.reducedMotionFallback === 'poster' && item.playback.poster) {
       return (
-        <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44]/70 overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+        <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
           <img src={assetUrl(item.playback.poster)} alt={alt} className="w-full block" />
           {figCaption}
         </figure>
       );
     }
     return (
-      <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44]/70 overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+      <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
@@ -112,8 +112,8 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   // ── Image (diagram / illustration / chart / map / number line) ───────────
   const isInteractive = Boolean(item.hotspots && item.hotspots.length && item.legend && item.legend.length);
   return (
-    <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44]/70 overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="relative rounded-xl overflow-hidden bg-white/95">
+    <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="relative rounded-xl overflow-hidden bg-[#16233a]">
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
@@ -131,6 +131,11 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
               loading="lazy"
               decoding="async"
               className="w-full block"
+              style={
+                /\.svg(\?|$)/i.test(item.src)
+                  ? { filter: 'invert(1) hue-rotate(180deg)' }
+                  : undefined
+              }
               onLoad={() => setStatus('ready')}
               onError={onError}
             />
