@@ -9,8 +9,9 @@
  * engine, so every scene is built from real curriculum fields.
  *
  * Drawn art drops in without code changes:
- *   /noor/board/<lessonId>-<beat>.png   a drawn board frame for that beat
- *   /noor/full/<pose>.png               the full-figure Noor still
+ *   /noor/board/<lessonId>-<beat>.webp   a drawn board frame for that beat
+ *   /noor/full/<pose>.webp               the full-figure Noor still
+ *   /noor/full/beat-<n>.webp             the still for shot n of a storyboard
  * When a file is absent the beat falls back to the typographic board and the
  * approved cut bust, so the page never breaks on missing art.
  */
@@ -19,7 +20,8 @@ import React, { useMemo, useState } from 'react';
 import { Play, Volume2 } from 'lucide-react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { Reel, ReelKind } from '../../types/reel';
-import { buildReelsForConcept, isValidReel } from '../../services/reels/reelGenerator';
+import { buildReelsForConcept, isValidReel, sourceLabelFor } from '../../services/reels/reelGenerator';
+import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundingStoryboard';
 import { Language } from '../../types';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
@@ -54,6 +56,120 @@ const Figure: React.FC<{ pose: string; onTap: () => void; ariaLabel: string }> =
         }}
       />
     </button>
+  );
+};
+
+const Progress: React.FC<{ count: number; isAr: boolean; isFr: boolean; onOpenReel: () => void }> = ({
+  count,
+  isAr,
+  isFr,
+  onOpenReel,
+}) => (
+  <div className="flex items-center justify-between">
+    <div className="flex items-center gap-1">
+      {Array.from({ length: count }).map((_, i) => (
+        <span
+          key={i}
+          className={`h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-[#D98E4F]' : 'w-1.5 bg-white/25'}`}
+        />
+      ))}
+    </div>
+    <button
+      type="button"
+      onClick={onOpenReel}
+      title={isAr ? 'شغّلي الريل كامل' : isFr ? 'Lire le reel en entier' : 'Play the full reel'}
+      className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10"
+    >
+      <Play className="w-3 h-3" />
+      <span>{isAr ? 'الريل' : 'Reel'}</span>
+    </button>
+  </div>
+);
+
+/**
+ * The drawn storyboard: one shot per beat. The board frame is the scene, Noor
+ * stands in it at the authored size, and her line sits under the shot. Missing
+ * art falls back per shot, so one absent file never breaks the reel.
+ */
+const StoryboardReel: React.FC<{
+  lesson: OfficialCurriculumLesson;
+  storyboard: Storyboard;
+  language: Language;
+  isAr: boolean;
+  isFr: boolean;
+  onSpeak: (text: string) => void;
+  onOpenReel: () => void;
+}> = ({ lesson, storyboard, language, isAr, isFr, onSpeak, onOpenReel }) => {
+  const [boardMissing, setBoardMissing] = useState<Record<number, boolean>>({});
+  const [figureMissing, setFigureMissing] = useState<Record<number, boolean>>({});
+  const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
+
+  return (
+    <div className="space-y-4 animate-in fade-in duration-200">
+      <Progress count={storyboard.length} isAr={isAr} isFr={isFr} onOpenReel={onOpenReel} />
+      {storyboard.map((shot, i) => {
+        const line = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
+        const boardSrc = `/noor/board/${lesson.id}-${i + 1}.webp`;
+        const figureSrc = figureMissing[i] ? '/noor/cut/normal.png' : `/noor/full/beat-${i + 1}.webp`;
+        return (
+          <section
+            key={`${lesson.id}-shot-${i + 1}`}
+            data-testid="lesson-beat"
+            className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
+          >
+            <div
+              className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
+              style={{ aspectRatio: '780 / 1688' }}
+            >
+              {!boardMissing[i] && (
+                <img
+                  src={boardSrc}
+                  alt=""
+                  onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => onSpeak(line)}
+                aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
+                className="absolute left-1/2 -translate-x-1/2 cursor-pointer"
+                style={{ height: `${shot.figureHeightPct}%`, bottom: `${shot.figureBottomPct}%` }}
+              >
+                <img
+                  src={figureSrc}
+                  alt=""
+                  onError={() => setFigureMissing((prev) => ({ ...prev, [i]: true }))}
+                  className="h-full w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+                />
+              </button>
+              <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
+                {i + 1}/{storyboard.length}
+              </span>
+            </div>
+
+            <div className="space-y-1.5 px-4 pb-4 pt-3">
+              <p className="text-sm font-bold leading-relaxed text-slate-100" dir={isAr ? 'rtl' : 'ltr'}>
+                {line}
+              </p>
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-[10px] font-semibold text-slate-300" dir={isAr ? 'rtl' : 'ltr'}>
+                  {sourceLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(line)}
+                  className="flex items-center gap-1 text-[11px] font-bold text-[#f0b27a]"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>{isAr ? 'اسمعيها' : isFr ? 'Écouter' : 'Listen'}</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 };
 
@@ -95,33 +211,30 @@ export const LessonReelBeats: React.FC<{
 
   const [sceneMissing, setSceneMissing] = useState<Record<number, boolean>>({});
 
+  const storyboard = STORYBOARD_BY_LESSON[lesson.id];
+  if (storyboard && storyboard.length) {
+    return (
+      <StoryboardReel
+        lesson={lesson}
+        storyboard={storyboard}
+        language={language}
+        isAr={isAr}
+        isFr={isFr}
+        onSpeak={onSpeak}
+        onOpenReel={onOpenReel}
+      />
+    );
+  }
+
   if (!beats.length) return null;
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          {beats.map((b, i) => (
-            <span
-              key={b.id}
-              className={`h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-[#D98E4F]' : 'w-1.5 bg-white/25'}`}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={onOpenReel}
-          title={isAr ? 'شغّلي الريل كامل' : isFr ? 'Lire le reel en entier' : 'Play the full reel'}
-          className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10"
-        >
-          <Play className="w-3 h-3" />
-          <span>{isAr ? 'الريل' : 'Reel'}</span>
-        </button>
-      </div>
+      <Progress count={beats.length} isAr={isAr} isFr={isFr} onOpenReel={onOpenReel} />
 
       {beats.map((beat, beatIndex) => {
         const pose = POSE_FOR_KIND[beat.kind] || 'normal';
-        const sceneSrc = `/noor/board/${lesson.id}-${beatIndex + 1}.png`;
+        const sceneSrc = `/noor/board/${lesson.id}-${beatIndex + 1}.webp`;
         const hasScene = !sceneMissing[beatIndex];
         return (
           <section
