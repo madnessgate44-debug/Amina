@@ -10,6 +10,7 @@ import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
+import { buildLessonExplanations } from '../../services/teaching/lessonExplanations';
 import { tutorSpeechService, EncouragementType } from '../../services/voice/tutorSpeechService';
 import { soundEffects } from '../../services/sound/soundEffects';
 import {
@@ -49,6 +50,42 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const [revealedGuideAnswers, setRevealedGuideAnswers] = useState<Record<string, boolean>>({});
   const toggleGuideAnswer = (key: string) => setRevealedGuideAnswers((previous) => ({ ...previous, [key]: !previous[key] }));
   const [exerciseFeedback, setExerciseFeedback] = useState<Record<number, { isCorrect: boolean; message: string }>>({});
+  const [speakingConceptId, setSpeakingConceptId] = useState<string | null>(null);
+  const walkthroughActiveRef = React.useRef(false);
+  const lessonHook = buildLessonExplanations(lesson, {
+    isArabic: isAr,
+    isFrench: isFr,
+    studentName,
+  }).hook;
+  const conceptSpeechText = (concept: (typeof lesson.concepts)[number]): string =>
+    isAr
+      ? `${concept.titleAr}. ${concept.sourceText}. مثال من حياتنا: ${concept.dailyLifeExampleAr}`
+      : isFr
+      ? `${concept.titleFr || concept.titleEn}. ${concept.sourceTextFr || concept.sourceText}. Exemple : ${concept.dailyLifeExampleFr || ''}`
+      : `${concept.titleEn}. ${concept.sourceText}`;
+
+  // Miss Noor EXPLAINS the lesson in her own words, concept by concept; the
+  // card being explained stays highlighted in sync with her voice. The
+  // textbook text stays on screen as a reference and is never read aloud.
+  const speakNoorExplanation = async () => {
+    soundEffects.playPop();
+    if (walkthroughActiveRef.current) {
+      walkthroughActiveRef.current = false;
+      tutorSpeechService.stopSpeaking();
+      setSpeakingConceptId(null);
+      return;
+    }
+    walkthroughActiveRef.current = true;
+    for (const concept of lesson.concepts) {
+      if (!walkthroughActiveRef.current) break;
+      setSpeakingConceptId(concept.id);
+      await tutorSpeechService.speakTaskInstruction(conceptSpeechText(concept), studentName, {
+        language: speechLanguage,
+      });
+    }
+    walkthroughActiveRef.current = false;
+    setSpeakingConceptId(null);
+  };
   const [encouragingFeedback, setEncouragingFeedback] = useState<{
     type: EncouragementType;
     customNote?: string;
@@ -164,10 +201,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             instructionText={
               activeTab === 'explanation'
                 ? isAr
-                  ? `يا ${studentName}، اقرأي نص الدرس واستمعي لشرح كل فكرة رئيسية مع أمثلة من حياتنا اليومية.`
+                  ? `${lessonHook} هشرحلك كل فكرة بكلامي وبأمثلة من حياتنا — ونص الكتاب تحت لو حابة ترجعي له.`
                   : isFr
-                  ? `${studentName}, lis l’explication et observe l’exemple avant de répondre.`
-                  : `${studentName}, read the lesson text and explore concepts with real-world examples.`
+                  ? `${lessonHook} Je t’explique chaque notion avec des exemples concrets — le texte du manuel reste visible comme référence.`
+                  : `${lessonHook} I'll explain every concept in my own words with real-life examples — the textbook text stays below as a reference.`
                 : activeTab === 'vocab'
                 ? isAr
                   ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مادموزيل نور.`
@@ -314,18 +351,15 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
                       <FileText className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'شرح الدرس:' : isFr ? 'Explication originale de Miss Noor :' : 'Lesson explanation:'}</span>
+                      <span>{isAr ? 'نص الكتاب للمراجعة:' : isFr ? 'Texte du manuel (référence) :' : 'Textbook text (reference):'}</span>
                     </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        soundEffects.playPop();
-                        tutorSpeechService.speakTaskInstruction(lesson.readingText || '', studentName, { language: speechLanguage });
-                      }}
+                      onClick={() => void speakNoorExplanation()}
                       className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline cursor-pointer"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'استمعي للنص كاملاً' : isFr ? 'Écouter l’explication' : 'Read Aloud'}</span>
+                      <span>{isAr ? 'اسمعي شرح نور' : isFr ? 'Écouter l’explication de Miss Noor' : "Hear Noor's explanation"}</span>
                     </button>
                   </div>
                   {frNote && <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">{frNote}</p>}
@@ -339,7 +373,11 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               {lesson.concepts.map((concept) => (
                 <div
                   key={concept.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2.5"
+                  className={`p-4 rounded-2xl bg-white dark:bg-slate-800 border shadow-xs space-y-2.5 transition-all ${
+                    speakingConceptId === concept.id
+                      ? 'border-amber-400 ring-2 ring-amber-400/60 dark:bg-amber-950/20'
+                      : 'border-slate-200 dark:border-slate-700'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
@@ -353,12 +391,11 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                       type="button"
                       onClick={() => {
                         soundEffects.playPop();
-                        const text = isAr
-                          ? `${concept.titleAr}. ${concept.sourceText}. مثال من حياتنا: ${concept.dailyLifeExampleAr}`
-                          : isFr
-                          ? `${concept.titleFr || concept.titleEn}. ${concept.sourceTextFr || concept.sourceText}. Exemple : ${concept.dailyLifeExampleFr || ''}`
-                          : `${concept.titleEn}. ${concept.sourceText}`;
-                        tutorSpeechService.speakTaskInstruction(text, studentName, { language: speechLanguage });
+                        walkthroughActiveRef.current = false;
+                        setSpeakingConceptId(concept.id);
+                        void tutorSpeechService
+                          .speakTaskInstruction(conceptSpeechText(concept), studentName, { language: speechLanguage })
+                          .finally(() => setSpeakingConceptId((current) => (current === concept.id ? null : current)));
                       }}
                       className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700 cursor-pointer"
                       title={isAr ? 'استمع للشرح' : isFr ? 'Écouter l’explication' : 'Listen'}
