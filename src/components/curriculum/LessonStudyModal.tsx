@@ -215,6 +215,37 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         : 'proud'
       : 'normal';
 
+  const noorStepLine =
+    activeTab === 'explanation'
+      ? isAr
+        ? 'هشرحلك الفكرة بكلامي، ونص الكتاب تحت لو حابة ترجعي له.'
+        : isFr
+        ? 'Je t’explique la notion, le texte du manuel reste en dessous.'
+        : 'I explain the idea; the textbook text stays below.'
+      : activeTab === 'vocab'
+      ? isAr
+        ? 'اضغطي على أي كلمة تسمعي نطقها ومعناها.'
+        : isFr
+        ? 'Touche un mot pour l’entendre.'
+        : 'Tap any word to hear it.'
+      : activeTab === 'practice'
+      ? isAr
+        ? 'تعالي نتدرب خطوة بخطوة، وبعدين جربي لوحدك.'
+        : isFr
+        ? 'On s’entraîne pas à pas, puis tu essaies seule.'
+        : 'We practise step by step, then you try alone.'
+      : activeTab === 'resources'
+      ? isAr
+        ? 'دي صفحات إضافية لو حابة توسعي في الدرس.'
+        : isFr
+        ? 'Des pages en plus pour aller plus loin.'
+        : 'Extra pages if you want to go further.'
+      : isAr
+      ? 'اختاري إجابة وأنا هقولك صح ولا لأ.'
+      : isFr
+      ? 'Choisis une réponse, je te dis si c’est juste.'
+      : 'Pick an answer and I tell you if it is right.';
+
   // She explains the step she is on, and her mouth moves while she speaks.
   useEffect(() => {
     if (!stepInstruction) return;
@@ -275,48 +306,6 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             >
               <X className="w-4 h-4" />
             </button>
-          </div>
-        </div>
-
-        {/* Miss Noor is present on the lesson screen: her pose follows the step you are on */}
-        <div className="relative shrink-0 overflow-hidden bg-[#16233a] border-b border-white/10" data-testid="lesson-noor">
-          <div className="flex items-end justify-between gap-3 px-4">
-            <div className="pb-3 min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-300">
-                {isAr ? 'مادموزيل نور' : 'Miss Noor'}
-              </p>
-              <p className="mt-0.5 text-[11px] font-bold text-white/75 leading-snug">
-                {activeTab === 'explanation'
-                  ? isAr ? 'بتشرحلك الفكرة بكلامها' : isFr ? 'Elle explique la notion' : 'She explains the idea'
-                  : activeTab === 'vocab'
-                  ? isAr ? 'بتشرحلك الكلمات' : isFr ? 'Elle explique les mots' : 'She explains the words'
-                  : activeTab === 'practice'
-                  ? isAr ? 'بتدرّبك خطوة بخطوة' : isFr ? 'Entraînement guidé' : 'Guided practice'
-                  : activeTab === 'resources'
-                  ? isAr ? 'بتفتحلك الموارد' : isFr ? 'Ressources' : 'Resources'
-                  : isAr ? 'بتختبرك وتشجّعك' : isFr ? 'Exercices et encouragements' : 'Exercises and encouragement'}
-              </p>
-            </div>
-            <img
-              src={`/noor/cut/${
-                activeTab === 'explanation'
-                  ? 'talking'
-                  : activeTab === 'vocab'
-                  ? 'curious'
-                  : activeTab === 'practice'
-                  ? 'encouraging'
-                  : activeTab === 'resources'
-                  ? 'normal'
-                  : 'proud'
-              }.png`}
-              alt={isAr ? 'مادموزيل نور' : 'Miss Noor'}
-              draggable={false}
-              className="pointer-events-none h-[92px] w-auto max-w-none shrink-0"
-              style={{
-                maskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
-              }}
-            />
           </div>
         </div>
 
@@ -423,7 +412,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 pb-44 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* TAB 1: EXPLANATION & CONCEPTS */}
           {activeTab === 'explanation' && (
             <div className="space-y-4 animate-in fade-in duration-200">
@@ -890,6 +879,18 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           )}
         </div>
 
+        {/* Miss Noor stays with the learner: pose follows the step and the answer, tap her to hear it again */}
+        <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-[#16233a] px-3 pt-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
+          <p className="pb-3 max-w-[58%] text-[11px] font-bold leading-snug text-white/85">{noorStepLine}</p>
+          <NoorLessonCompanion
+            pose={noorPose}
+            speaking={noorSpeaking}
+            label={isAr ? 'مادموزيل نور' : 'Miss Noor'}
+            tapHint={isAr ? 'اضغطي على نور تسمعي الشرح تاني' : isFr ? 'Touche Noor pour réécouter' : 'Tap Noor to hear it again'}
+            onTap={handleNoorTap}
+          />
+        </div>
+
         {/* Bottom Footer Actions */}
         <div className="p-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">
@@ -906,18 +907,6 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             </button>
           </div>
 
-        {/* Miss Noor stays with the learner: pose follows the step and the answer, tap to hear it again */}
-        <div className="pointer-events-none absolute bottom-[4.5rem] end-2 z-30">
-          <div className="pointer-events-auto">
-            <NoorLessonCompanion
-              pose={noorPose}
-              speaking={noorSpeaking}
-              label={isAr ? 'مادموزيل نور' : 'Miss Noor'}
-              tapHint={isAr ? 'اضغطي على نور تسمعي الشرح تاني' : isFr ? 'Touche Noor pour réécouter' : 'Tap Noor to hear it again'}
-              onTap={handleNoorTap}
-            />
-          </div>
-        </div>
       </div>
     </div>
   </div>
