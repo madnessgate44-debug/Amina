@@ -77,13 +77,24 @@ function conceptTitle(concept: CurriculumLessonConcept, lang: Language): string 
   return concept.titleEn;
 }
 
-/** "Science Ministry Book pp. 10-18" or "Science book p. 10". */
-export function sourceLabelFor(lesson: OfficialCurriculumLesson): string {
+/**
+ * "Science Ministry Book p. 10" in English, "العلوم ص. ١٠" in Arabic.
+ * The source line follows the app language, so an Arabic screen never shows an
+ * English book title.
+ */
+export function sourceLabelFor(lesson: OfficialCurriculumLesson, lang: Language = 'en'): string {
   const ref = lesson.sourceRef;
-  const book = nonEmpty(ref?.bookEn, ref?.book);
+  const book =
+    lang === 'ar'
+      ? nonEmpty(ref?.bookAr, ref?.book, ref?.bookEn)
+      : nonEmpty(ref?.bookEn, ref?.book, ref?.bookAr);
   const page = ref?.page;
   if (page !== undefined && page !== null && String(page).trim()) {
-    return `${book} p. ${page}`;
+    const pageText = String(page).trim();
+    if (lang === 'ar') {
+      return `${book} ص. ${pageText.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)] ?? d)}`;
+    }
+    return `${book} p. ${pageText}`;
   }
   return book;
 }
@@ -173,7 +184,7 @@ export function buildReelsForConcept(
     subjectId: lesson.subjectId,
     subjectName: subjectName(lesson, lang),
     lessonTitle: lessonTitle(lesson, lang),
-    sourceLabel: sourceLabelFor(lesson),
+    sourceLabel: sourceLabelFor(lesson, lang),
     originTag: lesson.originTag,
     language: lang,
     reason: opts.reason,
