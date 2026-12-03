@@ -158,8 +158,9 @@ const StoryboardReel: React.FC<{
                 />
               )}
               <div
-                className="absolute left-1/2 -translate-x-1/2"
+                className="absolute -translate-x-1/2"
                 style={{
+                  left: shot.side === 'left' ? '27%' : shot.side === 'right' ? '73%' : '50%',
                   height: `${shot.figureHeightPct}%`,
                   bottom: `${shot.figureBottomPct}%`,
                   aspectRatio: '420 / 728',
