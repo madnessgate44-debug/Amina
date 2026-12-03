@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noor — head + mouth rig v0.2</title>
+<style>
+  :root{--cream:#FFF7EC;--ink:#14263F;--ink2:#5B6B7F;--sea:#17679E;--sun:#FFC24B;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+       display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px}
+  h1{font-size:18px;margin:0;color:var(--sea)}
+  .stage{position:relative;width:360px;aspect-ratio:428/520;border-radius:24px;overflow:hidden;background:#1b2b46}
+  .rig{position:absolute;inset:0;transition:transform .9s cubic-bezier(.45,0,.55,1);transform-origin:52% 62%}
+  .rig img.base{position:absolute;inset:0;width:100%;height:100%}
+  /* bouche : le patch ouvert de l'art, mis a l'echelle par viseme */
+  .mouth{position:absolute;left:151.4px;top:180.0px;width:84.1px;height:67.3px;overflow:hidden;
+         -webkit-mask-image:radial-gradient(ellipse 44% 40% at 50% 52%,#000 62%,transparent 100%);
+         mask-image:radial-gradient(ellipse 44% 40% at 50% 52%,#000 62%,transparent 100%);}
+  .mouth img{position:absolute;left:0;width:84.1px}
+  /* paupieres : les pixels reels de l'oeil, compresses verticalement (patch feathered) */
+  .eyes{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .06s linear}
+  .closed .eyes{opacity:1}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:540px}
+  button{font:inherit;padding:9px 15px;border-radius:12px;border:2px solid var(--sun);background:#fff;color:var(--ink);cursor:pointer}
+  button.on{background:var(--sun)}
+  input[type=text]{width:min(540px,92vw);font:inherit;padding:10px 12px;border-radius:12px;border:2px solid #F0E2CC;background:#fff}
+  .file{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+  .note{font-size:13px;color:var(--ink2);max-width:540px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1>Noor — head + mouth rig v0.2</h1>
+  <div class="stage">
+    <div class="rig" id="rig">
+      <img class="base" id="base" src="/noor/cut/normal.png" alt="Noor">
+      <img class="eyes" src="/noor/rig/eyes_closed_overlay.png" alt="">
+      <div class="mouth"><img id="m" src="/noor/rig/mouth_open.png" alt=""></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button data-state="idle">idle</button>
+    <button data-state="listening">listening</button>
+    <button data-state="talking" class="on">talking</button>
+    <button data-state="curious">curious</button>
+    <button data-state="encouraging">encouraging</button>
+  </div>
+
+  <div class="row">
+    <label class="file">Voix : <input id="audio" type="file" accept="audio/*"></label>
+    <button id="playAudio">Lire la voix</button>
+  </div>
+  <input id="line" type="text" value="Tu as déjà senti ton bras devenir dur quand tu le plies ?">
+  <div class="row">
+    <button id="play">Parler + bouger</button>
+    <button id="blink">Cligner</button>
+    <button id="stop">Stop</button>
+  </div>
+
+  <p class="note">Deux couches réelles sur l'illustration peinte : une <b>bouche</b> (le patch ouvert, mis à l'échelle
+  selon le visème) et des <b>paupières</b> (les pixels réels de l'œil, compressés verticalement). La tête s'incline
+  par rotation douce d'une région masquée. Pas encore de couches corps / cheveux / bras, et pas de lip-sync audio.</p>
+
+<script>
+const POSES = {idle:'normal', listening:'normal', talking:'talking', curious:'curious', encouraging:'encouraging'};
+const base = document.getElementById('base');
+const rig = document.getElementById('rig');
+const mouth = document.getElementById('m');
+const mouthBox = document.querySelector('.mouth');
+const stage = document.querySelector('.stage');
+
+function setBase(url){
+  base.src = url;
+}
+setBase(base.src);
+
+const MH = 67.3;
+function setOpen(o){
+  o = Math.max(0, Math.min(1, o));
+  const h = MH * (0.55 + 0.45 * o);
+  mouth.style.height = h + 'px';
+  mouth.style.top = (180.0 + (MH - h) / 2) + 'px';
+  mouth.style.opacity = o < 0.02 ? 0 : Math.min(1, 0.25 + o);
+}
+function openness(ch){
+  const c = ch.toLowerCase();
+  if ('aàâeéèêiouùûy'.includes(c)) return 1.0;
+  if ('mbp'.includes(c)) return 0.03;
+  if ('fv'.includes(c)) return 0.25;
+  if (' ,.!?'.includes(c)) return 0.08;
+  return 0.45;
+}
+function blinkOnce(){
+  stage.classList.add('closed');
+  setTimeout(() => stage.classList.remove('closed'), 90);
+}
+document.getElementById('blink').onclick = blinkOnce;
+
+document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-state]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  setBase('/noor/cut/' + (POSES[b.dataset.state] || 'normal') + '.png');
+  mouthBox.style.display = b.dataset.state === 'talking' ? 'block' : 'none';
+  if (b.dataset.state !== 'talking') setOpen(0);
+});
+
+let timer = null, sway = null;
+document.getElementById('play').onclick = () => {
+  clearInterval(timer); clearInterval(sway);
+  const line = document.getElementById('line').value || '';
+  let i = 0, dir = 1, angle = 0;
+  timer = setInterval(() => {
+    if (i >= line.length) { clearInterval(timer); setOpen(0); return; }
+    setOpen(openness(line[i])); i++;
+  }, 100);
+  sway = setInterval(() => {
+    angle += dir * 1.2;
+    if (Math.abs(angle) >= 2.6) dir = -dir;
+    rig.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+  }, 120);
+  const blinkLoop = setInterval(() => { if (!timer) return clearInterval(blinkLoop); blinkOnce(); }, 1600);
+};
+document.getElementById('stop').onclick = () => {
+  clearInterval(timer); clearInterval(sway);
+  rig.style.transform = 'rotate(0deg)'; setOpen(0);
+};
+setOpen(0);
+
+/* --- audio-driven mouth: real envelope, same maths as the offline renderer --- */
+let audioEl = null, audioOpen = null, rafId = null;
+
+function envelopeFromBuffer(buf, fps){
+  const d = buf.getChannelData(0), sr = buf.sampleRate, hop = sr / fps, env = [];
+  for (let i = 0; i < Math.ceil(d.length / hop); i++){
+    const a = Math.floor(i * hop), b = Math.min(d.length, Math.floor((i + 1) * hop));
+    let s = 0;
+    for (let j = a; j < b; j++) s += d[j] * d[j];
+    env.push(Math.sqrt(s / Math.max(1, b - a)));
+  }
+  const sorted = [...env].sort((x, y) => x - y);
+  const lo = sorted[Math.floor(sorted.length * 0.05)];
+  const hi = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))] || lo + 1e-9;
+  let prev = 0;
+  return env.map(v => {
+    const n = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
+    const shaped = 0.06 + 0.94 * Math.pow(n, 0.65);
+    prev = prev + (shaped - prev) * (shaped > prev ? 0.55 : 0.30);
+    return prev;
+  });
+}
+
+document.getElementById('audio').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ac.decodeAudioData(await file.arrayBuffer());
+  audioOpen = envelopeFromBuffer(buf, 25);
+  const url = URL.createObjectURL(file);
+  if (audioEl) URL.revokeObjectURL(audioEl.src);
+  audioEl = new Audio(url);
+  document.getElementById('playAudio').textContent = 'Lire la voix (' + buf.duration.toFixed(1) + 's)';
+});
+
+document.getElementById('playAudio').onclick = async () => {
+  if (!audioEl || !audioOpen) { alert('Choisis un fichier audio d abord.'); return; }
+  document.querySelectorAll('[data-state]').forEach(x => x.classList.remove('on'));
+  document.querySelector('[data-state="talking"]').classList.add('on');
+  setBase('/noor/cut/talking.png');
+  mouthBox.style.display = 'block';
+  await audioEl.play();
+  const start = performance.now(), fps = 25;
+  cancelAnimationFrame(rafId);
+  const tick = () => {
+    const t = audioEl.currentTime;
+    const i = Math.min(audioOpen.length - 1, Math.floor(t * fps));
+    setOpen(audioOpen[i]);
+    rig.style.transform = 'rotate(' + (2.2 * Math.sin(2 * Math.PI * t / 6)).toFixed(2) + 'deg)';
+    if (!audioEl.paused && !audioEl.ended) rafId = requestAnimationFrame(tick);
+    else { setOpen(0); rig.style.transform = 'rotate(0deg)'; }
+  };
+  rafId = requestAnimationFrame(tick);
+};
+</script>
+</body>
+</html>
