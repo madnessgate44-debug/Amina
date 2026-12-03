@@ -57,7 +57,7 @@ export const NoorLessonCompanion: React.FC<NoorLessonCompanionProps> = ({ pose, 
         onClick={onTap}
         aria-label={tapHint}
         title={tapHint}
-        className="relative block h-[190px] rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+        className="relative block h-[150px] rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
         style={{ aspectRatio: `${BASE_W}/${BASE_H}` }}
       >
         <img
