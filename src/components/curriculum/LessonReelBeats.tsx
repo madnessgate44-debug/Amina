@@ -101,11 +101,11 @@ const SHOT_MOTION_CSS = `
 @keyframes noorShotZoomIn { from { transform: scale(1); } to { transform: scale(1.07); } }
 @keyframes noorShotZoomInSoft { from { transform: scale(1); } to { transform: scale(1.04); } }
 @keyframes noorShotZoomOut { from { transform: scale(1.06); } to { transform: scale(1); } }
-@keyframes noorBoardDrift { from { transform: scale(1.02); } to { transform: scale(1.07); } }
+@keyframes noorBoardDrift { from { transform: scale(1); } to { transform: scale(1.03); } }
 .noor-shot-zoom-in { animation: noorShotZoomIn ease-in-out both; }
 .noor-shot-zoom-in-soft { animation: noorShotZoomInSoft ease-in-out both; }
 .noor-shot-zoom-out { animation: noorShotZoomOut ease-in-out both; }
-.noor-board-drift { animation: noorBoardDrift 16s ease-in-out both; }
+.noor-board-drift { animation: noorBoardDrift 16s ease-in-out both; transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) {
   .noor-shot-zoom-in, .noor-shot-zoom-in-soft, .noor-shot-zoom-out, .noor-board-drift { animation: none; }
 }
@@ -147,7 +147,7 @@ const StoryboardReel: React.FC<{
           >
             <div
               className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-              style={{ aspectRatio: '620 / 775' }}
+              style={{ aspectRatio: '620 / 835' }}
             >
               {!boardMissing[i] && (
                 <img
