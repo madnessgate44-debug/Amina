@@ -431,6 +431,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               onSpeak={(text) => {
                 void tutorSpeechService.speakTaskInstruction(text, studentName, { language: speechLanguage });
               }}
+              studentName={studentName}
             />
 
             {lesson.readingText && (
