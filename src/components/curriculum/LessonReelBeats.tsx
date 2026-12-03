@@ -98,7 +98,7 @@ export const LessonReelBeats: React.FC<{
           data-testid="lesson-beat"
         >
           {/* The board: the thing being taught, shown, not described. */}
-          <div className="relative min-h-[196px] bg-[#0d3b34] px-4 pt-4 pb-24">
+          <div className="relative min-h-[248px] overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f] px-4 pt-4 pb-6">
             <div className="flex min-h-[84px] items-center justify-center rounded-2xl border border-[#e8d9b8]/25 bg-[#0a2f2a]/60 px-3 py-3 text-center">
               <p className="text-lg font-black leading-snug text-[#f3e6c8]" dir={isAr ? 'rtl' : 'ltr'}>
                 {boardText(beat)}
@@ -109,7 +109,7 @@ export const LessonReelBeats: React.FC<{
             <button
               type="button"
               onClick={() => onSpeak(beat.noorLine)}
-              className="absolute bottom-0 start-3 h-[132px] w-auto cursor-pointer"
+              className="absolute -bottom-1 left-1/2 h-[186px] -translate-x-1/2 w-auto cursor-pointer"
               aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
             >
               <img
