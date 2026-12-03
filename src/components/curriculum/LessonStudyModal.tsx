@@ -170,7 +170,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                   : `${studentName}, read the lesson text and explore concepts with real-world examples.`
                 : activeTab === 'vocab'
                 ? isAr
-                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مضموزيل نور.`
+                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مادموزيل نور.`
                   : isFr
                   ? `Écoute chaque mot de vocabulaire et lis sa définition en français.`
                   : `Tap any vocabulary word to hear Miss Noor pronounce and explain its definition.`
@@ -412,7 +412,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isAr
-                    ? 'هذه ملخصات تعليمية من إعداد مضموزيل نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
+                    ? 'هذه ملخصات تعليمية من إعداد مادموزيل نور، وليست نصوصاً منقولة أو دليلاً رسمياً للمعلم.'
                     : isFr
                     ? 'Ces résumés sont créés par Miss Noor à partir des pages indiquées. Ils ne sont ni des reproductions du manuel ni un guide officiel du ministère.'
                     : 'These are Miss Noor-authored summaries of the cited pages, not reproduced textbook text or an official Ministry teacher guide.'}
@@ -528,7 +528,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-5 animate-in fade-in duration-200">
               <section className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/20 p-3 space-y-1">
                 <p className="text-xs font-black text-indigo-800 dark:text-indigo-200">
-                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مضموزيل نور' : 'Miss Noor-authored teaching material'}
+                  {isFr ? 'Support pédagogique créé par Miss Noor' : isAr ? 'مادة تعليمية من إعداد مادموزيل نور' : 'Miss Noor-authored teaching material'}
                 </p>
                 <p className="text-[11px] text-slate-700 dark:text-slate-300">
                   {isFr
@@ -544,7 +544,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
               <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 space-y-2">
                 <h3 className="text-sm font-black text-indigo-700 dark:text-indigo-300">
-                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مضموزيل نور' : 'Miss Noor explanation'}
+                  {isFr ? 'Explication de Miss Noor' : isAr ? 'شرح مادموزيل نور' : 'Miss Noor explanation'}
                 </h3>
                 <p lang="fr" className="text-sm leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line">
                   {teacherGuide.explanationFr}
@@ -633,7 +633,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             <div className="space-y-4 animate-in fade-in duration-200">
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {isAr
-                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مضموزيل نور!'
+                  ? 'تمارين وتدريبات مطابقة تماماً لأسئلة كتاب الوزارة. كل إجابة صحيحة تمنحك نجماً وتشجيعاً من مادموزيل نور!'
                   : isFr
                   ? 'Exercices de Miss Noor rédigés à partir des notions du manuel. Réponds et écoute le retour.'
                   : 'Miss Noor exercises based on the lesson. Answer each question to receive audio feedback!'}

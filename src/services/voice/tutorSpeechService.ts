@@ -129,7 +129,7 @@ class TutorSpeechService {
 
         case 'welcome':
           soundEffects.playSchoolBell();
-          feedbackPhrase = `أهلاً بكِ يا ${studentName} في درسنا اليوم! أنا مضموزيل نور، ومتحمسة جداً نبدأ سوا 🚀`;
+          feedbackPhrase = `أهلاً بكِ يا ${studentName} في درسنا اليوم! أنا مادموزيل نور، ومتحمسة جداً نبدأ سوا 🚀`;
           break;
 
         case 'praise':

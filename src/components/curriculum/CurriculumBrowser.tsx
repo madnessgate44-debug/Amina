@@ -905,7 +905,7 @@ export const CurriculumBrowser: React.FC = () => {
                           className="px-3 py-1.5 rounded-xl bg-[#D98E4F] text-[#1A2332] text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer"
                         >
                           <GraduationCap className="inline w-4 h-4" />
-                          <span>{isAr ? 'اشرحي يا مضموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
+                          <span>{isAr ? 'اشرحي يا مادموزيل نور' : isFr ? 'Apprendre avec Noor' : 'Teach with Noor'}</span>
                         </button>
                       </div>
                     </div>
@@ -945,18 +945,20 @@ export const CurriculumBrowser: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3">
-            <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl h-[88vh] overflow-hidden">
-              <QuizRunner
-                mission={activePracticeMission}
-                onComplete={() => setActivePracticeMission(null)}
-                onSkip={() => setActivePracticeMission(null)}
-                onExplainDifferently={() => {
-                  setActivePracticeMission(null);
-                  if (activePracticeMission.lessonId) setActiveTeachingLessonId(activePracticeMission.lessonId);
-                }}
-              />
-            </div>
+          /* Full-bleed quiz: QuizRunner is min-h-[100dvh], so it needs a
+             scrolling full-screen host. An 88vh overflow-hidden frame cut off
+             options C/D under the bottom bar on phones. Same pattern as
+             MissionRunnerModal. */
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#151E33]">
+            <QuizRunner
+              mission={activePracticeMission}
+              onComplete={() => setActivePracticeMission(null)}
+              onSkip={() => setActivePracticeMission(null)}
+              onExplainDifferently={() => {
+                setActivePracticeMission(null);
+                if (activePracticeMission.lessonId) setActiveTeachingLessonId(activePracticeMission.lessonId);
+              }}
+            />
           </div>
         )
       )}

@@ -39,7 +39,20 @@ export function buildCatalog(lang: 'ar' | 'fr' | 'en'): CatalogLesson[] {
       if (!t) continue;
       const rtl = isRtlText(t);
       const title = rtl ? (c.titleAr || l.titleAr || '') : (c.titleFr || c.titleEn || l.titleEn || '');
-      const spec = buildPassageSpec(l.id, title || l.titleAr || l.titleEn, t, (rtl ? c.keyPoints : c.keyPointsFr || c.keyPoints) || []);
+      const kp: string[] = (rtl ? c.keyPoints : c.keyPointsFr || c.keyPoints) || [];
+      let spec = buildPassageSpec(l.id, title || l.titleAr || l.titleEn, t, kp);
+      if (!spec) {
+        // Fallback for lessons whose book text alone cannot form a board (ICT and
+        // similar): retry with the source text plus the lesson's own key points.
+        // Still nothing authored — every sentence is the book's text or a key point
+        // that already exists in the curriculum data.
+        const allKp: string[] = [...(c.keyPoints || []), ...(c.keyPointsFr || [])].filter(Boolean);
+        const fallbackText = [t, ...allKp]
+          .map((x) => String(x).trim().replace(/[.\s]+$/, ''))
+          .filter(Boolean)
+          .join('. ');
+        spec = buildPassageSpec(l.id, title || l.titleAr || l.titleEn, fallbackText, allKp.length ? allKp : kp, 8);
+      }
       if (spec) {
         const subjectName = lang === 'ar' ? l.subjectNameAr : (l.subjectNameFr || l.subjectNameEn || l.subjectNameAr);
         out.push({ id: l.id, subjectId: l.subjectId, subjectName, title: spec.title, spec, rtl, multiples: buildMultiplesSpec(l.id, spec.title, t) || undefined, ppcm: buildPpcmSpec(l.id, spec.title, t) || undefined });

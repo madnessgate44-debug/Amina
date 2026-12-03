@@ -21,7 +21,7 @@ export const NoorSummon: React.FC<{
 }> = ({ isAr, isFr, canExplain, onExplain, onNext, onTalk }) => {
   const [open, setOpen] = useState(false);
   const t = {
-    call: isAr ? 'نادي مضموزيل نور' : isFr ? 'Appeler Noor' : 'Call Noor',
+    call: isAr ? 'نادي مادموزيل نور' : isFr ? 'Appeler Noor' : 'Call Noor',
     explain: isAr ? 'اشرحي لي الفكرة دي' : isFr ? 'Explique-moi cette idée' : 'Explain this idea',
     next: isAr ? 'حاجة تانية' : isFr ? 'Autre chose' : 'Something else',
     talk: isAr ? 'عايزة أكلمها' : isFr ? 'Parler avec Noor' : 'Talk to Noor',

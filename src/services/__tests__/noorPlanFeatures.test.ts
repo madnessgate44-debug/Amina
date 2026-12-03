@@ -88,7 +88,7 @@ test('nav follows the Figma design: Noor floats on Accueil only, shell keeps fou
 
 test('Arabic brand name is the agreed one and the old one is gone from UI sources', () => {
   const nav = readFileSync(new URL('../../i18n/translations.ts', import.meta.url), 'utf8');
-  assert.ok(nav.includes('مضموزيل نور'));
+  assert.ok(nav.includes('مادموزيل نور'));
   assert.ok(!nav.includes('مس نور'));
 });
 

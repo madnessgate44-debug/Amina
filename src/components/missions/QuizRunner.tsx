@@ -394,7 +394,7 @@ export const QuizRunner = ({
                   >
                     <span>👩‍🏫</span>
                     <span>
-                      {L('اشرحي لي صوتياً مع مضموزيل نور', 'Expliquer avec Mademoiselle Noor', 'Explain with Miss Noor')}
+                      {L('اشرحي لي صوتياً مع مادموزيل نور', 'Expliquer avec Mademoiselle Noor', 'Explain with Miss Noor')}
                     </span>
                   </button>
                 </div>

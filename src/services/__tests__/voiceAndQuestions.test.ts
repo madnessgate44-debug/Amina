@@ -190,9 +190,9 @@ test('3.2 with no name the legacy name never leaks to the screen', () => {
   assert.ok(out.includes('صديقتي'), 'fallback should address the learner in the feminine');
 });
 
-test('3.3 the Arabic welcome line calls the teacher "مضموزيل نور"', () => {
+test('3.3 the Arabic welcome line calls the teacher "مادموزيل نور"', () => {
   const src = readFileSync(new URL('../voice/tutorSpeechService.ts', import.meta.url), 'utf8');
-  assert.ok(src.includes('أنا مضموزيل نور'), 'teacher name is not "مضموزيل نور"');
+  assert.ok(src.includes('أنا مادموزيل نور'), 'teacher name is not "مادموزيل نور"');
   assert.ok(!src.includes('أنا المعلمة نور'), 'wrong teacher name "المعلمة نور" still present');
 });
 

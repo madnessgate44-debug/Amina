@@ -9,7 +9,7 @@ export const CHECKIN_REPLIES_AR: Record<CheckInMood, Reply> = {
   great: { reply: 'حلو أوي! خلينا نستغل الحماس في تحدّي سريع.', action: 'feed', actionLabel: 'افتحي الموجز' },
   ok: { reply: 'تمام. نبدأ بحاجة صغيرة ونشوف.', action: 'feed', actionLabel: 'ابدئي بتحدّي صغير' },
   tired: { reply: 'معلش. نخليها خفيفة النهارده: دقيقتين بس وبعدين ترتاحي.', action: 'feed', actionLabel: 'دقيقتين بس' },
-  stuck: { reply: 'مفيش مشكلة، قوليلي إيه اللي مش واضح وأنا هشرحهولك خطوة خطوة.', action: 'companion', actionLabel: 'كلّمي مضموزيل نور' },
+  stuck: { reply: 'مفيش مشكلة، قوليلي إيه اللي مش واضح وأنا هشرحهولك خطوة خطوة.', action: 'companion', actionLabel: 'كلّمي مادموزيل نور' },
 };
 
 export const CHECKIN_REPLIES_FR: Record<CheckInMood, Reply> = {
