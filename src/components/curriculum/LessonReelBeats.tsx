@@ -138,7 +138,7 @@ const StoryboardReel: React.FC<{
         const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
         const line = raw.split('{name}').join(studentName);
         const boardSrc = `/noor/board/${lesson.id}-${i + 1}.webp`;
-        const figureSrc = figureMissing[i] ? '/noor/cut/normal.png' : `/noor/full/beat-${i + 1}.webp`;
+        const figureSrc = figureMissing[i] ? '/noor/cut/normal.png' : `/noor/full/beat-${shot.stillIndex ?? i + 1}.webp`;
         return (
           <section
             key={`${lesson.id}-shot-${i + 1}`}
