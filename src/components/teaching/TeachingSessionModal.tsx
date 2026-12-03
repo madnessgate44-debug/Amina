@@ -382,7 +382,7 @@ export const TeachingSessionModal: React.FC<TeachingSessionModalProps> = ({
                 role="status"
                 title={
                   isAr
-                    ? 'مضموزيل نور تعمل الآن من الدروس المحفوظة لأن الاتصال بالمعلم الذكي غير متاح.'
+                    ? 'مادموزيل نور تعمل الآن من الدروس المحفوظة لأن الاتصال بالمعلم الذكي غير متاح.'
                     : isFrUi
                       ? TUTOR_MODAL_FR.offlineTitle
                       : 'Miss Noor is teaching from the saved lessons because the live model is unavailable.'

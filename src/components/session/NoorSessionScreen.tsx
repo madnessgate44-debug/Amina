@@ -49,7 +49,7 @@ const T = {
     askNoor: 'Poser une question à Noor',
   },
   ar: {
-    hello: (n: string) => `أهلاً ${n}! أنا مضموزيل نور. نعمل إيه سوا النهارده؟`,
+    hello: (n: string) => `أهلاً ${n}! أنا مادموزيل نور. نعمل إيه سوا النهارده؟`,
     lesson: 'العظام والعضلات',
     lessonSub: 'العلوم · درس جاهز بأنيميشن',
     library: 'اختاري درس تاني',

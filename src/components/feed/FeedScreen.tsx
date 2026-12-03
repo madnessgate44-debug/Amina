@@ -457,18 +457,27 @@ export const FeedScreen: React.FC = () => {
       )}
 
       {activeMission && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
-          <div className="w-full max-w-lg h-[90vh] bg-slate-950 text-white border border-white/15 rounded-3xl overflow-hidden relative">
-            <button onClick={() => setActiveMission(null)} className="absolute end-3 top-3 z-10 p-2 rounded-full bg-slate-900/80 text-white border border-white/15"><X className="w-4 h-4" strokeWidth={2} /></button>
-            {activeMission.type === 'homework' ? (
-              <HomeworkRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onClose={() => setActiveMission(null)} />
-            ) : activeMission.lessonId ? (
-              <TeachingSessionModal lessonId={activeMission.lessonId} onClose={() => setActiveMission(null)} />
-            ) : (
-              <QuizRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onExplainDifferently={() => setActiveMission(null)} />
-            )}
+        activeMission.type !== 'homework' && !activeMission.lessonId ? (
+          /* Full-bleed quiz: QuizRunner is min-h-[100dvh], so it needs a
+             scrolling full-screen host. A 90vh overflow-hidden frame cut off
+             options C/D under the bottom bar on phones. Same pattern as
+             MissionRunnerModal. */
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#151E33]">
+            <button onClick={() => setActiveMission(null)} className="fixed end-3 top-3 z-[60] p-2 rounded-full bg-slate-900/80 text-white border border-white/15"><X className="w-4 h-4" strokeWidth={2} /></button>
+            <QuizRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onExplainDifferently={() => setActiveMission(null)} />
           </div>
-        </div>
+        ) : (
+          <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+            <div className="w-full max-w-lg h-[90vh] bg-slate-950 text-white border border-white/15 rounded-3xl overflow-hidden relative">
+              <button onClick={() => setActiveMission(null)} className="absolute end-3 top-3 z-10 p-2 rounded-full bg-slate-900/80 text-white border border-white/15"><X className="w-4 h-4" strokeWidth={2} /></button>
+              {activeMission.type === 'homework' ? (
+                <HomeworkRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onClose={() => setActiveMission(null)} />
+              ) : (
+                <TeachingSessionModal lessonId={activeMission.lessonId!} onClose={() => setActiveMission(null)} />
+              )}
+            </div>
+          </div>
+        )
       )}
     </div>
   );

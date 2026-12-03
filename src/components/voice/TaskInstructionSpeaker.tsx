@@ -92,8 +92,8 @@ export const TaskInstructionSpeaker: React.FC<TaskInstructionSpeakerProps> = ({
                 ? 'bg-amber-400 text-amber-950 shadow-md animate-pulse'
                 : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
             }`}
-            title={isSpeaking ? (isAr ? 'إيقاف الصوت' : 'Stop Voice') : isAr ? 'استمعي لتعليمات مضموزيل نور' : 'Listen to instructions'}
-            aria-label={isAr ? 'استمعي لتعليمات مضموزيل نور' : isFr ? 'Écouter la consigne' : 'Listen to instructions'}
+            title={isSpeaking ? (isAr ? 'إيقاف الصوت' : 'Stop Voice') : isAr ? 'استمعي لتعليمات مادموزيل نور' : 'Listen to instructions'}
+            aria-label={isAr ? 'استمعي لتعليمات مادموزيل نور' : isFr ? 'Écouter la consigne' : 'Listen to instructions'}
           >
             <Volume2 className={`w-4 h-4 ${isSpeaking ? 'animate-bounce' : ''}`} />
           </button>
@@ -101,7 +101,7 @@ export const TaskInstructionSpeaker: React.FC<TaskInstructionSpeakerProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[11px] font-black">
               <span className="text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
-                <span>{isAr ? 'تعليمات مضموزيل نور:' : isFr ? 'Consigne de Miss Noor :' : "Miss Noor's Instructions:"}</span>
+                <span>{isAr ? 'تعليمات مادموزيل نور:' : isFr ? 'Consigne de Miss Noor :' : "Miss Noor's Instructions:"}</span>
               </span>
               {isSpeaking && (
                 <span className="text-[10px] bg-amber-400 text-amber-950 font-black px-2 py-0.2 rounded-full animate-pulse">

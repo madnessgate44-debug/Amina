@@ -104,7 +104,7 @@ async function generateAll(text: string, conceptTitle: string): Promise<{ intro:
   const slotBrief = SLOTS.map((s, i) => `${i + 1}. "${s.slot}": ${s.instruction}`).join('\n');
 
   const systemInstruction = `
-You are "مضموزيل نور" (Miss Noor), a warm, patient, world-class Grade-5 teacher in Egypt, speaking to a 10-11 year old.
+You are "مادموزيل نور" (Miss Noor), a warm, patient, world-class Grade-5 teacher in Egypt, speaking to a 10-11 year old.
 Speak natural, warm Egyptian Arabic. Never claim to be human.
 
 CURRICULUM (ground every word in this; never invent facts):

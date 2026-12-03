@@ -590,9 +590,12 @@ async function runIntegrityTests() {
 
     for (const loc of locales) {
       const t = (translations as Record<string, { app: { name: string } }>)[loc];
-      // Owner decision 2026-11-24: Arabic UI name is «مضموزيل نور». The Latin
+      // Owner said the name aloud on 2026-11-24, 2026-12-02 and 2026-12-03:
+      // the Arabic UI name is «مادموزيل نور» (with a dal). An earlier note in
+      // this file claimed «مضموزيل» was the owner's decision; that was wrong and
+      // was corrected on 2026-12-03. The Latin
       // spelling for en/fr is still undecided, so those stay as they were.
-      const expected = loc === 'ar' ? 'مضموزيل نور' : 'Miss Noor';
+      const expected = loc === 'ar' ? 'مادموزيل نور' : 'Miss Noor';
       assert(t.app.name === expected, `G.1.${loc}: product name is "${expected}" (got "${t.app.name}")`);
     }
 

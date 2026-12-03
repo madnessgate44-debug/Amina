@@ -702,7 +702,7 @@ export const HomeScreen: React.FC = () => {
                 <Sparkles className="w-4 h-4 text-orange-400 animate-pulse" />
                 <span>
                   {isArabic
-                    ? 'ماذا أفعل الآن يا مضموزيل نور؟'
+                    ? 'ماذا أفعل الآن يا مادموزيل نور؟'
                     : isFrench
                     ? 'Que dois-je faire maintenant, Maîtresse Noor ?'
                     : 'What Should I Do Now, Miss Noor?'}
@@ -892,7 +892,7 @@ export const HomeScreen: React.FC = () => {
                       setActiveTab('companion');
                     }}
                     className="px-3.5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center transition-all cursor-pointer"
-                    title={isArabic ? 'اسألي مضموزيل نور عن أي شيء' : 'Ask Miss Noor'}
+                    title={isArabic ? 'اسألي مادموزيل نور عن أي شيء' : 'Ask Miss Noor'}
                   >
                     <Bot className="w-4 h-4" />
                   </button>
@@ -954,7 +954,7 @@ export const HomeScreen: React.FC = () => {
               <Sparkles className="h-4 w-4 text-orange-400 shrink-0" />
               <span>
                 {isArabic
-                  ? 'مضموزيل نور ترتب الخطوة التالية حسب واجباتك وتقدمك.'
+                  ? 'مادموزيل نور ترتب الخطوة التالية حسب واجباتك وتقدمك.'
                   : isFrench
                   ? 'Noor choisit la prochaine étape selon tes devoirs et tes progrès.'
                   : 'Noor chooses the next step from your homework and learning progress.'}

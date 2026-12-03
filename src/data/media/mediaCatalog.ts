@@ -93,7 +93,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -184,7 +184,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -275,7 +275,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -366,7 +366,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -457,7 +457,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -548,7 +548,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -639,7 +639,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -730,7 +730,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -821,7 +821,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -912,7 +912,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -1003,7 +1003,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -1094,7 +1094,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -1185,7 +1185,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -1259,7 +1259,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       language: 'ar',
     },
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1305,7 +1305,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       poster: 'media/science/photosynthesis_animation_poster.png',
       reducedMotionFallback: 'poster',
     },
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_video',
       author: 'Miss Noor media pipeline',
@@ -1355,7 +1355,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       language: 'ar',
     },
     displayDurationMs: 10000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1405,7 +1405,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       language: 'fr',
     },
     displayDurationMs: 8000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1458,7 +1458,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.917, y: 0.75 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1498,7 +1498,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       fr: 'Un cheval qui sort d’un trou en secouant la terre de son dos, des mottes qui tombent autour, des flèches vertes vers le haut et un soleil.',
     },
     displayDurationMs: 9000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1550,7 +1550,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.583, y: 0.5 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1606,7 +1606,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 6, x: 0.694, y: 0.727 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1658,7 +1658,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.531, y: 0.873 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1710,7 +1710,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.755, y: 0.217 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1762,7 +1762,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.438, y: 0.683 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1816,7 +1816,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.177, y: 0.717 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1870,7 +1870,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.896, y: 0.293 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1924,7 +1924,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.438, y: 0.717 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -1978,7 +1978,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.673, y: 0.833 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2032,7 +2032,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.677, y: 0.700 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2084,7 +2084,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.490, y: 0.883 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2136,7 +2136,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 4, x: 0.715, y: 0.783 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'language', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'language', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2192,7 +2192,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 6, x: 0.156, y: 0.867 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2246,7 +2246,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.500, y: 0.883 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2300,7 +2300,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.833, y: 0.500 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2354,7 +2354,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.646, y: 0.417 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2408,7 +2408,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.854, y: 0.900 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2462,7 +2462,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.652, y: 0.683 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2516,7 +2516,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.654, y: 0.908 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2570,7 +2570,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.938, y: 0.683 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2624,7 +2624,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.969, y: 0.5 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2678,7 +2678,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.125, y: 0.933 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2735,7 +2735,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 6, x: 0.683, y: 0.81 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'science', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'science', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2789,7 +2789,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.625, y: 0.9 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2843,7 +2843,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.667, y: 0.517 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'math', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'math', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2897,7 +2897,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.625, y: 0.85 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -2951,7 +2951,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
       { n: 5, x: 0.667, y: 0.933 },
     ],
     displayDurationMs: 12000,
-    branding: { palette: 'noor-core', watermark: { ar: 'مضموزيل نور', en: 'Miss Noor' } },
+    branding: { palette: 'noor-core', watermark: { ar: 'مادموزيل نور', en: 'Miss Noor' } },
     source: {
       origin: 'authored_svg',
       author: 'Miss Noor media pipeline',
@@ -3048,7 +3048,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3166,7 +3166,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3271,7 +3271,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3376,7 +3376,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3481,7 +3481,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3586,7 +3586,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3691,7 +3691,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3796,7 +3796,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3901,7 +3901,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -3993,7 +3993,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4098,7 +4098,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4190,7 +4190,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4282,7 +4282,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "science",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4374,7 +4374,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4466,7 +4466,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4558,7 +4558,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4650,7 +4650,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4755,7 +4755,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4860,7 +4860,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "language",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -4965,7 +4965,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -5070,7 +5070,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -5175,7 +5175,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "noor-core",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor",
         "fr": "Miss Noor"
       }
@@ -5269,7 +5269,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5360,7 +5360,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5451,7 +5451,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5542,7 +5542,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5633,7 +5633,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5724,7 +5724,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5815,7 +5815,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5906,7 +5906,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -5997,7 +5997,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6088,7 +6088,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6179,7 +6179,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6270,7 +6270,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6361,7 +6361,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6452,7 +6452,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6543,7 +6543,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6634,7 +6634,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6725,7 +6725,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6816,7 +6816,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6907,7 +6907,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -6998,7 +6998,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7089,7 +7089,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7180,7 +7180,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7271,7 +7271,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7362,7 +7362,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7453,7 +7453,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7544,7 +7544,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7635,7 +7635,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7726,7 +7726,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7817,7 +7817,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7908,7 +7908,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -7999,7 +7999,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -8090,7 +8090,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
@@ -8181,7 +8181,7 @@ export const MEDIA_CATALOG: EducationalMediaItem[] = [
     "branding": {
       "palette": "math",
       "watermark": {
-        "ar": "مضموزيل نور",
+        "ar": "مادموزيل نور",
         "en": "Miss Noor"
       }
     },
