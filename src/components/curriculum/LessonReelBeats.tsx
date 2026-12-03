@@ -67,24 +67,6 @@ export const LessonReelBeats: React.FC<{
     return cue || title;
   };
 
-  // A board shows the thing, not a paragraph. When the engine's cue is a full
-  // sentence, the board carries the concept's name and Noor's line carries the
-  // sentence, so nothing on the board reads like a text box.
-  const conceptTitleById = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const c of lesson.concepts || []) {
-      map[c.id] = (isAr ? c.titleAr : isFr ? c.titleFr || c.titleEn : c.titleEn) || c.titleAr || '';
-    }
-    return map;
-  }, [lesson, isAr, isFr]);
-
-  const boardText = (beat: Reel): string => {
-    const cue = (beat.show || '').trim();
-    const title = conceptTitleById[beat.conceptId] || '';
-    if (cue.length > 42 && title) return title;
-    return cue || title;
-  };
-
   if (!beats.length) return null;
 
   return (
