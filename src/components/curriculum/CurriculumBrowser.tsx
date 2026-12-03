@@ -203,6 +203,10 @@ export const CurriculumBrowser: React.FC = () => {
   const filteredBooks = useMemo(() => {
     let list = officialSubjectsSummary;
 
+    if (selectedSubjectId !== 'all') {
+      list = list.filter((b) => b.subjectId === selectedSubjectId);
+    }
+
     if (activeFilter === 'stories') {
       list = list.filter((b) => isStorySubject(b, officialLessons));
     } else if (activeFilter === 'lessons') {
@@ -236,7 +240,7 @@ export const CurriculumBrowser: React.FC = () => {
     }
 
     return list;
-  }, [officialSubjectsSummary, officialLessons, activeFilter, favoriteBookIds, searchQuery]);
+  }, [officialSubjectsSummary, officialLessons, activeFilter, favoriteBookIds, searchQuery, selectedSubjectId]);
 
   // Filter official lessons
   const filteredOfficialLessons = useMemo(() => {
