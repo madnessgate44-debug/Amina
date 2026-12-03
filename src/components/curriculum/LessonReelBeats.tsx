@@ -159,19 +159,23 @@ const StoryboardReel: React.FC<{
               )}
               <div
                 className="absolute left-1/2 -translate-x-1/2"
-                style={{ height: `${shot.figureHeightPct}%`, bottom: `${shot.figureBottomPct}%` }}
+                style={{
+                  height: `${shot.figureHeightPct}%`,
+                  bottom: `${shot.figureBottomPct}%`,
+                  aspectRatio: '420 / 728',
+                }}
               >
                 <button
                   type="button"
                   onClick={() => onSpeak(line)}
                   aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
-                  className="block h-full cursor-pointer"
+                  className="block h-full w-full cursor-pointer"
                 >
                   <img
                     src={figureSrc}
                     alt=""
                     onError={() => setFigureMissing((prev) => ({ ...prev, [i]: true }))}
-                    className={`h-full w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] ${ZOOM_CLASS[shot.camera]}`}
+                    className={`h-full w-full max-w-none object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] ${ZOOM_CLASS[shot.camera]}`}
                     style={{
                       transformOrigin: '50% 100%',
                       animationDuration: shot.camera === 'close' ? '11s' : shot.camera === 'wide' ? '13s' : '9s',
