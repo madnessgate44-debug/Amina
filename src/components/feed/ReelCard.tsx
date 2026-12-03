@@ -817,7 +817,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
             <div className="mt-2.5 text-xs text-white/75 flex items-start gap-1.5 pe-16">
               <BookOpen className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#e8923e]" strokeWidth={2} />
-              <span dir="auto" className="min-w-0 line-clamp-2">{reel.sourceLabel}</span>
+              <span dir="auto" className="min-w-0 text-[11px] leading-snug line-clamp-3">{reel.sourceLabel}</span>
               <SaveLikeButton
                 sourceId={reel.id}
                 type="reel"
