@@ -181,7 +181,7 @@ export const BookReader: React.FC<{
           <button
             type="button"
             onClick={() => { setPassage(null); setAskOpen(true); }}
-            className="flex-1 py-2.5 rounded-2xl bg-[#615bff] text-white text-xs font-black flex items-center justify-center gap-1.5"
+            className="flex-1 py-2.5 rounded-2xl bg-[#D98E4F] text-[#1A2332] text-xs font-black flex items-center justify-center gap-1.5"
           >
             <Bot className="w-4 h-4" />
             {isAr ? 'اسألي نور' : 'Ask Noor'}
