@@ -165,34 +165,34 @@ export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }
       setHist([...next, { role: 'assistant' as const, content: String(j.text) }].slice(-6)); setAiLine(j.text); setQText('');
     } catch { setAiErr(true); } finally { setAiBusy(false); }
   };
-  const btn = 'w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[16px] font-black bg-white/95 text-slate-900 border-2 border-white active:scale-95 transition-transform';
+  const btn = 'w-full min-h-[56px] px-4 py-3 rounded-2xl text-start text-[16px] font-black bg-[#1D2A44] text-white border-2 border-white/10 active:scale-95 transition-transform';
 
   return (
-    <div className="flex-1 min-h-0 relative overflow-hidden text-white" dir={L === 'ar' ? 'rtl' : 'ltr'} style={{ background: 'linear-gradient(180deg,#0f4c5c,#0b2a36)' }}>
+    <div className="flex-1 min-h-0 relative overflow-hidden text-white" dir={L === 'ar' ? 'rtl' : 'ltr'} style={{ background: 'linear-gradient(180deg,#161E34,#0f1e33)' }}>
       <div className="relative z-10 max-w-md mx-auto h-full flex flex-col px-3 pt-12 pb-24 gap-3 overflow-y-auto">
         <div className="flex items-end gap-3">
           <img key={face} src={`/noor/${face}.webp`} alt="" draggable={false} className="w-28 shrink-0 rounded-2xl object-contain bg-[#1b2750]" style={{ animation: 'feedFade .5s ease both' }} />
-          <div className="relative flex-1 rounded-3xl bg-white text-slate-900 px-4 py-3 shadow-2xl">
+          <div className="relative flex-1 rounded-3xl bg-[#161E34] text-white border border-white/10 px-4 py-3 shadow-2xl">
             <p className="text-[16px] font-bold leading-snug" lang={L}>{line}</p>
             <div className="mt-1 flex items-center gap-2">
-              <p className="flex-1 text-[11px] font-bold text-slate-500">{aiLine ? `${t.live}${voiceNote ? ' · ' + voiceNote : ''}` : (voiceNote || t.scripted)}</p>
-              <button type="button" aria-label={muted ? 'son' : 'muet'} onClick={() => { setTalk(true); setMuted((m) => !m); }} className="p-2 rounded-full bg-slate-100 text-slate-800">{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+              <p className="flex-1 text-[11px] font-bold text-slate-300">{aiLine ? `${t.live}${voiceNote ? ' · ' + voiceNote : ''}` : (voiceNote || t.scripted)}</p>
+              <button type="button" aria-label={muted ? 'son' : 'muet'} onClick={() => { setTalk(true); setMuted((m) => !m); }} className="p-2 rounded-full bg-[#1D2A44] text-slate-200">{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
             </div>
           </div>
         </div>
         {(phase === 'teach' || phase === 'ask' || phase === 'wrong') && (
           <div className="space-y-1.5">
             <div className="flex gap-2">
-              <input value={qText} maxLength={300} onChange={(e) => setQText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void sendQ(); }} placeholder={t.askPh} aria-label={t.askNoor} lang={L} className="flex-1 min-h-[48px] rounded-2xl px-3 text-[15px] font-bold bg-white text-slate-900" />
-              <button type="button" onClick={() => void sendQ()} disabled={aiBusy || !qText.trim()} className="min-h-[48px] px-4 rounded-2xl font-black bg-teal-600 text-white disabled:opacity-50">{aiBusy ? '…' : t.send}</button>
+              <input value={qText} maxLength={300} onChange={(e) => setQText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void sendQ(); }} placeholder={t.askPh} aria-label={t.askNoor} lang={L} className="flex-1 min-h-[48px] rounded-2xl px-3 text-[15px] font-bold bg-[#1D2A44] text-white" />
+              <button type="button" onClick={() => void sendQ()} disabled={aiBusy || !qText.trim()} className="min-h-[48px] px-4 rounded-2xl font-black bg-[#D98E4F] text-[#1A2332] disabled:opacity-50">{aiBusy ? '…' : t.send}</button>
             </div>
-            {aiErr && <div role="status" className="text-[12px] font-bold bg-white/90 text-slate-900 rounded-xl px-3 py-2">{t.aiDown}</div>}
+            {aiErr && <div role="status" className="text-[12px] font-bold bg-[#1D2A44] text-slate-200 rounded-xl px-3 py-2">{t.aiDown}</div>}
           </div>
         )}
         {phase === 'open' && (
           <div className="space-y-2.5">
             <button type="button" className={btn} onClick={() => { setTalk(true); setPhase('teach'); }}>
-              <div>{t.lesson}</div><div className="text-[12px] font-semibold text-slate-600">{t.lessonSub}</div>
+              <div>{t.lesson}</div><div className="text-[12px] font-semibold text-slate-300">{t.lessonSub}</div>
             </button>
             <button type="button" className={btn} onClick={() => setActiveTab('learn')}>{t.library}</button>
             <button type="button" className={btn} onClick={() => setActiveTab('feed')}>{t.feed}</button>
@@ -209,8 +209,8 @@ export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }
             {[t.optA, t.optB].map((o, i) => (
               <button key={i} type="button" className={`${btn} ${phase === 'wrong' && picked === i ? '!bg-rose-500 !text-white !border-rose-300' : ''}`} onClick={() => { setPicked(i); setPhase(i === 0 ? 'right' : 'wrong'); }}>{o}</button>
             ))}
-            <button type="button" className={`${btn} !bg-teal-600 !text-white`} onClick={listen}>{listening ? (L === 'ar' ? 'بسمعك…' : 'J’écoute…') : (L === 'ar' ? 'جاوبي بصوتك' : 'Réponds à voix haute')}</button>
-            {micNote && <div role="status" className="text-[12px] font-bold bg-white/90 text-slate-900 rounded-xl px-3 py-2">{micNote}</div>}
+            <button type="button" className={`${btn} !bg-[#D98E4F] !text-[#1A2332]`} onClick={listen}>{listening ? (L === 'ar' ? 'بسمعك…' : 'J’écoute…') : (L === 'ar' ? 'جاوبي بصوتك' : 'Réponds à voix haute')}</button>
+            {micNote && <div role="status" className="text-[12px] font-bold bg-[#1D2A44] text-slate-200 rounded-xl px-3 py-2">{micNote}</div>}
             {heard && <div className="text-[12px] font-bold opacity-80">« {heard} »</div>}
             {phase === 'wrong' && <button type="button" className={btn} onClick={() => setBoard(true)}>{t.again}</button>}
           </div>
@@ -223,7 +223,7 @@ export const NoorSession: React.FC<{ onShowHome: () => void }> = ({ onShowHome }
         )}
         {phase === 'close' && (
           <div className="space-y-2.5">
-            <button type="button" className={`${btn} !bg-teal-600 !text-white`} onClick={() => setActiveTab('feed')}>{t.feed}</button>
+            <button type="button" className={`${btn} !bg-[#D98E4F] !text-[#1A2332]`} onClick={() => setActiveTab('feed')}>{t.feed}</button>
             <button type="button" className={btn} onClick={() => setActiveTab('learn')}>{t.library}</button>
             <button type="button" className={btn} onClick={() => setPhase('open')}>{t.old.includes('Ancien') ? 'Recommencer' : 'من الأول'}</button>
           </div>

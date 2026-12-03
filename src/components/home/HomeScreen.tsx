@@ -62,6 +62,7 @@ export const HomeScreen: React.FC = () => {
     closeMissionRunner,
     saveDayRecord,
     setActiveTab,
+    setLibrarySubjectRequest,
     currentDailyReview,
     isDailyReviewOpen,
     openDailyReview,
@@ -207,6 +208,14 @@ export const HomeScreen: React.FC = () => {
       Icon: Landmark,
     },
   ];
+
+  // Home subject cards open the library pre-filtered on the matching curriculum subject.
+  const SUBJECT_CARD_TO_LIBRARY_SUBJECT: Record<string, string> = {
+    sciences: 'subj_science',
+    maths: 'subj_math',
+    french: 'subj_french',
+    history: 'subj_social_studies',
+  };
 
   return (
     <div
@@ -493,7 +502,13 @@ export const HomeScreen: React.FC = () => {
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab('learn')}
+                onClick={() => {
+                  const subjectId = SUBJECT_CARD_TO_LIBRARY_SUBJECT[id];
+                  if (subjectId) {
+                    setLibrarySubjectRequest(subjectId);
+                  }
+                  setActiveTab('learn');
+                }}
                 className="rounded-2xl bg-[#162844]/90 hover:bg-[#1c3254] border border-white/10 p-3.5 flex items-center gap-3 text-start transition-all active:scale-[0.98] cursor-pointer shadow-sm"
               >
                 <span className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-400/20 flex items-center justify-center shrink-0 text-orange-400">
