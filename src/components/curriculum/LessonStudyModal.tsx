@@ -153,7 +153,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
+      className="dark fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
@@ -731,12 +731,12 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                               onClick={() => handleSelectOption(exIdx, optIdx, ex.expectedAnswer, ex.options)}
                               className={`w-full p-2.5 px-3 rounded-xl border text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center justify-between cursor-pointer ${
                                 !answered
-                                  ? 'bg-slate-50 dark:bg-slate-700/60 border-slate-200 dark:border-slate-600 hover:bg-indigo-50 hover:border-indigo-300'
+                                  ? 'bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-600 hover:bg-indigo-50 hover:border-indigo-300 dark:hover:bg-slate-700'
                                   : isCorrect
                                   ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
                                   : isSelected
                                   ? 'bg-rose-500 text-white border-rose-600'
-                                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-50'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 opacity-60'
                               }`}
                             >
                               <span>{opt}</span>
