@@ -57,7 +57,7 @@ export const NoorLessonCompanion: React.FC<NoorLessonCompanionProps> = ({ pose, 
         onClick={onTap}
         aria-label={tapHint}
         title={tapHint}
-        className="relative block h-[150px] rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+        className="relative block h-[128px] rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
         style={{ aspectRatio: `${BASE_W}/${BASE_H}` }}
       >
         <img
@@ -88,7 +88,6 @@ export const NoorLessonCompanion: React.FC<NoorLessonCompanionProps> = ({ pose, 
           />
         )}
       </button>
-      <span className="max-w-[120px] text-center text-[10px] font-black leading-tight text-white/85">{label}</span>
     </div>
   );
 };
