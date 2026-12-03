@@ -124,7 +124,7 @@ export const LessonReelBeats: React.FC<{
               </div>
             )}
             <div className="flex items-center justify-between pt-0.5">
-              <span className="text-[10px] font-semibold text-slate-400">{beat.sourceLabel}</span>
+              <span className="text-[10px] font-semibold text-slate-300">{beat.sourceLabel}</span>
               <button
                 type="button"
                 onClick={() => onSpeak(beat.noorLine)}
