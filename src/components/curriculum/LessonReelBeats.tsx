@@ -4,15 +4,18 @@
  *
  * The lesson page as a reel, beat by beat.
  *
- * The child sees scenes, not text boxes: each beat is a board with the thing
- * being taught on it, Miss Noor standing in it, and the one line she says.
- * Beats come from the existing reel engine, so every scene is built from real
- * curriculum fields; nothing is invented. The page-level controls that used to
- * carry the same words as text (instructions box, objectives, book text) are
- * gone on purpose: Noor says them.
+ * The child sees scenes, not text boxes: each beat is a board, Miss Noor in
+ * the scene, and the one line she says. Beats come from the existing reel
+ * engine, so every scene is built from real curriculum fields.
+ *
+ * Drawn art drops in without code changes:
+ *   /noor/board/<lessonId>-<beat>.png   a drawn board frame for that beat
+ *   /noor/full/<pose>.png               the full-figure Noor still
+ * When a file is absent the beat falls back to the typographic board and the
+ * approved cut bust, so the page never breaks on missing art.
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Play, Volume2 } from 'lucide-react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { Reel, ReelKind } from '../../types/reel';
@@ -29,6 +32,29 @@ const POSE_FOR_KIND: Record<ReelKind, string> = {
   teach_card: 'talking',
   win_closer: 'proud',
   treasure_hunt: 'encouraging',
+};
+
+const Figure: React.FC<{ pose: string; onTap: () => void; ariaLabel: string }> = ({ pose, onTap, ariaLabel }) => {
+  const [fullBodyMissing, setFullBodyMissing] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onTap}
+      aria-label={ariaLabel}
+      className="absolute -bottom-1 left-1/2 h-[186px] w-auto -translate-x-1/2 cursor-pointer"
+    >
+      <img
+        src={fullBodyMissing ? `/noor/cut/${pose}.png` : `/noor/full/${pose}.png`}
+        onError={() => setFullBodyMissing(true)}
+        alt=""
+        className="h-full w-auto object-contain"
+        style={{
+          maskImage: 'linear-gradient(to bottom, #000 92%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 92%, transparent 100%)',
+        }}
+      />
+    </button>
+  );
 };
 
 export const LessonReelBeats: React.FC<{
@@ -67,6 +93,8 @@ export const LessonReelBeats: React.FC<{
     return cue || title;
   };
 
+  const [sceneMissing, setSceneMissing] = useState<Record<number, boolean>>({});
+
   if (!beats.length) return null;
 
   return (
@@ -87,74 +115,75 @@ export const LessonReelBeats: React.FC<{
           className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10"
         >
           <Play className="w-3 h-3" />
-          <span>{isAr ? 'الريل' : isFr ? 'Reel' : 'Reel'}</span>
+          <span>{isAr ? 'الريل' : 'Reel'}</span>
         </button>
       </div>
 
-      {beats.map((beat) => (
-        <section
-          key={beat.id}
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
-          data-testid="lesson-beat"
-        >
-          {/* The board: the thing being taught, shown, not described. */}
-          <div className="relative min-h-[248px] overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f] px-4 pt-4 pb-6">
-            <div className="flex min-h-[84px] items-center justify-center rounded-2xl border border-[#e8d9b8]/25 bg-[#0a2f2a]/60 px-3 py-3 text-center">
-              <p className="text-lg font-black leading-snug text-[#f3e6c8]" dir={isAr ? 'rtl' : 'ltr'}>
-                {boardText(beat)}
-              </p>
-            </div>
-
-            {/* Noor, in the scene */}
-            <button
-              type="button"
-              onClick={() => onSpeak(beat.noorLine)}
-              className="absolute -bottom-1 left-1/2 h-[186px] -translate-x-1/2 w-auto cursor-pointer"
-              aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
-            >
-              <img
-                src={`/noor/cut/${POSE_FOR_KIND[beat.kind] || 'normal'}.png`}
-                alt=""
-                className="h-full w-auto object-contain"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, #000 88%, transparent 100%)',
-                }}
-              />
-            </button>
-          </div>
-
-          {/* What she says */}
-          <div className="space-y-1.5 px-4 pb-4 pt-2">
-            <p className="text-sm font-bold leading-relaxed text-slate-100" dir={isAr ? 'rtl' : 'ltr'}>
-              {beat.noorLine}
-            </p>
-            {beat.options && beat.options.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {beat.options.map((opt, i) => (
-                  <span
-                    key={i}
-                    className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-slate-200"
-                  >
-                    {opt.text}
-                  </span>
-                ))}
+      {beats.map((beat, beatIndex) => {
+        const pose = POSE_FOR_KIND[beat.kind] || 'normal';
+        const sceneSrc = `/noor/board/${lesson.id}-${beatIndex + 1}.png`;
+        const hasScene = !sceneMissing[beatIndex];
+        return (
+          <section
+            key={beat.id}
+            className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
+            data-testid="lesson-beat"
+          >
+            {/* The scene: a drawn board when the art exists, otherwise the cue. */}
+            <div className="relative min-h-[248px] overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f] px-4 pt-4 pb-6">
+              {hasScene && (
+                <img
+                  src={sceneSrc}
+                  alt=""
+                  onError={() => setSceneMissing((prev) => ({ ...prev, [beatIndex]: true }))}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              <div className="relative flex min-h-[84px] items-center justify-center rounded-2xl border border-[#e8d9b8]/25 bg-[#0a2f2a]/60 px-3 py-3 text-center">
+                <p className="text-lg font-black leading-snug text-[#f3e6c8]" dir={isAr ? 'rtl' : 'ltr'}>
+                  {boardText(beat)}
+                </p>
               </div>
-            )}
-            <div className="flex items-center justify-between pt-0.5">
-              <span className="text-[10px] font-semibold text-slate-300">{beat.sourceLabel}</span>
-              <button
-                type="button"
-                onClick={() => onSpeak(beat.noorLine)}
-                className="flex items-center gap-1 text-[11px] font-bold text-[#f0b27a]"
-              >
-                <Volume2 className="w-3.5 h-3.5" />
-                <span>{isAr ? 'اسمعيها' : isFr ? 'Écouter' : 'Listen'}</span>
-              </button>
+
+              <Figure
+                pose={pose}
+                onTap={() => onSpeak(beat.noorLine)}
+                ariaLabel={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
+              />
             </div>
-          </div>
-        </section>
-      ))}
+
+            {/* What she says */}
+            <div className="space-y-1.5 px-4 pb-4 pt-2">
+              <p className="text-sm font-bold leading-relaxed text-slate-100" dir={isAr ? 'rtl' : 'ltr'}>
+                {beat.noorLine}
+              </p>
+              {beat.options && beat.options.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {beat.options.map((opt, i) => (
+                    <span
+                      key={i}
+                      className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-slate-200"
+                    >
+                      {opt.text}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-[10px] font-semibold text-slate-300">{beat.sourceLabel}</span>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(beat.noorLine)}
+                  className="flex items-center gap-1 text-[11px] font-bold text-[#f0b27a]"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>{isAr ? 'اسمعيها' : isFr ? 'Écouter' : 'Listen'}</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 };
