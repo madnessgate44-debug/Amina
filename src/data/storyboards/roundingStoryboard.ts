@@ -22,6 +22,8 @@ export type ShotCamera = 'close' | 'medium' | 'full' | 'wide';
 export interface StoryboardShot {
   /** How the shot frames her: close-up, waist-up, full figure at the board, or wide. */
   camera: ShotCamera;
+  /** Use another shot's still (1-based) when this shot's own still is a far pose. */
+  stillIndex?: number;
   /** Her height and foot offset as a share of the frame. */
   figureHeightPct: number;
   figureBottomPct: number;
@@ -36,6 +38,7 @@ export type Storyboard = StoryboardShot[];
 export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'close',
+    stillIndex: 2,
     figureHeightPct: 116,
     figureBottomPct: -44,
     lineAr: '{name}، شوفي: ٤٧ برتقالة على السطحة. هتعدّيهم واحدة واحدة؟',
