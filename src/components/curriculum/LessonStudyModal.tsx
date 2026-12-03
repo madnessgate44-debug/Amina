@@ -10,6 +10,7 @@ import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { PageReelScreen } from './PageReelScreen';
+import { NoorLessonCompanion, NoorPose } from './NoorLessonCompanion';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
 import { buildLessonExplanations } from '../../services/teaching/lessonExplanations';
 import { tutorSpeechService, EncouragementType } from '../../services/voice/tutorSpeechService';
@@ -48,6 +49,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const [animatedOpen, setAnimatedOpen] = useState(false);
   const [pageReelOpen, setPageReelOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'explanation' | 'vocab' | 'practice' | 'resources' | 'exercises'>('explanation');
+  const [noorSpeaking, setNoorSpeaking] = useState(false);
+
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [revealedGuideAnswers, setRevealedGuideAnswers] = useState<Record<string, boolean>>({});
   const toggleGuideAnswer = (key: string) => setRevealedGuideAnswers((previous) => ({ ...previous, [key]: !previous[key] }));
@@ -167,6 +170,69 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
     }
   };
 
+  const stepInstruction =
+              activeTab === 'explanation'
+                ? isAr
+                  ? `${lessonHook} هشرحلك كل فكرة بكلامي وبأمثلة من حياتنا — ونص الكتاب تحت لو حابة ترجعي له.`
+                  : isFr
+                  ? `${lessonHook} Je t’explique chaque notion avec des exemples concrets — le texte du manuel reste visible comme référence.`
+                  : `${lessonHook} I'll explain every concept in my own words with real-life examples — the textbook text stays below as a reference.`
+                : activeTab === 'vocab'
+                ? isAr
+                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مادموزيل نور.`
+                  : isFr
+                  ? `Écoute chaque mot de vocabulaire et lis sa définition en français.`
+                  : `Tap any vocabulary word to hear Miss Noor pronounce and explain its definition.`
+                : activeTab === 'practice'
+                ? isAr
+                  ? 'تدريب خطوة بخطوة، ثم حاولي وحدك واكشفي الإجابة بعد المحاولة.'
+                  : isFr
+                  ? 'Suis la pratique guidée, essaie seule, puis révèle la réponse pour te corriger.'
+                  : 'Follow the guided practice, try independently, then reveal the answer to check your work.'
+                : activeTab === 'resources'
+                ? isAr
+                  ? 'افتحي الموارد الإضافية لمراجعة صفحات الإثراء وطرق البحث العلمي.'
+                  : isFr
+                  ? 'Consulte les pages d’enrichissement, la révision et les méthodes scientifiques associées à cette leçon.'
+                  : 'Explore the enrichment pages, review and scientific-method resources linked to this lesson.'
+                : isAr
+                ? `والآن مع التحدي والتمارين التفاعلية! اختاري الإجابة الصحيحة واستمعي للتشجيع!`
+                : isFr
+                ? `Passe aux exercices de Miss Noor, puis vérifie ta réponse avec l’explication.`
+                : `Now for Miss Noor’s exercises! Select the best answer and listen to feedback.`;
+  // Miss Noor's expression follows the step and the last answer she gave feedback on.
+  const lastAnswerWasWrong = Object.values(exerciseFeedback).length
+    ? !Object.values(exerciseFeedback)[Object.values(exerciseFeedback).length - 1].isCorrect
+    : false;
+  const noorPose: NoorPose =
+    activeTab === 'vocab'
+      ? 'curious'
+      : activeTab === 'practice'
+      ? 'encouraging'
+      : activeTab === 'exercises'
+      ? lastAnswerWasWrong
+        ? 'encouraging'
+        : 'proud'
+      : 'normal';
+
+  // She explains the step she is on, and her mouth moves while she speaks.
+  useEffect(() => {
+    if (!stepInstruction) return;
+    tutorSpeechService.speakTaskInstruction(stepInstruction, studentName, {
+      language,
+      onStart: () => setNoorSpeaking(true),
+      onEnd: () => setNoorSpeaking(false),
+      onError: () => setNoorSpeaking(false),
+    });
+    return () => setNoorSpeaking(false);
+  }, [activeTab]);
+
+  const handleNoorTap = () => {
+    setNoorSpeaking(true);
+    tutorSpeechService.replayLast(language).finally(() => setNoorSpeaking(false));
+  };
+
+
   return (
     <div
       className="dark fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
@@ -174,7 +240,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
     >
       {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
       {pageReelOpen && <PageReelScreen lesson={lesson} onClose={() => setPageReelOpen(false)} />}
-      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden">
+      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 relative flex flex-col max-h-[92vh] overflow-hidden">
         {/* Top Header */}
         <div className="bg-indigo-700 text-white p-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
@@ -212,82 +278,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           </div>
         </div>
 
-        {/* Miss Noor is present on the lesson screen: her pose follows the step you are on */}
-        <div className="relative shrink-0 overflow-hidden bg-[#16233a] border-b border-white/10" data-testid="lesson-noor">
-          <div className="flex items-end justify-between gap-3 px-4">
-            <div className="pb-3 min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-300">
-                {isAr ? 'مادموزيل نور' : 'Miss Noor'}
-              </p>
-              <p className="mt-0.5 text-[11px] font-bold text-white/75 leading-snug">
-                {activeTab === 'explanation'
-                  ? isAr ? 'بتشرحلك الفكرة بكلامها' : isFr ? 'Elle explique la notion' : 'She explains the idea'
-                  : activeTab === 'vocab'
-                  ? isAr ? 'بتشرحلك الكلمات' : isFr ? 'Elle explique les mots' : 'She explains the words'
-                  : activeTab === 'practice'
-                  ? isAr ? 'بتدرّبك خطوة بخطوة' : isFr ? 'Entraînement guidé' : 'Guided practice'
-                  : activeTab === 'resources'
-                  ? isAr ? 'بتفتحلك الموارد' : isFr ? 'Ressources' : 'Resources'
-                  : isAr ? 'بتختبرك وتشجّعك' : isFr ? 'Exercices et encouragements' : 'Exercises and encouragement'}
-              </p>
-            </div>
-            <img
-              src={`/noor/cut/${
-                activeTab === 'explanation'
-                  ? 'talking'
-                  : activeTab === 'vocab'
-                  ? 'curious'
-                  : activeTab === 'practice'
-                  ? 'encouraging'
-                  : activeTab === 'resources'
-                  ? 'normal'
-                  : 'proud'
-              }.png`}
-              alt={isAr ? 'مادموزيل نور' : 'Miss Noor'}
-              draggable={false}
-              className="pointer-events-none h-[92px] w-auto max-w-none shrink-0"
-              style={{
-                maskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
-              }}
-            />
-          </div>
-        </div>
-
         {/* Live Audio Task Instruction Speaker */}
         <div className="p-3 bg-indigo-50/70 dark:bg-slate-800/60 border-b border-indigo-100 dark:border-slate-800 shrink-0">
           <TaskInstructionSpeaker
-            instructionText={
-              activeTab === 'explanation'
-                ? isAr
-                  ? `${lessonHook} هشرحلك كل فكرة بكلامي وبأمثلة من حياتنا — ونص الكتاب تحت لو حابة ترجعي له.`
-                  : isFr
-                  ? `${lessonHook} Je t’explique chaque notion avec des exemples concrets — le texte du manuel reste visible comme référence.`
-                  : `${lessonHook} I'll explain every concept in my own words with real-life examples — the textbook text stays below as a reference.`
-                : activeTab === 'vocab'
-                ? isAr
-                  ? `اضغطي على أي كلمة تاريخية أو مصطلح علمي لتستمعي لنطقه وشرح معناه بصوت مادموزيل نور.`
-                  : isFr
-                  ? `Écoute chaque mot de vocabulaire et lis sa définition en français.`
-                  : `Tap any vocabulary word to hear Miss Noor pronounce and explain its definition.`
-                : activeTab === 'practice'
-                ? isAr
-                  ? 'تدريب خطوة بخطوة، ثم حاولي وحدك واكشفي الإجابة بعد المحاولة.'
-                  : isFr
-                  ? 'Suis la pratique guidée, essaie seule, puis révèle la réponse pour te corriger.'
-                  : 'Follow the guided practice, try independently, then reveal the answer to check your work.'
-                : activeTab === 'resources'
-                ? isAr
-                  ? 'افتحي الموارد الإضافية لمراجعة صفحات الإثراء وطرق البحث العلمي.'
-                  : isFr
-                  ? 'Consulte les pages d’enrichissement, la révision et les méthodes scientifiques associées à cette leçon.'
-                  : 'Explore the enrichment pages, review and scientific-method resources linked to this lesson.'
-                : isAr
-                ? `والآن مع التحدي والتمارين التفاعلية! اختاري الإجابة الصحيحة واستمعي للتشجيع!`
-                : isFr
-                ? `Passe aux exercices de Miss Noor, puis vérifie ta réponse avec l’explication.`
-                : `Now for Miss Noor’s exercises! Select the best answer and listen to feedback.`
-            }
+            instructionText={stepInstruction}
             studentName={studentName}
             language={language}
             encouragingFeedback={encouragingFeedback}
@@ -387,7 +381,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-44 space-y-4">
           {/* TAB 1: EXPLANATION & CONCEPTS */}
           {activeTab === 'explanation' && (
             <div className="space-y-4 animate-in fade-in duration-200">
@@ -869,8 +863,21 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               {isAr ? 'إغلاق' : isFr ? 'Fermer' : 'Close'}
             </button>
           </div>
+
+        {/* Miss Noor stays with the learner: pose follows the step and the answer, tap to hear it again */}
+        <div className="pointer-events-none absolute bottom-[4.5rem] end-2 z-30">
+          <div className="pointer-events-auto">
+            <NoorLessonCompanion
+              pose={noorPose}
+              speaking={noorSpeaking}
+              label={isAr ? 'مادموزيل نور' : 'Miss Noor'}
+              tapHint={isAr ? 'اضغطي على نور تسمعي الشرح تاني' : isFr ? 'Touche Noor pour réécouter' : 'Tap Noor to hear it again'}
+              onTap={handleNoorTap}
+            />
+          </div>
         </div>
       </div>
     </div>
+  </div>
   );
 };
