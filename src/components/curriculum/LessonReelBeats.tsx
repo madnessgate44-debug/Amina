@@ -49,6 +49,42 @@ export const LessonReelBeats: React.FC<{
     return out;
   }, [lesson, language]);
 
+  // A board shows the thing, not a paragraph. When the engine's cue is a full
+  // sentence, the board carries the concept's name and Noor's line carries the
+  // sentence, so nothing on the board reads like a text box.
+  const conceptTitleById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of lesson.concepts || []) {
+      map[c.id] = (isAr ? c.titleAr : isFr ? c.titleFr || c.titleEn : c.titleEn) || c.titleAr || '';
+    }
+    return map;
+  }, [lesson, isAr, isFr]);
+
+  const boardText = (beat: Reel): string => {
+    const cue = (beat.show || '').trim();
+    const title = conceptTitleById[beat.conceptId] || '';
+    if (cue.length > 42 && title) return title;
+    return cue || title;
+  };
+
+  // A board shows the thing, not a paragraph. When the engine's cue is a full
+  // sentence, the board carries the concept's name and Noor's line carries the
+  // sentence, so nothing on the board reads like a text box.
+  const conceptTitleById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of lesson.concepts || []) {
+      map[c.id] = (isAr ? c.titleAr : isFr ? c.titleFr || c.titleEn : c.titleEn) || c.titleAr || '';
+    }
+    return map;
+  }, [lesson, isAr, isFr]);
+
+  const boardText = (beat: Reel): string => {
+    const cue = (beat.show || '').trim();
+    const title = conceptTitleById[beat.conceptId] || '';
+    if (cue.length > 42 && title) return title;
+    return cue || title;
+  };
+
   if (!beats.length) return null;
 
   return (
@@ -83,7 +119,7 @@ export const LessonReelBeats: React.FC<{
           <div className="relative min-h-[196px] bg-[#0d3b34] px-4 pt-4 pb-24">
             <div className="flex min-h-[84px] items-center justify-center rounded-2xl border border-[#e8d9b8]/25 bg-[#0a2f2a]/60 px-3 py-3 text-center">
               <p className="text-lg font-black leading-snug text-[#f3e6c8]" dir={isAr ? 'rtl' : 'ltr'}>
-                {beat.show}
+                {boardText(beat)}
               </p>
             </div>
 
