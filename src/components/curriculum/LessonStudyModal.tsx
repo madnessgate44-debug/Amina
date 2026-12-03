@@ -10,6 +10,7 @@ import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { PageReelScreen } from './PageReelScreen';
+import { LessonReelBeats } from './LessonReelBeats';
 import { NoorLessonCompanion, NoorPose } from './NoorLessonCompanion';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
 import { buildLessonExplanations } from '../../services/teaching/lessonExplanations';
@@ -415,126 +416,35 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* TAB 1: EXPLANATION & CONCEPTS */}
           {activeTab === 'explanation' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              {/* Page -> Reel: this page becomes an animated reel with Noor inside */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundEffects.playPop();
-                  setPageReelOpen(true);
-                }}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#D98E4F] hover:bg-[#c97f42] text-[#1A2332] font-black text-sm shadow-lg transition-colors"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>{isAr ? 'حوّلي الصفحة دي لريل متحرك' : isFr ? 'Transformer cette page en reel' : 'Turn this page into a reel'}</span>
-              </button>
+            <>
+            <LessonReelBeats
+              lesson={lesson}
+              language={language}
+              isAr={isAr}
+              isFr={isFr}
+              onOpenReel={() => {
+                soundEffects.playPop();
+                setPageReelOpen(true);
+              }}
+              onSpeak={(text) => {
+                void tutorSpeechService.speakTaskInstruction(text, studentName, { language: speechLanguage });
+              }}
+            />
 
-              {/* Learning Objectives Box */}
-              <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                <h4 className="text-xs font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>{isAr ? 'نواتج وأهداف التعلم في هذا الدرس:' : isFr ? 'Objectifs d’apprentissage :' : 'Learning Objectives:'}</span>
-                </h4>
-                <ul className="space-y-1 pr-4 rtl:pr-4 ltr:pl-4 list-disc text-xs text-slate-700 dark:text-slate-300 font-medium">
-                  {lesson.objectives.map((obj, i) => (
-                    <li key={i} {...srcDir(obj)}>{obj}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Official Textbook Reading Text */}
-              {lesson.readingText && (
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'نص الكتاب للمراجعة:' : isFr ? 'Texte du manuel (référence) :' : 'Textbook text (reference):'}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void speakNoorExplanation()}
-                      className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'اسمعي شرح نور' : isFr ? 'Écouter l’explication de Miss Noor' : "Hear Noor's explanation"}</span>
-                    </button>
-                  </div>
-                  {frNote && <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">{frNote}</p>}
-                  <p {...srcDir(lesson.readingText)} className={`text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}>
-                    {lesson.readingText}
-                  </p>
-                </div>
-              )}
-
-              {/* Lesson In-Depth Concepts Breakdown */}
-              {lesson.concepts.map((concept) => (
-                <div
-                  key={concept.id}
-                  className={`p-4 rounded-2xl bg-white dark:bg-slate-800 border shadow-xs space-y-2.5 transition-all ${
-                    speakingConceptId === concept.id
-                      ? 'border-amber-400 ring-2 ring-amber-400/60 dark:bg-amber-950/20'
-                      : 'border-slate-200 dark:border-slate-700'
-                  }`}
+            {lesson.readingText && (
+              <details className="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+                <summary className="cursor-pointer list-none text-[11px] font-bold text-slate-300">
+                  {isAr ? 'نص الكتاب للمراجعة' : isFr ? 'Texte du manuel (référence)' : 'Textbook text (reference)'}
+                </summary>
+                <p
+                  {...srcDir(lesson.readingText)}
+                  className={`pt-2 text-xs leading-relaxed text-slate-300 whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 flex items-center justify-center text-xs font-bold">
-                        {concept.conceptNumber}
-                      </span>
-                      <span>{titleForLanguage(concept, isAr ? 'ar' : isFr ? 'fr' : 'en')}</span>
-                    </h4>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEffects.playPop();
-                        walkthroughActiveRef.current = false;
-                        setSpeakingConceptId(concept.id);
-                        void tutorSpeechService
-                          .speakTaskInstruction(conceptSpeechText(concept), studentName, { language: speechLanguage })
-                          .finally(() => setSpeakingConceptId((current) => (current === concept.id ? null : current)));
-                      }}
-                      className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700 cursor-pointer"
-                      title={isAr ? 'استمع للشرح' : isFr ? 'Écouter l’explication' : 'Listen'}
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                    {isAr ? concept.sourceText : isFr ? (teacherGuide ? concept.sourceText : (concept.sourceTextFr || concept.sourceText)) : concept.sourceText}
-                  </p>
-
-                  {/* Key Points */}
-                  <div className="space-y-1 bg-slate-50 dark:bg-slate-700/40 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                    <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 block">
-                      {isAr ? 'نقاط الفهم الأساسية:' : isFr ? 'Points essentiels :' : 'Key Learning Points:'}
-                    </span>
-                    <ul className="list-disc pr-4 rtl:pr-4 ltr:pl-4 space-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
-                      {(isFr ? (concept.keyPointsFr || concept.keyPoints) : concept.keyPoints).map((pt, i) => (
-                        <li key={i}>{pt}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Daily Life Example & Story Analogy */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                    {concept.dailyLifeExampleAr && (
-                      <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200">
-                        <span className="font-black block mb-0.5">🌱 {isAr ? 'من حياتنا اليومية:' : isFr ? 'Dans la vie quotidienne :' : 'Daily Life:'}</span>
-                        <span>{isAr ? concept.dailyLifeExampleAr : isFr ? (concept.dailyLifeExampleFr || concept.dailyLifeExampleEn) : concept.dailyLifeExampleEn}</span>
-                      </div>
-                    )}
-                    {concept.storyAnalogyAr && (
-                      <div className="p-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-purple-950 dark:text-purple-200">
-                        <span className="font-black block mb-0.5">💡 {isAr ? 'تشبيه لتبسيط الفكرة:' : isFr ? 'Pour simplifier :' : 'Story Analogy:'}</span>
-                        <span>{isAr ? concept.storyAnalogyAr : isFr ? (concept.storyAnalogyFr || concept.storyAnalogyEn) : concept.storyAnalogyEn}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+                  {lesson.readingText}
+                </p>
+              </details>
+            )}
+            </>
           )}
 
           {/* SUPPLEMENTARY TEXTBOOK PAGES AND SCIENTIFIC-METHOD APPENDIX */}
