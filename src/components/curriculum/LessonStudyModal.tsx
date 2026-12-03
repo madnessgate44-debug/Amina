@@ -212,6 +212,48 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           </div>
         </div>
 
+        {/* Miss Noor is present on the lesson screen: her pose follows the step you are on */}
+        <div className="relative shrink-0 overflow-hidden bg-[#16233a] border-b border-white/10" data-testid="lesson-noor">
+          <div className="flex items-end justify-between gap-3 px-4">
+            <div className="pb-3 min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-widest text-amber-300">
+                {isAr ? 'مادموزيل نور' : 'Miss Noor'}
+              </p>
+              <p className="mt-0.5 text-[11px] font-bold text-white/75 leading-snug">
+                {activeTab === 'explanation'
+                  ? isAr ? 'بتشرحلك الفكرة بكلامها' : isFr ? 'Elle explique la notion' : 'She explains the idea'
+                  : activeTab === 'vocab'
+                  ? isAr ? 'بتشرحلك الكلمات' : isFr ? 'Elle explique les mots' : 'She explains the words'
+                  : activeTab === 'practice'
+                  ? isAr ? 'بتدرّبك خطوة بخطوة' : isFr ? 'Entraînement guidé' : 'Guided practice'
+                  : activeTab === 'resources'
+                  ? isAr ? 'بتفتحلك الموارد' : isFr ? 'Ressources' : 'Resources'
+                  : isAr ? 'بتختبرك وتشجّعك' : isFr ? 'Exercices et encouragements' : 'Exercises and encouragement'}
+              </p>
+            </div>
+            <img
+              src={`/noor/cut/${
+                activeTab === 'explanation'
+                  ? 'talking'
+                  : activeTab === 'vocab'
+                  ? 'curious'
+                  : activeTab === 'practice'
+                  ? 'encouraging'
+                  : activeTab === 'resources'
+                  ? 'normal'
+                  : 'proud'
+              }.png`}
+              alt={isAr ? 'مادموزيل نور' : 'Miss Noor'}
+              draggable={false}
+              className="pointer-events-none h-[92px] w-auto max-w-none shrink-0"
+              style={{
+                maskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 78%, rgba(0,0,0,0) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
         {/* Live Audio Task Instruction Speaker */}
         <div className="p-3 bg-indigo-50/70 dark:bg-slate-800/60 border-b border-indigo-100 dark:border-slate-800 shrink-0">
           <TaskInstructionSpeaker
