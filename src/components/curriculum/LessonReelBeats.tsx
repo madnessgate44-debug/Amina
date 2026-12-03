@@ -147,7 +147,7 @@ const StoryboardReel: React.FC<{
           >
             <div
               className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-              style={{ aspectRatio: '620 / 915' }}
+              style={{ aspectRatio: '620 / 775' }}
             >
               {!boardMissing[i] && (
                 <img
@@ -157,29 +157,10 @@ const StoryboardReel: React.FC<{
                   className="absolute inset-0 h-full w-full object-cover noor-board-drift"
                 />
               )}
-              {/* Smart board: thin dark bezel over the plate's frame, cool screen tint and glare. */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 rounded-[10px]"
-                style={{
-                  top: '4.2%',
-                  height: '67.5%',
-                  border: '9px solid #0b0f16',
-                  boxShadow:
-                    'inset 0 0 0 1.5px rgba(160,190,230,0.35), inset 0 0 42px rgba(60,120,220,0.28), 0 0 22px rgba(80,150,255,0.22)',
-                  background:
-                    'linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 28%), linear-gradient(180deg, rgba(20,70,150,0.30), rgba(8,28,70,0.42))',
-                }}
-              >
-                <span
-                  className="absolute left-1/2 -translate-x-1/2 rounded-full"
-                  style={{ bottom: '-7px', width: 5, height: 5, background: '#5ee6a8', boxShadow: '0 0 6px #5ee6a8' }}
-                />
-              </div>
               <div
                 className="absolute -translate-x-1/2"
                 style={{
-                  left: shot.side === 'left' ? '27%' : shot.side === 'right' ? '73%' : '50%',
+                  left: shot.side === 'left' ? '27%' : shot.side === 'right' ? '77%' : '50%',
                   height: `${shot.figureHeightPct}%`,
                   bottom: `${shot.figureBottomPct}%`,
                   aspectRatio: '420 / 728',
@@ -190,6 +171,7 @@ const StoryboardReel: React.FC<{
                   onClick={() => onSpeak(line)}
                   aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
                   className="block h-full w-full cursor-pointer"
+                  style={shot.flip ? { transform: 'scaleX(-1)' } : undefined}
                 >
                   <img
                     src={figureSrc}
