@@ -880,7 +880,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         </div>
 
         {/* Miss Noor stays with the learner: pose follows the step and the answer, tap her to hear it again */}
-        <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-[#16233a] px-3 pt-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
+        <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-[#16233a] ps-4 pe-2 pt-2 pb-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
           <p className="pb-3 max-w-[58%] text-[11px] font-bold leading-snug text-white/85">{noorStepLine}</p>
           <NoorLessonCompanion
             pose={noorPose}
