@@ -24,6 +24,8 @@ export interface StoryboardShot {
   camera: ShotCamera;
   /** Use another shot's still (1-based) when this shot's own still is a far pose. */
   stillIndex?: number;
+  /** Which side of the frame she stands on; she faces the board content, so it follows where she points. */
+  side?: 'left' | 'right' | 'center';
   /** Her height and foot offset as a share of the frame. */
   figureHeightPct: number;
   figureBottomPct: number;
@@ -55,16 +57,18 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
-    figureHeightPct: 74,
-    figureBottomPct: 0.5,
+    side: 'right',
+    figureHeightPct: 70,
+    figureBottomPct: 2,
     lineAr: 'شوفي على خط الأعداد: ٤٧ بين ٤٠ و٥٠.',
     lineFr: 'Regarde la droite graduée : 47 est entre 40 et 50.',
     lineEn: 'Look at the number line: 47 sits between 40 and 50.',
   },
   {
     camera: 'full',
-    figureHeightPct: 74,
-    figureBottomPct: 0.5,
+    side: 'left',
+    figureHeightPct: 70,
+    figureBottomPct: 2,
     lineAr: '٤٧ بعد عن ٤٠ ٧ وعن ٥٠ ٣. الأقرب: ٥٠!',
     lineFr: '47 est à 7 de 40, et à 3 de 50. Le plus proche : 50 !',
     lineEn: '47 is 7 away from 40, and 3 away from 50. The closest is 50!',
@@ -79,16 +83,18 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
-    figureHeightPct: 74,
-    figureBottomPct: 0.5,
+    side: 'right',
+    figureHeightPct: 70,
+    figureBottomPct: 2,
     lineAr: 'الشمام بـ ٦٫٤ جنيه. للمقرب لوحدة: رقم العشور ٤، أقل من ٥، يبقى ٦!',
     lineFr: "Le melon coûte 6,4 livres. À l'unité : le chiffre des dixièmes est 4, moins de 5, on garde 6 !",
     lineEn: 'The melon costs 6.4 pounds. To the nearest whole: the tenths digit is 4, under 5, so we keep 6!',
   },
   {
     camera: 'full',
-    figureHeightPct: 74,
-    figureBottomPct: 0.5,
+    side: 'left',
+    figureHeightPct: 70,
+    figureBottomPct: 2,
     lineAr: 'والبلح بـ ٦٫٥: ٥ أو أكثر يرقى لـ ٧!',
     lineFr: 'Et les dattes à 6,5 : 5 ou plus, on monte — 7 !',
     lineEn: 'And the dates at 6.5: 5 or more, we go up, 7!',
@@ -111,8 +117,9 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'wide',
-    figureHeightPct: 60,
-    figureBottomPct: 0.5,
+    side: 'right',
+    figureHeightPct: 70,
+    figureBottomPct: 2,
     lineAr: 'بقى تعرفي تقرّبي! في السوق هتقدري بسرعة: حوالي ٥٠ برتقالة. إلى اللقاء!',
     lineFr: 'Tu sais arrondir ! Au marché, tu estimes vite : environ 50 oranges. À demain !',
     lineEn: 'You can round now! At the market you will estimate fast: about 50 oranges. See you tomorrow!',
