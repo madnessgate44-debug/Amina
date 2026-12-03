@@ -249,7 +249,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
   // She explains the step she is on, and her mouth moves while she speaks.
   useEffect(() => {
-    if (!stepInstruction) return;
+    if (!stepInstruction || activeTab === 'explanation') return;
     tutorSpeechService.speakTaskInstruction(stepInstruction, studentName, {
       language,
       onStart: () => setNoorSpeaking(true),
@@ -310,15 +310,17 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           </div>
         </div>
 
-        {/* Live Audio Task Instruction Speaker */}
-        <div className="p-3 bg-indigo-50/70 dark:bg-slate-800/60 border-b border-indigo-100 dark:border-slate-800 shrink-0">
-          <TaskInstructionSpeaker
-            instructionText={stepInstruction}
-            studentName={studentName}
-            language={language}
-            encouragingFeedback={encouragingFeedback}
-          />
-        </div>
+        {/* On the explanation tab Noor says her line inside the beats, so the written box is gone. */}
+        {activeTab !== 'explanation' && (
+          <div className="p-3 bg-indigo-50/70 dark:bg-slate-800/60 border-b border-indigo-100 dark:border-slate-800 shrink-0">
+            <TaskInstructionSpeaker
+              instructionText={stepInstruction}
+              studentName={studentName}
+              language={language}
+              encouragingFeedback={encouragingFeedback}
+            />
+          </div>
+        )}
 
         {/* Navigation Tabs */}
         <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 shrink-0 p-1 gap-1">
@@ -790,6 +792,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         </div>
 
         {/* Miss Noor stays with the learner: pose follows the step and the answer, tap her to hear it again */}
+        {activeTab !== 'explanation' && (
         <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-[#16233a] ps-4 pe-2 pt-2 pb-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
           <p className="pb-3 max-w-[58%] text-[11px] font-bold leading-snug text-white/85">{noorStepLine}</p>
           <NoorLessonCompanion
@@ -800,6 +803,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             onTap={handleNoorTap}
           />
         </div>
+        )}
 
         {/* Bottom Footer Actions */}
         <div className="p-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
