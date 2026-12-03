@@ -121,7 +121,7 @@ const StoryboardReel: React.FC<{
           >
             <div
               className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-              style={{ aspectRatio: '780 / 1688' }}
+              style={{ aspectRatio: '620 / 915' }}
             >
               {!boardMissing[i] && (
                 <img
