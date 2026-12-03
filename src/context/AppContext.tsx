@@ -214,6 +214,9 @@ interface AppContextValue {
   /** Library -> Noor scene: lesson id to open in Noor's teaching scene on Home (consumed by HomeScreen). */
   noorSceneLessonId: string | null;
   setNoorSceneLessonId: (id: string | null) => void;
+  /** Home subject cards -> Library: subject id to filter the library on (consumed by CurriculumBrowser). */
+  librarySubjectRequest: string | null;
+  setLibrarySubjectRequest: (id: string | null) => void;
   setCompanionContext: (ctx: CompanionContext | null) => void;
 }
 
@@ -259,6 +262,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedCurriculumLessonId, setSelectedCurriculumLessonId] = useState<string | null>(null);
   const [companionContext, setCompanionContext] = useState<CompanionContext | null>(null);
   const [noorSceneLessonId, setNoorSceneLessonId] = useState<string | null>(null);
+  const [librarySubjectRequest, setLibrarySubjectRequest] = useState<string | null>(null);
 
   // Phase 7 States
   const [weeklyReviews, setWeeklyReviews] = useState<WeeklyReview[]>([]);
@@ -1194,6 +1198,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCompanionContext,
       noorSceneLessonId,
       setNoorSceneLessonId,
+      librarySubjectRequest,
+      setLibrarySubjectRequest,
     }),
     [
       student,
@@ -1229,6 +1235,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       selectedCurriculumLessonId,
       companionContext,
       noorSceneLessonId,
+      librarySubjectRequest,
     ]
   );
 

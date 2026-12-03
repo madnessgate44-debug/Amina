@@ -6,7 +6,7 @@
 import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService, SubjectCurriculumSummary } from '../../services/curriculum/curriculumService';
 import { useApp } from '../../context/AppContext';
@@ -114,6 +114,8 @@ export const CurriculumBrowser: React.FC = () => {
     setNoorSceneLessonId,
     student,
     setCompanionContext,
+    librarySubjectRequest,
+    setLibrarySubjectRequest,
   } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
@@ -138,6 +140,15 @@ export const CurriculumBrowser: React.FC = () => {
   const [activeTeachingLessonId, setActiveTeachingLessonId] = useState(null as string | null);
   const [activeStudyLesson, setActiveStudyLesson] = useState(null as OfficialCurriculumLesson | null);
   const [activePracticeMission, setActivePracticeMission] = useState(null as Mission | null);
+
+  // Home subject cards request the library pre-filtered on a subject; consume once.
+  useEffect(() => {
+    if (librarySubjectRequest) {
+      setSelectedSubjectId(librarySubjectRequest);
+      setShowUnitsExplorer(true);
+      setLibrarySubjectRequest(null);
+    }
+  }, [librarySubjectRequest, setLibrarySubjectRequest]);
 
   const officialLessons = useMemo(() => curriculumService.getAllLessons(), []);
   const officialSubjectsSummary = useMemo(() => curriculumService.getSubjectsSummary(), []);
