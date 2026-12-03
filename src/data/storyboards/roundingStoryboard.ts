@@ -8,7 +8,8 @@
  * (`/noor/board/<lessonId>-<n>.webp`), Miss Noor's full-body still for that
  * shot (`/noor/full/beat-<n>.webp`), where she stands in the frame, and the one
  * line she says. The lines come from the authored storyboard, in all three app
- * languages, so the shot never falls back to another language.
+ * languages, so the shot never falls back to another language. The learner's
+ * name is a `{name}` token, filled from the profile at render time.
  */
 
 export interface StoryboardShot {
@@ -27,9 +28,9 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   {
     figureHeightPct: 34,
     figureBottomPct: 1,
-    lineAr: 'أمينة، شوفي: ٤٧ برتقالة على السطحة. هتعدّيهم واحدة واحدة؟',
-    lineFr: 'Amina, regarde : 47 oranges sur le stand. Tu les comptes une par une ?',
-    lineEn: 'Amina, look: 47 oranges on the stall. Are you counting them one by one?',
+    lineAr: '{name}، شوفي: ٤٧ برتقالة على السطحة. هتعدّيهم واحدة واحدة؟',
+    lineFr: '{name}, regarde : 47 oranges sur le stand. Tu les comptes une par une ?',
+    lineEn: '{name}, look: 47 oranges on the stall. Are you counting them one by one?',
   },
   {
     figureHeightPct: 46,
@@ -83,9 +84,9 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   {
     figureHeightPct: 68,
     figureBottomPct: -6,
-    lineAr: 'دورك يا أمينة: قرّبي ٣٦ للعشرات... ٤٠، برافو!',
-    lineFr: 'À toi, Amina : arrondis 36 à la dizaine ! ... 40, bravo !',
-    lineEn: 'Your turn, Amina: round 36 to the nearest ten... 40, bravo!',
+    lineAr: 'دورك يا {name}: قرّبي ٣٦ للعشرات... ٤٠، برافو!',
+    lineFr: 'À toi, {name} : arrondis 36 à la dizaine ! ... 40, bravo !',
+    lineEn: 'Your turn, {name}: round 36 to the nearest ten... 40, bravo!',
   },
   {
     figureHeightPct: 38,

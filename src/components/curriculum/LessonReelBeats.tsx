@@ -99,7 +99,8 @@ const StoryboardReel: React.FC<{
   isFr: boolean;
   onSpeak: (text: string) => void;
   onOpenReel: () => void;
-}> = ({ lesson, storyboard, language, isAr, isFr, onSpeak, onOpenReel }) => {
+  studentName: string;
+}> = ({ lesson, storyboard, language, isAr, isFr, onSpeak, onOpenReel, studentName }) => {
   const [boardMissing, setBoardMissing] = useState<Record<number, boolean>>({});
   const [figureMissing, setFigureMissing] = useState<Record<number, boolean>>({});
   const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
@@ -108,7 +109,8 @@ const StoryboardReel: React.FC<{
     <div className="space-y-4 animate-in fade-in duration-200">
       <Progress count={storyboard.length} isAr={isAr} isFr={isFr} onOpenReel={onOpenReel} />
       {storyboard.map((shot, i) => {
-        const line = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
+        const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
+        const line = raw.split('{name}').join(studentName);
         const boardSrc = `/noor/board/${lesson.id}-${i + 1}.webp`;
         const figureSrc = figureMissing[i] ? '/noor/cut/normal.png' : `/noor/full/beat-${i + 1}.webp`;
         return (
@@ -180,7 +182,8 @@ export const LessonReelBeats: React.FC<{
   isFr: boolean;
   onSpeak: (text: string) => void;
   onOpenReel: () => void;
-}> = ({ lesson, language, isAr, isFr, onSpeak, onOpenReel }) => {
+  studentName: string;
+}> = ({ lesson, language, isAr, isFr, onSpeak, onOpenReel, studentName }) => {
   const beats = useMemo<Reel[]>(() => {
     const out: Reel[] = [];
     for (const concept of lesson.concepts || []) {
@@ -222,6 +225,7 @@ export const LessonReelBeats: React.FC<{
         isFr={isFr}
         onSpeak={onSpeak}
         onOpenReel={onOpenReel}
+        studentName={studentName}
       />
     );
   }
