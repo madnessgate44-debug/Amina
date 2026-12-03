@@ -142,7 +142,14 @@ try {
   await sleep(1000);
   await clickRender(page, 1);
   await sleep(1000);
-  await clickRender(page, 2);
+  try {
+    // Second click only matters if the first one did not register (e.g. the UI
+    // was still settling). Once rendering starts, the Render button is replaced
+    // or disabled, so a missing button here is expected, not a failure.
+    await clickRender(page, 2);
+  } catch (error) {
+    console.log(`Second render click skipped (render already in progress): ${error.message}`);
+  }
 
   const expectedFrames = expectedFrameCount();
   const frames = await waitForRender(expectedFrames);
