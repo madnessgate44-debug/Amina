@@ -1092,10 +1092,10 @@ export const HomeScreen: React.FC = () => {
 
       {lessonPlayerOpen && (
         <LessonPlayer
-          videoSrc="/lessons/sci-g5t2-l1.mp4"
-          captionsSrc="/lessons/sci-g5t2-l1.srt"
+          videoSrc="/lessons/sci-g5t2-c3.2-l2.mp4"
+          captionsSrc="/lessons/sci-g5t2-c3.2-l2.srt"
           language={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
-          questionEndSec={78.0}
+          questionEndSec={19.5}
           onQuestionScene={handleLessonQuestionScene}
           onClose={() => setLessonPlayerOpen(false)}
         />
