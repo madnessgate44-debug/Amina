@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
+import { PageReelScreen } from './PageReelScreen';
 import { TaskInstructionSpeaker } from '../voice/TaskInstructionSpeaker';
 import { buildLessonExplanations } from '../../services/teaching/lessonExplanations';
 import { tutorSpeechService, EncouragementType } from '../../services/voice/tutorSpeechService';
@@ -45,6 +46,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
 
   const [animatedOpen, setAnimatedOpen] = useState(false);
+  const [pageReelOpen, setPageReelOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'explanation' | 'vocab' | 'practice' | 'resources' | 'exercises'>('explanation');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [revealedGuideAnswers, setRevealedGuideAnswers] = useState<Record<string, boolean>>({});
@@ -171,6 +173,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
+      {pageReelOpen && <PageReelScreen lesson={lesson} onClose={() => setPageReelOpen(false)} />}
       <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Top Header */}
         <div className="bg-indigo-700 text-white p-4 flex items-center justify-between shrink-0">
@@ -346,6 +349,19 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
           {/* TAB 1: EXPLANATION & CONCEPTS */}
           {activeTab === 'explanation' && (
             <div className="space-y-4 animate-in fade-in duration-200">
+              {/* Page -> Reel: this page becomes an animated reel with Noor inside */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playPop();
+                  setPageReelOpen(true);
+                }}
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-[#D98E4F] hover:bg-[#c97f42] text-[#1A2332] font-black text-sm shadow-lg transition-colors"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{isAr ? 'حوّلي الصفحة دي لريل متحرك' : isFr ? 'Transformer cette page en reel' : 'Turn this page into a reel'}</span>
+              </button>
+
               {/* Learning Objectives Box */}
               <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
                 <h4 className="text-xs font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
