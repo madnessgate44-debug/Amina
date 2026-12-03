@@ -12,7 +12,6 @@
  */
 import { wrapGuillemets } from '../../utils/guillemets';
 import { quotedLessonTitleFr } from '../teacher/quotedTitle';
-import { trimAtWord } from '../../utils/trimAtWord';
 
 export interface ExplanationLesson {
   id: string;
@@ -48,9 +47,6 @@ export function buildLessonExplanations(
   const frRef = quotedLessonTitleFr(lesson.titleFr || '');
   const title = isArabic ? lesson.titleAr : lesson.titleEn;
   const book = isArabic ? lesson.sourceRef.bookAr : lesson.sourceRef.bookEn;
-  const textSnippet = lesson.readingText
-    ? trimAtWord(lesson.readingText, 300)
-    : lesson.objectives.join(' — ');
 
   return {
     hook:
@@ -60,13 +56,15 @@ export function buildLessonExplanations(
         : isFrench
         ? `On commence ${frRef} du manuel du Ministère, ${studentName}.`
         : `Let's start "${title}" from ${book}, ${studentName}.`),
+    // Miss Noor explains in her own words. She never reads the textbook
+    // aloud: the Ministry text stays on screen for the girl to read herself.
     chalkboard:
       dynamic[`${lesson.id}_core`] ||
       (isArabic
-        ? `ده مقتطف من الكتاب يا ${studentName}: ${textSnippet}`
+        ? `خلّيني أشرحلك الفكرة بكلامي يا ${studentName}: «${title}». مش هنقرا الكتاب سطر سطر — هنفهم الفكرة ونشوفها في حاجة من حياتنا، ونص الكتاب تحت على الشاشة تقرأيه بنفسك وقت ما تحبي.`
         : isFrench
-        ? `Voici un extrait du livre, ${studentName} : ${textSnippet}`
-        : `Here is an excerpt from the book, ${studentName}: ${textSnippet}`),
+        ? `Je t'explique l'idée avec mes mots, ${studentName} : ${frRef}. On ne récite pas le manuel — on comprend l'idée et on la retrouve dans la vie, et le texte du manuel reste affiché pour que tu le lises toi-même.`
+        : `Let me explain the idea in my own words, ${studentName}: "${title}". We are not reading the book line by line — we understand the idea and find it in real life, and the textbook text stays on screen for you to read yourself.`),
     analogy:
       dynamic[`${lesson.id}_analogy`] ||
       (isArabic

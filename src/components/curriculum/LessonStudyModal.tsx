@@ -57,12 +57,26 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
     isFrench: isFr,
     studentName,
   }).hook;
-  const conceptSpeechText = (concept: (typeof lesson.concepts)[number]): string =>
-    isAr
-      ? `${concept.titleAr}. ${concept.sourceText}. مثال من حياتنا: ${concept.dailyLifeExampleAr}`
+  // Miss Noor never reads the textbook aloud. For each concept she says the
+  // idea in her own words: the concept title, her analogy, and a real-life
+  // example. `sourceText` is the Ministry text and stays on screen only.
+  const conceptSpeechText = (concept: (typeof lesson.concepts)[number]): string => {
+    const title = isAr ? concept.titleAr : isFr ? concept.titleFr || concept.titleEn : concept.titleEn;
+    const analogy = isAr
+      ? concept.storyAnalogyAr
       : isFr
-      ? `${concept.titleFr || concept.titleEn}. ${concept.sourceTextFr || concept.sourceText}. Exemple : ${concept.dailyLifeExampleFr || ''}`
-      : `${concept.titleEn}. ${concept.sourceText}`;
+      ? concept.storyAnalogyFr || concept.storyAnalogyEn
+      : concept.storyAnalogyEn;
+    const example = isAr
+      ? concept.dailyLifeExampleAr
+      : isFr
+      ? concept.dailyLifeExampleFr || concept.dailyLifeExampleEn
+      : concept.dailyLifeExampleEn;
+    const parts = [title];
+    if (analogy) parts.push(isAr ? `شبهها لك بـ: ${analogy}` : isFr ? `Je te la compare à : ${analogy}` : `Think of it like this: ${analogy}`);
+    if (example) parts.push(isAr ? `وده بيبان في حياتنا: ${example}` : isFr ? `Et dans la vie de tous les jours : ${example}` : `And in everyday life: ${example}`);
+    return parts.join(' ');
+  };
 
   // Miss Noor EXPLAINS the lesson in her own words, concept by concept; the
   // card being explained stays highlighted in sync with her voice. The
