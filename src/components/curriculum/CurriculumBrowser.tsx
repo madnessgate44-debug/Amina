@@ -344,8 +344,8 @@ export const CurriculumBrowser: React.FC = () => {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-15 bg-cover bg-bottom"
-        style={{ backgroundImage: "url('/design/lesson-hero.png')" }}
+        className="pointer-events-none absolute inset-0 opacity-15 bg-no-repeat bg-top"
+        style={{ backgroundImage: "url('/design/lesson-hero.png')", backgroundSize: '100% auto' }}
       />
       <div className="relative z-10 flex-1 flex flex-col px-4 pt-5 space-y-4 max-w-lg mx-auto w-full">
         {/* 1. Header */}

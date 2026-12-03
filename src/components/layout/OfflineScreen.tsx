@@ -49,7 +49,7 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({ language, onRetry 
       dir={dir}
       className="relative overflow-hidden w-full max-w-[430px] mx-auto min-h-screen flex flex-col items-center justify-center text-center px-8 bg-gradient-to-b from-[#313648] to-[#151E33]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-15 bg-cover bg-bottom" style={{ backgroundImage: "url('/design/lesson-hero.png')" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-15 bg-no-repeat bg-top" style={{ backgroundImage: "url('/design/lesson-hero.png')", backgroundSize: '100% auto' }} />
       <div role="alert" className="relative z-10 flex flex-col items-center">
         <div className="relative w-40 h-40 rounded-full bg-[#573F45] flex items-center justify-center">
           <Globe className="w-16 h-16 text-[#EADFC9]" strokeWidth={1.75} aria-hidden="true" />
