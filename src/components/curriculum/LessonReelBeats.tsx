@@ -87,6 +87,31 @@ const Progress: React.FC<{ count: number; isAr: boolean; isFr: boolean; onOpenRe
 );
 
 /**
+ * The camera move each shot plays: she is pushed in while she talks to the
+ * child, and the frame settles back while she stands at the board.
+ */
+const ZOOM_CLASS: Record<string, string> = {
+  close: 'noor-shot-zoom-in',
+  medium: 'noor-shot-zoom-in-soft',
+  full: 'noor-shot-zoom-out',
+  wide: 'noor-shot-zoom-out',
+};
+
+const SHOT_MOTION_CSS = `
+@keyframes noorShotZoomIn { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes noorShotZoomInSoft { from { transform: scale(1); } to { transform: scale(1.04); } }
+@keyframes noorShotZoomOut { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes noorBoardDrift { from { transform: scale(1.02); } to { transform: scale(1.07); } }
+.noor-shot-zoom-in { animation: noorShotZoomIn ease-in-out both; }
+.noor-shot-zoom-in-soft { animation: noorShotZoomInSoft ease-in-out both; }
+.noor-shot-zoom-out { animation: noorShotZoomOut ease-in-out both; }
+.noor-board-drift { animation: noorBoardDrift 16s ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .noor-shot-zoom-in, .noor-shot-zoom-in-soft, .noor-shot-zoom-out, .noor-board-drift { animation: none; }
+}
+`;
+
+/**
  * The drawn storyboard: one shot per beat. The board frame is the scene, Noor
  * stands in it at the authored size, and her line sits under the shot. Missing
  * art falls back per shot, so one absent file never breaks the reel.
@@ -107,6 +132,7 @@ const StoryboardReel: React.FC<{
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
+      <style>{SHOT_MOTION_CSS}</style>
       <Progress count={storyboard.length} isAr={isAr} isFr={isFr} onOpenReel={onOpenReel} />
       {storyboard.map((shot, i) => {
         const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
@@ -128,23 +154,31 @@ const StoryboardReel: React.FC<{
                   src={boardSrc}
                   alt=""
                   onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover noor-board-drift"
                 />
               )}
-              <button
-                type="button"
-                onClick={() => onSpeak(line)}
-                aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
-                className="absolute left-1/2 -translate-x-1/2 cursor-pointer"
+              <div
+                className="absolute left-1/2 -translate-x-1/2"
                 style={{ height: `${shot.figureHeightPct}%`, bottom: `${shot.figureBottomPct}%` }}
               >
-                <img
-                  src={figureSrc}
-                  alt=""
-                  onError={() => setFigureMissing((prev) => ({ ...prev, [i]: true }))}
-                  className="h-full w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
-                />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(line)}
+                  aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
+                  className="block h-full cursor-pointer"
+                >
+                  <img
+                    src={figureSrc}
+                    alt=""
+                    onError={() => setFigureMissing((prev) => ({ ...prev, [i]: true }))}
+                    className={`h-full w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] ${ZOOM_CLASS[shot.camera]}`}
+                    style={{
+                      transformOrigin: '50% 100%',
+                      animationDuration: shot.camera === 'close' ? '11s' : shot.camera === 'wide' ? '13s' : '9s',
+                    }}
+                  />
+                </button>
+              </div>
               <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
                 {i + 1}/{storyboard.length}
               </span>
