@@ -32,12 +32,12 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
         {card.kind === 'skit' && card.beats && (
           <>
             <p className="text-[12px] text-white/70">{t.skitTag}</p>
-            <div className="relative h-[190px] -mb-1 flex items-end justify-center overflow-hidden rounded-[1.25rem]" style={{ background: 'radial-gradient(70% 90% at 50% 100%, #1D5E5B 0%, rgba(18,64,63,0.4) 80%)' }}>
+            <div className="relative h-[190px] -mb-1 flex items-end justify-center overflow-hidden">
               {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
-                <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease' }} />
+                <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease', maskImage: 'linear-gradient(to bottom, #000 70%, rgba(0,0,0,0.55) 88%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 70%, rgba(0,0,0,0.55) 88%, transparent 100%)' }} />
               ))}
             </div>
-            <p className="rounded-[1.25rem] bg-[#1D2A44] text-white px-4 py-3 text-lg font-extrabold leading-snug border border-white/15" aria-live="polite">{card.beats[beat].line}</p>
+            <p className="relative z-10 mt-1 rounded-[1.25rem] bg-[#16233a] text-white px-4 py-3 text-lg font-extrabold leading-snug border border-white/10" aria-live="polite">{card.beats[beat].line}</p>
             {beat < card.beats.length - 1 ? (
               <button type="button" className={btn} onClick={() => setBeat(beat + 1)}>{t.skitNext}</button>
             ) : (
