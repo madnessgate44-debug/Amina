@@ -117,7 +117,7 @@ export const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({ concept,
   };
 
   const formattedLastUpdated = masteryRecord?.lastUpdated
-    ? new Date(masteryRecord.lastUpdated).toLocaleString(isAr ? 'ar-EG' : 'en-US', {
+    ? new Date(masteryRecord.lastUpdated).toLocaleString(isAr ? 'ar-EG' : language === 'fr' ? 'fr-FR' : 'en-US', {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',

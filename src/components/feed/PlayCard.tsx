@@ -21,7 +21,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
   const [beat, setBeat] = useState(0);
   const [emoji, setEmoji] = useState<string | null>(null);
   const orderDone = card.sequence ? tapped.length === card.sequence.length : false;
-  const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-slate-50 border-2 border-slate-200 text-slate-900';
+  const btn = 'w-full min-h-[48px] px-4 py-3 rounded-2xl text-start text-[16px] font-bold bg-white/10 border-2 border-white/20 text-white';
 
   return (
     <section className="h-full snap-start px-5 pt-14 pb-36 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
@@ -37,7 +37,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
                 <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease' }} />
               ))}
             </div>
-            <p className="rounded-[1.25rem] bg-white text-slate-900 px-4 py-3 text-lg font-extrabold leading-snug" aria-live="polite">{card.beats[beat].line}</p>
+            <p className="rounded-[1.25rem] bg-[#1D2A44] text-white px-4 py-3 text-lg font-extrabold leading-snug border border-white/15" aria-live="polite">{card.beats[beat].line}</p>
             {beat < card.beats.length - 1 ? (
               <button type="button" className={btn} onClick={() => setBeat(beat + 1)}>{t.skitNext}</button>
             ) : (
@@ -94,7 +94,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
                     onClick={() => {
                       if (it === card.sequence![tapped.length]) setTapped([...tapped, it]);
                     }}
-                    className={`min-h-[48px] px-4 rounded-2xl font-bold ${done ? 'bg-emerald-300 text-slate-900' : 'bg-white text-slate-900 border-2 border-white'}`}
+                    className={`min-h-[48px] px-4 rounded-2xl font-bold ${done ? 'bg-emerald-300 text-slate-900' : 'bg-white/10 text-white border-2 border-white/25'}`}
                   >
                     {done ? `${tapped.indexOf(it) + 1}. ` : ''}{it}
                   </button>
