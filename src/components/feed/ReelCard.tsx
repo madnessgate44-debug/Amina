@@ -455,7 +455,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           if (delta) container.scrollBy({ top: delta });
         }}
       >
-        <div className="pointer-events-none sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-gradient-to-b from-slate-950 via-slate-950/85 to-transparent backdrop-blur-sm">
+        <div className="pointer-events-none sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-gradient-to-b from-[#0f1e33] via-[#0f1e33]/90 to-transparent">
           <h1
             className="text-lg font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
           >

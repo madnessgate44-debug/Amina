@@ -92,7 +92,13 @@ export function sourceLabelFor(lesson: OfficialCurriculumLesson, lang: Language 
   if (page !== undefined && page !== null && String(page).trim()) {
     const pageText = String(page).trim();
     if (lang === 'ar') {
-      return `${book} ص. ${pageText.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)] ?? d)}`;
+      const digits = (v: string) => v.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)] ?? d);
+      const shortBook = book.split('—')[0].trim() || book;
+      const gradeAr: Record<string, string> = { '1': 'الأول', '2': 'الثاني', '3': 'الثالث', '4': 'الرابع', '5': 'الخامس', '6': 'السادس' };
+      const grade = gradeAr[String(ref?.grade ?? '').trim()] ? `الصف ${gradeAr[String(ref?.grade).trim()]} الابتدائي` : '';
+      const term = String(ref?.term ?? '').trim() === '1' ? 'الترم الأول' : String(ref?.term ?? '').trim() === '2' ? 'الترم الثاني' : '';
+      const parts = [shortBook, grade, term].filter(Boolean).join(' · ');
+      return `${parts} · ص. ${digits(pageText)}`;
     }
     return `${book} p. ${pageText}`;
   }
