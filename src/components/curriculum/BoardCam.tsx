@@ -154,7 +154,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
     : [];
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
-      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       {isCardTpl(plateTpl) && (
         <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
           <PlateSlots v={v} tpl={plateTpl} />
@@ -172,7 +172,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
           {tpl === 'number_line' && <Line v={v} tm={tm} ink={INK} />}
           {tpl === 'place_value' && <PlaceValue v={v} tm={tm} ink={INK} />}
           {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={INK} />}
-          {tpl === 'map' && <MapBoard v={v} />}
+          {tpl === 'map' && <MapBoard v={v} ink={INK} />}
           {tpl === 'bar_model' && <BarModel v={v} ink={INK} />}
           {!isCardTpl(plateTpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
         </div>
@@ -663,7 +663,7 @@ const BarModel: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }
 /** A drawn map of Egypt: the country outline, the Nile running south to north into a delta fan, and whatever the
  *  scene marks on it, latitude lines, the Tropic of Cancer, or the border cross. */
 const MAP_OUTLINE = 'M18 20 L82 20 L86 26 L80 34 L86 40 L76 56 L68 70 L66 80 L18 80 Z';
-const MapBoard: React.FC<{ v: BoardView }> = ({ v }) => {
+const MapBoard: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }) => {
   const has = (e: string) => seen(v, e);
   const titleEl = ['egypt_map', 'delta_map', 'borders_map'].find((e) => v.labels[e]);
   const chips = v.order.filter((e) => v.labels[e] && e !== titleEl);
@@ -675,7 +675,7 @@ const MapBoard: React.FC<{ v: BoardView }> = ({ v }) => {
       {titleEl && <div className="flex justify-center"><Chip text={v.labels[titleEl] ?? ''} tone={C.chalk} /></div>}
       <div className="relative min-h-0 flex-1">
         <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet" data-testid="map-board">
-          <path d={MAP_OUTLINE} fill="rgba(244,239,225,0.05)" stroke={C.chalk} strokeWidth="1.8" strokeLinejoin="round" />
+          <path d={MAP_OUTLINE} fill="rgba(59,42,26,0.06)" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
           {has('river_path') && (
             <path d="M50 80 L52 68 L51 56 L49 44 L48 32" fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round"
               strokeDasharray="240" style={{ animation: 'mapdraw 1.4s ease-out forwards' }} />
@@ -686,7 +686,7 @@ const MapBoard: React.FC<{ v: BoardView }> = ({ v }) => {
               style={{ transformOrigin: '48px 30px', animation: 'mapmark .6s ease-out forwards' }} />
           )}
           {has('lat_lines') && [30, 45, 60].map((y) => (
-            <line key={y} x1="12" y1={y} x2="92" y2={y} stroke={C.chalk} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.7" />
+            <line key={y} x1="12" y1={y} x2="92" y2={y} stroke={ink} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.55" />
           ))}
           {has('tropic_cancer') && <line x1="12" y1="62" x2="92" y2="62" stroke={C.orange} strokeWidth="1.6" strokeDasharray="5 3" />}
           {has('north_south_lines') && (
