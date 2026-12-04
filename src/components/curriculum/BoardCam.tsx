@@ -361,22 +361,24 @@ const PlaceValue: React.FC<{ v: BoardView; tm: Tm; ink?: string }> = ({ v, tm, i
 
 /** The painted arm plate. Two image states (bent, extended); the board overlays Arabic labels with leader lines and a
  *  highlight on whichever muscle is contracted. Coordinates are in the 300x400 space of the 3:4 plate. */
-const ARM_LABELS = { biceps: 'العضلة الأمامية (البايسبس)', triceps: 'العضلة الخلفية', joint: 'المفصل' };
+const ARM_LABELS = { biceps: 'البايسبس', triceps: 'العضلة الخلفية', joint: 'المفصل' };
 type Pt = [number, number];
+/* Fitted to the two keyed child arm plates: the arm sits on its own transparent field, so every label goes in an
+ * empty corner of the 300x400 plate and its leader line reaches in to the muscle it names. */
 const ARM_GEO = {
   flexed: {
     src: 'board/arm_bent_child.png',
-    biceps: { at: [100, 150] as Pt, label: [214, 34] as Pt, from: [170, 40] as Pt, ring: { cx: 98, cy: 150, rx: 36, ry: 64, rot: -8 } },
-    triceps: { at: [44, 220] as Pt, label: [96, 384] as Pt, from: [52, 372] as Pt, ring: { cx: 48, cy: 190, rx: 20, ry: 70, rot: -6 } },
-    joint: { at: [112, 312] as Pt, label: [294, 366] as Pt, from: [236, 360] as Pt, ring: { cx: 112, cy: 314, rx: 30, ry: 28, rot: 0 } },
-    pull: { a: [184, 268] as Pt, b: [252, 166] as Pt },
+    biceps: { at: [64, 152] as Pt, label: [6, 44] as Pt, from: [58, 62] as Pt, ring: { cx: 62, cy: 165, rx: 26, ry: 58, rot: -25 } },
+    triceps: { at: [46, 240] as Pt, label: [6, 392] as Pt, from: [60, 380] as Pt, ring: { cx: 44, cy: 222, rx: 16, ry: 52, rot: -18 } },
+    joint: { at: [150, 286] as Pt, label: [294, 392] as Pt, from: [232, 380] as Pt, ring: { cx: 147, cy: 273, rx: 30, ry: 26, rot: 0 } },
+    pull: { a: [172, 240] as Pt, b: [196, 150] as Pt },
   },
   extended: {
     src: 'board/arm_straight_child.png',
-    biceps: { at: [97, 96] as Pt, label: [294, 70] as Pt, from: [196, 66] as Pt, ring: { cx: 96, cy: 100, rx: 20, ry: 62, rot: 4 } },
-    triceps: { at: [58, 118] as Pt, label: [294, 150] as Pt, from: [196, 146] as Pt, ring: { cx: 58, cy: 118, rx: 28, ry: 56, rot: 8 } },
-    joint: { at: [86, 186] as Pt, label: [294, 232] as Pt, from: [196, 228] as Pt, ring: { cx: 84, cy: 186, rx: 22, ry: 20, rot: 0 } },
-    pull: { a: [128, 300] as Pt, b: [128, 230] as Pt },
+    biceps: { at: [118, 108] as Pt, label: [6, 100] as Pt, from: [88, 104] as Pt, ring: { cx: 136, cy: 106, rx: 24, ry: 60, rot: 0 } },
+    triceps: { at: [174, 140] as Pt, label: [294, 330] as Pt, from: [200, 322] as Pt, ring: { cx: 170, cy: 112, rx: 16, ry: 52, rot: 4 } },
+    joint: { at: [138, 190] as Pt, label: [6, 250] as Pt, from: [66, 250] as Pt, ring: { cx: 147, cy: 178, rx: 24, ry: 22, rot: 0 } },
+    pull: { a: [128, 300] as Pt, b: [128, 215] as Pt },
   },
 };
 interface ArmArtProps {
@@ -393,7 +395,7 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
   return (
     <div className={`relative mx-auto w-full ${compact ? 'max-w-[250px]' : 'max-w-[310px]'}`} style={{ aspectRatio: '3 / 4' }} data-testid="arm-art" data-state={flexed ? 'flexed' : 'extended'}>
       <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
-      <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px rgba(60,40,20,0.45)` }} aria-hidden="true" />
+      {/* the arm plate is keyed to transparency, so it needs no box behind it */}
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
         {hot && (() => { const r = g[hot].ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} ${r.cx} ${r.cy})`} fill="none" stroke={C.gold} strokeWidth="4" strokeDasharray="1 0" opacity="0.95" data-testid="muscle-ring" />; })()}
         {jointHot && (() => { const r = g.joint.ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={C.gold} strokeWidth="4" data-testid="joint-ring" />; })()}
