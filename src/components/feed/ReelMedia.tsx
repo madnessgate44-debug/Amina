@@ -64,14 +64,14 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   if (item.type === 'video') {
     if (reducedMotion && item.playback?.reducedMotionFallback === 'poster' && item.playback.poster) {
       return (
-        <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+        <figure className={`mt-4 rounded-2xl border border-[#ead9bd] bg-[#fff7e8] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
           <img src={assetUrl(item.playback.poster)} alt={alt} className="w-full block" />
           {figCaption}
         </figure>
       );
     }
     return (
-      <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+      <figure className={`mt-4 rounded-2xl border border-[#ead9bd] bg-[#fff7e8] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
@@ -112,8 +112,8 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   // ── Image (diagram / illustration / chart / map / number line) ───────────
   const isInteractive = Boolean(item.hotspots && item.hotspots.length && item.legend && item.legend.length);
   return (
-    <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="relative rounded-xl overflow-hidden bg-[#2a1b11]">
+    <figure className={`mt-4 rounded-2xl border border-[#ead9bd] bg-[#fff7e8] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="relative rounded-xl overflow-hidden bg-[#fffdf7]">
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
@@ -133,7 +133,7 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
               className="w-full block"
               style={
                 /\.svg(\?|$)/i.test(item.src)
-                  ? { filter: 'invert(1) hue-rotate(180deg)' }
+                  ? { filter: 'hue-rotate(150deg) saturate(1.15)' }
                   : undefined
               }
               onLoad={() => setStatus('ready')}
@@ -157,7 +157,7 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
                     aria-hidden="true"
                     className="absolute -top-1 -end-1 w-5 h-5 rounded-full grid place-items-center font-black text-[10px] leading-none transition-colors pointer-events-none"
                     style={{
-                      background: activeHotspot === h.n ? 'rgba(97,91,255,0.95)' : 'rgba(15,23,42,0.55)',
+                      background: activeHotspot === h.n ? 'rgba(232,146,62,0.98)' : 'rgba(110,64,20,0.8)',
                       color: '#fff',
                       border: '1.5px solid rgba(255,255,255,0.85)',
                     }}
@@ -171,8 +171,8 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
       </div>
 
       {isInteractive && (
-        <div className="px-3 py-2 border-t border-white/10">
-          <div className="text-[11px] font-black uppercase tracking-widest text-[#f0b27a] mb-1">
+        <div className="px-3 py-2 border-t border-[#ead9bd]">
+          <div className="text-[11px] font-black uppercase tracking-widest text-[#b3621c] mb-1">
             {isAr ? 'اضغطي الأرقام لتتعلمي' : language === 'fr' ? 'Touche les numéros' : 'Tap the numbers'}
           </div>
           <ul className="grid grid-cols-1 gap-1">
@@ -180,10 +180,10 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
               <li
                 key={l.n}
                 className={`text-[12px] leading-snug rounded-lg px-2 py-1 ${
-                  activeHotspot === l.n ? 'bg-white/15 text-white font-bold' : 'text-white/80'
+                  activeHotspot === l.n ? 'bg-[#f6ead2] text-slate-900 font-bold' : 'text-slate-700'
                 }`}
               >
-                <span className="font-black text-[#f0b27a] me-1">{l.n}</span>
+                <span className="font-black text-[#c2650f] me-1">{l.n}</span>
                 {localized(l.text, language)}
               </li>
             ))}
