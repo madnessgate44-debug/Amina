@@ -61,7 +61,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     const a = audioRef.current;
     if (!a || !scene) return undefined;
     a.currentTime = 0;
-    if (playing) void a.play().catch(() => setPlaying(false));
+    if (playing) void a.play().catch(() => undefined);
     let raf = 0;
     const tick = () => { setT(a.currentTime * 1000); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
@@ -157,7 +157,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         })}
       </div>
 
-      <audio key={scene.id} ref={audioRef} src={`/${scene.audio}`} preload="auto" onEnded={onEnded} />
+      <audio key={scene.id} ref={audioRef} src={`/${scene.audio}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
       <div className="px-4 pt-3">
         <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.line}</p>
