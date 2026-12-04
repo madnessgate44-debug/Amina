@@ -45,6 +45,13 @@ const mostlyLatin = (t: string): boolean => {
   return lat > ar;
 };
 
+// One language per vocab title: Arabic mode shows the Arabic gloss, other modes drop it.
+const vocabTitle = (word: string, isAr: boolean): string => {
+  const m = word.match(/\(([^)]*[\u0600-\u06FF][^)]*)\)/);
+  if (isAr) return m ? m[1].trim() : word;
+  return m ? word.replace(m[0], '').trim() : word;
+};
+
 export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onClose }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
@@ -254,6 +261,18 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         : isFr
         ? 'Des pages en plus pour aller plus loin.'
         : 'Extra pages if you want to go further.'
+      : Object.keys(exerciseFeedback).length > 0
+      ? lastAnswerWasWrong
+        ? isAr
+          ? 'مفيش مشكلة. اقري الإجابة الصحيحة تحت وكمّلي.'
+          : isFr
+          ? 'Pas de souci. Lis la bonne réponse en dessous et continue.'
+          : 'No worries. Read the right answer below and keep going.'
+        : isAr
+        ? 'برافو! كمّلي على السؤال اللي بعده.'
+        : isFr
+        ? 'Bravo ! Passe à la question suivante.'
+        : 'Well done! On to the next question.'
       : isAr
       ? 'اختاري إجابة وأنا هقولك صح ولا لأ.'
       : isFr
@@ -556,21 +575,21 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                     onClick={() => {
                       soundEffects.playPop();
                       const spoken = isAr
-                        ? `مصطلح: «${v.word}»، معناه: ${v.definition}. ${v.example ? `مثال: ${v.example}` : ''}`
+                        ? `مصطلح: «${vocabTitle(v.word, true)}»، معناه: ${v.definition}. ${v.example ? `مثال: ${v.example}` : ''}`
                         : isFr
-                        ? `Mot : ${v.word}. Définition : ${v.definition}. ${v.example ? `Exemple : ${v.example}` : ''}`
+                        ? `Mot : ${vocabTitle(v.word, false)}. Définition : ${v.definition}. ${v.example ? `Exemple : ${v.example}` : ''}`
                         : `Word: ${v.word}. Definition: ${v.definition}`;
                       tutorSpeechService.speakTaskInstruction(spoken, studentName, { language: speechLanguage });
                     }}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 shadow-2xs hover:shadow-sm transition-all cursor-pointer space-y-1.5 hover:scale-[1.01]"
+                    className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 shadow-2xs hover:shadow-sm transition-all cursor-pointer space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs sm:text-sm font-black text-indigo-600 dark:text-indigo-400">
-                        {v.word}
+                      <span className="text-base font-black text-indigo-600 dark:text-indigo-400">
+                        {vocabTitle(v.word, isAr)}
                       </span>
                       <Volume2 className="w-4 h-4 text-indigo-500" />
                     </div>
-                    <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
+                    <p className="text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
                       {v.definition}
                     </p>
                     {v.example && (

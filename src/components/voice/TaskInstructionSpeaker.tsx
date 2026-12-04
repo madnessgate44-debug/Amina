@@ -114,12 +114,6 @@ export const TaskInstructionSpeaker: React.FC<TaskInstructionSpeakerProps> = ({
               {instructionText}
             </p>
 
-            {encouragingFeedback && encouragingFeedback.customNote && (
-              <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 pt-1 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>{encouragingFeedback.customNote}</span>
-              </p>
-            )}
           </div>
         </div>
 
