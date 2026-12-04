@@ -276,8 +276,6 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
       <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
       <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px ${C.slate}` }} aria-hidden="true" />
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <text x="10" y="16" fontSize="13" fontWeight="800" fill={C.chalk} opacity="0.85" textAnchor="start" style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>الخلف</text>
-        <text x="290" y="16" fontSize="13" fontWeight="800" fill={C.chalk} opacity="0.85" textAnchor="end" style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>الأمام</text>
         {hot && (() => { const r = g[hot].ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} ${r.cx} ${r.cy})`} fill="none" stroke={C.gold} strokeWidth="4" strokeDasharray="1 0" opacity="0.95" data-testid="muscle-ring" />; })()}
         {jointHot && (() => { const r = g.joint.ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={C.gold} strokeWidth="4" data-testid="joint-ring" />; })()}
         {pull && (() => {
