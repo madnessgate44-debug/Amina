@@ -77,11 +77,14 @@ test('feed queue builder accepts likedSubjects and still returns reels', () => {
   assert.ok(a.reels.length > 0 && b.reels.length === a.reels.length);
 });
 
-test('nav follows the Figma design: Noor floats on Accueil only, shell keeps four tabs', () => {
+test('nav follows the Figma design: Noor is the Accueil surface itself, shell keeps four tabs', () => {
   const feed = readFileSync(new URL('../../components/feed/FeedScreen.tsx', import.meta.url), 'utf8');
   assert.ok(!feed.includes('<NoorSummon'));
   const home = readFileSync(new URL('../../components/home/HomeScreen.tsx', import.meta.url), 'utf8');
-  assert.ok(home.includes('Floating Noor Avatar Button'));
+  // She used to float over Accueil as a summon button; HOME is now her own room,
+  // so the rule is that she is present on Accueil (and only Accueil), not a chip.
+  assert.ok(home.includes('/noor/cut/portrait.png'));
+  assert.ok(!home.includes('Floating Noor Avatar Button'));
   const nav = readFileSync(new URL('../../components/layout/BottomNav.tsx', import.meta.url), 'utf8');
   for (const id of ["'home'", "'feed'", "'learn'", "'profile'"]) assert.ok(nav.includes(`id: ${id}`));
 });

@@ -431,7 +431,7 @@ export const HomeScreen: React.FC = () => {
                   ? `Bonjour ${studentName || ''} ! Je suis là aujourd'hui. Tu as « ${resumeTitle} » — on le commence ensemble ?`
                   : `Hello ${studentName || ''}! I am here today. You have “${resumeTitle}” — shall we start it together?`}
               </p>
-              <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-black text-[#B4693A]">
+              <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-black text-[#B4693A]">
                 {isArabic ? 'مادموزيل نور' : isFrench ? 'Mademoiselle Noor' : 'Miss Noor'}
               </span>
             </div>
@@ -460,7 +460,7 @@ export const HomeScreen: React.FC = () => {
             <span className="text-[15px] font-black text-[#FFF6E4] text-start leading-snug">
               {isArabic ? `نبدأ «${resumeTitle}»` : isFrench ? `On commence « ${resumeTitle} »` : `Let us start “${resumeTitle}”`}
             </span>
-            <span className="shrink-0 text-[11px] font-black text-[#FFD25E]">{resumeProgress}%</span>
+            <span className="shrink-0 text-[12px] font-black text-[#FFD25E]">{resumeProgress}%</span>
           </button>
         </section>
 
@@ -478,7 +478,7 @@ export const HomeScreen: React.FC = () => {
                   }
                   setActiveTab('learn');
                 }}
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/10 px-1 py-2.5 min-h-[64px] text-[11px] font-bold leading-tight text-[#F3E3C8] active:scale-[0.98] transition-all"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/10 px-1 py-2.5 min-h-[64px] text-[12px] font-bold leading-tight text-[#F3E3C8] active:scale-[0.98] transition-all"
               >
                 <Icon className="w-[18px] h-[18px] text-[#FFC478]" strokeWidth={2} />
                 <span className="text-center">{label}</span>
@@ -498,7 +498,7 @@ export const HomeScreen: React.FC = () => {
               className="h-16 w-16 shrink-0 rounded-full object-cover object-top ring-2 ring-[#FFC478]/50"
             />
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] font-black uppercase tracking-wide text-[#FFC478]">
+              <span className="text-[12px] font-black uppercase tracking-wide text-[#FFC478]">
                 {isArabic ? 'كلمة اليوم' : isFrench ? 'Le mot du jour' : 'Word of the day'}
               </span>
               <p className="text-2xl font-black leading-tight text-[#FFF6E4] mt-0.5">
