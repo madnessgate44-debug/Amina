@@ -3,16 +3,27 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { installAiGate } from './utils/aiGate';
+import { ManifestPlayer } from './components/curriculum/ManifestPlayer';
 import { maybeSeedDevLearner } from './dev/seedLearner';
 
 installAiGate();
 
-const start = () =>
-  createRoot(document.getElementById('root')!).render(
+const manifestPath = new URLSearchParams(window.location.search).get('manifest');
+const start = () => {
+  const root = createRoot(document.getElementById('root')!);
+  if (manifestPath && manifestPath.startsWith('/manifests/')) {
+    // Player-only view: plays one lesson from a scene manifest, no learner data.
+    void fetch(manifestPath)
+      .then((r) => r.json())
+      .then((m) => root.render(<StrictMode><div className="h-[100dvh]"><ManifestPlayer manifest={m} /></div></StrictMode>));
+    return;
+  }
+  root.render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+};
 
 // Recording helper: `?dev=1&seed=fr` writes a demo learner before the app reads
 // storage. It never touches an onboarded profile, and a normal launch renders
