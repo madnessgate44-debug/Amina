@@ -12,17 +12,8 @@ import { advance, answer, matchSpoken, start, timeout, type Cursor } from '../..
 import { toGraph } from '../../lessons/lessonGraphAdapter';
 import { BoardCam } from './BoardCam';
 
-/** Until the pose bank ships, a pose id maps onto the portrait we already have. */
-const POSE_SRC: Record<string, string> = {
-  talk_front: 'noor/talking.webp',
-  listen_tilt: 'noor/normal.webp',
-  think: 'noor/curious.webp',
-  encourage: 'noor/encouraging.webp',
-  gentle_correct: 'noor/encouraging.webp',
-  celebrate: 'noor/proud.webp',
-  wave_close: 'noor/happy.webp',
-  hook_tray: 'noor/talking.webp',
-};
+/** The approved pose bank. Every pose is 720x1280 from the canonical face. */
+const POSE_SRC = (pose: string | undefined) => `noor/poses/${pose ?? 'talk_front'}.png`;
 
 const COUNT_STEP_MS = 100;
 const FLASH_MS = 1400;
@@ -175,10 +166,10 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         ) : (
           <img
             key={scene.id}
-            src={`/${scene.visual.kind === 'pose' ? (POSE_SRC[scene.visual.pose ?? ''] ?? 'noor/talking.webp') : scene.visual.src}`}
+            src={`/${scene.visual.kind === 'pose' ? POSE_SRC(scene.visual.pose) : scene.visual.src}`}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ transform: camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1), transition: 'transform 120ms linear' }}
+            style={{ transform: scene.visual.kind === 'pose' ? `scale(1.05) ${camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1)}` : camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1), transformOrigin: scene.visual.kind === 'pose' ? 'left center' : 'center', transition: 'transform 120ms linear' }}
           />
         )}
         {!isBoard && scene.objects.map((o) => {
