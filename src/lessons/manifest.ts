@@ -102,7 +102,7 @@ export interface ManifestScene {
 }
 export interface ManifestPart { id: string; title: string; scene_ids: string[] }
 export interface LessonManifest {
-  schema_version: number;
+  schema_version: number | string;
   lesson_id: string;
   mode?: 'reel';
   subject: 'math' | 'arabic' | 'french' | 'science' | 'english';
@@ -172,7 +172,8 @@ export function sceneProblems(s: ManifestScene): string[] {
 
 /** A lesson ships whole or not at all: any invalid scene, dangling target, or missing required kind rejects it. */
 export function manifestProblems(m: LessonManifest): string[] {
-  if (m.schema_version !== 3 && m.schema_version !== 3.1) return [`unsupported schema_version ${m.schema_version}`];
+  const sv = Number(m.schema_version);
+  if (sv !== 3 && sv !== 3.1) return [`unsupported schema_version ${m.schema_version}`];
   const out: string[] = [];
   const byId = new Map(m.scenes.map((s) => [s.id, s]));
   for (const s of m.scenes) for (const p of sceneProblems(s)) out.push(`${s.id}: ${p}`);
