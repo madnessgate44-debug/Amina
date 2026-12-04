@@ -13,7 +13,7 @@
     "instructions": "Egyptian Arabic, warm female teacher"
   },
   "kb_ref": "off_math_u1_l5",
-  "audio_status": "pending",
+  "audio_status": "rendered",
   "prop": {
     "id": "storybook_price",
     "label": "سعر حكاية بالجنيه",
@@ -78,7 +78,7 @@
       "line": "يَا أَمِينَة، حَكَايَة جَمِيلَة سِعْرْهَا تَمَانْيَة وسِتِّين جِنِيه، تَقْرِيبًا هِيَّ بِكَام؟",
       "caption_text": "سعر حكاية بنقرّبه لأقرب عشرة",
       "audio": "s01.wav",
-      "duration_ms": 5600,
+      "duration_ms": 7600,
       "visual": {
         "kind": "pose",
         "pose": "talk_front",
@@ -106,7 +106,7 @@
       "line": "اِتْخَيِّلِي تَلَّة، سِتِّين هِنَا وسَبْعِين هِنَاك، وتَمَانْيَة وسِتِّين بِتِتْدَحْرَج لِمِينْ؟",
       "caption_text": "الرقم بينزل ناحية أقرب عشرة",
       "audio": "s02.wav",
-      "duration_ms": 5800,
+      "duration_ms": 9240,
       "visual": {
         "kind": "board"
       },
@@ -167,7 +167,7 @@
       "line": "طَيِّب يَا أَمِينَة، تَمَانْيَة وسِتِّين أَقْرَب لِسِتِّين وَلَّا لِسَبْعِين؟",
       "caption_text": "اختاري أقرب عشرة",
       "audio": "s03.wav",
-      "duration_ms": 4500,
+      "duration_ms": 6280,
       "visual": {
         "kind": "pose",
         "pose": "listen_tilt",
@@ -225,7 +225,7 @@
       "line": "بِرَافُو عَلَيكِي! التَّمَانْيَة أَكْبَر مِنْ خَمْسَة، فَبِنْقَرَّب لِسَبْعِين.",
       "caption_text": "الآحاد الأكبر من خمسة بتطلّع العشرة",
       "audio": "s04.wav",
-      "duration_ms": 5000,
+      "duration_ms": 5560,
       "visual": {
         "kind": "pose",
         "pose": "encourage",
@@ -253,7 +253,7 @@
       "line": "قَرِيبَة يَا أَمِينَة. تَعَالِي نِعُدّ الآحَاد سَوَا ونْشُوف.",
       "caption_text": "نعدّ الآحاد ونقارن بخمسة",
       "audio": "s04w.wav",
-      "duration_ms": 4200,
+      "duration_ms": 4440,
       "visual": {
         "kind": "pose",
         "pose": "gentle_correct",
@@ -278,10 +278,10 @@
       "kb_ref": "off_math_u1_l5",
       "noor_state": "talking",
       "display_method": "base_ten_blocks",
-      "line": "سِتَّة عَشَرَات وتَمَانْيَة آحَاد. التَّمَانْيَة بِتْكَمِّل لِعَشَرَة، يَعْنِي سَبْعِين.",
+      "line": "سِتَّة مَجْمُوعَات مِنْ عَشَرَة، وتَمَانْيَة آحَاد. التَّمَانْيَة بِتْكَمِّل لِعَشَرَة، يَعْنِي سَبْعِين.",
       "caption_text": "التمانية آحاد بتكمّل عشرة جديدة",
       "audio": "s04r.wav",
-      "duration_ms": 6000,
+      "duration_ms": 8040,
       "visual": {
         "kind": "board"
       },
@@ -339,7 +339,7 @@
       "line": "عَلَى خَطّ الأَرْقَام، تَمَانْيَة وسِتِّين أَقْرَب لِسَبْعِين بِمَسَافَة صُغَيَّرَة.",
       "caption_text": "المسافة الأصغر هي الأقرب",
       "audio": "s05.wav",
-      "duration_ms": 5000,
+      "duration_ms": 6000,
       "visual": {
         "kind": "board"
       },
@@ -396,7 +396,7 @@
       "line": "شَاطْرَة يَا أَمِينَة! سِعْر الحَكَايَة تَقْرِيبًا سَبْعِين جِنِيه.",
       "caption_text": "٦٨ جنيه تقريبًا ٧٠",
       "audio": "s06.wav",
-      "duration_ms": 4200,
+      "duration_ms": 5080,
       "visual": {
         "kind": "pose",
         "pose": "celebrate",
@@ -424,7 +424,7 @@
       "line": "اِفْتَكْرِي لَمَّا عَرَفْنَا الآحَاد والعَشَرَات؟ نَفْس الفِكْرَة بِتْسَاعِدْنَا نِقَرَّب.",
       "caption_text": "العشرات والآحاد زي الدرس اللي فات",
       "audio": "s07.wav",
-      "duration_ms": 5600,
+      "duration_ms": 5440,
       "visual": {
         "kind": "board"
       },
@@ -483,7 +483,7 @@
       "line": "جَرِّبِي لَوْحَدِك: أَرْبَعَة وتَلَاتِين جِنِيه أَقْرَب لِتَلَاتِين وَلَّا لِأَرْبَعِين؟",
       "caption_text": "نفس الفكرة مع رقم جديد",
       "audio": "s08.wav",
-      "duration_ms": 5200,
+      "duration_ms": 6480,
       "visual": {
         "kind": "pose",
         "pose": "listen_tilt",
@@ -540,7 +540,7 @@
       "line": "تَلَاتِين جِنِيه وأَرْبَع جُنِيهَات. الأَرْبَعَة أَقَلّ مِنْ خَمْسَة، فَنِرْجَع لِتَلَاتِين.",
       "caption_text": "أربعة جنيه أقل من نص العشرة",
       "audio": "s08w.wav",
-      "duration_ms": 6200,
+      "duration_ms": 8360,
       "visual": {
         "kind": "board"
       },
@@ -612,7 +612,7 @@
       "line": "أَحْسَنْتِي يَا أَمِينَة! هَنِكْمِّل بُكْرَة بِإِذْن الله، مَعَ السَّلَامَة.",
       "caption_text": "نكمل بكرة",
       "audio": "s09.wav",
-      "duration_ms": 3800,
+      "duration_ms": 5280,
       "visual": {
         "kind": "pose",
         "pose": "wave_close",
