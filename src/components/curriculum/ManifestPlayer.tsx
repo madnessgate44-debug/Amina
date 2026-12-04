@@ -160,7 +160,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
-          <BoardCam board={scene.board!} t={t} method={scene.display_method} methods={scene.display_methods} />
+          <BoardCam board={scene.board!} t={t} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} />
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
