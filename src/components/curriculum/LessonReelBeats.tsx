@@ -271,6 +271,8 @@ const StoryboardStage: React.FC<{
                 }}
                 src={src}
                 playsInline
+                disableRemotePlayback
+                controlsList="nodownload nofullscreen noremoteplayback"
                 muted={false}
                 preload={i === idx ? 'auto' : 'metadata'}
                 className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
@@ -321,6 +323,20 @@ const StoryboardStage: React.FC<{
                 height: `${surfaceRect.height}%`,
               }}
             >
+              {arClip && shot.scene.kind === 'text' && !shot.scene.valueAr && shot.scene.ar ? (
+                <span
+                  dir="rtl"
+                  style={{
+                    font: "900 6.4cqw/1.6 'Cairo', 'Tajawal', system-ui, sans-serif",
+                    color: '#f7fbff',
+                    textAlign: 'center',
+                    whiteSpace: 'pre-line',
+                    textShadow: '0 2px 18px rgba(72,224,208,0.55), 0 1px 2px rgba(0,0,0,0.55)',
+                  }}
+                >
+                  {shot.scene.ar}
+                </span>
+              ) : (
               <span
                 style={{
                   font: `900 ${Math.min(25, 44 / (0.55 * Math.max(1, (shot.scene.kind === 'text' ? (language === 'ar' ? shot.scene.valueAr : language === 'fr' ? shot.scene.valueFr : shot.scene.valueEn) || '' : '').length)))}cqw/1 'Cairo', 'Tajawal', system-ui, sans-serif`,
@@ -338,6 +354,7 @@ const StoryboardStage: React.FC<{
                       : shot.scene.valueEn || ''
                   : ''}
               </span>
+              )}
             </div>
           )}
           {(!clipMode || (isAr && shot.scene?.kind === 'count')) && shot.scene && !shotBaked && surfaceRect && (
