@@ -147,6 +147,11 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
       <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      {isCardTpl(tpl) && (
+        <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
+          <PlateSlots v={v} tpl={tpl} />
+        </svg>
+      )}
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
         {v.title && (
           <div className="flex justify-center">
@@ -161,7 +166,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
           {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={INK} />}
           {tpl === 'map' && <MapBoard v={v} />}
           {tpl === 'bar_model' && <BarModel v={v} ink={INK} />}
-          {(tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card') && <Science v={v} tpl={tpl} />}
+          {!isCardTpl(tpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
           <div className="flex justify-center">
@@ -428,6 +433,91 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
         })}
       </svg>
     </div>
+  );
+};
+
+/* The painted plates carry their own paper: cards on the sequence plate, two sheets on the comparison
+ * plate, one sheet on the text_card plate. Content goes on those zones, never floating in the middle of
+ * the board. Coordinates are the plate's own pixels (875x1313), drawn through an SVG that slices exactly
+ * the way the plate image covers the frame, so a slot lands on its card at any screen size. */
+const PLATE_W = 875;
+const PLATE_H = 1313;
+type Rect = { x: number; y: number; w: number; h: number };
+const isCardTpl = (tpl: string) => tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card';
+/* The phone crops the outer cards off the sequence plate, so the three middle cards are the usable ones. */
+const CARD_SLOTS: Record<string, Rect[]> = {
+  sequence: [
+    { x: 214, y: 410, w: 128, h: 474 },
+    { x: 374, y: 410, w: 128, h: 474 },
+    { x: 529, y: 410, w: 128, h: 474 },
+  ],
+  comparison: [
+    { x: 62, y: 252, w: 336, h: 792 },
+    { x: 487, y: 252, w: 336, h: 792 },
+  ],
+  text_card: [{ x: 112, y: 168, w: 656, h: 930 }],
+};
+const DESK_SLOT: Rect = { x: 40, y: 935, w: 795, h: 300 };
+
+const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> = ({ r, size = 30, children }) => (
+  <foreignObject x={r.x} y={r.y} width={r.w} height={r.h}>
+    <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 6, overflow: 'hidden', textAlign: 'center', color: INK, fontSize: size, fontWeight: 800, lineHeight: 1.28, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+      <div style={{ width: '100%', maxWidth: '100%', overflowWrap: 'anywhere' }}>{children}</div>
+    </div>
+  </foreignObject>
+);
+
+const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
+  const has = (e: string) => seen(v, e);
+  const slots = CARD_SLOTS[tpl] ?? [];
+  const armEl = ['arm_flex_diagram', 'arm_extend_diagram', 'praise_card'].find(has);
+  const rest = v.order.filter((e) => v.labels[e] && e !== armEl && e !== 'rule' && e !== 'title');
+
+  // comparison: one sheet each, the sheet's own heading at the top and the drawing or the words under it
+  if (tpl === 'comparison') {
+    const left = rest[0];
+    const right = rest[1];
+    return (
+      <>
+        <SlotBox r={slots[0]}>
+          {armEl && <span style={{ fontSize: 26 }}>{v.labels[armEl]}</span>}
+          {left && <span>{v.labels[left]}</span>}
+          {armEl && <div style={{ width: '78%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+        </SlotBox>
+        <SlotBox r={slots[1]}>
+          {armEl ? (
+            <>
+              <span>{'الذراع مفرود'}</span>
+              <div style={{ width: '78%' }}><ArmArt flexed={false} showLabels={false} /></div>
+            </>
+          ) : (right && <span>{v.labels[right]}</span>)}
+        </SlotBox>
+        {rest.slice(2).map((e, i) => <SlotBox key={e} r={DESK_SLOT} size={26}><span>{v.labels[e]}</span></SlotBox>)}
+      </>
+    );
+  }
+
+  // text_card: the sheet holds the drawing (if the scene has one) and the scene's line on the paper
+  if (tpl === 'text_card') {
+    return (
+      <SlotBox r={slots[0]}>
+        {armEl && <div style={{ width: '62%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+        {armEl && <span style={{ fontSize: 32 }}>{v.labels[armEl]}</span>}
+        {rest.map((e) => <span key={e} style={{ fontSize: 32 }}>{v.labels[e]}</span>)}
+      </SlotBox>
+    );
+  }
+
+  // sequence: one step per card, in order; anything past the third card sits on the desk below
+  return (
+    <>
+      {slots.map((r, i) => {
+        const e = rest[i];
+        if (!e) return null;
+        return <SlotBox key={e} r={r} size={22}><span>{v.labels[e]}</span></SlotBox>;
+      })}
+      {rest.slice(slots.length).map((e) => <SlotBox key={e} r={DESK_SLOT} size={26}><span>{v.labels[e]}</span></SlotBox>)}
+    </>
   );
 };
 
