@@ -145,7 +145,14 @@ export const AnimatedBoard: React.FC<{
   playing?: boolean;
   /** Changes when the board moves to another scene, so the animation restarts. */
   sceneKey?: string | number;
-}> = ({ scene, mode = 'room', language, playing = true, sceneKey = 0 }) => {
+  /**
+   * The clip's own clock, in seconds. When it is given, the count is read off
+   * the voice instead of a timer: the objects and the number move with her.
+   */
+  clock?: number | null;
+  /** The stretch of the clip in which the objects arrive. */
+  countWindow?: { start: number; end: number };
+}> = ({ scene, mode = 'room', language, playing = true, sceneKey = 0, clock = null, countWindow }) => {
   const glow = GLOW[TINT_FOR_MODE[mode]];
   const chrome = mode !== 'ambient';
   const total = scene.kind === 'count' ? scene.total : 0;
@@ -162,6 +169,7 @@ export const AnimatedBoard: React.FC<{
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
+    if (clock != null && countWindow) return undefined;
     setShown(0);
     if (!playing || total <= 0) return undefined;
     const reduced =
@@ -182,6 +190,13 @@ export const AnimatedBoard: React.FC<{
     return () => window.clearInterval(id);
   }, [sceneKey, playing, total]);
 
+  // On a clip, the count is a function of where the voice is.
+  const onClock = clock != null && countWindow && total > 0;
+  const synced = onClock
+    ? Math.max(0, Math.min(total, Math.ceil(((clock - countWindow.start) / (countWindow.end - countWindow.start)) * total)))
+    : shown;
+  const live = onClock ? synced : shown;
+
   const cells = useMemo(() => (mode === 'ambient' ? scatterFor(total) : gridFor(total)), [total, mode]);
   const stars = useMemo(
     () =>
@@ -194,7 +209,7 @@ export const AnimatedBoard: React.FC<{
     [],
   );
   const noun = scene.kind === 'count' ? nounFor(scene, language) : '';
-  const done = shown >= total && total > 0;
+  const done = live >= total && total > 0;
   const isText = scene.kind === 'text';
 
   return (
@@ -248,12 +263,12 @@ export const AnimatedBoard: React.FC<{
             fill={glow.ink}
             style={{ font: `900 100px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
           >
-            {boardNumber(shown, language)}
+            {boardNumber(live, language)}
           </text>
 
           {cells.map((c, i) => {
-            if (i >= shown) return null;
-            return <Orange key={`cell-${i}`} cx={c.x} cy={c.y} r={c.r} seed={i} accent={glow.accent} fresh={i === shown - 1} />;
+            if (i >= live) return null;
+            return <Orange key={`cell-${i}`} cx={c.x} cy={c.y} r={c.r} seed={i} accent={glow.accent} fresh={i === live - 1} />;
           })}
 
           <OrangeDefs />
@@ -317,6 +332,21 @@ export default AnimatedBoard;
  * space. It sits behind the panel and behind Miss Noor.
  */
 export const StageBackdrop: React.FC<{ mode: BoardMode }> = ({ mode }) => {
+  // The plate is the look: the drawn room and starfield only fill in when the
+  // art for that world has not arrived.
+  const [plateMissing, setPlateMissing] = useState(false);
+  if (mode !== 'ambient' && !plateMissing) {
+    return (
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img
+          src={`/noor/env/${mode}.webp`}
+          alt=""
+          onError={() => setPlateMissing(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
   if (mode === 'space') {
     return (
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
