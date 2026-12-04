@@ -17,13 +17,15 @@
  * approved cut bust, so the page never breaks on missing art.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Volume2 } from 'lucide-react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { Reel, ReelKind } from '../../types/reel';
 import { buildReelsForConcept, isValidReel, sourceLabelFor } from '../../services/reels/reelGenerator';
 import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundingStoryboard';
 import { Language } from '../../types';
+import { displayName } from '../../utils/displayName';
+import { AnimatedBoard } from './board/AnimatedBoard';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
 const POSE_FOR_KIND: Record<ReelKind, string> = {
@@ -122,18 +124,39 @@ const StoryboardStage: React.FC<{
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [moving, setMoving] = useState(false);
-  const [boardMissing, setBoardMissing] = useState<Record<number, boolean>>({});
-  const [boardFallback, setBoardFallback] = useState<Record<number, boolean>>({});
   const [stillMissing, setStillMissing] = useState<Record<number, boolean>>({});
+  const [screenMissing, setScreenMissing] = useState<Record<number, boolean>>({});
+  const [clipFailed, setClipFailed] = useState<Record<number, boolean>>({});
+  const [audioStarted, setAudioStarted] = useState(false);
+  const [mountedClips, setMountedClips] = useState<number[]>([0]);
+  const videoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
   const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
 
   const lineOf = (i: number): string => {
-    const shot = storyboard[i];
-    const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
-    return raw.split('{name}').join(studentName);
+    const s = storyboard[i];
+    const raw = isAr ? s.lineAr : isFr ? s.lineFr : s.lineEn;
+    return raw.split('{name}').join(displayName(studentName, language));
   };
   const line = lineOf(idx);
   const shot = storyboard[idx];
+
+  /** The acted clip for a shot in this app language, when the storyboard has one. */
+  const clipSrc = (i: number): string | null => {
+    const name = storyboard[i]?.clips?.[language];
+    return name ? `/noor/clips/${name}` : null;
+  };
+  const clipMode = Boolean(clipSrc(idx)) && !clipFailed[idx];
+  /**
+   * How the board is presented: on the smart screen in the room, out in space,
+   * or floating in the scene with no board at all. The storyboard decides; a
+   * `?board=` query lets the same beat be shown all three ways for review.
+   */
+  const boardMode: 'ambient' | 'room' | 'space' = (() => {
+    const asked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('board') : null;
+    if (asked === 'space' || asked === 'ambient' || asked === 'room') return asked;
+    return storyboard[idx]?.presentation || 'room';
+  })();
+  const screenSrc = `/noor/board/screen-${lesson.id}-${idx + 1}.webp`;
 
   // Walk bob for the length of each move.
   useEffect(() => {
@@ -142,9 +165,37 @@ const StoryboardStage: React.FC<{
     return () => window.clearTimeout(t);
   }, [idx]);
 
-  // Auto-advance: reading time for the line, never shorter than the move.
+  // Only the current clip and the one before it stay mounted: the cross-fade
+  // needs both frames, and the page must never pull all ten clips at once.
   useEffect(() => {
-    if (!playing) return undefined;
+    setMountedClips((prev) => (prev.includes(idx) ? prev : [...prev.slice(-1), idx]));
+  }, [idx]);
+
+  // A clip carries its beat: it waits for one tap, plays, and hands over to the
+  // next shot when it ends.
+  useEffect(() => {
+    const v = videoRefs.current[idx];
+    if (!clipMode || !v) return;
+    if (playing && audioStarted) void v.play().catch(() => undefined);
+    else v.pause();
+  }, [idx, playing, audioStarted, clipMode, mountedClips]);
+
+  const advance = () => {
+    if (idx >= storyboard.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    setIdx((n) => n + 1);
+  };
+
+  const startSound = () => {
+    setAudioStarted(true);
+    setPlaying(true);
+  };
+
+  // Reading time for the line, only where no clip is playing.
+  useEffect(() => {
+    if (clipMode || !playing) return undefined;
     if (idx >= storyboard.length - 1) {
       const stop = window.setTimeout(() => setPlaying(false), 4500);
       return () => window.clearTimeout(stop);
@@ -152,7 +203,7 @@ const StoryboardStage: React.FC<{
     const ms = Math.min(9000, Math.max(4800, 2600 + line.length * 70));
     const t = window.setTimeout(() => setIdx((n) => n + 1), ms);
     return () => window.clearTimeout(t);
-  }, [idx, playing, line, storyboard.length]);
+  }, [idx, playing, line, storyboard.length, clipMode]);
 
   const left = shot.figureLeftPct ?? (shot.side === 'left' ? 18 : shot.side === 'right' ? 82 : 50);
   const ease = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
@@ -169,7 +220,7 @@ const StoryboardStage: React.FC<{
               aria-label={`${i + 1}/${storyboard.length}`}
               onClick={() => {
                 setIdx(i);
-                setPlaying(true);
+                startSound();
               }}
               className="flex h-4 flex-1 items-center"
             >
@@ -197,30 +248,59 @@ const StoryboardStage: React.FC<{
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
           style={{ aspectRatio: '620 / 954' }}
         >
-          {storyboard.map((_, i) => {
-            if (boardMissing[i]) return null;
-            const basePath = `/noor/board/${lesson.id}-${i + 1}.webp`;
-            const arPlate = storyboard[i].boardAr;
-            const onArPlate = isAr && !!arPlate && !boardFallback[i];
+          {/* The acted clip: Miss Noor plays the beat on the space set, with the
+              left half of the frame left clear for the board below. */}
+          {mountedClips.map((i) => {
+            const src = clipSrc(i);
+            if (!src || clipFailed[i]) return null;
             return (
-              <img
-                key={`board-${i}`}
-                src={onArPlate ? `/noor/board/${arPlate}` : basePath}
-                alt=""
-                onError={() => {
-                  if (onArPlate) setBoardFallback((prev) => ({ ...prev, [i]: true }));
-                  else setBoardMissing((prev) => ({ ...prev, [i]: true }));
+              <video
+                key={`clip-${i}`}
+                ref={(el) => {
+                  videoRefs.current[i] = el;
                 }}
-                className={`noor-stage-fade absolute inset-0 h-full w-full object-cover ${i === idx ? 'noor-stage-drift' : ''}`}
+                src={src}
+                playsInline
+                preload={i === idx ? 'auto' : 'metadata'}
+                className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
                 style={{
+                  objectPosition: 'right center',
                   opacity: i === idx ? 1 : 0,
                   transition: 'opacity 700ms ease-in-out',
-                  animation: i === idx ? `${i % 2 === 0 ? 'noorDriftIn' : 'noorDriftOut'} 11s ease-out both` : undefined,
+                }}
+                onError={() => setClipFailed((prev) => ({ ...prev, [i]: true }))}
+                onEnded={() => {
+                  if (i === idx) advance();
                 }}
               />
             );
           })}
 
+          {/* Over the clip, the board is drawn where she left room for it: the
+              digits stay exact because they are ours, not the video's. */}
+          {clipMode && !screenMissing[idx] && (
+            <img
+              src={screenSrc}
+              alt=""
+              onError={() => setScreenMissing((prev) => ({ ...prev, [idx]: true }))}
+              className="noor-stage-drift pointer-events-none absolute"
+              style={{
+                left: '4%',
+                top: '19%',
+                width: '58%',
+                borderRadius: '18px',
+                boxShadow: '0 0 26px rgba(72, 224, 208, 0.35)',
+                animation: 'noorDriftIn 11s ease-out both',
+              }}
+            />
+          )}
+          {!clipMode && shot.scene && (
+            <div className="absolute" style={{ left: '1.9%', top: '25.7%', width: '80.6%', height: '39.2%' }}>
+              <AnimatedBoard scene={shot.scene} mode={boardMode} language={language} playing={playing} sceneKey={idx} />
+            </div>
+          )}
+
+          {!clipMode && (
           <div
             className="noor-stage-move absolute -translate-x-1/2"
             style={{
@@ -256,6 +336,21 @@ const StoryboardStage: React.FC<{
               })}
             </button>
           </div>
+          )}
+
+          {clipMode && !audioStarted && (
+            <button
+              type="button"
+              onClick={startSound}
+              aria-label={isAr ? 'شغّلي الريل بالصوت' : isFr ? 'Lire le reel avec le son' : 'Play the reel with sound'}
+              className="absolute inset-0 z-20 flex items-center justify-center bg-black/30"
+            >
+              <span className="flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white backdrop-blur">
+                <Play className="h-4 w-4" />
+                <span>{isAr ? 'شغّلي' : isFr ? 'Lecture' : 'Play'}</span>
+              </span>
+            </button>
+          )}
 
           <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
             {idx + 1}/{storyboard.length}
@@ -273,7 +368,10 @@ const StoryboardStage: React.FC<{
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => setPlaying((p) => !p)}
+                onClick={() => {
+                  if (playing) setPlaying(false);
+                  else startSound();
+                }}
                 className="flex items-center gap-1 text-[11px] font-bold text-slate-200"
               >
                 {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}

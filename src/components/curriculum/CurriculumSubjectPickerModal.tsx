@@ -11,6 +11,7 @@ import React, { useState, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService } from '../../services/curriculum/curriculumService';
 import { useApp } from '../../context/AppContext';
+import { displayName } from '../../utils/displayName';
 import {
   X,
   BookOpen,
@@ -97,6 +98,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
   const isAr = language === 'ar';
   const isFr = language === 'fr';
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ma grande' : 'friend');
+  const nameForText = displayName(studentName, language);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialSubjectId);
   const [searchQuery, setSearchQuery] = useState('');
@@ -149,7 +151,7 @@ export const CurriculumSubjectPickerModal: React.FC<CurriculumSubjectPickerModal
                 </span>
               </h3>
               <p className="text-xs text-indigo-200">
-                {isAr ? `اختاري المادة والدرس الذي تريدين دراسته يا ${studentName}` : isFr ? `Choisis la matière et la leçon, ${studentName}` : `Choose a subject and lesson to study, ${studentName}`}
+                {isAr ? `اختاري المادة والدرس الذي تريدين دراسته يا ${nameForText}` : isFr ? `Choisis la matière et la leçon, ${nameForText}` : `Choose a subject and lesson to study, ${nameForText}`}
               </p>
             </div>
           </div>

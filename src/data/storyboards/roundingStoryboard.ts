@@ -17,6 +17,8 @@
  * the direction of the slow zoom each shot plays.
  */
 
+import type { BoardScene } from '../../components/curriculum/board/AnimatedBoard';
+
 export type ShotCamera = 'close' | 'medium' | 'full' | 'wide';
 
 export interface StoryboardShot {
@@ -35,6 +37,19 @@ export interface StoryboardShot {
   figureLeftPct?: number;
   /** Plate file to use in Arabic instead of the shared one (the set with Arabic-Indic digits and Arabic wording). */
   boardAr?: string;
+  /**
+   * Acted clip for this shot, per app language: Miss Noor on the space set with
+   * the left half of the frame left clear, so the board is drawn over it. A shot
+   * without a clip for the current language keeps the drawn plate.
+   */
+  clips?: { ar?: string; fr?: string; en?: string };
+  /**
+   * What the board itself shows and animates for this shot. When a shot has a
+   * scene, the board draws it live instead of resting on the drawn plate.
+   */
+  scene?: BoardScene;
+  /** How this shot presents its explanation. Defaults to the smart screen in the room. */
+  presentation?: 'ambient' | 'room' | 'space';
   lineAr: string;
   lineFr: string;
   lineEn: string;
@@ -46,7 +61,7 @@ export type Storyboard = StoryboardShot[];
 export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'close',
-    boardAr: 'off_math_u1_l5-d-1.webp',
+    scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
     stillIndex: 2,
     figureHeightPct: 104,
     figureBottomPct: -28,
@@ -57,100 +72,105 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'medium',
-    boardAr: 'off_math_u1_l5-d-2.webp',
     side: 'right',
     figureHeightPct: 78,
     figureBottomPct: -6,
     figureLeftPct: 78,
+    scene: { kind: 'text', valueAr: '٤٧ ≈ ٥٠', valueFr: '47 ≈ 50', valueEn: '47 ≈ 50', ar: 'التقريب: قيمة قريبة وأبسط', fr: 'Arrondir : une valeur proche et plus simple', en: 'Rounding: a nearby, simpler value' },
     lineAr: 'التقريب يعني نسجّل العدد بقيمة قريبة وأبسط: حوالي ٥٠ برتقالة!',
     lineFr: "Arrondir, c'est remplacer un nombre par une valeur proche et plus simple : environ 50 oranges !",
     lineEn: 'Rounding means giving a number a nearby, simpler value: about 50 oranges!',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-d-3.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٤٧', valueFr: '47', valueEn: '47', ar: 'بين ٤٠ و٥٠', fr: 'entre 40 et 50', en: 'between 40 and 50' },
     lineAr: 'شوفي على خط الأعداد: ٤٧ بين ٤٠ و٥٠.',
     lineFr: 'Regarde la droite graduée : 47 est entre 40 et 50.',
     lineEn: 'Look at the number line: 47 sits between 40 and 50.',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-d-4.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٥٠', valueFr: '50', valueEn: '50', ar: 'أقرب لـ ٥٠: ٣ مقابل ٧', fr: 'plus proche de 50 : 3 contre 7', en: 'closer to 50: 3 against 7' },
     lineAr: '٤٧ بعد عن ٤٠ ٧ وعن ٥٠ ٣. الأقرب: ٥٠!',
     lineFr: '47 est à 7 de 40, et à 3 de 50. Le plus proche : 50 !',
     lineEn: '47 is 7 away from 40, and 3 away from 50. The closest is 50!',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-ar-5.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: {
+      kind: 'text',
+      ar: '٥ أو أكثر: يرقى\nأقل من ٥: يبقى',
+      fr: '5 ou plus : on monte\nmoins de 5 : on garde',
+      en: '5 or more: go up\nunder 5: keep',
+    },
     lineAr: 'القاعدة: بنبص على الرقم اللي بعده. ٥ أو أكثر يرقى، أقل من ٥ نسيبه زي ما هو.',
     lineFr: 'La règle : on regarde le chiffre juste après. 5 ou plus, on monte ; moins de 5, on garde.',
     lineEn: 'The rule: look at the digit right after. 5 or more, we go up; under 5, we keep it.',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-d-6.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٦٫٤ ≈ ٦', valueFr: '6,4 ≈ 6', valueEn: '6.4 ≈ 6', ar: 'العشور ٤، أقل من ٥', fr: 'dixièmes 4, moins de 5', en: 'tenths 4, under 5' },
     lineAr: 'الشمام بـ ٦٫٤ جنيه. للمقرب لوحدة: رقم العشور ٤، أقل من ٥، يبقى ٦!',
     lineFr: "Le melon coûte 6,4 livres. À l'unité : le chiffre des dixièmes est 4, moins de 5, on garde 6 !",
     lineEn: 'The melon costs 6.4 pounds. To the nearest whole: the tenths digit is 4, under 5, so we keep 6!',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-d-7.webp',
     side: 'right',
     flip: true,
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٦٫٥ ≈ ٧', valueFr: '6,5 ≈ 7', valueEn: '6.5 ≈ 7', ar: '٥ أو أكثر: يرقى', fr: '5 ou plus : on monte', en: '5 or more: go up' },
     lineAr: 'والبلح بـ ٦٫٥: ٥ أو أكثر يرقى لـ ٧!',
     lineFr: 'Et les dattes à 6,5 : 5 ou plus, on monte — 7 !',
     lineEn: 'And the dates at 6.5: 5 or more, we go up, 7!',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-ar-8.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٦٫٤٧ ≈ ٦', valueFr: '6,47 ≈ 6', valueEn: '6.47 ≈ 6', ar: 'العشور ٤، أقل من ٥', fr: 'dixièmes 4, moins de 5', en: 'tenths 4, under 5' },
     lineAr: 'و ٦٫٤٧؟ رقم العشور ٤، أقل من ٥: نسيبه ٦!',
     lineFr: 'Et 6,47 ? Le chiffre des dixièmes est 4, inférieur à 5 : on garde 6 !',
     lineEn: 'And 6.47? The tenths digit is 4, under 5: we keep 6!',
   },
   {
     camera: 'close',
-    boardAr: 'off_math_u1_l5-d-9.webp',
     figureHeightPct: 104,
     figureBottomPct: -28,
     figureLeftPct: 50,
+    scene: { kind: 'text', valueAr: '٣٦ ≈ ٤٠', valueFr: '36 ≈ 40', valueEn: '36 ≈ 40', ar: 'للعشرات', fr: 'à la dizaine', en: 'to the nearest ten' },
     lineAr: 'دورك يا {name}: قرّبي ٣٦ للعشرات... ٤٠، برافو!',
     lineFr: 'À toi, {name} : arrondis 36 à la dizaine ! ... 40, bravo !',
     lineEn: 'Your turn, {name}: round 36 to the nearest ten... 40, bravo!',
   },
   {
     camera: 'full',
-    boardAr: 'off_math_u1_l5-ar-10.webp',
     stillIndex: 3,
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
     figureLeftPct: 82,
+    scene: { kind: 'text', valueAr: '٤٧ ≈ ٥٠', valueFr: '47 ≈ 50', valueEn: '47 ≈ 50', ar: '٦٫٤ ≈ ٦ · ٦٫٥ ≈ ٧', fr: '6,4 ≈ 6 · 6,5 ≈ 7', en: '6.4 ≈ 6 · 6.5 ≈ 7' },
     lineAr: 'بقى تعرفي تقرّبي! في السوق هتقدري بسرعة: حوالي ٥٠ برتقالة. إلى اللقاء!',
     lineFr: 'Tu sais arrondir ! Au marché, tu estimes vite : environ 50 oranges. À demain !',
     lineEn: 'You can round now! At the market you will estimate fast: about 50 oranges. See you tomorrow!',
