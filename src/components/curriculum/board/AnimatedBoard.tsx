@@ -315,3 +315,51 @@ export const AnimatedBoard: React.FC<{
 };
 
 export default AnimatedBoard;
+
+/**
+ * The room the board hangs in, drawn in code so it never carries a painted
+ * numeral. Warm classroom for the room and seated environments, starfield for
+ * space. It sits behind the panel and behind Miss Noor.
+ */
+export const StageBackdrop: React.FC<{ mode: BoardMode }> = ({ mode }) => {
+  if (mode === 'space') {
+    return (
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,#070b1c 0%,#0a1030 45%,#05070f 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 40% at 22% 18%, rgba(110,231,255,0.18) 0%, rgba(110,231,255,0) 70%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 78% 72%, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0) 70%)' }} />
+        <svg viewBox="0 0 100 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          {Array.from({ length: 70 }).map((_, i) => (
+            <circle
+              key={`bd-${i}`}
+              cx={((i * 37) % 100) + ((i * 7) % 3)}
+              cy={((i * 53) % 200) + ((i * 11) % 3)}
+              r={i % 6 === 0 ? 0.55 : 0.3}
+              fill="#cfe4ff"
+              opacity={0.2 + ((i * 29) % 50) / 100}
+            />
+          ))}
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0" style={{ bottom: '26%', background: 'linear-gradient(180deg,#f7e6cb 0%,#eed6b4 55%,#e2c49c 100%)' }} />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 12% 12%, rgba(255,222,168,0.55) 0%, rgba(255,222,168,0) 70%)' }} />
+      <div className="absolute inset-x-0 bottom-0" style={{ height: '26%', background: 'linear-gradient(180deg,#c39a6d 0%,#a97f52 45%,#8a6339 100%)' }} />
+      <div className="absolute inset-x-0" style={{ bottom: '26%', height: '2px', background: 'rgba(90,62,36,0.35)' }} />
+      <div
+        className="absolute"
+        style={{
+          right: '6%',
+          bottom: '20%',
+          width: '58%',
+          height: '7%',
+          background: 'radial-gradient(50% 50% at 50% 50%, rgba(60,38,18,0.38) 0%, rgba(60,38,18,0) 70%)',
+          filter: 'blur(2px)',
+        }}
+      />
+    </div>
+  );
+};

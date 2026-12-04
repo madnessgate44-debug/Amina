@@ -60,12 +60,12 @@ export type Storyboard = StoryboardShot[];
 /** Rounding decimals, U1 L5 — 10 shots, authored as the plate storyboard. */
 export const ROUNDING_STORYBOARD: Storyboard = [
   {
-    camera: 'close',
+    camera: 'medium',
     scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
     stillIndex: 2,
-    figureHeightPct: 104,
-    figureBottomPct: -28,
-    figureLeftPct: 50,
+    figureHeightPct: 74,
+    figureBottomPct: -2,
+    figureLeftPct: 78,
     lineAr: '{name}، شوفي: ٤٧ برتقالة على السطحة. هتعدّيهم واحدة واحدة؟',
     lineFr: '{name}, regarde : 47 oranges sur le stand. Tu les comptes une par une ?',
     lineEn: '{name}, look: 47 oranges on the stall. Are you counting them one by one?',
@@ -155,9 +155,9 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'close',
-    figureHeightPct: 104,
-    figureBottomPct: -28,
-    figureLeftPct: 50,
+    figureHeightPct: 74,
+    figureBottomPct: -2,
+    figureLeftPct: 78,
     scene: { kind: 'text', valueAr: '٣٦ ≈ ٤٠', valueFr: '36 ≈ 40', valueEn: '36 ≈ 40', ar: 'للعشرات', fr: 'à la dizaine', en: 'to the nearest ten' },
     lineAr: 'دورك يا {name}: قرّبي ٣٦ للعشرات... ٤٠، برافو!',
     lineFr: 'À toi, {name} : arrondis 36 à la dizaine ! ... 40, bravo !',
