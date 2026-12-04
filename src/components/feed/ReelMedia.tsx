@@ -113,7 +113,7 @@ export const ReelMedia: React.FC<ReelMediaProps> = ({ item, language, isAr, redu
   const isInteractive = Boolean(item.hotspots && item.hotspots.length && item.legend && item.legend.length);
   return (
     <figure className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44] overflow-hidden p-1.5 ${className}`} dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="relative rounded-xl overflow-hidden bg-[#16233a]">
+      <div className="relative rounded-xl overflow-hidden bg-[#2a1b11]">
         {status === 'error' ? (
           <MediaFallback alt={alt} isAr={isAr} />
         ) : (
