@@ -281,6 +281,10 @@ const StoryboardStage: React.FC<{
                   opacity: i === idx ? 1 : 0,
                   transition: 'opacity 700ms ease-in-out',
                 }}
+                onLoadedData={(e) => {
+                  // Frame 0 of some clips carries a stray card; start a hair in.
+                  if (e.currentTarget.currentTime < 0.04) e.currentTarget.currentTime = 0.04;
+                }}
                 onTimeUpdate={(e) => {
                   if (i === idx) setClipClock(e.currentTarget.currentTime);
                 }}
@@ -357,7 +361,7 @@ const StoryboardStage: React.FC<{
               )}
             </div>
           )}
-          {(!clipMode || (isAr && shot.scene?.kind === 'count')) && shot.scene && !shotBaked && surfaceRect && (
+          {(!clipMode || (isAr && shot.scene?.kind === 'count' && audioStarted)) && shot.scene && !shotBaked && surfaceRect && (
             <div
               className="absolute"
               style={{

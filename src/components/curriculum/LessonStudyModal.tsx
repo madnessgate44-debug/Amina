@@ -344,7 +344,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{isAr ? 'الشرح والمفاهيم' : isFr ? 'Explication' : 'Explanation'}</span>
+            <span>{isAr ? 'الشرح' : isFr ? 'Explication' : 'Explanation'}</span>
           </button>
 
           <button
@@ -440,15 +440,15 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               studentName={studentName}
             />
 
-            {lesson.readingText && (
-              <details className="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-bold text-slate-300">
+            {lesson.readingText && !frNote && (
+              <details className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5">
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-700">
                   <BookOpen className="h-3.5 w-3.5" />
                   {isAr ? 'من الكتاب' : isFr ? 'Du manuel' : 'From the book'}
                 </summary>
                 <p
                   {...srcDir(lesson.readingText)}
-                  className={`pt-2 text-xs leading-relaxed text-slate-300 whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}
+                  className={`pt-2 text-sm leading-relaxed text-slate-800 whitespace-pre-line ${srcDir(lesson.readingText).className || ''}`}
                 >
                   {lesson.readingText}
                 </p>
