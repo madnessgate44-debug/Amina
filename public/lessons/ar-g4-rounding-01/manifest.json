@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "ar-g4-rounding-01",
  "subject": "math",
  "grade": "g4",
@@ -144,7 +144,8 @@
       "element": "ball",
       "to": "right"
      }
-    ]
+    ],
+    "plate": "board/hill_plate.png"
    },
    "example_id": "ex68",
    "source_ref": {
@@ -316,7 +317,8 @@
       "element": "new_ten",
       "text_key": "n70"
      }
-    ]
+    ],
+    "plate": "board/base_ten_blocks_plate.png"
    },
    "example_id": "ex68",
    "source_ref": {
@@ -373,7 +375,8 @@
       "element": "target",
       "text_key": "n70"
      }
-    ]
+    ],
+    "plate": "board/line_plate2.png"
    },
    "example_id": "ex68",
    "source_ref": {
@@ -456,7 +459,8 @@
       "element": "digit_split",
       "text_key": "n68"
      }
-    ]
+    ],
+    "plate": "board/pv_plate.png"
    },
    "example_id": "general",
    "source_ref": {
@@ -585,7 +589,8 @@
       "method": "number_line",
       "text_key": "n30"
      }
-    ]
+    ],
+    "plate": "board/coins_plate.png"
    },
    "example_id": "ex34",
    "source_ref": {
@@ -657,7 +662,8 @@
       "method": "number_line",
       "text_key": "n30"
      }
-    ]
+    ],
+    "plate": "board/coins_plate.png"
    },
    "example_id": "ex34",
    "source_ref": {
