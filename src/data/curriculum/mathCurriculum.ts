@@ -476,7 +476,7 @@ Exemples du livre (p. 17-19) :
     exercises: [
       {
         type: 'multiple_choice',
-        question: 'تقريب العدد 1,277 إلى أقرب جزء من مئة (au centième près) هو:',
+        question: 'تقريب العدد 1,277 إلى أقرب جزء من مئة هو:',
         options: ['1,28', '1,27', '1,30', '1,20'],
         expectedAnswer: '1,28',
         page: 18,
