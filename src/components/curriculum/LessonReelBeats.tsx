@@ -262,6 +262,7 @@ const StoryboardStage: React.FC<{
                 }}
                 src={src}
                 playsInline
+                muted={language !== 'fr'}
                 preload={i === idx ? 'auto' : 'metadata'}
                 className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
                 style={{

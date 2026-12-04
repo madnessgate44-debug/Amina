@@ -94,8 +94,14 @@ const GLOW: Record<
   },
 };
 
-const W = 500;
-const H = 374;
+/**
+ * The glass, in its own art space: 440 x 710, portrait, as agreed with the art
+ * side. Text bands are fixed shares of the panel height so the layout never
+ * shifts between shots: value at 28%, label at 36%, drawing 44%-84%, footer 92%.
+ */
+const W = 440;
+const H = 710;
+const BAND = { value: 0.28, label: 0.36, drawTop: 0.44, drawBottom: 0.84, footer: 0.92 };
 
 /** Where each object sits, so counting reads left to right, row by row. */
 /** Ambient mode scatters the same objects, so they read as floating in the scene. */
@@ -109,12 +115,12 @@ const scatterFor = (total: number): { x: number; y: number; r: number }[] =>
 const gridFor = (total: number): { x: number; y: number; r: number }[] => {
   const perRow = total > 40 ? 10 : total > 24 ? 8 : total > 12 ? 6 : 4;
   const rows = Math.max(1, Math.ceil(total / perRow));
-  const r = Math.max(7, Math.min(15, 150 / perRow));
-  const left = 52;
-  const right = W - 52;
+  const r = Math.max(7, Math.min(16, 150 / perRow));
+  const left = 30;
+  const right = W - 30;
   const colGap = perRow > 1 ? (right - left) / (perRow - 1) : 0;
-  const top = 138;
-  const bottom = H - 48;
+  const top = H * BAND.drawTop + 10;
+  const bottom = H * BAND.drawBottom;
   const rowGap = rows > 1 ? (bottom - top) / (rows - 1) : 0;
   const out: { x: number; y: number; r: number }[] = [];
   for (let i = 0; i < total; i += 1) {
@@ -224,7 +230,7 @@ export const AnimatedBoard: React.FC<{
               {valueText ? (
                 <text
                   x={W / 2}
-                  y={valueText.length > 8 ? 150 : 168}
+                  y={valueText.length > 8 ? H * BAND.value + 20 : H * BAND.value + 34}
                   textAnchor="middle"
                   fill={glow.ink}
                   style={{ font: `900 ${valueText.length > 8 ? 58 : 86}px/1 ui-monospace, SFMono-Regular, Menlo, monospace`, filter: `drop-shadow(${glow.inkGlow})` }}
@@ -238,7 +244,7 @@ export const AnimatedBoard: React.FC<{
                   <text
                     key={`line-${i}`}
                     x={W / 2}
-                    y={(valueText ? 232 : 200) + i * 46 - (all.length - 1) * 0}
+                    y={(valueText ? H * 0.52 : H * BAND.label + 40) + i * 54}
                     textAnchor="middle"
                     fill={glow.accent}
                     style={{ font: '700 26px/1.2 system-ui, sans-serif' }}
@@ -251,7 +257,7 @@ export const AnimatedBoard: React.FC<{
           {/* The count on the panel keeps up with the counting. */}
           <text
             x={W / 2}
-            y={82}
+            y={H * BAND.value + 26}
             textAnchor="middle"
             fill={glow.ink}
             style={{ font: '900 78px/1 ui-monospace, SFMono-Regular, Menlo, monospace', filter: `drop-shadow(${glow.inkGlow})` }}
@@ -261,7 +267,7 @@ export const AnimatedBoard: React.FC<{
           {noun ? (
             <text
               x={W / 2}
-              y={114}
+              y={H * BAND.label}
               textAnchor="middle"
               fill={glow.accent}
               style={{ font: '700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace', opacity: 0.92 }}
@@ -305,8 +311,8 @@ export const AnimatedBoard: React.FC<{
 
         {done && (
           <div
-            className="absolute inset-x-0 bottom-1.5 text-center"
-            style={{ color: glow.accent, font: '800 15px/1 ui-monospace, monospace', opacity: 0.85 }}
+            className="absolute inset-x-0 text-center"
+            style={{ top: `${BAND.footer * 100}%`, color: glow.accent, font: '800 16px/1 ui-monospace, monospace', opacity: 0.85 }}
           >
             {language === 'ar' ? 'خلصنا العدّ' : language === 'fr' ? 'On a fini de compter' : 'All counted'}
           </div>
