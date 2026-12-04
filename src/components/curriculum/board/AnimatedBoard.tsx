@@ -20,6 +20,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Language } from '../../../types';
+import { Orange, OrangeDefs } from './oranges';
 
 /** What the board shows. New kinds are added here as lessons need them. */
 export type BoardScene =
@@ -66,6 +67,9 @@ const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
 /** Digits follow the app language: Arabic-Indic in Arabic, Latin elsewhere. */
 export const boardNumber = (value: number, language: Language): string =>
   language === 'ar' ? String(value).replace(/\d/g, (d) => ARABIC_INDIC[Number(d)]) : String(value);
+/** Arabic-Indic digits need an Arabic face to sit right; Latin digits keep the mono look. */
+const NUMBER_FONT = (language: Language): string =>
+  language === 'ar' ? "'Cairo', 'Tajawal', system-ui, sans-serif" : 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
 const nounFor = (scene: Extract<BoardScene, { kind: 'count' }>, language: Language): string =>
   language === 'ar' ? scene.nounAr || '' : language === 'fr' ? scene.nounFr || '' : scene.nounEn || '';
@@ -107,17 +111,17 @@ const BAND = { value: 0.28, label: 0.36, drawTop: 0.44, drawBottom: 0.84, footer
 /** Ambient mode scatters the same objects, so they read as floating in the scene. */
 const scatterFor = (total: number): { x: number; y: number; r: number }[] =>
   gridFor(total).map((c, i) => ({
-    x: c.x + (((i * 37) % 17) - 8),
-    y: c.y + (((i * 53) % 15) - 7),
+    x: c.x + (((i * 37) % 9) - 4),
+    y: c.y + (((i * 53) % 9) - 4),
     r: c.r * 0.92,
   }));
 
 const gridFor = (total: number): { x: number; y: number; r: number }[] => {
   const perRow = total > 40 ? 10 : total > 24 ? 8 : total > 12 ? 6 : 4;
   const rows = Math.max(1, Math.ceil(total / perRow));
-  const r = Math.max(7, Math.min(16, 150 / perRow));
-  const left = 30;
-  const right = W - 30;
+  const r = Math.max(9, Math.min(19, 190 / perRow));
+  const left = 24;
+  const right = W - 24;
   const colGap = perRow > 1 ? (right - left) / (perRow - 1) : 0;
   const top = H * BAND.drawTop + 10;
   const bottom = H * BAND.drawBottom;
@@ -194,7 +198,7 @@ export const AnimatedBoard: React.FC<{
   const isText = scene.kind === 'text';
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" style={{ containerType: 'inline-size' }}>
       {mode === 'space' && (
         <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: '18px' }} aria-hidden="true">
           <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full">
@@ -225,34 +229,16 @@ export const AnimatedBoard: React.FC<{
           }}
         >
         <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label={isText ? bodyText : noun}>
-          {isText ? (
-            <>
-              {valueText ? (
-                <text
-                  x={W / 2}
-                  y={valueText.length > 8 ? H * BAND.value + 20 : H * BAND.value + 34}
-                  textAnchor="middle"
-                  fill={glow.ink}
-                  style={{ font: `900 ${valueText.length > 8 ? 58 : 86}px/1 ui-monospace, SFMono-Regular, Menlo, monospace`, filter: `drop-shadow(${glow.inkGlow})` }}
-                >
-                  {valueText}
-                </text>
-              ) : null}
-              {bodyText
-                .split('\n')
-                .map((line, i, all) => (
-                  <text
-                    key={`line-${i}`}
-                    x={W / 2}
-                    y={(valueText ? H * 0.52 : H * BAND.label + 40) + i * 54}
-                    textAnchor="middle"
-                    fill={glow.accent}
-                    style={{ font: '700 26px/1.2 system-ui, sans-serif' }}
-                  >
-                    {line}
-                  </text>
-                ))}
-            </>
+          {isText && valueText ? (
+            <text
+              x={W / 2}
+              y={valueText.length > 8 ? H * BAND.value + 20 : H * BAND.value + 34}
+              textAnchor="middle"
+              fill={glow.ink}
+              style={{ font: `900 ${valueText.length > 8 ? 58 : 86}px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
+            >
+              {valueText}
+            </text>
           ) : null}
           {/* The count on the panel keeps up with the counting. */}
           <text
@@ -260,59 +246,50 @@ export const AnimatedBoard: React.FC<{
             y={H * BAND.value + 26}
             textAnchor="middle"
             fill={glow.ink}
-            style={{ font: '900 78px/1 ui-monospace, SFMono-Regular, Menlo, monospace', filter: `drop-shadow(${glow.inkGlow})` }}
+            style={{ font: `900 100px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
           >
             {boardNumber(shown, language)}
           </text>
-          {noun ? (
-            <text
-              x={W / 2}
-              y={H * BAND.label}
-              textAnchor="middle"
-              fill={glow.accent}
-              style={{ font: '700 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace', opacity: 0.92 }}
-            >
-              {noun}
-            </text>
-          ) : null}
 
           {cells.map((c, i) => {
             if (i >= shown) return null;
-            const fresh = i === shown - 1;
-            return (
-              <g key={`cell-${i}`} style={{ transformOrigin: `${c.x}px ${c.y}px`, animation: 'orangeLand 420ms cubic-bezier(.2,1.4,.5,1) both' }}>
-                <ellipse cx={c.x} cy={c.y + c.r * 0.92} rx={c.r * 0.9} ry={c.r * 0.3} fill="rgba(6,4,2,0.45)" />
-                <circle cx={c.x} cy={c.y} r={c.r + 5} fill="url(#orbHalo)" opacity={0.6} />
-                <circle cx={c.x} cy={c.y} r={c.r} fill="url(#orbCore)" stroke={glow.orbRim} strokeWidth={0.9} />
-                <ellipse cx={c.x - c.r * 0.32} cy={c.y - c.r * 0.36} rx={c.r * 0.34} ry={c.r * 0.24} fill="rgba(255,255,255,0.75)" />
-                <path
-                  d={`M ${c.x - c.r * 0.1} ${c.y - c.r * 0.92} q ${c.r * 0.55} ${-c.r * 0.5} ${c.r * 1.05} ${-c.r * 0.12} q ${-c.r * 0.55} ${c.r * 0.28} ${-c.r * 1.05} ${c.r * 0.12} z`}
-                  fill="#5fbf6a"
-                  opacity={0.95}
-                />
-                {fresh && <circle cx={c.x} cy={c.y} r={c.r + 6} fill="none" stroke={glow.accent} strokeWidth={1.8} opacity={0.85} />}
-              </g>
-            );
+            return <Orange key={`cell-${i}`} cx={c.x} cy={c.y} r={c.r} seed={i} accent={glow.accent} fresh={i === shown - 1} />;
           })}
 
-          <defs>
-            <radialGradient id="orbCore" cx="34%" cy="28%" r="78%">
-              <stop offset="0%" stopColor="#fff3d6" />
-              <stop offset="30%" stopColor="#ffc061" />
-              <stop offset="62%" stopColor="#f0861f" />
-              <stop offset="100%" stopColor="#b64f0c" />
-            </radialGradient>
-            <radialGradient id="orbHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="35%" stopColor="rgba(255,176,88,0.45)" />
-              <stop offset="100%" stopColor="rgba(255,176,88,0)" />
-            </radialGradient>
-          </defs>
+          <OrangeDefs />
         </svg>
+
+        {/* The words on the glass are real text laid over the art: Arabic joins
+            properly here, and the bands never move between shots. */}
+        {isText && bodyText ? (
+          <div
+            className="noor-board-body absolute inset-x-0 px-4 text-center"
+            style={{
+              top: valueText ? '52%' : '40%',
+              transform: 'translateY(-50%)',
+              color: glow.accent,
+              whiteSpace: 'pre-line',
+            }}
+            dir={language === 'ar' ? 'rtl' : 'ltr'}
+          >
+            {bodyText}
+          </div>
+        ) : null}
+        {noun ? (
+          <div
+            className="noor-board-noun absolute inset-x-0 text-center"
+            style={{ top: `${BAND.label * 100}%`, transform: 'translateY(-50%)', color: glow.accent, opacity: 0.92 }}
+            dir={language === 'ar' ? 'rtl' : 'ltr'}
+          >
+            {noun}
+          </div>
+        ) : null}
 
         {done && (
           <div
-            className="absolute inset-x-0 text-center"
-            style={{ top: `${BAND.footer * 100}%`, color: glow.accent, font: '800 16px/1 ui-monospace, monospace', opacity: 0.85 }}
+            className="noor-board-footer absolute inset-x-0 text-center"
+            style={{ top: `${BAND.footer * 100}%`, transform: 'translateY(-50%)', color: glow.accent, opacity: 0.85 }}
+            dir={language === 'ar' ? 'rtl' : 'ltr'}
           >
             {language === 'ar' ? 'خلصنا العدّ' : language === 'fr' ? 'On a fini de compter' : 'All counted'}
           </div>
@@ -321,7 +298,11 @@ export const AnimatedBoard: React.FC<{
 
       </div>
 
-      <style>{`@keyframes orangeLand { 0% { transform: scale(0.3) translateY(-14px); opacity: 0; } 60% { transform: scale(1.08) translateY(0); opacity: 1; } 80% { transform: scale(0.97); } 100% { transform: scale(1); opacity: 1; } }
+      <style>{`
+.noor-board-noun { font: 700 20px/1 'Cairo', 'Tajawal', system-ui, sans-serif; font-size: 4.4cqw; }
+.noor-board-body { font: 700 24px/1.35 'Cairo', 'Tajawal', system-ui, sans-serif; font-size: 5.2cqw; }
+.noor-board-footer { font: 800 16px/1 'Cairo', 'Tajawal', system-ui, sans-serif; font-size: 3.6cqw; letter-spacing: 0.01em; }
+@keyframes orangeLand { 0% { transform: scale(0.3) translateY(-14px); opacity: 0; } 60% { transform: scale(1.08) translateY(0); opacity: 1; } 80% { transform: scale(0.97); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes boardPop { from { transform: scale(0.45); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { @keyframes boardPop { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } } }`}</style>
     </div>

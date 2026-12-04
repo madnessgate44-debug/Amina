@@ -26,6 +26,7 @@ import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundin
 import { Language } from '../../types';
 import { displayName } from '../../utils/displayName';
 import { AnimatedBoard, StageBackdrop } from './board/AnimatedBoard';
+import { SurfaceCount } from './board/SurfaceCount';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
 const POSE_FOR_KIND: Record<ReelKind, string> = {
@@ -145,7 +146,8 @@ const StoryboardStage: React.FC<{
     const name = storyboard[i]?.clips?.[language];
     return name ? `/noor/clips/${name}` : null;
   };
-  const clipMode = Boolean(clipSrc(idx)) && !clipFailed[idx];
+  const surfaceMode = Boolean(shot.surface);
+  const clipMode = !surfaceMode && Boolean(clipSrc(idx)) && !clipFailed[idx];
   /**
    * How the board is presented: on the smart screen in the room, out in space,
    * or floating in the scene with no board at all. The storyboard decides; a
@@ -248,10 +250,33 @@ const StoryboardStage: React.FC<{
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
           style={{ aspectRatio: '9 / 16' }}
         >
-          <StageBackdrop mode={boardMode} />
+          {/* A counting beat has no panel: she counts onto the plate's own
+              surface, and the number ticks up in the clear band above it. */}
+          {surfaceMode ? (
+            <SurfaceCount
+              kind={shot.surface as 'room' | 'space'}
+              total={shot.scene && shot.scene.kind === 'count' ? shot.scene.total : 0}
+              language={language}
+              noun={
+                shot.scene && shot.scene.kind === 'count'
+                  ? language === 'ar'
+                    ? shot.scene.nounAr || ''
+                    : language === 'fr'
+                      ? shot.scene.nounFr || ''
+                      : shot.scene.nounEn || ''
+                  : ''
+              }
+              playing={playing}
+              still={`/noor/full/beat-${shot.stillIndex ?? idx + 1}.webp`}
+              onTapFigure={() => onSpeak(line)}
+              sceneKey={idx}
+            />
+          ) : (
+            <StageBackdrop mode={boardMode} />
+          )}
           {/* The acted clip: Miss Noor plays the beat on the space set, with the
               left half of the frame left clear for the board below. */}
-          {mountedClips.map((i) => {
+          {!surfaceMode && mountedClips.map((i) => {
             const src = clipSrc(i);
             if (!src || clipFailed[i]) return null;
             return (
@@ -280,7 +305,7 @@ const StoryboardStage: React.FC<{
 
           {/* Over the clip, the board is drawn where she left room for it: the
               digits stay exact because they are ours, not the video's. */}
-          {clipMode && !screenMissing[idx] && (
+          {!surfaceMode && clipMode && !screenMissing[idx] && (
             <img
               src={screenSrc}
               alt=""
@@ -296,8 +321,11 @@ const StoryboardStage: React.FC<{
               }}
             />
           )}
-          {shot.scene && (
-            <div className="absolute" style={{ left: '5.56%', top: '12.5%', width: '61.1%', height: '55.5%' }}>
+          {/* The glass is drawn in perspective, so the words sit on its optical
+              centre and stay narrower than the rim: the lean never shows up as
+              text drifting off the panel. */}
+          {!surfaceMode && shot.scene && (
+            <div className="absolute" style={{ left: '6.11%', top: '12.5%', width: '57.78%', height: '55.5%' }}>
               <AnimatedBoard
                 scene={shot.scene}
                 mode={clipMode ? 'ambient' : boardMode}
@@ -308,7 +336,7 @@ const StoryboardStage: React.FC<{
             </div>
           )}
 
-          {!clipMode && (
+          {!surfaceMode && !clipMode && (
           <div
             className="noor-stage-move absolute -translate-x-1/2"
             style={{
@@ -346,7 +374,7 @@ const StoryboardStage: React.FC<{
           </div>
           )}
 
-          {clipMode && !audioStarted && (
+          {!surfaceMode && clipMode && !audioStarted && (
             <button
               type="button"
               onClick={startSound}
