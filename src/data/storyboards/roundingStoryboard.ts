@@ -44,10 +44,10 @@ export interface StoryboardShot {
    */
   clips?: { ar?: string; fr?: string; en?: string };
   /**
-   * The counting beat, with no panel at all: the objects arrive on the plate's
-   * own surface while she counts them. Set to the plate that has the surface.
+   * When the objects arrive, in the clip's own seconds: they land with her
+   * voice, not on a timer of their own. Read off the clip's audio.
    */
-  surface?: 'room' | 'space';
+  countWindow?: { start: number; end: number };
   /**
    * What the board itself shows and animates for this shot. When a shot has a
    * scene, the board draws it live instead of resting on the drawn plate.
@@ -67,8 +67,8 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'medium',
     scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
-    surface: 'room',
     clips: { ar: 'beat-01.mp4', fr: 'beat-01.mp4' },
+    countWindow: { start: 2.1, end: 8.6 },
     stillIndex: 2,
     figureHeightPct: 74,
     figureBottomPct: -2,

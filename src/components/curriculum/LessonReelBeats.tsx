@@ -26,7 +26,6 @@ import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundin
 import { Language } from '../../types';
 import { displayName } from '../../utils/displayName';
 import { AnimatedBoard, StageBackdrop } from './board/AnimatedBoard';
-import { SurfaceCount } from './board/SurfaceCount';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
 const POSE_FOR_KIND: Record<ReelKind, string> = {
@@ -130,6 +129,7 @@ const StoryboardStage: React.FC<{
   const [clipFailed, setClipFailed] = useState<Record<number, boolean>>({});
   const [audioStarted, setAudioStarted] = useState(false);
   const [mountedClips, setMountedClips] = useState<number[]>([0]);
+  const [clipClock, setClipClock] = useState(0);
   const videoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
   const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
 
@@ -146,8 +146,7 @@ const StoryboardStage: React.FC<{
     const name = storyboard[i]?.clips?.[language];
     return name ? `/noor/clips/${name}` : null;
   };
-  const surfaceMode = Boolean(shot.surface);
-  const clipMode = !surfaceMode && Boolean(clipSrc(idx)) && !clipFailed[idx];
+  const clipMode = Boolean(clipSrc(idx)) && !clipFailed[idx];
   /**
    * How the board is presented: on the smart screen in the room, out in space,
    * or floating in the scene with no board at all. The storyboard decides; a
@@ -162,6 +161,7 @@ const StoryboardStage: React.FC<{
 
   // Walk bob for the length of each move.
   useEffect(() => {
+    setClipClock(0);
     setMoving(true);
     const t = window.setTimeout(() => setMoving(false), MOVE_MS);
     return () => window.clearTimeout(t);
@@ -250,33 +250,10 @@ const StoryboardStage: React.FC<{
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
           style={{ aspectRatio: '9 / 16' }}
         >
-          {/* A counting beat has no panel: she counts onto the plate's own
-              surface, and the number ticks up in the clear band above it. */}
-          {surfaceMode ? (
-            <SurfaceCount
-              kind={shot.surface as 'room' | 'space'}
-              total={shot.scene && shot.scene.kind === 'count' ? shot.scene.total : 0}
-              language={language}
-              noun={
-                shot.scene && shot.scene.kind === 'count'
-                  ? language === 'ar'
-                    ? shot.scene.nounAr || ''
-                    : language === 'fr'
-                      ? shot.scene.nounFr || ''
-                      : shot.scene.nounEn || ''
-                  : ''
-              }
-              playing={playing}
-              still={`/noor/full/beat-${shot.stillIndex ?? idx + 1}.webp`}
-              onTapFigure={() => onSpeak(line)}
-              sceneKey={idx}
-            />
-          ) : (
-            <StageBackdrop mode={boardMode} />
-          )}
+          <StageBackdrop mode={boardMode} />
           {/* The acted clip: Miss Noor plays the beat on the space set, with the
               left half of the frame left clear for the board below. */}
-          {!surfaceMode && mountedClips.map((i) => {
+          {mountedClips.map((i) => {
             const src = clipSrc(i);
             if (!src || clipFailed[i]) return null;
             return (
@@ -295,6 +272,9 @@ const StoryboardStage: React.FC<{
                   opacity: i === idx ? 1 : 0,
                   transition: 'opacity 700ms ease-in-out',
                 }}
+                onTimeUpdate={(e) => {
+                  if (i === idx) setClipClock(e.currentTarget.currentTime);
+                }}
                 onError={() => setClipFailed((prev) => ({ ...prev, [i]: true }))}
                 onEnded={() => {
                   if (i === idx) advance();
@@ -305,7 +285,7 @@ const StoryboardStage: React.FC<{
 
           {/* Over the clip, the board is drawn where she left room for it: the
               digits stay exact because they are ours, not the video's. */}
-          {!surfaceMode && clipMode && !screenMissing[idx] && (
+          {clipMode && !screenMissing[idx] && (
             <img
               src={screenSrc}
               alt=""
@@ -324,7 +304,7 @@ const StoryboardStage: React.FC<{
           {/* The glass is drawn in perspective, so the words sit on its optical
               centre and stay narrower than the rim: the lean never shows up as
               text drifting off the panel. */}
-          {!surfaceMode && shot.scene && (
+          {shot.scene && (
             <div className="absolute" style={{ left: '6.11%', top: '12.5%', width: '57.78%', height: '55.5%' }}>
               <AnimatedBoard
                 scene={shot.scene}
@@ -332,11 +312,13 @@ const StoryboardStage: React.FC<{
                 language={language}
                 playing={clipMode ? audioStarted && playing : playing}
                 sceneKey={idx}
+                clock={clipMode ? clipClock : null}
+                countWindow={shot.countWindow}
               />
             </div>
           )}
 
-          {!surfaceMode && !clipMode && (
+          {!clipMode && (
           <div
             className="noor-stage-move absolute -translate-x-1/2"
             style={{
@@ -374,7 +356,7 @@ const StoryboardStage: React.FC<{
           </div>
           )}
 
-          {!surfaceMode && clipMode && !audioStarted && (
+          {clipMode && !audioStarted && (
             <button
               type="button"
               onClick={startSound}
