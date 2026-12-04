@@ -1,0 +1,559 @@
+{
+ "schema_version": "3.1",
+ "lesson_id": "sci-g5-u1-01",
+ "subject": "science",
+ "grade": "5",
+ "language": "ar-EG",
+ "title": "العظام والعضلات في حركة الذراع",
+ "role": "full",
+ "method": "comparison",
+ "voice": {
+  "engine": "gemini-tts",
+  "voice": "Kore",
+  "instructions": "Egyptian Arabic, warm female teacher"
+ },
+ "kb_ref": "sci_g5_u1_l1",
+ "audio_status": "pending",
+ "prop": {
+  "id": "arm_flex_length",
+  "label": "طول الذراع بالسنتيمتر",
+  "kind": "length"
+ },
+ "source": {
+  "book": "Sciences en français, 5e primaire",
+  "unit": "Unité 1",
+  "lesson_title": "Les os et les muscles",
+  "pages": "6-7"
+ },
+ "examples": [
+  {
+   "id": "ex_flex",
+   "label": "ثني الكوع وانقباض العضلة الأمامية"
+  },
+  {
+   "id": "ex_extend",
+   "label": "بسط الذراع وانقباض العضلة الخلفية"
+  }
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "title": "حركة العظام والعضلات",
+   "scene_ids": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s04w",
+    "s04r",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09"
+   ]
+  }
+ ],
+ "sequence": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "cam": "noor_cam",
+   "kind": "hook",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "يَا أَمِينَة، اِثْنِي مِرْفَقِك بِرِفْق واِلْمِسِي العَضَلَة قُدَّام ذِرَاعِك الشَّاطِر.",
+   "caption_text": "اثني مرفقك والمسي العضلة الأمامية",
+   "audio": "s01.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "pose",
+    "pose": "talk_front",
+    "shot": "near"
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Flexion du bras",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s02"
+  },
+  {
+   "id": "s02",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "comparison",
+   "line": "لَمَّا تِثْنِي كُوعِك، العَضَلَة الأَمَامِيَّة بِتِتْقَبَّض والعَضَلَة الخَلْفِيَّة بِتِرْتَخِي.",
+   "caption_text": "عند ثني الكوع تنقبض العضلة الأمامية وترتخي الخلفية",
+   "audio": "s02.wav",
+   "duration_ms": 4470,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "comparison",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "arm_flex_diagram",
+      "text_key": "lbl_flex"
+     },
+     {
+      "t_ms": 1200,
+      "op": "mark",
+      "element": "biceps_contract",
+      "text_key": "lbl_biceps_short"
+     },
+     {
+      "t_ms": 2800,
+      "op": "mark",
+      "element": "triceps_relax",
+      "text_key": "lbl_triceps_long"
+     }
+    ]
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Contracteur et extenseur",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s03"
+  },
+  {
+   "id": "s03",
+   "cam": "noor_cam",
+   "kind": "ask",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "listening",
+   "display_method": "noor_only",
+   "line": "شُوفِي يَا أَمِينَة، لَمَّا تِثْنِي الكُوع، البَايْسِبْس بِتِتْقَبَّض وَلَّا بِتِرْتَخِي؟",
+   "caption_text": "ماذا يحدث للبايسبس عند ثني الكوع",
+   "audio": "s03.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "shot": "near"
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Question sur le biceps",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "expect": {
+    "surface": "chips",
+    "mode": "tap_or_voice",
+    "choices": [
+     {
+      "id": "c",
+      "label": "تتنقبض",
+      "correct": true,
+      "accept_phrases": [
+       "تتنقبض",
+       "بتنقبض",
+       "تتقبض"
+      ],
+      "next": "s04"
+     },
+     {
+      "id": "w",
+      "label": "ترتخي",
+      "correct": false,
+      "accept_phrases": [
+       "ترتخي",
+       "بتترتخي"
+      ],
+      "next": "s04w"
+     }
+    ],
+    "retry_next": "s04r",
+    "timeout_next": "s04r",
+    "give_answer_next": "s04r",
+    "max_attempts": 1
+   }
+  },
+  {
+   "id": "s04",
+   "cam": "board_cam",
+   "kind": "react",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "encouraging",
+   "display_method": "text_card",
+   "line": "مُمْتَازَة يَا أَمِينَة! العَضَلَة الأَمَامِيَّة بِتِتْقَبَّض وتِقْصَر فَتِسْحَب العَظْم لفَوْق.",
+   "caption_text": "إجابة صحيحة العضلة تنقبض وتقصر لتبعد العظم",
+   "audio": "s04.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "text_card",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "praise_card",
+      "text_key": "lbl_correct_flex"
+     }
+    ]
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Confirmation de contraction",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s05"
+  },
+  {
+   "id": "s04w",
+   "cam": "noor_cam",
+   "kind": "react",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "gentle_correct",
+   "display_method": "noor_only",
+   "line": "فَكَّرِي تَانِي يَا أَمِينَة، تَعَالِي نِشُوف إِزَّاي العَضَلَة بِتِسْحَب العَظْم.",
+   "caption_text": "تعالي نراجع حركة العضلة مع العظم",
+   "audio": "s04w.wav",
+   "duration_ms": 4470,
+   "visual": {
+    "kind": "pose",
+    "pose": "gentle_correct",
+    "shot": "near"
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Correction douce flex",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s04r"
+  },
+  {
+   "id": "s04r",
+   "cam": "board_cam",
+   "kind": "reexplain",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "sequence",
+   "line": "شُوفِي الخُطُوَات: العَضَلَة بِتِتْقَبَّض وتِقْصَر، فَتِسْحَب العَظْمَة ويِتْنِي الكُوع.",
+   "caption_text": "خطوات الانقباض وسحب العظم عند المفصل",
+   "audio": "s04r.wav",
+   "duration_ms": 4470,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "sequence",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "step1_contract",
+      "text_key": "step_contract"
+     },
+     {
+      "t_ms": 1500,
+      "op": "arrow",
+      "element": "pull_bone",
+      "text_key": "step_pull"
+     },
+     {
+      "t_ms": 3200,
+      "op": "mark",
+      "element": "joint_bend",
+      "text_key": "step_bend"
+     }
+    ]
+   },
+   "example_id": "ex_flex",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Mécanisme de traction",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s05"
+  },
+  {
+   "id": "s05",
+   "cam": "noor_cam",
+   "kind": "explain",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "وَلَمَّا تِفْرِدِي ذِرَاعِك، العَضَلَة الخَلْفِيَّة بِتِتْقَبَّض والعَضَلَة الأَمَامِيَّة بِتِرْتَخِي.",
+   "caption_text": "عند فرد الذراع تنقبض العضلة الخلفية وترتخي الأمامية",
+   "audio": "s05.wav",
+   "duration_ms": 4470,
+   "visual": {
+    "kind": "pose",
+    "pose": "talk_front",
+    "shot": "near"
+   },
+   "example_id": "ex_extend",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Extension du bras",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s06"
+  },
+  {
+   "id": "s06",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "sequence",
+   "line": "اَلْعَضَلَات بِتِشْتَغَل فِي أَزْوَاج: واحْدَة تِتْقَبَّض والثَّانِيَة تِرْتَخِي لِتَحْرِيك العَظْم.",
+   "caption_text": "العضلات تعمل في أزواج متقابلة",
+   "audio": "s06.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "sequence",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "arm_extend_diagram",
+      "text_key": "lbl_extend"
+     },
+     {
+      "t_ms": 1400,
+      "op": "mark",
+      "element": "triceps_contract",
+      "text_key": "lbl_triceps_short"
+     },
+     {
+      "t_ms": 2900,
+      "op": "mark",
+      "element": "biceps_relax",
+      "text_key": "lbl_biceps_long"
+     }
+    ]
+   },
+   "example_id": "ex_extend",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Travail en paire",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s07"
+  },
+  {
+   "id": "s07",
+   "cam": "noor_cam",
+   "kind": "recall",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "اِفْتَكْرِي لَمَّا عَرَفْنَا المَفْصِل؟ الكُوع مَفْصِل يِرْبُط العِظَام مَعَ بَعْض.",
+   "caption_text": "المفصل يربط العظام ببعضها زي ما اتعلمنا قبل كده",
+   "audio": "s07.wav",
+   "duration_ms": 4470,
+   "visual": {
+    "kind": "pose",
+    "pose": "talk_front",
+    "shot": "near"
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Rappel: articulation",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "links": {
+    "lesson_id": "sci-g4-joints-01",
+    "scene_id": "s03"
+   },
+   "next": "s08"
+  },
+  {
+   "id": "s08",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "comparison",
+   "line": "قَاعِدَة مُهِمَّة يَا أَمِينَة: العَضَلَات بِتِسْحَب العِظَام وبَسّ، ومَا بِتِدْفَعْهَا الأَبَد.",
+   "caption_text": "العضلات تسحب العظام ولا تدفعها أبدا",
+   "audio": "s08.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "comparison",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "card_rule",
+      "text_key": "rule_text"
+     },
+     {
+      "t_ms": 1800,
+      "op": "mark",
+      "element": "highlight_pull",
+      "text_key": "lbl_pull_only"
+     }
+    ]
+   },
+   "example_id": "ex_extend",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Les muscles tirent les os",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s09"
+  },
+  {
+   "id": "s09",
+   "cam": "noor_cam",
+   "kind": "close",
+   "concept_id": "sci_g5_u1_l1_c1",
+   "kb_ref": "sci_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "عَظِيم جِدًّا يَا أَمِينَة، المَرَّة الجَايَّة هَنِكْمِّل مَغَامَرَاتْنَا مَعَ العِظَام والعَضَلَات، مَعَ السَّلَامَة.",
+   "caption_text": "أشوفك في الدرس الجاي يا أمينة",
+   "audio": "s09.wav",
+   "duration_ms": 6190,
+   "visual": {
+    "kind": "pose",
+    "pose": "wave_close",
+    "shot": "near"
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "sci-g5-u1-01",
+    "topic_label": "Clôture",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   }
+  }
+ ],
+ "strings": {
+  "lbl_flex": "ثني الكوع",
+  "lbl_extend": "فرد الذراع",
+  "lbl_biceps_short": "تنقبض العضلة الأمامية",
+  "lbl_triceps_long": "ترتخي العضلة الخلفية",
+  "lbl_triceps_short": "تنقبض العضلة الخلفية",
+  "lbl_biceps_long": "ترتخي العضلة الأمامية",
+  "step_contract": "١. تنقبض العضلة وتدثر",
+  "step_pull": "٢. تسحب العظم",
+  "step_bend": "٣. ينثني المفصل",
+  "lbl_pair_work": "العضلات تعمل في أزواج",
+  "lbl_pull_not_push": "تسحب ولا تدفع",
+  "rule_text": "العضلات تسحب العظام فقط",
+  "lbl_pull_only": "سحب فقط",
+  "lbl_correct_flex": "تنقبض وتنسحب"
+ },
+ "coverage": [
+  {
+   "item": "ثني الكوع وانقباض العضلة الأمامية",
+   "scene_ids": [
+    "s02"
+   ],
+   "keywords": [
+    "تِثْنِي",
+    "الأَمَامِيَّة"
+   ]
+  },
+  {
+   "item": "فرد الذراع وانقباض العضلة الخلفية",
+   "scene_ids": [
+    "s05"
+   ],
+   "keywords": [
+    "تِفْرِدِي",
+    "الخَلْفِيَّة"
+   ]
+  },
+  {
+   "item": "عمل العضلات في أزواج",
+   "scene_ids": [
+    "s06"
+   ],
+   "keywords": [
+    "أَزْوَاج"
+   ]
+  },
+  {
+   "item": "العضلات تسحب العظام ولا تدفعها",
+   "scene_ids": [
+    "s08"
+   ],
+   "keywords": [
+    "بِتِسْحَب"
+   ]
+  }
+ ]
+}

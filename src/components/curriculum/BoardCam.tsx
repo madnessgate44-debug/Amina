@@ -114,6 +114,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; 
           {tpl === 'number_line' && <Line v={v} />}
           {tpl === 'place_value' && <PlaceValue v={v} />}
           {tpl === 'coins_notes' && <Coins v={v} />}
+          {(tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card') && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
           <div className="flex justify-center">
@@ -234,6 +235,57 @@ const PlaceValue: React.FC<{ v: BoardView }> = ({ v }) => {
           <span className="text-[52px] font-black leading-none" style={{ color: seen(v, 'digit_split') ? C.chalk : 'transparent' }}>{parts[i] ?? ''}</span>
         </div>
       ))}
+    </div>
+  );
+};
+
+
+/** Arm diagram for the science lessons: bones as chalk bars, muscles as shapes that shorten when marked contracted. */
+const ArmDiagram: React.FC<{ flexed: boolean; bicepsShort: boolean; tricepsShort: boolean; bicepsRelax: boolean; tricepsRelax: boolean }> = ({ flexed, bicepsShort, tricepsShort, bicepsRelax, tricepsRelax }) => {
+  const hand = flexed ? { x: 76, y: 34 } : { x: 34, y: 104 };
+  const mus = (x: number, short: boolean, relax: boolean) => {
+    const h = short ? 22 : relax ? 44 : 34;
+    const w = short ? 11 : relax ? 5 : 8;
+    return <ellipse cx={x} cy={38} rx={w} ry={h / 2} fill={short ? C.orange : relax ? C.mint : C.chalk + '55'} opacity={0.95} />;
+  };
+  return (
+    <svg viewBox="0 0 100 112" className="mx-auto h-full max-h-[330px] w-full" role="img">
+      {mus(44, bicepsShort, bicepsRelax)}
+      {mus(24, tricepsShort, tricepsRelax)}
+      <line x1="34" y1="12" x2="34" y2="62" stroke={C.chalk} strokeWidth="5" strokeLinecap="round" />
+      <line x1="34" y1="62" x2={hand.x} y2={hand.y} stroke={C.chalk} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="34" cy="62" r="4.5" fill={C.gold} />
+    </svg>
+  );
+};
+
+const Science: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
+  const has = (e: string) => seen(v, e);
+  const diagram = has('arm_flex_diagram') || has('arm_extend_diagram');
+  const flexed = has('arm_flex_diagram');
+  const lines = v.order.filter((e) => v.labels[e] && !['arm_flex_diagram', 'arm_extend_diagram'].includes(e) || (['arm_flex_diagram', 'arm_extend_diagram'].includes(e) && v.labels[e]));
+  const tone = (e: string) => (/contract|short|pull|step1/.test(e) ? C.orange : /relax|long/.test(e) ? C.mint : C.chalk);
+  if (!diagram) {
+    const rows = v.order.filter((e) => v.labels[e]);
+    const isSeq = tpl === 'sequence';
+    return (
+      <div className="flex flex-1 flex-col justify-center gap-4">
+        {rows.map((e) => (
+          <div key={e} className="rounded-2xl px-5 py-6 text-center" style={{ background: C.chalk, color: C.slateDeep, borderInlineStart: `10px solid ${tone(e)}` }}>
+            <span className={`${isSeq ? 'text-[20px]' : 'text-[26px]'} font-black leading-snug`}>{v.labels[e]}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="min-h-0 flex-1">
+        <ArmDiagram flexed={flexed} bicepsShort={has('biceps_contract')} tricepsShort={has('triceps_contract')} bicepsRelax={has('biceps_relax')} tricepsRelax={has('triceps_relax')} />
+      </div>
+      <div className="flex flex-col items-center gap-2">
+        {lines.map((e) => <Chip key={e} text={v.labels[e]} tone={tone(e)} />)}
+      </div>
     </div>
   );
 };
