@@ -3,8 +3,11 @@
  * The fixture below is test data only: it never ships and it names no art.
  */
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { manifestProblems, type LessonManifest } from '../../lessons/manifest';
 import { boardView } from '../../components/curriculum/BoardCam';
+import { BOARD_PLATES } from '../../lessons/boardPlates';
 import { toGraph } from '../../lessons/lessonGraphAdapter';
 import { advance, answer, start, timeout } from '../../lessons/lessonEngine';
 
@@ -16,7 +19,7 @@ const scene = (id: string, kind: string, cam: string, extra: Record<string, unkn
   audio: `lessons/fixture/${id}.mp3`,
   duration_ms: 5000,
   visual: cam === 'board_cam' ? { kind: 'board' } : { kind: 'pose', pose: 'talk_front' },
-  board: cam === 'board_cam' ? { template: 'tens_grouping', palette: 'slate_warm', steps: [{ t_ms: 300, op: 'title', text_key: 'round_to_ten' }] } : undefined,
+  board: cam === 'board_cam' ? { template: 'rounding_hill', plate: 'board/hill_plate.png', palette: 'slate_warm', steps: [{ t_ms: 300, op: 'title', text_key: 'round_to_ten' }] } : undefined,
   objects: [],
   overlays: [],
   expect: null,
@@ -27,7 +30,7 @@ const scene = (id: string, kind: string, cam: string, extra: Record<string, unkn
 
 const fixture = (): LessonManifest =>
   ({
-    schema_version: 3,
+    schema_version: 3.2,
     lesson_id: 'fixture-l1',
     subject: 'math',
     grade: 4,
@@ -140,10 +143,67 @@ assert.deepEqual(manifestProblems(fixture()), []);
   expectProblem(m, 'unsupported schema_version 2');
 }
 
+// 16: a board scene must name the painted plate for its template, and the plate must be a real asset path.
+{
+  const m = fixture();
+  delete (m.scenes[1].board as unknown as { plate?: string }).plate;
+  expectProblem(m, 'board_cam has no plate');
+}
+{
+  const m = fixture();
+  (m.scenes[1].board as unknown as { plate: string }).plate = 'board/pv_plate.png';
+  expectProblem(m, 'is not the plate for template rounding_hill');
+}
+{
+  const m = fixture();
+  (m.scenes[1].board as unknown as { template: string }).template = 'tens_grouping';
+  expectProblem(m, 'has no painted plate');
+}
+{
+  const m = fixture();
+  (m.scenes[1].board as unknown as { plate: string }).plate = 'art/hill.png';
+  expectProblem(m, 'is not a board/*.png path');
+}
+
+// 17: a drawn overlay stays inside the safe zone, clear of the title and caption bands.
+{
+  const m = fixture();
+  (m.scenes[0] as unknown as { objects: unknown[] }).objects = [{ id: 'card' }];
+  (m.scenes[0] as unknown as { verify: unknown }).verify = { face_match: true, difference_test: true, objects_present: ['card'] };
+  (m.scenes[0] as unknown as { overlays: unknown[] }).overlays = [{ t_ms: 0, action: 'show', object: 'card', rect: { x: 10, y: 90, w: 40, h: 20 } }];
+  expectProblem(m, 'leaves the safe zone');
+}
+{
+  const m = fixture();
+  (m.scenes[0] as unknown as { objects: unknown[] }).objects = [{ id: 'card' }];
+  (m.scenes[0] as unknown as { verify: unknown }).verify = { face_match: true, difference_test: true, objects_present: ['card'] };
+  (m.scenes[0] as unknown as { overlays: unknown[] }).overlays = [{ t_ms: 0, action: 'show', object: 'card', rect: { x: 10, y: 20, w: 40, h: 30 } }];
+  assert.deepEqual(manifestProblems(m), []);
+}
+
+// 18: every plate a template names exists on disk, and every shipped lesson declares one that does.
+{
+  for (const [tpl, path] of Object.entries(BOARD_PLATES)) {
+    assert.ok(existsSync(join('public', path)), `plate for ${tpl} is missing on disk: ${path}`);
+  }
+  const dir = 'public/lessons';
+  for (const lesson of readdirSync(dir)) {
+    const file = join(dir, lesson, 'manifest.json');
+    if (!existsSync(file)) continue;
+    const m = JSON.parse(readFileSync(file, 'utf8')) as LessonManifest;
+    assert.deepEqual(manifestProblems(m), [], `${lesson} must validate`);
+    for (const sc of m.scenes) {
+      if (!sc.board) continue;
+      assert.ok(existsSync(join('public', sc.board.plate)), `${lesson}/${sc.id}: plate ${sc.board.plate} is not on disk`);
+    }
+  }
+}
+
 // The board draws only what its steps have reached.
 {
   const board = {
     template: 'rounding_hill',
+    plate: 'board/hill_plate.png',
     steps: [
       { t_ms: 0, op: 'draw' as const, element: 'hill' },
       { t_ms: 400, op: 'draw' as const, element: 'flag_left', text_key: 'hill_left' },

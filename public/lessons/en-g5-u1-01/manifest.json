@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "en-g5-u1-01",
  "subject": "english",
  "grade": "g5",
@@ -130,7 +130,8 @@
       "element": "item_2",
       "text_key": "fish_label"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_fish",
    "source_ref": {
@@ -289,7 +290,8 @@
       "element": "col_right",
       "text_key": "weeds_name"
      }
-    ]
+    ],
+    "plate": "board/compare_plate.png"
    },
    "example_id": "ex_fish",
    "source_ref": {
@@ -338,7 +340,8 @@
       "element": "item_2",
       "text_key": "prey_label"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_croc",
    "source_ref": {
@@ -404,7 +407,8 @@
       "element": "card",
       "text_key": "recall_text"
      }
-    ]
+    ],
+    "plate": "board/textcard_plate.png"
    },
    "example_id": "general",
    "source_ref": {
@@ -524,7 +528,8 @@
       "element": "rule_card",
       "text_key": "present_simple_rule"
      }
-    ]
+    ],
+    "plate": "board/compare_plate.png"
    },
    "example_id": "ex_croc",
    "source_ref": {
