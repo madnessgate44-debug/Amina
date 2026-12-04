@@ -74,7 +74,7 @@ export type Storyboard = StoryboardShot[];
 export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'medium',
-    scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
+    scene: { kind: 'count', total: 47, nounFr: 'oranges', nounEn: 'oranges' },
     clips: { ar: 'ar-beat-01.mp4', fr: 'beat-01.mp4' },
     countWindow: { start: 2.1, end: 8.6 },
     countWindowAr: { start: 2.9, end: 7.6 },

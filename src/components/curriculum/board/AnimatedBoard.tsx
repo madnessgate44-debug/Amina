@@ -243,7 +243,7 @@ export const AnimatedBoard: React.FC<{
             boxShadow: chrome ? 'inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -40px 60px rgba(0,0,0,0.35)' : 'none',
           }}
         >
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label={isText ? bodyText : noun}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label={isText ? bodyText : undefined}>
           {isText && valueText ? (
             <text
               x={W / 2}
@@ -290,25 +290,6 @@ export const AnimatedBoard: React.FC<{
             {bodyText}
           </div>
         ) : null}
-        {noun ? (
-          <div
-            className="noor-board-noun absolute inset-x-0 text-center"
-            style={{ top: `${BAND.label * 100}%`, transform: 'translateY(-50%)', color: glow.accent, opacity: 0.92 }}
-            dir={language === 'ar' ? 'rtl' : 'ltr'}
-          >
-            {noun}
-          </div>
-        ) : null}
-
-        {done && (
-          <div
-            className="noor-board-footer absolute inset-x-0 text-center"
-            style={{ top: `${BAND.footer * 100}%`, transform: 'translateY(-50%)', color: glow.accent, opacity: 0.85 }}
-            dir={language === 'ar' ? 'rtl' : 'ltr'}
-          >
-            {language === 'ar' ? 'خلصنا العدّ' : language === 'fr' ? 'On a fini de compter' : 'All counted'}
-          </div>
-        )}
       </div>
 
       </div>
