@@ -68,6 +68,8 @@ export interface ManifestScene {
   mechanism?: string;
   noor_state?: string;
   line: string;
+  /** Short explanation drawn under the scene. Never a copy of the spoken line. */
+  caption_text?: string;
   text_span?: { book_id: string; page: number; start: number; end: number };
   hl_words?: { word: string; t_start_ms: number; t_end_ms: number }[];
   audio: string;

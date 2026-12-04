@@ -193,7 +193,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
       <audio key={scene.id} ref={audioRef} src={`/${scene.audio}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
       <div className="px-4 pt-3">
-        <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.line}</p>
+        <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>
         {isAsk && audioDone && (
           <div className="mt-2 space-y-2" data-testid="ask-choices">
             {scene.expect!.choices.map((c) => (
