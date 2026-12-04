@@ -123,7 +123,13 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     return <div className="p-6 text-center text-sm font-bold" dir={isAr ? 'rtl' : 'ltr'} data-problems={problems.length}>{isAr ? 'الدرس ده لسه مش جاهز.' : 'This lesson is not ready yet.'}</div>;
   }
 
-  const begin = (partId?: string) => { setCursor(start(graph, partId)); setPlaying(true); };
+  // Capture aid: ?scene=s08 opens the lesson at that scene. Nothing else about the run changes.
+  const startScene = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('scene') : null;
+  const begin = (partId?: string) => {
+    const c = start(graph, partId);
+    setCursor(startScene && c.graph.scenes[startScene] ? { ...c, current: startScene } : c);
+    setPlaying(true);
+  };
   const finished = cursor?.done === true;
 
   if (!cursor || finished) {
