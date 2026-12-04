@@ -217,11 +217,20 @@ const Line: React.FC<{ v: BoardView }> = ({ v }) => {
 const PlaceValue: React.FC<{ v: BoardView }> = ({ v }) => {
   const split = (v.labels.digit_split ?? '٦٨').replace(/[0-9]/g, (d) => toIndic(d));
   const parts = split.split('');
+  const n = parts.map((d) => Math.max(0, '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   return (
     <div className="flex flex-1 items-stretch justify-center gap-4 py-2">
       {['tens_col', 'ones_col'].map((col, i) => (
         <div key={col} className="flex flex-1 flex-col items-center justify-between rounded-2xl py-3" style={{ border: `2px ${seen(v, col) ? 'solid' : 'dashed'} ${seen(v, col) ? C.gold : C.chalk + '55'}`, background: seen(v, col) ? 'rgba(232,182,76,0.10)' : 'transparent' }}>
           <span className="text-[13px] font-black" style={{ color: C.chalk }}>{v.labels[col] ?? (i === 0 ? 'عشرات' : 'آحاد')}</span>
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center px-2 py-2" data-testid={`pv-blocks-${i}`}>
+            {seen(v, col) && (i === 0
+              ? <div className="flex h-full items-stretch justify-center gap-1.5">{Array.from({ length: n[0] }).map((_, k) => (
+                  <div key={k} className="flex h-full max-h-[260px] w-5 flex-col gap-[2px] rounded-[3px] p-[2px]" style={{ background: 'rgba(232,182,76,0.14)', border: `1px solid ${C.gold}66` }}>
+                    {Array.from({ length: 10 }).map((__, j) => <span key={j} className="block w-full flex-1 rounded-[1px]" style={{ background: C.chalk }} />)}
+                  </div>))}</div>
+              : <div className="flex max-w-[110px] flex-wrap content-center justify-center gap-1.5">{Array.from({ length: n[1] }).map((_, k) => <span key={k} className="inline-block rounded-[2px]" style={{ width: 22, height: 22, background: C.chalk }} />)}</div>)}
+          </div>
           <span className="text-[52px] font-black leading-none" style={{ color: seen(v, 'digit_split') ? C.chalk : 'transparent' }}>{parts[i] ?? ''}</span>
         </div>
       ))}
