@@ -269,7 +269,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
   return (
     <div
-      className="dark fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none animate-in fade-in duration-200"
+      className="dark fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 pb-20 sm:p-4 select-none animate-in fade-in duration-200"
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {animatedOpen && lesson.id === MUSCLE_LESSON_ID && <MuscleLessonAnimation onClose={() => setAnimatedOpen(false)} />}
@@ -417,7 +417,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-28 space-y-4">
           {/* TAB 1: EXPLANATION & CONCEPTS */}
           {activeTab === 'explanation' && (
             <>
