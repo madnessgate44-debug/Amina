@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import type { BoardSpec, BoardStep } from '../../lessons/manifest';
-import { BOARD_PLATES } from '../../lessons/boardPlates';
+import { BOARD_PLATES, CARD_ZONES, DESK_ZONE, ARM_ZONE, PLATE_SIZE } from '../../lessons/boardPlates';
 import { EGYPT_PATH, NILE_PATH, NILE_ROSETTA, NILE_DAMIETTA, NILE_DELTA } from '../../lessons/egyptMap';
 
 const INK = '#3b2a1a';
@@ -201,7 +201,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
 };
 
 const Chip: React.FC<{ text: string; tone?: string }> = ({ text, tone }) => (
-  <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ background: tone ?? C.orange, color: C.slateDeep }}>{text}</span>
+  <span dir="rtl" className="rounded-full px-3 py-1 text-[13px] font-black" style={{ ...ARABIC, background: tone ?? C.orange, color: C.slateDeep }}>{text}</span>
 );
 
 /** A point on the painted path: bottom left, up over the crest, down to the bottom right. */
@@ -462,29 +462,21 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
  * plate, one sheet on the text_card plate. Content goes on those zones, never floating in the middle of
  * the board. Coordinates are the plate's own pixels (875x1313), drawn through an SVG that slices exactly
  * the way the plate image covers the frame, so a slot lands on its card at any screen size. */
-const PLATE_W = 875;
-const PLATE_H = 1313;
+const PLATE_W = PLATE_SIZE.w;
+const PLATE_H = PLATE_SIZE.h;
 type Rect = { x: number; y: number; w: number; h: number };
 const isCardTpl = (tpl: string) => tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card';
-/* The phone crops the outer cards off the sequence plate, so the three middle cards are the usable ones. */
-const CARD_SLOTS: Record<string, Rect[]> = {
-  sequence: [
-    { x: 214, y: 410, w: 128, h: 474 },
-    { x: 374, y: 410, w: 128, h: 474 },
-    { x: 529, y: 410, w: 128, h: 474 },
-  ],
-  comparison: [
-    { x: 62, y: 252, w: 336, h: 792 },
-    { x: 487, y: 252, w: 336, h: 792 },
-  ],
-  text_card: [{ x: 112, y: 168, w: 656, h: 930 }],
-};
-const DESK_SLOT: Rect = { x: 40, y: 935, w: 795, h: 300 };
-const ARM_SLOT: Rect = { x: 205, y: 888, w: 470, h: 360 };
+/* The zones live with the plates, so the renderer and the board contract test read one table. */
+const CARD_SLOTS: Record<string, Rect[]> = CARD_ZONES;
+const DESK_SLOT: Rect = DESK_ZONE;
+const ARM_SLOT: Rect = ARM_ZONE;
+/* Every Arabic label states its own font and direction: a chip that inherits a font stack without
+ * Cairo or Tajawal can fall back to a face that does not join Arabic letters. */
+const ARABIC = { fontFamily: "'Cairo','Tajawal',system-ui,sans-serif", direction: 'rtl' as const };
 
 const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> = ({ r, size = 30, children }) => (
   <foreignObject x={r.x} y={r.y} width={r.w} height={r.h}>
-    <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 6, overflow: 'hidden', textAlign: 'center', color: INK, fontSize: size, fontWeight: 800, lineHeight: 1.28, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+    <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 6, overflow: 'hidden', textAlign: 'center', color: INK, fontSize: size, fontWeight: 800, lineHeight: 1.28, whiteSpace: 'normal', wordBreak: 'break-word' }}>
       <div style={{ width: '100%', maxWidth: '100%', overflowWrap: 'anywhere' }}>{children}</div>
     </div>
   </foreignObject>
@@ -531,7 +523,7 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     const sketch = /مصر|نيل|موقع|طول|عرض|مناخ|جغر|خريط/.test(words) ? 'map' : '';
     return (
       <foreignObject x={slots[0].x} y={slots[0].y} width={slots[0].w} height={slots[0].h}>
-        <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 34, paddingBottom: 30, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
+        <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 34, paddingBottom: 30, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
           {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
           {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 50 }}>{v.labels[e]}</span>)}
           {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}

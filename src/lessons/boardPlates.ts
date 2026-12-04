@@ -20,6 +20,29 @@ export const BOARD_PLATES: Record<string, string> = {
   text_card: 'board/text_card_plate.png',
 };
 
+export type BoardRect = { x: number; y: number; w: number; h: number };
+export const PLATE_SIZE = { w: 875, h: 1313 };
+
+/** Where the app may write on each plate, in the plate's own pixels. The renderer draws only here. */
+export const CARD_ZONES: Record<string, BoardRect[]> = {
+  sequence: [
+    { x: 214, y: 410, w: 128, h: 474 },
+    { x: 374, y: 410, w: 128, h: 474 },
+    { x: 529, y: 410, w: 128, h: 474 },
+  ],
+  comparison: [
+    { x: 62, y: 252, w: 336, h: 792 },
+    { x: 487, y: 252, w: 336, h: 792 },
+  ],
+  text_card: [{ x: 112, y: 168, w: 656, h: 930 }],
+};
+export const DESK_ZONE: BoardRect = { x: 40, y: 935, w: 795, h: 300 };
+export const ARM_ZONE: BoardRect = { x: 205, y: 888, w: 470, h: 360 };
+
+/** The plate a template draws on, or null when the template is unknown. */
+export const plateOf = (template: string | undefined): string | null =>
+  (template && BOARD_PLATES[template]) || null;
+
 export const BOARD_TEMPLATES = Object.keys(BOARD_PLATES);
 
 /** What a board step may draw on, as percentages of the frame: below the title band, above the caption band. */
