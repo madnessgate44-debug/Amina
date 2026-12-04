@@ -13,7 +13,6 @@ import {
   Pencil,
   Languages,
   Bell,
-  Moon,
   Users,
   HelpCircle,
   ChevronRight,
@@ -61,7 +60,6 @@ export const ProfileScreen: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [showDevPanel, setShowDevPanel] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [eveningModeEnabled, setEveningModeEnabled] = useState(true);
   const [showHelpInfo, setShowHelpInfo] = useState(false);
   const [showEditInfo, setShowEditInfo] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -70,7 +68,6 @@ export const ProfileScreen: React.FC = () => {
 
   const studentName =
     student?.name || (isAr ? 'الطالب' : isFr ? 'Élève' : 'Student');
-  const studentInitial = studentName.trim().charAt(0).toUpperCase() || 'N';
 
   const gData = gamification ? Object(gamification) : null;
   const sData = student ? Object(student) : null;
@@ -138,7 +135,7 @@ export const ProfileScreen: React.FC = () => {
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="min-h-screen w-full bg-gradient-to-b from-[#313648] to-[#151E33] text-white"
+      className="min-h-screen w-full bg-gradient-to-b from-[#3A2416] to-[#221610] text-white"
     >
       <div className="flex-1 flex flex-col px-4 sm:px-5 pt-6 pb-24 max-w-lg mx-auto w-full space-y-4">
         {/* Page Title (No top app bar) */}
@@ -148,28 +145,26 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Toast Feedback */}
         {toastMessage && (
-          <div className="px-4 py-2.5 rounded-2xl bg-[#343038] border border-[#D98E4F]/40 text-xs font-semibold text-white shadow-md">
+          <div className="px-4 py-2.5 rounded-2xl bg-[#2E1E14] border border-[#D98E4F]/40 text-xs font-semibold text-white shadow-md">
             {toastMessage}
           </div>
         )}
 
         {/* 1. Identity Card */}
-        <div className="p-4 rounded-3xl bg-[#1D2A44] shadow-lg shadow-black/20">
+        <div className="p-4 rounded-3xl bg-[#2E1E14] shadow-lg shadow-black/20">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-14 h-14 rounded-full bg-[#6B4A36] flex items-center justify-center text-white text-xl font-bold shrink-0 shadow-inner">
-                {studentInitial}
-              </div>
+              <img src="/noor/cut/portrait.png" alt="" aria-hidden="true" draggable={false} className="w-14 h-14 rounded-full object-cover object-top bg-[#6B4A36] ring-2 ring-[#FFC478]/60 shrink-0 shadow-inner" />
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-white truncate">
                   {studentName}
                 </h2>
                 <p className="text-sm text-slate-300 mt-0.5">
                   {isAr
-                    ? '١٠ سنوات • خامسة ابتدائي'
+                    ? `${student?.age ?? 10} سنوات • خامسة ابتدائي`
                     : isFr
-                      ? '10 ans • CM2'
-                      : '10 years • Grade 5'}
+                      ? `${student?.age ?? 10} ans • CM2`
+                      : `${student?.age ?? 10} years • Grade 5`}
                 </p>
               </div>
             </div>
@@ -211,36 +206,36 @@ export const ProfileScreen: React.FC = () => {
 
         {/* 2. Row of 3 Small Stat Cards */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-2xl bg-[#1D2A44] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
+          <div className="p-3.5 rounded-2xl bg-[#2E1E14] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
             <span className="text-2xl font-extrabold text-[#D98E4F] leading-tight">
               {lessonsCount}
             </span>
-            <span className="text-xs text-slate-300 mt-1 font-medium">
+            <span className="text-[13px] text-[#F3E3C8] mt-1 font-bold">
               {isAr ? 'دروس' : isFr ? 'leçons' : 'lessons'}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#1D2A44] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
+          <div className="p-3.5 rounded-2xl bg-[#2E1E14] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
             <span className="text-2xl font-extrabold text-[#D98E4F] leading-tight">
               {daysCount}
             </span>
-            <span className="text-xs text-slate-300 mt-1 font-medium">
+            <span className="text-[13px] text-[#F3E3C8] mt-1 font-bold">
               {isAr ? 'أيام' : isFr ? 'jours' : 'days'}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#1D2A44] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
+          <div className="p-3.5 rounded-2xl bg-[#2E1E14] flex flex-col items-center justify-center text-center shadow-md shadow-black/15">
             <span className="text-2xl font-extrabold text-[#D98E4F] leading-tight">
               {storiesCount}
             </span>
-            <span className="text-xs text-slate-300 mt-1 font-medium">
+            <span className="text-[13px] text-[#F3E3C8] mt-1 font-bold">
               {isAr ? 'قصص' : isFr ? 'histoires' : 'stories'}
             </span>
           </div>
         </div>
 
         {/* 3. Settings List Card */}
-        <div className="rounded-3xl bg-[#1D2A44] divide-y divide-white/10 overflow-hidden shadow-lg shadow-black/20">
+        <div className="rounded-3xl bg-[#2E1E14] divide-y divide-white/10 overflow-hidden shadow-lg shadow-black/20">
           {/* Row 1: App language */}
           <button
             type="button"
@@ -293,31 +288,6 @@ export const ProfileScreen: React.FC = () => {
             </span>
           </button>
 
-          {/* Row 3: Evening reading mode */}
-          <button
-            type="button"
-            onClick={() => setEveningModeEnabled((prev) => !prev)}
-            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-white/5 transition-colors text-start cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <Moon className="w-4 h-4 text-[#D98E4F] shrink-0" />
-              <span className="text-sm font-medium text-white truncate">
-                {isAr
-                  ? 'وضع القراءة المسائي'
-                  : isFr
-                    ? 'Mode lecture du soir'
-                    : 'Evening reading mode'}
-              </span>
-            </div>
-            <span
-              className={`text-xs font-semibold shrink-0 ${
-                eveningModeEnabled ? 'text-slate-300' : 'text-slate-500 line-through'
-              }`}
-            >
-              {isAr ? '٩:٠٠ م' : isFr ? '21 h 00' : '9:00 PM'}
-            </span>
-          </button>
-
           {/* Row 4: Parent area */}
           <button
             type="button"
@@ -357,7 +327,7 @@ export const ProfileScreen: React.FC = () => {
           </button>
 
           {showHelpInfo && (
-            <div className="px-4 py-3 bg-[#161E34] text-xs text-slate-300 leading-relaxed">
+            <div className="px-4 py-3 bg-[#2E1E14] text-xs text-slate-300 leading-relaxed">
               {isAr
                 ? 'نور رفيق تعليمي آمن للصف الخامس الابتدائي. للتواصل مع الدعم، راجع إعدادات منطقة الأهل.'
                 : isFr
@@ -399,7 +369,7 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Gamification Level & XP */}
         {gamification && (
-          <div className="hidden p-4 rounded-3xl bg-[#343038] border border-white/10 shadow-lg space-y-2.5">
+          <div className="hidden p-4 rounded-3xl bg-[#2E1E14] border border-white/10 shadow-lg space-y-2.5">
             <div className="hidden flex items-center justify-between text-xs">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#D98E4F]" />
@@ -455,7 +425,7 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Forgiving Achievements & Badges */}
         {gamification && (
-          <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+          <div className="hidden p-4 rounded-3xl bg-[#2E1E14] border border-white/10 shadow-lg space-y-3">
             <div className="hidden flex items-center justify-between">
               <div className="hidden flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#D98E4F]" />
@@ -479,14 +449,14 @@ export const ProfileScreen: React.FC = () => {
                     key={b.id}
                     className={`p-2.5 rounded-2xl border transition-all flex items-start gap-2 ${
                       isUnlocked
-                        ? 'bg-[#343038] border-[#D98E4F]/40 text-white'
-                        : 'bg-[#161E34]/60 border-white/5 text-slate-500 opacity-65'
+                        ? 'bg-[#2E1E14] border-[#D98E4F]/40 text-white'
+                        : 'bg-[#2E1E14]/60 border-white/5 text-slate-500 opacity-65'
                     }`}
                   >
                     <div
                       className={`p-1.5 rounded-xl shrink-0 ${
                         isUnlocked
-                          ? 'bg-[#D98E4F] text-[#151E33]'
+                          ? 'bg-[#D98E4F] text-[#221610]'
                           : 'bg-white/10 text-slate-500'
                       }`}
                     >
@@ -508,7 +478,7 @@ export const ProfileScreen: React.FC = () => {
         )}
 
         {/* Parent Account Link / Switch to Parent View */}
-        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+        <div className="hidden p-4 rounded-3xl bg-[#2E1E14] border border-white/10 shadow-lg space-y-3">
           <div className="hidden flex items-center justify-between">
             <div className="hidden flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#D98E4F]" />
@@ -559,7 +529,7 @@ export const ProfileScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowParentAuthModal(true)}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#343038] hover:bg-[#3e3942] text-white border border-white/10 active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#2E1E14] hover:bg-[#3A2718] text-white border border-white/10 active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5 text-[#D98E4F]" />
                 <span>
@@ -572,7 +542,7 @@ export const ProfileScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowParentAuthModal(true)}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#D98E4F] hover:bg-[#c97e40] text-[#151E33] active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#D98E4F] hover:bg-[#c97e40] text-[#221610] active:scale-98 shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Shield className="w-3.5 h-3.5" />
                 <span>
@@ -586,7 +556,7 @@ export const ProfileScreen: React.FC = () => {
         </div>
 
         {/* App & Voice Preferences */}
-        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+        <div className="hidden p-4 rounded-3xl bg-[#2E1E14] border border-white/10 shadow-lg space-y-3">
           <h3 className="text-xs font-bold text-white">
             {isAr
               ? 'تفضيلات التطبيق والصوت'
@@ -606,8 +576,8 @@ export const ProfileScreen: React.FC = () => {
                 onClick={() => setLanguage('ar')}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   language === 'ar'
-                    ? 'bg-[#D98E4F] text-[#151E33]'
-                    : 'bg-[#161E34] text-slate-300'
+                    ? 'bg-[#D98E4F] text-[#221610]'
+                    : 'bg-[#2E1E14] text-slate-300'
                 }`}
               >
                 عربي
@@ -617,8 +587,8 @@ export const ProfileScreen: React.FC = () => {
                 onClick={() => setLanguage('en')}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   language === 'en'
-                    ? 'bg-[#D98E4F] text-[#151E33]'
-                    : 'bg-[#161E34] text-slate-300'
+                    ? 'bg-[#D98E4F] text-[#221610]'
+                    : 'bg-[#2E1E14] text-slate-300'
                 }`}
               >
                 EN
@@ -628,8 +598,8 @@ export const ProfileScreen: React.FC = () => {
                 onClick={() => setLanguage('fr')}
                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   language === 'fr'
-                    ? 'bg-[#D98E4F] text-[#151E33]'
-                    : 'bg-[#161E34] text-slate-300'
+                    ? 'bg-[#D98E4F] text-[#221610]'
+                    : 'bg-[#2E1E14] text-slate-300'
                 }`}
               >
                 FR
@@ -654,7 +624,7 @@ export const ProfileScreen: React.FC = () => {
               className={`px-3 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 settings.companionVoiceEnabled
                   ? 'bg-[#D98E4F]/20 border-[#D98E4F]/50 text-[#D98E4F]'
-                  : 'bg-[#161E34] border-white/10 text-slate-500'
+                  : 'bg-[#2E1E14] border-white/10 text-slate-500'
               }`}
             >
               {settings.companionVoiceEnabled
@@ -669,7 +639,7 @@ export const ProfileScreen: React.FC = () => {
         </div>
 
         {/* Privacy, Export & Account Management */}
-        <div className="hidden p-4 rounded-3xl bg-[#1D2A44] border border-white/10 shadow-lg space-y-3">
+        <div className="hidden p-4 rounded-3xl bg-[#2E1E14] border border-white/10 shadow-lg space-y-3">
           <h3 className="text-xs font-bold text-white">
             {isAr
               ? 'الخصوصية وإدارة البيانات'
@@ -681,7 +651,7 @@ export const ProfileScreen: React.FC = () => {
             type="button"
             disabled={isExporting}
             onClick={handleExport}
-            className="w-full p-2.5 rounded-xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-xs font-bold text-slate-200 flex items-center justify-between transition-all cursor-pointer"
+            className="w-full p-2.5 rounded-xl bg-[#2E1E14] border border-white/10 hover:bg-white/5 text-xs font-bold text-slate-200 flex items-center justify-between transition-all cursor-pointer"
           >
             <div className="hidden flex items-center gap-2">
               <Download className="w-4 h-4 text-[#D98E4F]" />
@@ -707,7 +677,7 @@ export const ProfileScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowResetConfirm(true)}
-              className="w-full p-2.5 rounded-xl bg-[#161E34] border border-white/10 text-xs font-bold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer"
+              className="w-full p-2.5 rounded-xl bg-[#2E1E14] border border-white/10 text-xs font-bold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 text-[#D98E4F]" />
               <span>
@@ -717,7 +687,7 @@ export const ProfileScreen: React.FC = () => {
               </span>
             </button>
           ) : (
-            <div className="hidden p-3 rounded-2xl bg-[#343038] border border-[#D98E4F]/40 space-y-2">
+            <div className="hidden p-3 rounded-2xl bg-[#2E1E14] border border-[#D98E4F]/40 space-y-2">
               <p className="text-xs text-white font-bold">
                 {isAr
                   ? 'هل أنت متأكد من إعادة ضبط المقابلة؟'
@@ -730,7 +700,7 @@ export const ProfileScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowResetConfirm(false)}
-                  className="flex-1 py-1.5 rounded-xl text-xs bg-[#161E34] text-slate-300 cursor-pointer"
+                  className="flex-1 py-1.5 rounded-xl text-xs bg-[#2E1E14] text-slate-300 cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
@@ -740,7 +710,7 @@ export const ProfileScreen: React.FC = () => {
                     await resetProfile();
                     setShowResetConfirm(false);
                   }}
-                  className="flex-1 py-1.5 rounded-xl text-xs font-bold bg-[#D98E4F] text-[#151E33] cursor-pointer"
+                  className="flex-1 py-1.5 rounded-xl text-xs font-bold bg-[#D98E4F] text-[#221610] cursor-pointer"
                 >
                   {isAr ? 'تأكيد الإعادة' : tr(language, 'Confirm')}
                 </button>
@@ -776,7 +746,7 @@ export const ProfileScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowClearConfirm(false)}
-                  className="flex-1 py-1.5 rounded-xl text-xs bg-[#161E34] text-slate-300 cursor-pointer"
+                  className="flex-1 py-1.5 rounded-xl text-xs bg-[#2E1E14] text-slate-300 cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
@@ -800,7 +770,7 @@ export const ProfileScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowDevPanel(!showDevPanel)}
-            className="w-full py-2.5 px-3 rounded-2xl bg-[#161E34] border border-white/10 hover:bg-white/5 text-[11px] font-bold text-slate-500 flex items-center justify-between transition-all cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-2xl bg-[#2E1E14] border border-white/10 hover:bg-white/5 text-[11px] font-bold text-slate-500 flex items-center justify-between transition-all cursor-pointer"
           >
             <div className="hidden flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-[#D98E4F]" />

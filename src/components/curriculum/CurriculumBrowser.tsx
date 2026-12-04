@@ -329,7 +329,7 @@ export const CurriculumBrowser: React.FC = () => {
       className="flex-1 flex flex-col relative min-h-full w-full pb-28"
       dir={isAr ? 'rtl' : 'ltr'}
       style={{
-        background: 'linear-gradient(180deg, #313648 0%, #151E33 100%)',
+        background: 'linear-gradient(180deg, #3A2416 0%, #221610 100%)',
       }}
     >
       {/* Subtle night-sky star texture */}
@@ -353,13 +353,6 @@ export const CurriculumBrowser: React.FC = () => {
           <h1 className="text-[28px] font-extrabold tracking-tight text-white leading-tight">
             {isAr ? 'مكتبتي' : isFr ? 'Ma Bibliothèque' : 'My Library'}
           </h1>
-          <p className="text-xs text-slate-300">
-            {isAr
-              ? 'كتب العام الماضي — عناوين مؤقتة'
-              : isFr
-                ? "Livres de l'an dernier — titres provisoires"
-                : "Last year's books — provisional titles"}
-          </p>
         </header>
 
         {/* 2. Search Bar */}
@@ -380,7 +373,7 @@ export const CurriculumBrowser: React.FC = () => {
                   ? 'Chercher une histoire...'
                   : 'Search for a story...'
             }
-            className="w-full py-3 ps-11 pe-10 text-sm rounded-full bg-[#363B4B] text-white placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#D98E4F]/70 border border-white/5"
+            className="w-full py-3 ps-11 pe-10 text-sm rounded-full bg-[#2E1E14] text-white placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-[#D98E4F]/70 border border-white/5"
           />
           {searchQuery && (
             <button
@@ -412,7 +405,7 @@ export const CurriculumBrowser: React.FC = () => {
                   className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#D98E4F] text-[#1A2332] font-bold shadow-sm'
-                      : 'bg-[#171E35] text-slate-300 font-medium hover:bg-[#1D2A44]'
+                      : 'bg-[#2E1E14] text-slate-300 font-medium hover:bg-[#2E1E14]'
                   }`}
                 >
                   {chip.label}
@@ -448,7 +441,7 @@ export const CurriculumBrowser: React.FC = () => {
                         }
                       }}
                       className={`group rounded-3xl overflow-hidden flex flex-col cursor-pointer transition-transform active:scale-[0.98] shadow-lg ${
-                        isWarm ? 'bg-[#343038]' : 'bg-[#1D2A44]'
+                        'bg-[#2E1E14] border border-[#E7D6B4]/15'
                       }`}
                     >
                       {/* Top Zone (~60% height) */}
@@ -457,10 +450,18 @@ export const CurriculumBrowser: React.FC = () => {
                         <span
                           aria-hidden="true"
                           className={`absolute top-4 start-4 w-7 h-1 rounded-full ${
-                            isWarm ? 'bg-[#D98E4F]' : 'bg-slate-400'
+                            'bg-[#D98E4F]'
                           }`}
                         />
-                        {renderSubjectIcon(b, isWarm ? 'text-[#D98E4F]' : 'text-slate-300')}
+                        <img
+                          src="/noor/cut/portrait.png"
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          className="pointer-events-none absolute bottom-0 end-1 h-[104px] w-auto object-contain opacity-35"
+                          style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 45%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 45%, transparent 100%)' }}
+                        />
+                        <span className="relative">{renderSubjectIcon(b, 'text-[#D98E4F]')}</span>
                       </div>
 
                       {/* Bottom Zone (~40% height) */}
@@ -470,7 +471,7 @@ export const CurriculumBrowser: React.FC = () => {
                         </h2>
 
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-xs font-semibold text-[#D98E4F] truncate">
+                          <span className="text-xs font-semibold text-[#D98E4F] leading-snug line-clamp-2">
                             {getBookSubtitle(b)}
                           </span>
 
@@ -553,7 +554,7 @@ export const CurriculumBrowser: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="rounded-3xl bg-[#1D2A44]/80 border border-white/10 p-6 text-center space-y-2">
+              <div className="rounded-3xl bg-[#2E1E14]/80 border border-white/10 p-6 text-center space-y-2">
                 <p className="text-sm font-bold text-white">
                   {isAr
                     ? 'لم يتم العثور على كتب مطابقة'
@@ -577,19 +578,19 @@ export const CurriculumBrowser: React.FC = () => {
         {selectedBookForDetail && (
           <div className="space-y-4">
             {/* Book Top Banner */}
-            <div className="p-4 rounded-3xl bg-[#1D2A44] border border-white/10 text-white shadow-lg space-y-3">
+            <div className="p-4 rounded-3xl bg-[#2E1E14] border border-white/10 text-white shadow-lg space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setSelectedBookForDetail(null)}
-                  className="px-3 py-1.5 rounded-full bg-[#171E35] hover:bg-[#363B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-[#2E1E14] hover:bg-[#2E1E14] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {isAr ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
                   <span>{isAr ? 'العودة للمكتبة' : isFr ? 'Retour à la bibliothèque' : 'Back to Library'}</span>
                 </button>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#171E35] text-slate-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2E1E14] text-slate-200">
                     {termText(selectedBookForDetail.termLabel)}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D98E4F] text-[#1A2332]">
@@ -599,7 +600,7 @@ export const CurriculumBrowser: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 pt-1">
-                <div className="w-14 h-14 rounded-2xl bg-[#343038] flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-[#2E1E14] flex items-center justify-center shrink-0">
                   {renderSubjectIcon(selectedBookForDetail, 'text-[#D98E4F]')}
                 </div>
                 <div className="min-w-0">
@@ -619,10 +620,10 @@ export const CurriculumBrowser: React.FC = () => {
                 {activeSubjectUnits.map((u) => (
                   <div
                     key={u.unitNumber}
-                    className="rounded-3xl bg-[#1D2A44] border border-white/10 shadow-sm overflow-hidden"
+                    className="rounded-3xl bg-[#2E1E14] border border-white/10 shadow-sm overflow-hidden"
                   >
                     {/* Unit Title Header */}
-                    <div className="p-3.5 bg-[#171E35] border-b border-white/10 flex items-center justify-between">
+                    <div className="p-3.5 bg-[#2E1E14] border-b border-white/10 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <span className="w-6 h-6 rounded-lg bg-[#D98E4F] text-[#1A2332] font-extrabold text-xs flex items-center justify-center">
                           {u.unitNumber}
@@ -644,17 +645,17 @@ export const CurriculumBrowser: React.FC = () => {
                         return (
                           <div
                             key={lesson.id}
-                            className="rounded-2xl border border-white/10 bg-[#343038] p-3 space-y-2.5"
+                            className="rounded-2xl border border-white/10 bg-[#2E1E14] p-3 space-y-2.5"
                           >
                             {/* Lesson Head */}
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 space-y-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#171E35] text-[#D98E4F]">
+                                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#2E1E14] text-[#D98E4F]">
                                     {isAr ? `الدرس ${lesson.lessonNumber}` : isFr ? `Leçon ${lesson.lessonNumber}` : `Lesson ${lesson.lessonNumber}`}
                                   </span>
                                   {lesson.contentStatus === 'pending_materials' ? (
-                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#363B4B] text-amber-200">
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#2E1E14] text-amber-200">
                                       {isAr ? 'قيد رفع مواد الوزارة' : isFr ? 'Contenus à venir' : 'Materials Pending'}
                                     </span>
                                   ) : (
@@ -696,7 +697,7 @@ export const CurriculumBrowser: React.FC = () => {
                               <div className="pt-2.5 border-t border-white/10 space-y-3">
                                 {/* Learning Objectives */}
                                 {lesson.objectives && lesson.objectives.length > 0 && (
-                                  <div className="p-2.5 rounded-xl bg-[#171E35] text-xs space-y-1">
+                                  <div className="p-2.5 rounded-xl bg-[#2E1E14] text-xs space-y-1">
                                     <span className="font-bold text-[#D98E4F] block text-xs">
                                       {isAr ? 'أهداف التعلم الوزارية:' : isFr ? 'Objectifs d’apprentissage :' : 'Learning Objectives:'}
                                     </span>
@@ -710,7 +711,7 @@ export const CurriculumBrowser: React.FC = () => {
 
                                 {/* Reading Text Preview */}
                                 {lesson.readingText && (
-                                  <div className="p-2.5 rounded-xl bg-[#1D2A44] border border-white/10 text-xs space-y-1">
+                                  <div className="p-2.5 rounded-xl bg-[#2E1E14] border border-white/10 text-xs space-y-1">
                                     <span className="font-bold text-white block text-xs">
                                       {isAr ? 'نص الدرس من كتاب الوزارة:' : isFr ? 'Extrait du manuel :' : 'Textbook Passage:'}
                                     </span>
@@ -722,7 +723,7 @@ export const CurriculumBrowser: React.FC = () => {
 
                                 {/* Supplementary Learning Resources */}
                                 {lesson.supplementaryResources && lesson.supplementaryResources.length > 0 && (
-                                  <div className="p-2.5 rounded-xl bg-[#171E35] border border-[#D98E4F]/30 space-y-1.5">
+                                  <div className="p-2.5 rounded-xl bg-[#2E1E14] border border-[#D98E4F]/30 space-y-1.5">
                                     <span className="text-xs font-bold text-[#D98E4F] flex items-center gap-1">
                                       <span>{isAr ? 'مصادر خارجية داعمة (تمارين وإثراء):' : isFr ? 'Ressources complémentaires :' : 'Supplementary Learning Resources:'}</span>
                                     </span>
@@ -730,7 +731,7 @@ export const CurriculumBrowser: React.FC = () => {
                                       {lesson.supplementaryResources.map((supp) => (
                                         <div
                                           key={supp.id}
-                                          className="flex items-center justify-between text-xs text-slate-200 bg-[#363B4B] p-1.5 rounded-lg"
+                                          className="flex items-center justify-between text-xs text-slate-200 bg-[#2E1E14] p-1.5 rounded-lg"
                                         >
                                           <div className="flex items-center gap-1.5">
                                             <Badge variant="demo">{supp.sourceType === 'al_adwaa' ? 'الأضواء' : 'سلاح التلميذ'}</Badge>
@@ -769,7 +770,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleLaunchPracticeQuiz(lesson)}
-                                    className="p-2 rounded-xl bg-[#1D2A44] hover:bg-[#243454] text-white font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                    className="p-2 rounded-xl bg-[#2E1E14] hover:bg-[#3A2718] text-white font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
                                   >
                                     <span>{isAr ? 'تدريبات' : isFr ? 'Exercices' : 'Practice'}</span>
                                   </button>
@@ -777,7 +778,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleLaunchHomework(lesson)}
-                                    className="p-2 rounded-xl bg-[#171E35] hover:bg-[#363B4B] text-slate-200 font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                    className="p-2 rounded-xl bg-[#2E1E14] hover:bg-[#2E1E14] text-slate-200 font-bold text-xs border border-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
                                   >
                                     <span>{isAr ? 'الواجب' : isFr ? 'Devoir' : 'Homework'}</span>
                                   </button>
@@ -801,7 +802,7 @@ export const CurriculumBrowser: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowUnitsExplorer((prev) => !prev)}
-              className="w-full py-3 px-4 rounded-2xl bg-[#171E35] hover:bg-[#1D2A44] border border-white/10 text-slate-200 text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-[#2E1E14] hover:bg-[#2E1E14] border border-white/10 text-slate-200 text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#D98E4F]" aria-hidden="true" />
@@ -828,7 +829,7 @@ export const CurriculumBrowser: React.FC = () => {
                     className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedSubjectId === 'all'
                         ? 'bg-[#D98E4F] text-[#1A2332] shadow-xs'
-                        : 'bg-[#171E35] text-slate-300 hover:bg-[#1D2A44]'
+                        : 'bg-[#2E1E14] text-slate-300 hover:bg-[#2E1E14]'
                     }`}
                   >
                     {isAr
@@ -848,7 +849,7 @@ export const CurriculumBrowser: React.FC = () => {
                         className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                           isSelected
                             ? 'bg-[#D98E4F] text-[#1A2332] shadow-xs'
-                            : 'bg-[#171E35] text-slate-300 hover:bg-[#1D2A44]'
+                            : 'bg-[#2E1E14] text-slate-300 hover:bg-[#2E1E14]'
                         }`}
                       >
                         <span>
@@ -868,12 +869,12 @@ export const CurriculumBrowser: React.FC = () => {
                   {filteredOfficialLessons.map((lesson) => (
                     <div
                       key={lesson.id}
-                      className="p-3.5 rounded-2xl bg-[#1D2A44] border border-white/10 shadow-xs space-y-2"
+                      className="p-3.5 rounded-2xl bg-[#2E1E14] border border-white/10 shadow-xs space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#171E35] text-[#D98E4F]">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#2E1E14] text-[#D98E4F]">
                               {isAr ? lesson.subjectNameAr : isFr ? lesson.subjectNameFr || lesson.subjectNameEn : lesson.subjectNameEn}
                             </span>
                             <span className="text-xs text-slate-300">
@@ -964,7 +965,7 @@ export const CurriculumBrowser: React.FC = () => {
              scrolling full-screen host. An 88vh overflow-hidden frame cut off
              options C/D under the bottom bar on phones. Same pattern as
              MissionRunnerModal. */
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#151E33]">
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#221610]">
             <QuizRunner
               mission={activePracticeMission}
               onComplete={() => setActivePracticeMission(null)}

@@ -58,7 +58,7 @@ export const AppShell: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#313648] to-[#151E33] flex flex-col items-center justify-center px-6 text-center">
+      <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#3A2416] to-[#221610] flex flex-col items-center justify-center px-6 text-center">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
@@ -108,14 +108,14 @@ export const AppShell: React.FC = () => {
   const isImmersive = !showOnboarding && activeTab === 'feed';
 
   return (
-    <div className={`min-h-screen bg-[#0B1526] flex flex-col items-center text-slate-100${isImmersive || showSplash ? ' h-screen overflow-hidden' : ''}`}>
-      <div className={`w-full max-w-md md:max-w-lg min-h-screen bg-[#0f1e33] border-x border-white/5 shadow-2xl flex flex-col relative${isImmersive || showSplash ? ' h-screen overflow-hidden' : ''}`}>
+    <div className={`min-h-screen bg-[#1B120C] flex flex-col items-center text-slate-100${isImmersive || showSplash ? ' h-screen overflow-hidden' : ''}`}>
+      <div className={`w-full max-w-md md:max-w-lg min-h-screen bg-[#221610] border-x border-white/5 shadow-2xl flex flex-col relative${isImmersive || showSplash ? ' h-screen overflow-hidden' : ''}`}>
         {showSplash ? (
           <SplashScreen onDismissed={handleSplashDismissed} />
         ) : (
           <>
             {!showOnboarding && !isImmersive && !['home','learn','profile'].includes(activeTab) && (
-              <header className="sticky top-0 z-40 bg-[#0f1e33]/90 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 flex items-center justify-between">
+              <header className="sticky top-0 z-40 bg-[#221610]/90 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-2xl bg-[#D98E4F] text-[#1A2332] flex items-center justify-center shadow-md">
                     <Sparkles className="w-4 h-4" />

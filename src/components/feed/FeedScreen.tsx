@@ -462,7 +462,7 @@ export const FeedScreen: React.FC = () => {
              scrolling full-screen host. A 90vh overflow-hidden frame cut off
              options C/D under the bottom bar on phones. Same pattern as
              MissionRunnerModal. */
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#151E33]">
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-[#221610]">
             <button onClick={() => setActiveMission(null)} className="fixed end-3 top-3 z-[60] p-2 rounded-full bg-slate-900/80 text-white border border-white/15"><X className="w-4 h-4" strokeWidth={2} /></button>
             <QuizRunner mission={activeMission} onComplete={() => setActiveMission(null)} onSkip={() => setActiveMission(null)} onExplainDifferently={() => setActiveMission(null)} />
           </div>
