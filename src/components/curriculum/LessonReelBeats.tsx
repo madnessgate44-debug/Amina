@@ -147,6 +147,13 @@ const StoryboardStage: React.FC<{
     return name ? `/noor/clips/${name}` : null;
   };
   const clipMode = Boolean(clipSrc(idx)) && !clipFailed[idx];
+  // The Arabic clips are all on the glass panel plate with the panel empty, so
+  // in Arabic the numeral and the count go inside the panel, big and centred.
+  const PANEL = { left: 9.58, top: 15.83, width: 50.8, height: 48.8 };
+  const arClip = isAr && clipMode;
+  const surfaceRect = arClip ? PANEL : shot.surface;
+  const shotBaked = Boolean(shot.baked) && !isAr;
+  const windowOf = arClip && shot.countWindowAr ? shot.countWindowAr : shot.countWindow;
   /**
    * How the board is presented: on the smart screen in the room, out in space,
    * or floating in the scene with no board at all. The storyboard decides; a
@@ -264,7 +271,7 @@ const StoryboardStage: React.FC<{
                 }}
                 src={src}
                 playsInline
-                muted={language !== 'fr'}
+                muted={false}
                 preload={i === idx ? 'auto' : 'metadata'}
                 className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
                 style={{
@@ -285,7 +292,7 @@ const StoryboardStage: React.FC<{
 
           {/* Over the clip, the board is drawn where she left room for it: the
               digits stay exact because they are ours, not the video's. */}
-          {clipMode && !screenMissing[idx] && (
+          {clipMode && !isAr && !screenMissing[idx] && (
             <img
               src={screenSrc}
               alt=""
@@ -304,14 +311,14 @@ const StoryboardStage: React.FC<{
           {/* The glass is drawn in perspective, so the words sit on its optical
               centre and stay narrower than the rim: the lean never shows up as
               text drifting off the panel. */}
-          {clipMode && shot.scene && !shot.baked && shot.surface && (
+          {clipMode && shot.scene && shot.scene.kind === 'text' && !shotBaked && surfaceRect && (
             <div
               className="pointer-events-none absolute flex items-center justify-center"
               style={{
-                left: `${shot.surface.left}%`,
-                top: `${shot.surface.top}%`,
-                width: `${shot.surface.width}%`,
-                height: `${shot.surface.height}%`,
+                left: `${surfaceRect.left}%`,
+                top: `${surfaceRect.top}%`,
+                width: `${surfaceRect.width}%`,
+                height: `${surfaceRect.height}%`,
               }}
             >
               <span
@@ -333,14 +340,14 @@ const StoryboardStage: React.FC<{
               </span>
             </div>
           )}
-          {!clipMode && shot.scene && !shot.baked && shot.surface && (
+          {(!clipMode || (isAr && shot.scene?.kind === 'count')) && shot.scene && !shotBaked && surfaceRect && (
             <div
               className="absolute"
               style={{
-                left: `${shot.surface.left}%`,
-                top: `${shot.surface.top}%`,
-                width: `${shot.surface.width}%`,
-                height: `${shot.surface.height}%`,
+                left: `${surfaceRect.left}%`,
+                top: `${surfaceRect.top}%`,
+                width: `${surfaceRect.width}%`,
+                height: `${surfaceRect.height}%`,
               }}
             >
               <AnimatedBoard
@@ -350,7 +357,7 @@ const StoryboardStage: React.FC<{
                 playing={clipMode ? audioStarted && playing : playing}
                 sceneKey={idx}
                 clock={clipMode ? clipClock : null}
-                countWindow={shot.countWindow}
+                countWindow={windowOf}
               />
             </div>
           )}
