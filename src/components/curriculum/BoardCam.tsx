@@ -6,11 +6,6 @@
 import React from 'react';
 import type { BoardSpec, BoardStep } from '../../lessons/manifest';
 
-const PLATES: Record<string, string> = {
-  number_line: '/board/line_plate2.png',
-  place_value: '/board/pv_plate.png',
-  coins_notes: '/board/coins_plate.png',
-};
 const INK = '#3b2a1a';
 
 const C = {
@@ -111,7 +106,7 @@ export const makeTm = (steps: BoardStep[], t: number, dur?: number): Tm => {
   };
 };
 
-export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; method?: string; methods?: string[]; strings?: Record<string, string> }> = ({ board, t, dur, method, methods, strings }) => {
+export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; method?: string; methods?: string[]; strings?: Record<string, string>; sceneId?: string }> = ({ board, t, dur, method, methods, strings, sceneId }) => {
   // A display_methods chain shows one example several ways inside a single scene:
   // the step that names a method switches the board to that method from then on.
   const chain = methods && methods.length ? methods : null;
@@ -133,9 +128,10 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   }
   const v = boardView({ ...board, steps: live }, t, strings);
   const tpl = chain ? active : (board.template || method || 'number_line');
-  // Painted plates under the three boards that read as flat: the surface is painted, the app still draws
-  // the moving elements on top of it in ink.
-  const plate = PLATES[tpl];
+  // The scene names its painted plate and there is no fallback: a board drawn on a flat field is the
+  // failure that shipped three empty scenes, so a missing plate stops the render here, by scene id.
+  const plate = board.plate;
+  if (!plate) throw new Error(`board scene ${sceneId ?? tpl} has no painted plate (schema 3.2 requires one)`);
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
   // that into continuous movement over the rest of the scene.
   const tm = makeTm(beats, t, dur);
@@ -149,8 +145,8 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
     ? Array.from({ length: 14 }, (_, i) => HILL_BEZ(0.5 + (hillU - 0.5) * (i / 13)))
     : [];
   return (
-    <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} style={{ background: plate ? '#f0e2c6' : C.slate, border: `12px solid ${C.wood}` }}>
-      {plate && <img src={plate} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />}
+    <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
+      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
         {v.title && (
           <div className="flex justify-center">
@@ -158,13 +154,13 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
           </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col">
-          {tpl === 'rounding_hill' && <Hill v={v} u={hillU} trail={hillTrail} />}
-          {tpl === 'base_ten_blocks' && <Blocks v={v} tm={tm} />}
-          {tpl === 'number_line' && <Line v={v} tm={tm} ink={plate ? INK : undefined} />}
-          {tpl === 'place_value' && <PlaceValue v={v} tm={tm} ink={plate ? INK : undefined} />}
-          {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={plate ? INK : undefined} />}
+          {tpl === 'rounding_hill' && <Hill v={v} u={hillU} trail={hillTrail} plate={plate} />}
+          {tpl === 'base_ten_blocks' && <Blocks v={v} tm={tm} ink={INK} />}
+          {tpl === 'number_line' && <Line v={v} tm={tm} ink={INK} />}
+          {tpl === 'place_value' && <PlaceValue v={v} tm={tm} ink={INK} />}
+          {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={INK} />}
           {tpl === 'map' && <MapBoard v={v} />}
-          {tpl === 'bar_model' && <BarModel v={v} />}
+          {tpl === 'bar_model' && <BarModel v={v} ink={INK} />}
           {(tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card') && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
@@ -189,12 +185,12 @@ export const HILL_BEZ = (u: number): [number, number] => {
 
 /** The painted hill plate with the number riding its path: the chip and the ball move down the painted
  *  track toward the right signpost, leaving a dashed trail, while the plate stays still behind them. */
-const Hill: React.FC<{ v: BoardView; u: number; trail: [number, number][] }> = ({ v, u, trail }) => {
+const Hill: React.FC<{ v: BoardView; u: number; trail: [number, number][]; plate: string }> = ({ v, u, trail, plate }) => {
   const [bx, by] = HILL_BEZ(u);
   const d = trail.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl" data-testid="hill-board" data-u={u.toFixed(3)}>
-      <img src="/board/hill_plate.png" alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      <img src={`/${plate}`} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
         {seen(v, 'ball') && trail.length > 1 && (
           <path d={d} fill="none" stroke={C.orange} strokeWidth="1.1" strokeDasharray="2.5 2" opacity="0.9" />
@@ -230,7 +226,7 @@ const Rod: React.FC<{ count: number; label?: string }> = ({ count, label }) => (
   </div>
 );
 
-const Blocks: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
+const Blocks: React.FC<{ v: BoardView; tm: Tm; ink?: string }> = ({ v, tm, ink = C.chalk }) => {
   const tens = v.counts.tens_rods ?? 0;
   const ones = v.counts.ones_cubes ?? 0;
   const onesT = tm.at('ones_cubes');
@@ -251,11 +247,11 @@ const Blocks: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
       {inFrame ? (
         <div className="flex flex-col items-center gap-2" data-testid="ten-frame" data-lit={lit ? '1' : '0'}>
           <div className="flex h-[190px] w-11 flex-col gap-[2px] rounded-[5px] p-[3px]"
-            style={{ background: lit ? 'rgba(127,196,168,0.16)' : 'rgba(232,182,76,0.10)', border: `1.5px solid ${lit ? C.mint : C.gold}88` }}>
+            style={{ background: lit ? 'rgba(127,196,168,0.28)' : 'rgba(255,250,235,0.35)', border: `1.5px solid ${lit ? C.mint : C.wood}` }}>
             {Array.from({ length: 10 }).map((_, i) => (
               <span key={i} className="block w-full flex-1 rounded-[1.5px]"
                 style={{
-                  background: i < ones ? C.chalk : i < ones + need && lit ? C.mint : 'transparent',
+                  background: i < ones ? 'linear-gradient(160deg, #f6e6c6 0%, #d9b075 100%)' : i < ones + need && lit ? C.mint : 'transparent',
                   border: i < ones ? 'none' : `1px dashed ${C.gold}99`,
                 }} />
             ))}
@@ -265,7 +261,7 @@ const Blocks: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
       ) : (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {Array.from({ length: shown }).map((_, i) => (
-            <span key={i} className="inline-block rounded-[2px]" style={{ width: 20, height: 20, background: C.chalk }} />
+            <span key={i} className="inline-block rounded-[2px]" style={{ width: 20, height: 20, background: 'linear-gradient(160deg, #f6e6c6 0%, #d9b075 100%)', border: '1px solid #8a5a33' }} />
           ))}
           {seen(v, 'ones_cubes') && v.labels.ones_cubes && <Chip text={v.labels.ones_cubes} />}
         </div>
@@ -397,7 +393,7 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
   return (
     <div className={`relative mx-auto w-full ${compact ? 'max-w-[250px]' : 'max-w-[310px]'}`} style={{ aspectRatio: '3 / 4' }} data-testid="arm-art" data-state={flexed ? 'flexed' : 'extended'}>
       <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
-      <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px ${C.slate}` }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px rgba(60,40,20,0.45)` }} aria-hidden="true" />
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
         {hot && (() => { const r = g[hot].ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} ${r.cx} ${r.cy})`} fill="none" stroke={C.gold} strokeWidth="4" strokeDasharray="1 0" opacity="0.95" data-testid="muscle-ring" />; })()}
         {jointHot && (() => { const r = g.joint.ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={C.gold} strokeWidth="4" data-testid="joint-ring" />; })()}
@@ -514,7 +510,7 @@ const numOf = (s?: string) => {
   return m ? Number(m[0]) : NaN;
 };
 
-const BarModel: React.FC<{ v: BoardView }> = ({ v }) => {
+const BarModel: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }) => {
   const parts = ['bar1', 'bar2', 'bar3'].filter((e) => seen(v, e));
   const weights = parts.map((e) => { const n = numOf(v.labels[e]); return Number.isFinite(n) && n > 0 ? n : 1; });
   const total = seen(v, 'total') ? v.labels.total : undefined;
@@ -531,14 +527,14 @@ const BarModel: React.FC<{ v: BoardView }> = ({ v }) => {
           </svg>
         </div>
       )}
-      <div className="flex h-16 w-full overflow-hidden rounded-xl" style={{ border: `2px solid ${C.chalk}`, background: 'rgba(244,239,225,0.06)' }} data-testid="bar-model">
+      <div className="flex h-16 w-full overflow-hidden rounded-xl" style={{ border: `2px solid ${C.wood}`, background: 'rgba(255,250,235,0.45)' }} data-testid="bar-model">
         {parts.length > 0 ? parts.map((e, i) => (
           <div key={e} className="flex items-center justify-center text-[26px] font-black"
             style={{
               flexGrow: weights[i], flexBasis: 0,
               background: i % 2 ? 'rgba(232,182,76,0.26)' : 'rgba(127,196,168,0.22)',
-              borderInlineStart: i ? `2px solid ${C.chalk}` : undefined,
-              color: C.chalk,
+              borderInlineStart: i ? `2px solid ${C.wood}` : undefined,
+              color: ink,
             }}>
             {v.labels[e] ?? ''}
           </div>
@@ -548,7 +544,7 @@ const BarModel: React.FC<{ v: BoardView }> = ({ v }) => {
         <div className="flex gap-3">
           {panels.map((e) => (
             <div key={e} className="flex flex-1 items-center justify-center rounded-xl px-3 py-4 text-[22px] font-black"
-              style={{ background: 'rgba(232,182,76,0.14)', border: `2px solid ${C.gold}88`, color: C.chalk }}>{v.labels[e]}</div>
+              style={{ background: 'rgba(255,250,235,0.55)', border: `2px solid ${C.wood}`, color: ink }}>{v.labels[e]}</div>
           ))}
         </div>
       )}

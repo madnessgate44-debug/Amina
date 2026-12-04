@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "ar-g5-u1-01",
  "subject": "arabic",
  "grade": "g5",
@@ -126,7 +126,8 @@
       "element": "step_2",
       "text_key": "sub_ideas_title"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_main_idea",
    "source_ref": {
@@ -170,7 +171,8 @@
       "element": "delta",
       "text_key": "agriculture_label"
      }
-    ]
+    ],
+    "plate": "board/map_plate.png"
    },
    "example_id": "ex_main_idea",
    "source_ref": {
@@ -266,7 +268,8 @@
       "element": "card",
       "text_key": "main_idea_card"
      }
-    ]
+    ],
+    "plate": "board/text_card_plate.png"
    },
    "example_id": "ex_main_idea",
    "source_ref": {
@@ -303,7 +306,8 @@
       "element": "card",
       "text_key": "main_idea_card"
      }
-    ]
+    ],
+    "plate": "board/text_card_plate.png"
    },
    "example_id": "ex_main_idea",
    "source_ref": {
@@ -340,7 +344,8 @@
       "element": "card",
       "text_key": "main_idea_card"
      }
-    ]
+    ],
+    "plate": "board/text_card_plate.png"
    },
    "example_id": "ex_main_idea",
    "source_ref": {
@@ -412,7 +417,8 @@
       "element": "right_box",
       "text_key": "subject_label"
      }
-    ]
+    ],
+    "plate": "board/comparison_plate.png"
    },
    "example_id": "general",
    "source_ref": {
@@ -546,7 +552,8 @@
       "element": "right_col",
       "text_key": "mafool_card"
      }
-    ]
+    ],
+    "plate": "board/comparison_plate.png"
    },
    "example_id": "ex_mafool",
    "source_ref": {

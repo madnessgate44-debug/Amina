@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "sci-g5-u1-01",
  "subject": "science",
  "grade": "5",
@@ -118,7 +118,8 @@
       "element": "arm_flex_diagram",
       "text_key": "lbl_flex"
      }
-    ]
+    ],
+    "plate": "board/comparison_plate.png"
    },
    "example_id": "ex_flex",
    "source_ref": {
@@ -214,7 +215,8 @@
       "element": "praise_card",
       "text_key": "lbl_correct_flex"
      }
-    ]
+    ],
+    "plate": "board/text_card_plate.png"
    },
    "example_id": "ex_flex",
    "source_ref": {
@@ -292,7 +294,8 @@
       "element": "joint_bend",
       "text_key": "step_bend"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_flex",
    "source_ref": {
@@ -370,7 +373,8 @@
       "element": "biceps_relax",
       "text_key": "lbl_biceps_long"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_extend",
    "source_ref": {
@@ -446,7 +450,8 @@
       "element": "highlight_pull",
       "text_key": "lbl_pull_only"
      }
-    ]
+    ],
+    "plate": "board/comparison_plate.png"
    },
    "example_id": "ex_extend",
    "source_ref": {

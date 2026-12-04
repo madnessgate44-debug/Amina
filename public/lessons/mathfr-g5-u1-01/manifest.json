@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "mathfr-g5-u1-01",
  "subject": "math",
  "grade": "g5",
@@ -143,7 +143,8 @@
       "element": "ball",
       "to": "right"
      }
-    ]
+    ],
+    "plate": "board/hill_plate.png"
    },
    "example_id": "ex_notebook_pen",
    "source_ref": {
@@ -200,7 +201,8 @@
       "element": "target",
       "text_key": "n9"
      }
-    ]
+    ],
+    "plate": "board/line_plate2.png"
    },
    "example_id": "ex_notebook_pen",
    "source_ref": {
@@ -342,7 +344,8 @@
       "element": "digit_split",
       "text_key": "n68"
      }
-    ]
+    ],
+    "plate": "board/pv_plate.png"
    },
    "example_id": "ex_notebook_pen",
    "source_ref": {
@@ -416,7 +419,8 @@
       "count": 2,
       "text_key": "n2"
      }
-    ]
+    ],
+    "plate": "board/coins_plate.png"
    },
    "example_id": "general",
    "source_ref": {
@@ -509,7 +513,8 @@
       "element": "ball",
       "to": "right"
      }
-    ]
+    ],
+    "plate": "board/hill_plate.png"
    },
    "example_id": "ex_book_toy",
    "source_ref": {
@@ -564,7 +569,8 @@
       "element": "total",
       "text_key": "n8"
      }
-    ]
+    ],
+    "plate": "board/bar_model_plate.png"
    },
    "example_id": "ex_book_toy",
    "source_ref": {

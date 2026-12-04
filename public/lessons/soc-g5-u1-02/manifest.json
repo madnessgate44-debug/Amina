@@ -1,5 +1,5 @@
 {
- "schema_version": "3.1",
+ "schema_version": 3.2,
  "lesson_id": "soc-g5-u1-02",
  "subject": "social_studies",
  "grade": "g5",
@@ -137,7 +137,8 @@
       "text_key": "fertile_label",
       "method": "comparison"
      }
-    ]
+    ],
+    "plate": "board/map_plate.png"
    },
    "example_id": "ex_delta",
    "source_ref": {
@@ -302,7 +303,8 @@
       "element": "sea_mouth",
       "text_key": "sea_label"
      }
-    ]
+    ],
+    "plate": "board/comparison_plate.png"
    },
    "example_id": "ex_delta",
    "source_ref": {
@@ -359,7 +361,8 @@
       "text_key": "mountain_card_label",
       "method": "text_card"
      }
-    ]
+    ],
+    "plate": "board/sequence_plate.png"
    },
    "example_id": "ex_sinai",
    "source_ref": {
@@ -431,7 +434,8 @@
       "element": "grid_lines",
       "text_key": "grid_lines_label"
      }
-    ]
+    ],
+    "plate": "board/map_plate.png"
    },
    "example_id": "general",
    "source_ref": {
@@ -479,7 +483,8 @@
       "element": "low_land_box",
       "text_key": "low_land_highlight"
      }
-    ]
+    ],
+    "plate": "board/text_card_plate.png"
    },
    "example_id": "ex_sinai",
    "source_ref": {

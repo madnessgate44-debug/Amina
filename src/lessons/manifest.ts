@@ -51,7 +51,13 @@ export interface BoardStep {
   /** In a display_methods chain, which method this step belongs to. */
   method?: string;
 }
-export interface BoardSpec { template: string; palette?: string; steps: BoardStep[] }
+export interface BoardSpec {
+  template: string;
+  /** The painted plate this board draws on, relative to public/. Required: a board has no flat fallback. */
+  plate: string;
+  palette?: string;
+  steps: BoardStep[];
+}
 
 export interface ManifestChoice { id: string; label: string; correct: boolean; accept_phrases?: string[]; next?: string; /** board element a board_tap choice names */ target?: string }
 export interface ManifestExpect {
@@ -122,6 +128,8 @@ export interface LessonManifest {
   scenes: ManifestScene[];
 }
 
+import { BOARD_PLATES, SAFE_ZONE } from './boardPlates';
+
 const ACTIONS: OverlayAction[] = ['show', 'hide', 'count', 'highlight', 'pulse'];
 const BOARD_OPS: BoardOp[] = ['title', 'number', 'blocks', 'ghost', 'line', 'marker', 'arrow', 'chip', 'rule', 'pulse', 'erase', 'hold', 'draw', 'mark', 'move', 'item', 'caption_card'];
 const CAMS: Cam[] = ['noor_cam', 'board_cam'];
@@ -136,6 +144,15 @@ export function sceneProblems(s: ManifestScene): string[] {
     // 12: the board is drawn by the app: steps inside the scene, no image source.
     if (s.visual.kind !== 'board') out.push('board_cam visual.kind is not board');
     if (s.visual.src) out.push('board_cam names an image src');
+    // 16: a board scene names the painted plate it draws on, and it is the plate that template uses.
+    const plate = s.board?.plate;
+    if (!plate) out.push('board_cam has no plate');
+    else {
+      if (!/^board\/[a-z0-9_-]+\.png$/.test(plate)) out.push(`plate ${plate} is not a board/*.png path`);
+      const known = s.board?.template ? BOARD_PLATES[s.board.template] : undefined;
+      if (known && known !== plate) out.push(`plate ${plate} is not the plate for template ${s.board?.template} (${known})`);
+      if (!known && s.board?.template) out.push(`template ${s.board.template} has no painted plate`);
+    }
     if (!s.board?.steps?.length) out.push('board_cam has no board.steps');
     else {
       for (const st of s.board.steps) {
@@ -157,6 +174,13 @@ export function sceneProblems(s: ManifestScene): string[] {
   for (const o of s.overlays || []) {
     if (!ids.has(o.object)) out.push(`overlay names unknown object ${o.object}`);
     if (!ACTIONS.includes(o.action)) out.push(`unknown action ${o.action}`);
+    // 17: a drawn overlay sits inside the safe zone, clear of the title and caption bands.
+    if (o.rect) {
+      const r = o.rect;
+      const inside = r.x >= SAFE_ZONE.x && r.y >= SAFE_ZONE.y && r.x + r.w <= SAFE_ZONE.x + SAFE_ZONE.w && r.y + r.h <= SAFE_ZONE.y + SAFE_ZONE.h;
+      if (!(r.w > 0) || !(r.h > 0)) out.push(`overlay ${o.object} has an empty rect`);
+      else if (!inside) out.push(`overlay ${o.object} at ${r.x},${r.y} ${r.w}x${r.h} leaves the safe zone`);
+    }
   }
   if (s.kind === 'ask') {
     const e = s.expect;
@@ -175,7 +199,9 @@ export function sceneProblems(s: ManifestScene): string[] {
 /** A lesson ships whole or not at all: any invalid scene, dangling target, or missing required kind rejects it. */
 export function manifestProblems(m: LessonManifest): string[] {
   const sv = Number(m.schema_version);
-  if (sv !== 3 && sv !== 3.1) return [`unsupported schema_version ${m.schema_version}`];
+  // 3.2 makes the plate mandatory on every board scene. Older manifests are refused loudly rather than
+  // loaded with a fallback surface, because that is how three boards shipped empty.
+  if (sv !== 3.2) return [`unsupported schema_version ${m.schema_version}: board scenes must name a painted plate (schema 3.2)`];
   const out: string[] = [];
   const byId = new Map(m.scenes.map((s) => [s.id, s]));
   for (const s of m.scenes) for (const p of sceneProblems(s)) out.push(`${s.id}: ${p}`);
