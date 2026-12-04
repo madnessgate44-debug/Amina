@@ -427,11 +427,10 @@ export const ReelCard: React.FC<ReelCardProps> = ({
       className="h-full snap-start relative text-white flex flex-col overflow-hidden"
       dir={isAr ? 'rtl' : 'ltr'}
     >
-      <img
-        src="/design/night-sky.png"
-        alt=""
+      <div
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, #4a3020 0%, #2e1d12 55%, #1d130c 100%)' }}
       />
       {!hasArtwork && (
         <img
