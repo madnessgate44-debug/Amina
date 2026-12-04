@@ -71,6 +71,7 @@ export const OnboardingFlow: React.FC = () => {
 
   const [isSaving, setIsSaving] = useState(false);
 
+  const [showAllSubjects, setShowAllSubjects] = useState(false);
   const subjects = useMemo(() => curriculumService.getSubjectsSummary(), []);
   const todayLessons = useMemo(() => {
     const covered = currentDayRecord?.lessonsCovered || [];
@@ -519,7 +520,7 @@ export const OnboardingFlow: React.FC = () => {
                 {t.onboarding.likedSubjectsLabel}
               </div>
               <div className="flex flex-wrap gap-2">
-                {subjects.map((sub) => {
+                {(showAllSubjects ? subjects : subjects.slice(0, 6)).map((sub) => {
                   const label = subjectLabel(sub);
                   const selected = likedSubjects.includes(label);
                   return (
@@ -539,6 +540,15 @@ export const OnboardingFlow: React.FC = () => {
                     </button>
                   );
                 })}
+                {!showAllSubjects && subjects.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSubjects(true)}
+                    className="min-h-[44px] inline-flex items-center rounded-full border border-dashed border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-600"
+                  >
+                    {isArabic ? `+${subjects.length - 6} مواد` : isFrench ? `+${subjects.length - 6} matières` : `+${subjects.length - 6} more`}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -620,7 +630,7 @@ export const OnboardingFlow: React.FC = () => {
               type="button"
               disabled={isSaving}
               onClick={handleFinish}
-              className="flex-1 min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all"
+              className="pointer-events-auto flex-1 min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all"
             >
               <span>{t.onboarding.finish}</span>
             </button>
