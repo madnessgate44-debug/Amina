@@ -186,8 +186,8 @@ export const OnboardingFlow: React.FC = () => {
     : 'Hi! I am Miss Noor, your Grade 5 teacher. Let us get to know each other quickly!';
 
   return (
-    <div className="flex flex-col min-h-[85vh] p-4 sm:p-6 max-w-lg mx-auto w-full">
-      <div className="mb-5">
+    <div className="onboarding-shell flex flex-col min-h-[85vh] p-4 pb-32 sm:p-6 sm:pb-32 max-w-lg mx-auto w-full">
+      <div className="ob-head mb-5">
         <h1 className="text-lg font-black text-slate-900 dark:text-slate-100 mb-2">
           {step === 1
             ? t.onboarding.step1Title
@@ -212,12 +212,12 @@ export const OnboardingFlow: React.FC = () => {
 
       {/* ---------------- S1: language, name, address form, age ---------------- */}
       {step === 1 && (
-        <div className="flex-1 flex flex-col justify-between gap-5">
-          <div className="space-y-5">
+        <div className="ob-step-gap flex-1 flex flex-col justify-between gap-5">
+          <div className="ob-fields space-y-5">
             <NoorSpeechBubble text={noorGreeting} language={language} onSpeak={() => speak(noorGreeting)} />
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              <label className="ob-label block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 {t.onboarding.langLabel}
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -261,7 +261,7 @@ export const OnboardingFlow: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              <label className="ob-label block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 {t.onboarding.addressTitle}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -288,7 +288,7 @@ export const OnboardingFlow: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              <label className="ob-label block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 {t.onboarding.ageLabel}
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -311,12 +311,12 @@ export const OnboardingFlow: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-lg pointer-events-none bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-4 dark:from-slate-950 dark:via-slate-950/95 space-y-2">
             <button
               type="button"
               disabled={!canContinueStep1}
               onClick={() => setStep(2)}
-              className="w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
+              className="pointer-events-auto w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
             >
               <span>{t.onboarding.next}</span>
               <FwdIcon className="w-4 h-4" />
@@ -336,8 +336,8 @@ export const OnboardingFlow: React.FC = () => {
 
       {/* ---------------- S2: Noor already has the books ---------------- */}
       {step === 2 && (
-        <div className="flex-1 flex flex-col justify-between gap-5">
-          <div className="space-y-5">
+        <div className="ob-step-gap flex-1 flex flex-col justify-between gap-5">
+          <div className="ob-fields space-y-5">
             <NoorSpeechBubble
               text={t.onboarding.step2Subtitle}
               language={language}
@@ -387,11 +387,11 @@ export const OnboardingFlow: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-lg pointer-events-none bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-4 dark:from-slate-950 dark:via-slate-950/95 flex gap-2">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="min-h-[48px] px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5"
+              className="pointer-events-auto min-h-[48px] px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5"
             >
               <BackIcon className="w-4 h-4" />
               <span>{isArabic ? 'رجوع' : isFrench ? 'Retour' : 'Back'}</span>
@@ -399,7 +399,7 @@ export const OnboardingFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="flex-1 min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
+              className="pointer-events-auto flex-1 min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
             >
               <span>{t.onboarding.continueButton}</span>
               <FwdIcon className="w-4 h-4" />
@@ -410,21 +410,21 @@ export const OnboardingFlow: React.FC = () => {
 
       {/* ---------------- S3: three real warm-up questions ---------------- */}
       {step === 3 && (
-        <div className="flex-1 flex flex-col justify-between gap-5">
+        <div className="ob-step-gap flex-1 flex flex-col justify-between gap-5">
           {warmupQuestions.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-4">
               <p className="text-sm text-slate-500">{t.onboarding.warmupDone}</p>
               <button
                 type="button"
                 onClick={() => setStep(4)}
-                className="min-h-[48px] px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md"
+                className="fixed inset-x-0 bottom-2 z-20 mx-auto max-w-lg bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-4 dark:from-slate-950 dark:via-slate-950/95 pointer-events-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md"
               >
                 {t.onboarding.continueButton}
               </button>
             </div>
           ) : (
             <>
-              <div className="space-y-5">
+              <div className="ob-fields space-y-5">
                 <div className="text-xs font-semibold text-slate-500">
                   {t.onboarding.questionOf} {warmupIndex + 1} / {warmupQuestions.length}
                 </div>
@@ -488,7 +488,7 @@ export const OnboardingFlow: React.FC = () => {
                 <button
                   type="button"
                   onClick={advanceWarmup}
-                  className="w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
+                  className="fixed inset-x-0 bottom-2 z-20 mx-auto max-w-lg bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-4 dark:from-slate-950 dark:via-slate-950/95 pointer-events-auto w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all"
                 >
                   <span>
                     {warmupIndex < warmupQuestions.length - 1
@@ -505,8 +505,8 @@ export const OnboardingFlow: React.FC = () => {
 
       {/* ---------------- S4: preferences (multi-select) ---------------- */}
       {step === 4 && (
-        <div className="flex-1 flex flex-col justify-between gap-5">
-          <div className="space-y-5">
+        <div className="ob-step-gap flex-1 flex flex-col justify-between gap-5">
+          <div className="ob-fields space-y-5">
             <NoorSpeechBubble
               text={t.onboarding.step4Subtitle}
               language={language}
@@ -607,11 +607,11 @@ export const OnboardingFlow: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-lg pointer-events-none bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-4 dark:from-slate-950 dark:via-slate-950/95 flex gap-2">
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="min-h-[48px] px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5"
+              className="pointer-events-auto min-h-[48px] px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5"
             >
               <BackIcon className="w-4 h-4" />
               <span>{isArabic ? 'رجوع' : isFrench ? 'Retour' : 'Back'}</span>

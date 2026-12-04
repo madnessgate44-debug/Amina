@@ -338,3 +338,17 @@
   }
 }
 
+
+/* Short phones (iPhone SE and similar): keep the whole onboarding step and its
+   primary action on screen without scrolling. */
+@media (max-height: 720px) {
+  .onboarding-shell { padding-bottom: 7rem; }
+  .onboarding-shell .ob-head { margin-bottom: 0.5rem; }
+  .onboarding-shell .ob-step-gap { gap: 0.6rem; }
+  .onboarding-shell .ob-avatar { height: 4.75rem !important; width: 3.5rem !important; }
+  .onboarding-shell .ob-fields > * + * { margin-top: 0.5rem; }
+  .onboarding-shell .ob-label { margin-bottom: 0.25rem; font-size: 0.8rem; }
+  .onboarding-shell h1 { font-size: 1rem; }
+  .onboarding-shell .ob-avatar + div p { font-size: 0.82rem; line-height: 1.35; }
+  .onboarding-shell .ob-avatar img { height: 100% !important; }
+}

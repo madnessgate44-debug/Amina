@@ -57,7 +57,7 @@ export const NoorSpeechBubble: React.FC<NoorSpeechBubbleProps> = ({
 
   return (
     <div className="flex items-start gap-3 w-full">
-      <NourCharacter state={state} outfit={outfit} size="md" className="shrink-0" />
+      <NourCharacter state={state} outfit={outfit} size="md" className="shrink-0 ob-avatar" />
       <div className="relative flex-1 min-w-0">
         {/* Tail of the speech bubble, flipped automatically under RTL. */}
         <div className="absolute top-6 -start-2 w-4 h-4 bg-white dark:bg-slate-800 border-s border-b border-slate-200 dark:border-slate-700 rotate-45 rtl:rotate-[135deg]" />
