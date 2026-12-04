@@ -123,16 +123,16 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
 
   return (
     <div className="absolute inset-0" data-testid="board-cam" style={{ background: C.slate, border: `12px solid ${C.wood}` }}>
-      <div className="relative h-full w-full overflow-hidden" dir="rtl">
+      <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
         {v.title && (
-          <div className="absolute inset-x-0 top-[4%] flex justify-center">
+          <div className="flex justify-center">
             <span className="rounded-full px-4 py-1.5 text-[13px] font-black" style={{ background: C.chalk, color: C.slateDeep }}>{v.title}</span>
           </div>
         )}
 
         {v.number && (
-          <div className="absolute inset-x-0 top-[13%] flex justify-center" dir="ltr">
-            <div className="flex items-center gap-1 text-[64px] font-black leading-none" style={{ color: C.chalk }}>
+          <div className="flex justify-center" dir="ltr">
+            <div className="flex items-center gap-1 text-[68px] font-black leading-none" style={{ color: C.chalk }}>
               {digits.map((d, i) => (
                 <span
                   key={`${d}-${i}`}
@@ -146,7 +146,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
           </div>
         )}
 
-        <div className="absolute inset-x-[6%] top-[32%] flex flex-col gap-4">
+        <div className="flex flex-1 flex-col justify-center gap-4">
           {v.groups.map((g) => {
             const chips = v.chips.filter((c) => c.at === g.id);
             return (
@@ -167,7 +167,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
         </div>
 
         {v.chips.some((c) => !c.at) && (
-          <div className="absolute inset-x-[6%] top-[30%] flex justify-end gap-2">
+          <div className="flex justify-end gap-2">
             {v.chips.filter((c) => !c.at).map((c) => (
               <span key={c.at_ms} className="rounded-full px-2.5 py-0.5 text-[13px] font-black" style={{ background: C.orange, color: C.slateDeep }}>{c.text}</span>
             ))}
@@ -175,7 +175,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
         )}
 
         {v.line && (
-          <div className="absolute inset-x-[6%] top-[58%]">
+          <div className="pb-1">
             <svg viewBox="0 0 100 42" className="w-full" style={{ overflow: 'visible' }}>
               <line x1="0" y1="22" x2="100" y2="22" stroke={C.chalk} strokeWidth="1.6" />
               {Array.from({ length: v.line.to - v.line.from + 1 }).map((_, i) => {
@@ -219,7 +219,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
         )}
 
         {v.rule && (
-          <div className="absolute inset-x-[6%] bottom-[5%] flex justify-center">
+          <div className="flex justify-center">
             <span className="rounded-2xl px-4 py-2 text-[13px] font-black" style={{ background: C.chalk, color: C.slateDeep }}>{v.rule}</span>
           </div>
         )}
