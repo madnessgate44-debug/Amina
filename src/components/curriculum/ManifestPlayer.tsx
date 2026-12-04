@@ -10,6 +10,19 @@ import { Mic, Pause, Play, RotateCcw } from 'lucide-react';
 import { manifestProblems, type LessonManifest, type ManifestOverlay, type ManifestRect, type ManifestScene } from '../../lessons/manifest';
 import { advance, answer, matchSpoken, start, timeout, type Cursor } from '../../lessons/lessonEngine';
 import { toGraph } from '../../lessons/lessonGraphAdapter';
+import { BoardCam } from './BoardCam';
+
+/** Until the pose bank ships, a pose id maps onto the portrait we already have. */
+const POSE_SRC: Record<string, string> = {
+  talk_front: 'noor/talking.webp',
+  listen_tilt: 'noor/normal.webp',
+  think: 'noor/curious.webp',
+  encourage: 'noor/encouraging.webp',
+  gentle_correct: 'noor/encouraging.webp',
+  celebrate: 'noor/proud.webp',
+  wave_close: 'noor/happy.webp',
+  hook_tray: 'noor/talking.webp',
+};
 
 const COUNT_STEP_MS = 100;
 const FLASH_MS = 1400;
@@ -55,6 +68,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scene = cursor?.current ? byId.get(cursor.current) : undefined;
   const isAsk = scene?.kind === 'ask' && !!scene.expect;
+  const isBoard = scene?.cam === 'board_cam';
+  const cutMs = scene ? (scene.cut?.in === 'cut' ? 0 : (scene.cut?.ms ?? (scene.cam === 'board_cam' ? 300 : 0))) : 0;
 
   useEffect(() => {
     setAudioDone(false); setHeard(null); setT(0);
@@ -128,19 +143,23 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900" dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind}>
+    <div className="mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900" dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
       <div className="flex items-center justify-between px-4 py-3">
         <h1 className="text-base font-black">{manifest.title}</h1>
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
 
       <div className="relative mx-3 overflow-hidden rounded-3xl bg-[#1d130c] shadow-lg" style={{ aspectRatio: '9 / 16', maxHeight: '58vh' }}>
-        {scene.visual.kind === 'clip' ? (
+        <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
+        <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
+        {isBoard ? (
+          <BoardCam board={scene.board!} t={t} />
+        ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
-          <img key={scene.id} src={`/${scene.visual.src}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img key={scene.id} src={`/${scene.visual.kind === 'pose' ? (POSE_SRC[scene.visual.pose ?? ''] ?? 'noor/talking.webp') : scene.visual.src}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        {scene.objects.map((o) => {
+        {!isBoard && scene.objects.map((o) => {
           const s = states[o.id];
           if (!s || !s.visible || !s.rect) return null;
           const flash = t < s.flashUntil;
@@ -155,6 +174,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             </div>
           );
         })}
+        </div>
       </div>
 
       <audio key={scene.id} ref={audioRef} src={`/${scene.audio}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
