@@ -10,6 +10,7 @@
  *
  * Drawn art drops in without code changes:
  *   /noor/board/<lessonId>-<beat>.webp   a drawn board frame for that beat
+ *   /noor/board/<shot.boardAr>            that shot's Arabic plate, when it names one
  *   /noor/full/<pose>.webp               the full-figure Noor still
  *   /noor/full/beat-<n>.webp             the still for shot n of a storyboard
  * When a file is absent the beat falls back to the typographic board and the
@@ -199,12 +200,12 @@ const StoryboardStage: React.FC<{
           {storyboard.map((_, i) => {
             if (boardMissing[i]) return null;
             const basePath = `/noor/board/${lesson.id}-${i + 1}.webp`;
-            const arPath = `/noor/board/ar/${lesson.id}-${i + 1}.webp`;
-            const onArPlate = isAr && !boardFallback[i];
+            const arPlate = storyboard[i].boardAr;
+            const onArPlate = isAr && !!arPlate && !boardFallback[i];
             return (
               <img
                 key={`board-${i}`}
-                src={onArPlate ? arPath : basePath}
+                src={onArPlate ? `/noor/board/${arPlate}` : basePath}
                 alt=""
                 onError={() => {
                   if (onArPlate) setBoardFallback((prev) => ({ ...prev, [i]: true }));

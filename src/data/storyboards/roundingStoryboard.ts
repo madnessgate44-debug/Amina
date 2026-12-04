@@ -33,6 +33,8 @@ export interface StoryboardShot {
   figureBottomPct: number;
   /** Her horizontal mark as a share of the frame width; overrides `side` when set. */
   figureLeftPct?: number;
+  /** Plate file to use in Arabic instead of the shared one (the set with Arabic-Indic digits and Arabic wording). */
+  boardAr?: string;
   lineAr: string;
   lineFr: string;
   lineEn: string;
@@ -44,6 +46,7 @@ export type Storyboard = StoryboardShot[];
 export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'close',
+    boardAr: 'off_math_u1_l5-d-1.webp',
     stillIndex: 2,
     figureHeightPct: 104,
     figureBottomPct: -28,
@@ -54,6 +57,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'medium',
+    boardAr: 'off_math_u1_l5-d-2.webp',
     side: 'right',
     figureHeightPct: 78,
     figureBottomPct: -6,
@@ -64,6 +68,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-d-3.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
@@ -74,6 +79,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-d-4.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
@@ -84,6 +90,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-ar-5.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
@@ -94,6 +101,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-d-6.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
@@ -104,6 +112,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-d-7.webp',
     side: 'right',
     flip: true,
     figureHeightPct: 66,
@@ -115,6 +124,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-ar-8.webp',
     side: 'right',
     figureHeightPct: 66,
     figureBottomPct: 9,
@@ -125,6 +135,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'close',
+    boardAr: 'off_math_u1_l5-d-9.webp',
     figureHeightPct: 104,
     figureBottomPct: -28,
     figureLeftPct: 50,
@@ -134,6 +145,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   },
   {
     camera: 'full',
+    boardAr: 'off_math_u1_l5-ar-10.webp',
     stillIndex: 3,
     side: 'right',
     figureHeightPct: 66,
