@@ -246,7 +246,7 @@ const StoryboardStage: React.FC<{
       >
         <div
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-          style={{ aspectRatio: '620 / 954' }}
+          style={{ aspectRatio: '9 / 16' }}
         >
           <StageBackdrop mode={boardMode} />
           {/* The acted clip: Miss Noor plays the beat on the space set, with the
