@@ -49,6 +49,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
   const nameForText = displayName(studentName, language);
 
+  React.useEffect(() => {
+    document.body.classList.add('lesson-open');
+    return () => document.body.classList.remove('lesson-open');
+  }, []);
   const [animatedOpen, setAnimatedOpen] = useState(false);
   const [pageReelOpen, setPageReelOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'explanation' | 'vocab' | 'practice' | 'resources' | 'exercises'>('explanation');
