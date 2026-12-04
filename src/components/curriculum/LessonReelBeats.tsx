@@ -244,11 +244,11 @@ const StoryboardStage: React.FC<{
       <section
         data-testid="lesson-beat"
         data-shot={idx + 1}
-        className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
+        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
       >
         <div
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-          style={{ aspectRatio: '9 / 16' }}
+          style={{ aspectRatio: '9 / 16', width: '76%', maxHeight: '64vh', marginLeft: 'auto', marginRight: 'auto', containerType: 'inline-size' }}
         >
           <StageBackdrop mode={boardMode} />
           {/* The acted clip: Miss Noor plays the beat on the space set, with the
@@ -304,8 +304,45 @@ const StoryboardStage: React.FC<{
           {/* The glass is drawn in perspective, so the words sit on its optical
               centre and stay narrower than the rim: the lean never shows up as
               text drifting off the panel. */}
-          {shot.scene && (
-            <div className="absolute" style={{ left: '6.11%', top: '12.5%', width: '57.78%', height: '55.5%' }}>
+          {clipMode && shot.scene && !shot.baked && shot.surface && (
+            <div
+              className="pointer-events-none absolute flex items-center justify-center"
+              style={{
+                left: `${shot.surface.left}%`,
+                top: `${shot.surface.top}%`,
+                width: `${shot.surface.width}%`,
+                height: `${shot.surface.height}%`,
+              }}
+            >
+              <span
+                style={{
+                  font: `900 ${Math.min(25, 44 / (0.55 * Math.max(1, (shot.scene.kind === 'text' ? (language === 'ar' ? shot.scene.valueAr : language === 'fr' ? shot.scene.valueFr : shot.scene.valueEn) || '' : '').length)))}cqw/1 'Cairo', 'Tajawal', system-ui, sans-serif`,
+                  color: '#f7fbff',
+                  textShadow: '0 2px 18px rgba(72,224,208,0.55), 0 1px 2px rgba(0,0,0,0.55)',
+                  whiteSpace: 'nowrap',
+                }}
+                dir={language === 'ar' ? 'rtl' : 'ltr'}
+              >
+                {shot.scene.kind === 'text'
+                  ? language === 'ar'
+                    ? shot.scene.valueAr || ''
+                    : language === 'fr'
+                      ? shot.scene.valueFr || ''
+                      : shot.scene.valueEn || ''
+                  : ''}
+              </span>
+            </div>
+          )}
+          {!clipMode && shot.scene && !shot.baked && shot.surface && (
+            <div
+              className="absolute"
+              style={{
+                left: `${shot.surface.left}%`,
+                top: `${shot.surface.top}%`,
+                width: `${shot.surface.width}%`,
+                height: `${shot.surface.height}%`,
+              }}
+            >
               <AnimatedBoard
                 scene={shot.scene}
                 mode={clipMode ? 'ambient' : boardMode}

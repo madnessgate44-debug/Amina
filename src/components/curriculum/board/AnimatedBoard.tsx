@@ -250,7 +250,7 @@ export const AnimatedBoard: React.FC<{
               y={valueText.length > 8 ? H * BAND.value + 20 : H * BAND.value + 34}
               textAnchor="middle"
               fill={glow.ink}
-              style={{ font: `900 ${valueText.length > 8 ? 58 : 86}px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
+              style={{ font: `900 ${valueText.length > 8 ? 240 : 340}px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
             >
               {valueText}
             </text>
@@ -261,7 +261,7 @@ export const AnimatedBoard: React.FC<{
             y={H * BAND.value + 26}
             textAnchor="middle"
             fill={glow.ink}
-            style={{ font: `900 100px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
+            style={{ font: `900 300px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
           >
             {boardNumber(live, language)}
           </text>
