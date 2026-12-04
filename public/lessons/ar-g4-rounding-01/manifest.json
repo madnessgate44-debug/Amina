@@ -85,7 +85,7 @@
    "duration_ms": 7480,
    "visual": {
     "kind": "pose",
-    "pose": "hook_tray",
+    "pose": "talk_front",
     "motion": "slow_push"
    },
    "objects": [],
