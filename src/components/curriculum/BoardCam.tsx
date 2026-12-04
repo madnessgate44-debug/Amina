@@ -112,7 +112,10 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // The board's choreography is written as beats, not seconds. When the line is longer than the beats,
   // stretch them so the drawing keeps moving for the whole line instead of stopping halfway.
   const lastBeat = board.steps.reduce((m, st) => Math.max(m, st.t_ms), 0);
-  const stretch = dur && dur > 0 && lastBeat > 0 && lastBeat < dur * 0.8 ? Math.min(3, (dur * 0.9) / lastBeat) : 1;
+  // The hill is the one board whose first beat has to land early: the number must be on the path for most
+  // of the line, so its beats are not stretched.
+  const isHill = (board.template || method) === 'rounding_hill';
+  const stretch = !isHill && dur && dur > 0 && lastBeat > 0 && lastBeat < dur * 0.8 ? Math.min(3, (dur * 0.9) / lastBeat) : 1;
   const beats: BoardStep[] = stretch === 1 ? board.steps : board.steps.map((st) => ({ ...st, t_ms: Math.round(st.t_ms * stretch) }));
   const live: BoardStep[] = [];
   for (const st of [...beats].sort((a, b) => a.t_ms - b.t_ms)) {
@@ -131,7 +134,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // A move in the hill scene only leans the number toward that ten and wobbles there: the picture
   // must not answer the question the next scene asks.
   const wobble = Math.sin(uProgress * Math.PI * 6) * (1 - uProgress) * 0.03;
-  const hillU = 0.5 + 0.18 * uProgress + wobble;
+  const hillU = 0.5 + 0.22 * uProgress + wobble;
   const hillTrail: [number, number][] = tm.at('ball') !== undefined
     ? Array.from({ length: 14 }, (_, i) => HILL_BEZ(0.5 + (hillU - 0.5) * (i / 13)))
     : [];
@@ -187,8 +190,16 @@ const Hill: React.FC<{ v: BoardView; u: number; trail: [number, number][] }> = (
         )}
         {seen(v, 'ball') && <circle cx={bx} cy={by} r="4.4" fill={C.orange} stroke={C.chalk} strokeWidth="0.7" />}
       </svg>
-      {seen(v, 'flag_left') && <div className="absolute" style={{ left: '4%', top: '74%' }}><Chip text={v.labels.flag_left ?? '٦٠'} tone={C.mint} /></div>}
-      {seen(v, 'flag_right') && <div className="absolute" style={{ right: '3%', top: '76%' }}><Chip text={v.labels.flag_right ?? '٧٠'} tone={C.mint} /></div>}
+      {seen(v, 'flag_left') && (
+        <div className="absolute" style={{ left: '7%', top: '78%', transform: 'translate(-50%,-50%)' }}>
+          <span className="rounded-md px-2.5 py-1 text-[15px] font-black shadow" style={{ background: C.chalk, color: C.slateDeep, border: `2px solid ${C.mint}` }}>{v.labels.flag_left ?? '٦٠'}</span>
+        </div>
+      )}
+      {seen(v, 'flag_right') && (
+        <div className="absolute" style={{ left: '88%', top: '80%', transform: 'translate(-50%,-50%)' }}>
+          <span className="rounded-md px-2.5 py-1 text-[15px] font-black shadow" style={{ background: C.chalk, color: C.slateDeep, border: `2px solid ${C.mint}` }}>{v.labels.flag_right ?? '٧٠'}</span>
+        </div>
+      )}
       {seen(v, 'ball') && (
         <div className="absolute" style={{ left: `${bx}%`, top: `${by}%`, transform: 'translate(-50%,-150%)' }}>
           <Chip text={v.labels.ball ?? ''} />
