@@ -4,7 +4,7 @@
  *
  * A demo learner, for recording the app.
  *
- * Only reachable with an explicit `?dev=1&seed=fr` on the URL, and it refuses
+ * Only reachable with an explicit `?dev=1&seed=fr` or `?dev=1&seed=ar` on the URL, and it refuses
  * to touch a profile that is already onboarded, so a real child's data is
  * never overwritten. It exists so the lesson can be recorded in French without
  * walking the welcome flow by hand.
@@ -16,7 +16,8 @@ import { Student } from '../types';
 export async function maybeSeedDevLearner(): Promise<void> {
   try {
     const asked = new URLSearchParams(window.location.search).get('seed');
-    if (asked !== 'fr') return;
+    if (asked !== 'fr' && asked !== 'ar') return;
+    const arabic = asked === 'ar';
     if (!isDevMode()) return;
 
     const existing = await storageService.getStudent();
@@ -24,15 +25,15 @@ export async function maybeSeedDevLearner(): Promise<void> {
 
     const now = new Date().toISOString();
     const student: Student = {
-      id: 'student_dev_fr',
-      name: 'Lina',
+      id: arabic ? 'student_dev_ar' : 'student_dev_fr',
+      name: arabic ? 'ياسمين' : 'Lina',
       age: 11,
       grade: 'الصف الخامس الابتدائي (Grade 5)',
       country: 'مصر (Egypt)',
       curriculum: 'French Track — Egyptian National + French Curriculum',
       academicYear: '2026 – 2027',
       curriculumTrack: 'french_bilingual',
-      preferredLanguage: 'fr',
+      preferredLanguage: arabic ? 'ar' : 'fr',
       subjects: [],
       interviewAnswers: {
         enjoyMost: '',
@@ -49,7 +50,7 @@ export async function maybeSeedDevLearner(): Promise<void> {
     await storageService.saveStudent(student);
 
     const settings = await storageService.getSettings();
-    await storageService.saveSettings({ ...settings, language: 'fr' });
+    await storageService.saveSettings({ ...settings, language: arabic ? 'ar' : 'fr' });
   } catch {
     // A demo profile is a convenience: if it fails, the app boots as it would.
   }

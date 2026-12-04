@@ -177,7 +177,18 @@ export const HomeScreen: React.FC = () => {
 
   const [lessonPlayerOpen, setLessonPlayerOpen] = useState(false);
   const handleResumeLesson = () => {
-    setLessonPlayerOpen(true);
+    // The one action opens the real next thing: the pending mission if there is
+    // one, else the book she is on with Noor, else Noor's own lesson scene.
+    if (nextPendingMission) {
+      startMission(nextPendingMission);
+      return;
+    }
+    if (pickedBook && (pickedBook.ppcm || pickedBook.multiples)) {
+      setLessonPick('book');
+      setNoorSessionOpen(true);
+      return;
+    }
+    setNoorSessionOpen(true);
   };
   const handleLessonQuestionScene = () => {
     setLessonPlayerOpen(false);
@@ -219,16 +230,17 @@ export const HomeScreen: React.FC = () => {
 
   return (
     <div
-      className="relative flex-1 w-full min-h-full bg-[#0f1e33] text-slate-100 overflow-x-hidden"
+      className="relative flex-1 w-full min-h-full bg-[#221610] text-slate-100 overflow-x-hidden"
       dir={isArabic ? 'rtl' : 'ltr'}
     >
-      {/* Starry night sky texture layer */}
-      <img
-        src="/design/night-sky.png"
-        alt=""
+      {/* Warm light from the room, the same world the lesson beats live in. */}
+      <div
         aria-hidden="true"
-        draggable={false}
-        className="pointer-events-none fixed inset-0 w-full h-full object-cover opacity-35"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            'radial-gradient(120% 80% at 50% 0%, rgba(255,196,120,0.22) 0%, rgba(120,70,35,0.18) 42%, rgba(34,22,16,0) 75%)',
+        }}
       />
       {/* Subtle CSS crescent moon top-end */}
       <div
@@ -390,114 +402,71 @@ export const HomeScreen: React.FC = () => {
 
       {/* Main Accueil Content */}
       <div className="relative z-10 max-w-lg mx-auto w-full px-4 sm:px-5 pt-6 pb-28 space-y-6">
-        {/* 1. Header: Greeting + Subtitle + Streak & Level Pills (NO top app bar) */}
-        <header className="space-y-3.5">
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              {isArabic ? (
-                studentName ? (
-                  <>
-                    أهلاً <bdi>{studentName}</bdi>!
-                  </>
-                ) : (
-                  'أهلاً بكِ!'
-                )
-              ) : isFrench ? (
-                studentName ? (
-                  <>
-                    Bonjour, <bdi>{studentName}</bdi> !
-                  </>
-                ) : (
-                  'Bonjour !'
-                )
-              ) : studentName ? (
-                <>
-                  Hello, <bdi>{studentName}</bdi>!
-                </>
-              ) : (
-                'Hello!'
-              )}
-            </h1>
-            <p className="text-sm font-medium text-slate-300">
-              {isArabic
-                ? 'جاهزة لاكتشاف جديد؟'
-                : isFrench
-                ? 'Prête pour une nouvelle découverte ?'
-                : 'Ready for a new discovery?'}
-            </p>
-          </div>
-
-          {/* Two dark pills: Streak + Level */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#162844]/95 border border-white/10 px-3.5 py-1.5 text-xs font-bold text-slate-100 shadow-sm">
-              <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-              <span>
+        {/* HOME is Miss Noor herself: she greets the child in her room, says what
+            the day holds, and offers the one next thing. No dashboard tiles. */}
+        <section className="relative -mx-4 sm:-mx-5 -mt-6">
+          <img
+            src="/noor/env/room.webp"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#3a2416]/50 via-[#5a3a22]/10 to-[#221610]"
+          />
+          <div
+            className="relative px-4 sm:px-5 pt-7"
+            style={{ paddingTop: 'calc(1.75rem + env(safe-area-inset-top, 0px))' }}
+          >
+            <div className="relative rounded-[1.4rem] rounded-ss-sm border border-[#E7D6B4]/80 bg-[#FFF9EF]/95 px-4 py-3.5 shadow-[0_12px_28px_rgba(40,20,8,0.28)]">
+              <p
+                className="text-[15px] font-bold leading-relaxed text-[#3A2A18]"
+                dir={isArabic ? 'rtl' : 'ltr'}
+              >
                 {isArabic
-                  ? (streakDays === 1 ? 'يوم واحد على التوالي' : `${streakDays} أيام على التوالي`)
+                  ? `أهلاً ${studentName || 'يا قمر'}! أنا معاكي النهاردة. عندك «${resumeTitle}» — نبدأه مع بعض؟`
                   : isFrench
-                  ? `${streakDays} ${streakDays > 1 ? 'jours' : 'jour'} de suite`
-                  : `${streakDays}-day streak`}
+                  ? `Bonjour ${studentName || ''} ! Je suis là aujourd'hui. Tu as « ${resumeTitle} » — on le commence ensemble ?`
+                  : `Hello ${studentName || ''}! I am here today. You have “${resumeTitle}” — shall we start it together?`}
+              </p>
+              <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-black text-[#B4693A]">
+                {isArabic ? 'مادموزيل نور' : isFrench ? 'Mademoiselle Noor' : 'Miss Noor'}
               </span>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#162844]/95 border border-white/10 px-3.5 py-1.5 text-xs font-bold text-slate-100 shadow-sm">
-              <Star className="w-4 h-4 text-orange-400 shrink-0" />
-              <span>{levelLabel}</span>
-            </div>
           </div>
-        </header>
-
-        {/* 2. "Reprendre la leçon" Hero Card */}
-        <section>
-          <div className="rounded-3xl bg-[#162844]/95 border border-white/10 overflow-hidden shadow-xl">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent via-[#2a1a12]/70 to-[#221610]"
+          />
+          <div className="relative mt-1 flex justify-center">
             <img
-              src="/design/lesson-hero.png"
-              alt={resumeTitle}
+              src="/noor/cut/portrait.png"
+              alt={isArabic ? 'مادموزيل نور' : 'Mademoiselle Noor'}
               draggable={false}
-              className="w-full h-40 object-cover"
+              className="h-[16.5rem] w-auto object-contain object-bottom drop-shadow-[0_18px_30px_rgba(40,20,8,0.45)]"
             />
-            <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
-              <div className="min-w-0 flex-1 space-y-2.5">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-orange-400">
-                  {isArabic
-                    ? 'أكملي الدرس'
-                    : isFrench
-                    ? 'Reprendre la leçon'
-                    : 'Resume lesson'}
-                </div>
-                <h2 className="text-base sm:text-lg font-black text-white leading-snug truncate">
-                  {resumeTitle}
-                </h2>
-                <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-orange-500 transition-all"
-                    style={{ width: `${resumeProgress}%` }}
-                  />
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleResumeLesson}
-                aria-label={
-                  isArabic
-                    ? 'أكملي الدرس'
-                    : isFrench
-                    ? 'Reprendre la leçon'
-                    : 'Resume lesson'
-                }
-                className="shrink-0 w-12 h-12 rounded-full bg-orange-500 hover:bg-orange-400 active:scale-95 transition-all flex items-center justify-center text-white shadow-lg shadow-orange-500/30 cursor-pointer"
-              >
-                <Play className="w-5 h-5 fill-white" />
-              </button>
-            </div>
           </div>
         </section>
 
-        {/* 3. "Matières" 2x2 Grid */}
-        <section className="space-y-3">
-          <h2 className="text-base font-extrabold text-white px-0.5">
-            {isArabic ? 'المواد' : isFrench ? 'Matières' : 'Subjects'}
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
+        {/* The one obvious thing to do next, said the way she would say it. */}
+        <section className="pt-1 flex justify-center">
+          <button
+            type="button"
+            onClick={handleResumeLesson}
+            className="w-[88%] max-w-[20rem] min-h-[56px] rounded-full bg-[#12403F] hover:bg-[#0e332f] active:scale-[0.99] transition-all px-5 py-3 flex items-center justify-center gap-3 shadow-[0_10px_24px_rgba(18,64,63,0.4)]"
+          >
+            <span className="text-[15px] font-black text-[#FFF6E4] text-start leading-snug">
+              {isArabic ? `نبدأ «${resumeTitle}»` : isFrench ? `On commence « ${resumeTitle} »` : `Let us start “${resumeTitle}”`}
+            </span>
+            <span className="shrink-0 text-[12px] font-black text-[#FFD25E]">{resumeProgress}%</span>
+          </button>
+        </section>
+
+        {/* Subjects she can open for the child: one even row, not a grid. */}
+        <section>
+          <div className="grid grid-cols-4 gap-2">
             {subjectCards.map(({ id, label, Icon }) => (
               <button
                 key={id}
@@ -509,34 +478,33 @@ export const HomeScreen: React.FC = () => {
                   }
                   setActiveTab('learn');
                 }}
-                className="rounded-2xl bg-[#162844]/90 hover:bg-[#1c3254] border border-white/10 p-3.5 flex items-center gap-3 text-start transition-all active:scale-[0.98] cursor-pointer shadow-sm"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/10 px-1 py-2.5 min-h-[64px] text-[12px] font-bold leading-tight text-[#F3E3C8] active:scale-[0.98] transition-all"
               >
-                <span className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-400/20 flex items-center justify-center shrink-0 text-orange-400">
-                  <Icon className="w-5 h-5" strokeWidth={2} />
-                </span>
-                <span className="text-sm font-extrabold text-white truncate">
-                  {label}
-                </span>
+                <Icon className="w-[18px] h-[18px] text-[#FFC478]" strokeWidth={2} />
+                <span className="text-center">{label}</span>
               </button>
             ))}
           </div>
         </section>
 
-        {/* 4. "Le mot du jour" Card */}
+        {/* Word of the day, given real size so she can actually teach it. */}
         <section>
-          <div className="rounded-3xl bg-[#162844]/95 border border-white/10 p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden shadow-lg">
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-orange-400">
-                {isArabic
-                  ? 'كلمة اليوم'
-                  : isFrench
-                  ? 'Le mot du jour'
-                  : 'Word of the day'}
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-white">
+          <div className="rounded-3xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/12 px-4 py-4 flex items-center gap-4">
+            <img
+              src="/noor/cut/portrait.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="h-16 w-16 shrink-0 rounded-full object-cover object-top ring-2 ring-[#FFC478]/50"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="text-[12px] font-black uppercase tracking-wide text-[#FFC478]">
+                {isArabic ? 'كلمة اليوم' : isFrench ? 'Le mot du jour' : 'Word of the day'}
+              </span>
+              <p className="text-2xl font-black leading-tight text-[#FFF6E4] mt-0.5">
                 {isArabic ? '« حمم »' : isFrench ? '« lave »' : '"lava"'}
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              </p>
+              <p className="text-[13px] leading-relaxed text-[#E3D3B8] mt-1">
                 {isArabic
                   ? 'صخر منصهر يتدفق من بركان ثائر.'
                   : isFrench
@@ -544,550 +512,10 @@ export const HomeScreen: React.FC = () => {
                   : 'Molten rock that flows from an erupting volcano.'}
               </p>
             </div>
-            <img
-              src="/noor/cut/portrait.png"
-              alt={isArabic ? 'نور' : 'Noor'}
-              draggable={false}
-              className="h-36 w-auto object-contain shrink-0 self-end -mb-4 sm:-mb-5"
-            />
           </div>
         </section>
 
-        {/* 5. Existing Interactive Sections (Restyled Dark, Never Removed) */}
-        <div className="pt-2 space-y-4">
-          {/* Noor Check-In + Quick Book Session Entry */}
-          <section className="hidden rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
-              <NoorCheckIn
-                lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
-                onGo={(a) =>
-                  setActiveTab(
-                    a === 'feed' ? 'feed' : a === 'library' ? 'learn' : 'companion'
-                  )
-                }
-              />
-            </div>
-
-            {todaySchedule?.periods?.filter((period) => !period.isBreak).length ? (
-              <div className="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-2">
-                <div className="text-xs font-extrabold uppercase tracking-wide text-slate-300">
-                  {isArabic
-                    ? 'جدول المدرسة اليوم'
-                    : isFrench
-                    ? "Aujourd'hui à l'école"
-                    : "Today's school timetable"}
-                </div>
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {todaySchedule.periods
-                    .filter((period) => !period.isBreak)
-                    .slice(0, 5)
-                    .map((period) => (
-                      <div
-                        key={period.id}
-                        className="min-w-[104px] rounded-xl bg-white/10 px-2.5 py-2"
-                      >
-                        <div className="text-xs font-bold text-slate-300">
-                          {period.startTime}–{period.endTime}
-                        </div>
-                        <div className="mt-0.5 truncate text-xs font-extrabold text-white">
-                          {period.subject}
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ) : null}
-
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setBookLesson(null);
-                  setBookSubject(null);
-                  setLessonPick('book');
-                  setBookOpen(true);
-                  setNoorSessionOpen(true);
-                }}
-                className="flex-1 min-h-11 rounded-2xl bg-orange-500 hover:bg-orange-400 px-4 py-2.5 text-sm font-black text-white shadow-md active:scale-[0.99] cursor-pointer"
-              >
-                {isArabic
-                  ? 'نذاكر درس مع نور'
-                  : isFrench
-                  ? 'Faire une leçon avec Noor'
-                  : 'Study a lesson with Noor'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const todayLessonsStr =
-                    currentDayRecord?.lessonsCovered
-                      ?.map((l) => l.subject + ': ' + (l.topic || ''))
-                      .join(', ') || '';
-                  setCompanionContext({
-                    source: nextPendingMission
-                      ? nextPendingMission.type === 'homework'
-                        ? 'homework'
-                        : 'home_next_action'
-                      : 'general',
-                    missionId: nextPendingMission?.id,
-                    lessonId: nextPendingMission?.lessonId,
-                    conceptId: nextPendingMission?.conceptId,
-                    subjectName: nextPendingMission?.subject,
-                    topic: nextPendingMission?.title,
-                    notes: nextPendingMission?.whyNow,
-                    whyNow: nextPendingMission?.whyNow,
-                    schoolDaySummary: todayLessonsStr,
-                    reasonWhyRecommended: nextPendingMission?.whyNow,
-                  });
-                  setActiveTab('companion');
-                }}
-                className="flex-1 min-h-11 rounded-2xl border border-white/20 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-sm font-bold text-slate-100 transition-transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageCircle className="h-4 w-4 text-orange-400" />
-                <span>
-                  {isArabic
-                    ? 'ابدئي الحديث مع نور'
-                    : isFrench
-                    ? 'Parler avec Noor'
-                    : 'Talk with Noor'}
-                </span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-              </button>
-            </div>
-          </section>
-
-          {/* Today Trail */}
-          <div className="rounded-3xl bg-[#162844]/85 border border-white/10 p-3">
-            <TodayTrail
-              missions={missionsForToday}
-              lang={isArabic ? 'ar' : isFrench ? 'fr' : 'en'}
-              onStart={startMission}
-            />
-          </div>
-
-          {/* Upcoming Exam Countdown */}
-          {false && nextExam && (
-            <section className="rounded-3xl bg-[#162844]/85 border border-white/10 p-4 flex items-center gap-3">
-              <span className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-300 shrink-0">
-                <Calendar className="w-4 h-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-black text-slate-500">
-                  {isArabic
-                    ? 'امتحان قريب'
-                    : isFrench
-                    ? 'Examen à venir'
-                    : 'Upcoming exam'}
-                </div>
-                <div className="text-sm font-black text-white truncate">
-                  {nextExam.entry.topic || nextExam.entry.subjectId}
-                </div>
-              </div>
-              <div className="text-end shrink-0">
-                <div className="text-xl font-black text-rose-400 leading-none">
-                  {nextExam.daysUntil}
-                </div>
-                <div className="text-xs font-bold text-slate-500">
-                  {nextExam.daysUntil === 0
-                    ? isArabic
-                      ? 'النهاردة'
-                      : isFrench
-                      ? "aujourd'hui"
-                      : 'today'
-                    : nextExam.daysUntil === 1
-                    ? isArabic
-                      ? 'يوم'
-                      : isFrench
-                      ? 'jour'
-                      : 'day'
-                    : isArabic
-                    ? 'يوم'
-                    : isFrench
-                    ? 'jours'
-                    : 'days'}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* What Should I Do Now? (Day Reconstruction / Next Mission / All Done) */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-orange-400 animate-pulse" />
-                <span>
-                  {isArabic
-                    ? 'ماذا أفعل الآن يا مادموزيل نور؟'
-                    : isFrench
-                    ? 'Que dois-je faire maintenant, Maîtresse Noor ?'
-                    : 'What Should I Do Now, Miss Noor?'}
-                </span>
-              </span>
-            </div>
-
-            {/* STATE A: Need School Day Reconstruction */}
-            {isPostSchool && !hasConfirmedDayRecord && (
-              <div className="rounded-3xl bg-[#162844]/90 border border-white/10 p-4 sm:p-5 shadow-lg space-y-3">
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/noor/cut/normal.png"
-                    alt=""
-                    draggable={false}
-                    className="h-14 w-12 shrink-0 object-contain object-bottom"
-                  />
-                  <div>
-                    <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/25">
-                      {isArabic
-                        ? 'الخطوة الأولى والأهم'
-                        : isFrench
-                        ? 'Action prioritaire'
-                        : 'Top Priority Action'}
-                    </span>
-                    <h3 className="text-base sm:text-lg font-black text-white mt-1">
-                      {isArabic
-                        ? `حمد الله على سلامتك يا ${studentName || 'بطلة'}!`
-                        : isFrench
-                        ? `Bon retour, ${studentName || 'Exploratrice'} !`
-                        : `Welcome home, ${studentName || 'Explorer'}!`}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-3 text-xs sm:text-sm font-semibold text-slate-200 leading-relaxed">
-                  <p>
-                    {isArabic
-                      ? '«طمنيني يا بطلة.. إيه اللي حصل في المدرسة النهارده؟ أخدتي إيه في كل مادة؟ وإيه الواجب المطلوب؟»'
-                      : isFrench
-                      ? `« Dis-moi ${studentName || ''}, que s’est-il passé à l’école aujourd’hui ? Qu’as-tu vu dans chaque matière ? Des devoirs ? »`
-                      : `"Tell me ${studentName || ''}, what happened at school today? What did you cover in each subject? Any homework?"`}
-                  </p>
-                </div>
-
-                <p className="text-xs text-slate-300">
-                  {isArabic
-                    ? 'السبب: عشان أفهم يومك وأجهز لك خطة مذاكرة ذكية مخصصة ليكي توفر وقتك.'
-                    : isFrench
-                    ? 'Pourquoi : pour comprendre ta journée et préparer un plan d’étude adapté.'
-                    : 'Why: So I can build your personalized study plan and save your time.'}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => setShowReconstructionModal(true)}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-orange-500 hover:bg-orange-400 active:scale-[0.99] text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>
-                    {isArabic
-                      ? 'سجلي يومك مع نور صوتياً أو كتابةً'
-                      : isFrench
-                      ? 'Raconte ta journée à Noor (voix ou texte)'
-                      : 'Report My Day with Noor (Voice/Text)'}
-                  </span>
-                  {isArabic ? (
-                    <ArrowLeft className="w-4 h-4" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            )}
-
-            {/* STATE B: Next Pending Mission */}
-            {(hasConfirmedDayRecord || !isPostSchool) && nextPendingMission && (
-              <div className="rounded-3xl bg-[#1b2f50] border border-orange-400/30 text-white p-4 sm:p-5 shadow-xl space-y-3.5 relative overflow-hidden">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-500 text-white">
-                      {nextPendingMission.type === 'homework'
-                        ? isArabic
-                          ? 'واجب اليوم'
-                          : isFrench
-                          ? 'Devoirs du jour'
-                          : "Today's homework"
-                        : nextPendingMission.type === 'understand_lesson'
-                        ? isArabic
-                          ? 'شرح درس'
-                          : isFrench
-                          ? 'Explication de leçon'
-                          : 'Lesson explanation'
-                        : isArabic
-                        ? 'تطبيق وتدريب'
-                        : isFrench
-                        ? 'Pratique et entraînement'
-                        : 'Practice and drill'}
-                    </span>
-                    <span className="text-xs font-bold text-slate-300">
-                      {nextPendingMission.subject}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 text-xs font-bold text-orange-300">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>
-                      {nextPendingMission.estimatedMinutes}{' '}
-                      {isArabic ? 'دقيقة' : 'min'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/noor/cut/proud.png"
-                    alt=""
-                    draggable={false}
-                    className="h-14 w-12 shrink-0 object-contain object-bottom"
-                  />
-                  <div className="space-y-1">
-                    <h3 className="text-sm sm:text-base font-black text-white leading-tight">
-                      {nextPendingMission.title}
-                    </h3>
-                    <p className="text-xs text-slate-300 leading-snug">
-                      {nextPendingMission.whyNow ? (
-                        <span>
-                          {isArabic
-                            ? 'لماذا الآن؟ '
-                            : isFrench
-                            ? 'Pourquoi maintenant ? '
-                            : 'Why now? '}
-                          {nextPendingMission.whyNow}
-                        </span>
-                      ) : (
-                        <span>
-                          {nextPendingMission.type === 'homework'
-                            ? isArabic
-                              ? 'واجب تم تسجيله اليوم ويجب إنهاؤه لتفادي التراكم.'
-                              : 'Homework due soon to keep your progress clear.'
-                            : isArabic
-                            ? 'تثبيت هذا المفهوم خطوة حاسمة لفهم الدروس القادمة.'
-                            : 'Mastering this concept unlocks upcoming topics.'}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-1 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => startMission(nextPendingMission)}
-                    className="flex-1 py-3.5 px-4 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white font-black text-xs sm:text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
-                  >
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>
-                      {isArabic
-                        ? 'ابدئي هذه المهمة الآن'
-                        : isFrench
-                        ? 'Commencer cette mission'
-                        : 'Start This Mission Now'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const todayLessonsStr =
-                        currentDayRecord?.lessonsCovered
-                          ?.map((l) => `${l.subject}: ${l.topic || ''}`)
-                          .join(', ') || '';
-                      setCompanionContext({
-                        source:
-                          nextPendingMission.type === 'homework'
-                            ? 'homework'
-                            : 'home_next_action',
-                        missionId: nextPendingMission.id,
-                        lessonId: nextPendingMission.lessonId,
-                        conceptId: nextPendingMission.conceptId,
-                        subjectName: nextPendingMission.subject,
-                        topic: nextPendingMission.title,
-                        notes: nextPendingMission.whyNow,
-                        whyNow: nextPendingMission.whyNow,
-                        schoolDaySummary: todayLessonsStr,
-                        reasonWhyRecommended: nextPendingMission.whyNow,
-                      });
-                      setActiveTab('companion');
-                    }}
-                    className="px-3.5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center transition-all cursor-pointer"
-                    title={isArabic ? 'اسألي مادموزيل نور عن أي شيء' : 'Ask Miss Noor'}
-                  >
-                    <Bot className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* STATE C: All Missions Done for Today */}
-            {allMissionsDone && (
-              <div className="rounded-3xl bg-emerald-950/75 text-white p-4 sm:p-5 shadow-xl border border-emerald-400/30 space-y-3 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 mx-auto flex items-center justify-center text-3xl">
-                  ⭐
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-base font-black">
-                    {isArabic
-                      ? `أحسنتِ يا بطلة يا ${studentName || 'صغيرتي'}!`
-                      : isFrench
-                      ? `Bravo ${studentName || ''} !`
-                      : `Awesome Job ${studentName || ''}!`}
-                  </h3>
-                  <p className="text-xs text-emerald-100/90 max-w-sm mx-auto">
-                    {isArabic
-                      ? 'أتممتِ كل مهام وخطة المذاكرة لليوم بنجاح رائع. مستعدة للملخص السريع لغلق اليوم بهدوء؟'
-                      : isFrench
-                      ? 'Tu as terminé toutes les missions prévues aujourd’hui. Prête pour le petit bilan du jour ?'
-                      : 'You have completed all planned missions for today. Ready for our quick daily wrap-up?'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openDailyReview()}
-                  className="py-3 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {isArabic
-                      ? 'افتحي المراجعة الهادئة لليوم'
-                      : isFrench
-                      ? 'Ouvrir la révision calme du jour'
-                      : 'Open Calm Daily Review'}
-                  </span>
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Confirmed Day Snapshot */}
-          {false && (hasConfirmedDayRecord && currentDayRecord && (
-            <ConfirmedDayRecordCard
-              record={currentDayRecord!}
-              onEdit={() => setShowEditModal(true)}
-            />
-          ))}
-
-          {/* Today's Study Plan Queue */}
-          <section className="hidden rounded-3xl bg-[#162844]/85 border border-white/10 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-              <Sparkles className="h-4 w-4 text-orange-400 shrink-0" />
-              <span>
-                {isArabic
-                  ? 'مادموزيل نور ترتب الخطوة التالية حسب واجباتك وتقدمك.'
-                  : isFrench
-                  ? 'Noor choisit la prochaine étape selon tes devoirs et tes progrès.'
-                  : 'Noor chooses the next step from your homework and learning progress.'}
-              </span>
-            </div>
-            <MissionList
-              missions={missionsForToday}
-              onStartMission={(m) => startMission(m)}
-            />
-          </section>
-
-          {/* Virtual Bookshelf Quick Entry */}
-          <section className="hidden p-4 rounded-3xl bg-[#162844]/85 border border-white/10 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-xs sm:text-sm font-black text-white">
-                  {isArabic
-                    ? 'مدرستي — كتبي المدرسية'
-                    : isFrench
-                    ? 'Mon école — Manuels'
-                    : 'My School — Textbooks'}
-                </h3>
-                <p className="text-xs text-slate-300">
-                  {isArabic
-                    ? 'جميع كتب وزارة التربية والتعليم الرسمية والداعمة'
-                    : isFrench
-                    ? 'Tous les manuels officiels et complémentaires'
-                    : 'All official & supplementary curriculum books'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('learn')}
-                className="min-h-[44px] px-1 text-xs font-bold text-orange-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>
-                  {isArabic
-                    ? 'تصفح الرف كاملاً'
-                    : isFrench
-                    ? 'Voir toute l’étagère'
-                    : 'View Shelf'}
-                </span>
-                <span>{isArabic ? '←' : '→'}</span>
-              </button>
-            </div>
-
-            <div className="flex items-stretch gap-2 overflow-x-auto pb-2 pt-0.5">
-              {curriculumBooks.map((b) => (
-                <div
-                  key={b.subjectId}
-                  onClick={() => setActiveTab('learn')}
-                  className="min-w-[125px] w-[125px] p-2.5 rounded-2xl border border-white/10 hover:border-orange-400/50 bg-white/5 transition-all cursor-pointer flex flex-col justify-between shrink-0 group"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-orange-400 group-hover:scale-110 transition-transform">
-                        <BookOpen className="w-5 h-5" aria-hidden />
-                      </span>
-                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-200">
-                        {b.availableLessons}{' '}
-                        {isArabic ? 'دروس' : isFrench ? 'leçons' : 'lessons'}
-                      </span>
-                    </div>
-                    <h4 className="text-xs font-black text-white truncate pt-1">
-                      {isArabic
-                        ? b.subjectNameAr
-                        : isFrench && b.subjectNameFr
-                        ? b.subjectNameFr
-                        : b.subjectNameEn}
-                    </h4>
-                    <p className="text-xs text-slate-500 truncate">
-                      {isArabic
-                        ? b.bookTitleAr
-                        : isFrench && b.bookTitleFr
-                        ? b.bookTitleFr
-                        : b.bookTitleEn}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 mt-2 border-t border-white/10 flex items-center justify-between text-xs font-bold text-orange-400">
-                    <span>
-                      {isArabic ? 'افتحي الكتاب' : isFrench ? 'Ouvrir' : 'Open'}
-                    </span>
-                    <span>{isArabic ? '←' : '→'}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
       </div>
-
-      {/* Floating Noor Avatar Button (Accueil ONLY) */}
-      <button
-        type="button"
-        onClick={() => setActiveTab('companion')}
-        aria-label={
-          isArabic
-            ? 'تحدثي مع نور'
-            : isFrench
-            ? 'Parler avec Noor'
-            : 'Talk with Noor'
-        }
-        className="fixed bottom-20 end-4 z-30 group cursor-pointer active:scale-95 transition-transform"
-      >
-        <div className="relative w-14 h-14 rounded-full ring-2 ring-orange-400 bg-[#162844] shadow-xl shadow-black/50 overflow-hidden">
-          <img
-            src="/noor/cut/portrait.png"
-            alt={isArabic ? 'نور' : 'Noor'}
-            draggable={false}
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-        <span className="absolute -bottom-0.5 -end-0.5 w-6 h-6 rounded-full bg-orange-500 border-2 border-[#0f1e33] flex items-center justify-center text-white shadow-md">
-          <Mic className="w-3.5 h-3.5" />
-        </span>
-      </button>
 
       {/* Modals */}
       {showReconstructionModal && (
