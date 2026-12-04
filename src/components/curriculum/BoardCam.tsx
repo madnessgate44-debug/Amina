@@ -6,6 +6,7 @@
 import React from 'react';
 import type { BoardSpec, BoardStep } from '../../lessons/manifest';
 import { BOARD_PLATES } from '../../lessons/boardPlates';
+import { EGYPT_PATH, NILE_PATH, NILE_ROSETTA, NILE_DAMIETTA, NILE_DELTA } from '../../lessons/egyptMap';
 
 const INK = '#3b2a1a';
 
@@ -506,14 +507,23 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     );
   }
 
-  // text_card: the sheet holds the drawing (if the scene has one) and the scene's line on the paper
+  // text_card: the answer line is the sheet's headline, set large in the upper third, with the drawing
+  // or the keyword chips under it so the paper is used rather than a small line in an empty field.
   if (tpl === 'text_card') {
+    const extra = rest.filter((e) => e !== armEl);
     return (
-      <SlotBox r={slots[0]}>
-        {armEl && <div style={{ width: '62%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
-        {armEl && <span style={{ fontSize: 32 }}>{v.labels[armEl]}</span>}
-        {rest.map((e) => <span key={e} style={{ fontSize: 32 }}>{v.labels[e]}</span>)}
-      </SlotBox>
+      <foreignObject x={slots[0].x} y={slots[0].y} width={slots[0].w} height={slots[0].h}>
+        <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: armEl ? 'center' : 'flex-start', gap: 26, paddingTop: armEl ? 0 : 56, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
+          {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
+          {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 54 }}>{v.labels[e]}</span>)}
+          {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+          {!armEl && (
+            <svg viewBox="0 0 600 40" style={{ width: '72%', height: 44, marginTop: 16 }} aria-hidden="true">
+              <path d="M6 26 C 150 8, 440 8, 594 22" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" />
+            </svg>
+          )}
+        </div>
+      </foreignObject>
     );
   }
 
@@ -662,7 +672,7 @@ const BarModel: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }
 
 /** A drawn map of Egypt: the country outline, the Nile running south to north into a delta fan, and whatever the
  *  scene marks on it, latitude lines, the Tropic of Cancer, or the border cross. */
-const MAP_OUTLINE = 'M18 20 L82 20 L86 26 L80 34 L86 40 L76 56 L68 70 L66 80 L18 80 Z';
+
 const MapBoard: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }) => {
   const has = (e: string) => seen(v, e);
   const titleEl = ['egypt_map', 'delta_map', 'borders_map'].find((e) => v.labels[e]);
@@ -675,20 +685,24 @@ const MapBoard: React.FC<{ v: BoardView; ink?: string }> = ({ v, ink = C.chalk }
       {titleEl && <div className="flex justify-center"><Chip text={v.labels[titleEl] ?? ''} tone={C.chalk} /></div>}
       <div className="relative min-h-0 flex-1">
         <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet" data-testid="map-board">
-          <path d={MAP_OUTLINE} fill="rgba(59,42,26,0.06)" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+          <path d={EGYPT_PATH} fill="rgba(59,42,26,0.07)" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
           {has('river_path') && (
-            <path d="M50 80 L52 68 L51 56 L49 44 L48 32" fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round"
+            <path d={NILE_PATH} fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
               strokeDasharray="240" style={{ animation: 'mapdraw 1.4s ease-out forwards' }} />
           )}
           {fan && (
-            <path d="M48 32 L40 21 L58 21 Z" fill={fertile ? 'rgba(127,196,168,0.55)' : 'rgba(232,182,76,0.35)'}
-              stroke={fertile ? C.mint : C.gold} strokeWidth="1.4"
-              style={{ transformOrigin: '48px 30px', animation: 'mapmark .6s ease-out forwards' }} />
+            <>
+              <path d={NILE_DELTA} fill={fertile ? 'rgba(127,196,168,0.55)' : 'rgba(232,182,76,0.35)'}
+                stroke={fertile ? C.mint : C.gold} strokeWidth="1.2" strokeLinejoin="round"
+                style={{ animation: 'mapmark .6s ease-out forwards' }} />
+              <path d={NILE_ROSETTA} fill="none" stroke={C.mint} strokeWidth="1.6" strokeLinecap="round" />
+              <path d={NILE_DAMIETTA} fill="none" stroke={C.mint} strokeWidth="1.6" strokeLinecap="round" />
+            </>
           )}
-          {has('lat_lines') && [30, 45, 60].map((y) => (
-            <line key={y} x1="12" y1={y} x2="92" y2={y} stroke={ink} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.55" />
+          {has('lat_lines') && [29, 42, 55, 69].map((y) => (
+            <line key={y} x1="10" y1={y} x2="90" y2={y} stroke={ink} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.5" />
           ))}
-          {has('tropic_cancer') && <line x1="12" y1="62" x2="92" y2="62" stroke={C.orange} strokeWidth="1.6" strokeDasharray="5 3" />}
+          {has('tropic_cancer') && <line x1="10" y1="72.5" x2="90" y2="72.5" stroke={C.orange} strokeWidth="1.4" strokeDasharray="5 3" />}
           {has('north_south_lines') && (
             <g stroke={C.gold} strokeWidth="1.2" strokeDasharray="4 3" opacity="0.9">
               <line x1="50" y1="12" x2="50" y2="92" />
