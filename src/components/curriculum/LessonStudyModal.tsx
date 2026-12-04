@@ -8,6 +8,7 @@ import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import React, { useState, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
+import { displayName } from '../../utils/displayName';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { PageReelScreen } from './PageReelScreen';
 import { LessonReelBeats } from './LessonReelBeats';
@@ -46,6 +47,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   const speechLanguage = lesson.instructionLanguage || lesson.contentLanguage || language;
   const teacherGuide = lesson.teacherGuide;
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
+  const nameForText = displayName(studentName, language);
 
   const [animatedOpen, setAnimatedOpen] = useState(false);
   const [pageReelOpen, setPageReelOpen] = useState(false);
@@ -114,10 +116,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
   // Announce lesson entrance on mount
   useEffect(() => {
     const welcomeText = isAr
-      ? `أهلاً يا ${studentName}! فتحنا درس: ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
+      ? `أهلاً يا ${nameForText}! فتحنا درس: ${wrapGuillemets(lesson.titleAr)} من ${lesson.sourceRef.bookAr}. أنا جاهزة أشرحلك كل فكرة ونحل التمارين سوا!`
       : isFr
-      ? `Bonjour ${studentName} ! Nous étudions « ${lesson.titleFr || lesson.titleEn} ». Lis l’explication, observe l’exemple et réponds aux exercices.`
-      : `Welcome ${studentName}! We opened the lesson: "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}. Ready to explore together!`;
+      ? `Bonjour ${nameForText} ! Nous étudions « ${lesson.titleFr || lesson.titleEn} ». Lis l’explication, observe l’exemple et réponds aux exercices.`
+      : `Welcome ${nameForText}! We opened the lesson: "${lesson.titleEn}" from ${lesson.sourceRef.bookEn}. Ready to explore together!`;
 
     tutorSpeechService.speakEncouragingFeedback('welcome', studentName, welcomeText, {
       language,
@@ -137,10 +139,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
       soundEffects.playSuccess();
       soundEffects.playStarEarned();
       const praiseNote = isAr
-        ? `إجابة عبقرية يا ${studentName}! «${chosenOption}» هي الإجابة الصحيحة تماماً.`
+        ? `إجابة عبقرية يا ${nameForText}! «${chosenOption}» هي الإجابة الصحيحة تماماً.`
         : isFr
-        ? `Bonne réponse, ${studentName} ! « ${chosenOption} » est correct.`
-        : `Brilliant, ${studentName}! "${chosenOption}" is the correct answer.`;
+        ? `Bonne réponse, ${nameForText} ! « ${chosenOption} » est correct.`
+        : `Brilliant, ${nameForText}! "${chosenOption}" is the correct answer.`;
 
       setExerciseFeedback((prev) => ({
         ...prev,
@@ -154,10 +156,10 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
     } else {
       soundEffects.playBounce();
       const encouragementNote = isAr
-        ? `محاولة كويسة يا ${studentName}! الإجابة الصحيحة هي: «${expectedAnswer}». ركزي في النقطة دي!`
+        ? `محاولة كويسة يا ${nameForText}! الإجابة الصحيحة هي: «${expectedAnswer}». ركزي في النقطة دي!`
         : isFr
-        ? `Bonne tentative, ${studentName}. La réponse attendue est : « ${expectedAnswer} ». Reprenons l’idée ensemble.`
-        : `Good try, ${studentName}! The expected answer is: "${expectedAnswer}".`;
+        ? `Bonne tentative, ${nameForText}. La réponse attendue est : « ${expectedAnswer} ». Reprenons l’idée ensemble.`
+        : `Good try, ${nameForText}! The expected answer is: "${expectedAnswer}".`;
 
       setExerciseFeedback((prev) => ({
         ...prev,
