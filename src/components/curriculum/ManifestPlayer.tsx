@@ -11,6 +11,7 @@ import { manifestProblems, type LessonManifest, type ManifestOverlay, type Manif
 import { advance, answer, matchSpoken, start, timeout, type Cursor } from '../../lessons/lessonEngine';
 import { toGraph } from '../../lessons/lessonGraphAdapter';
 import { BoardCam } from './BoardCam';
+import { NoorStage } from './NoorStage';
 
 /** The approved pose bank. Every pose is 720x1280 from the canonical face. */
 const POSE_SRC = (pose: string | undefined) => `noor/poses/${pose ?? 'talk_front'}.png`;
@@ -193,13 +194,22 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
           <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} />
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
+        ) : scene.visual.kind === 'pose' ? (
+          <NoorStage
+            key={scene.id}
+            pose={scene.visual.pose ?? 'talk_front'}
+            src={`/${POSE_SRC(scene.visual.pose)}`}
+            t={t}
+            talking={playing && !audioDone}
+            transform={stillTransform}
+          />
         ) : (
           <img
             key={scene.id}
-            src={`/${scene.visual.kind === 'pose' ? POSE_SRC(scene.visual.pose) : scene.visual.src}`}
+            src={`/${scene.visual.src}`}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ transform: stillTransform, transformOrigin: scene.visual.kind === 'pose' ? 'left center' : 'center', transition: 'transform 120ms linear' }}
+            style={{ transform: stillTransform, transformOrigin: 'center', transition: 'transform 120ms linear' }}
           />
         )}
         {!isBoard && (scene.objects ?? []).map((o) => {
