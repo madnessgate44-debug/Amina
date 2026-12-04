@@ -724,7 +724,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                     </div>
 
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed flex-1">
+                      <p dir="auto" className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed flex-1 text-start">
                         {ex.question}
                       </p>
                       <button
@@ -753,7 +753,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                               type="button"
                               disabled={answered}
                               onClick={() => handleSelectOption(exIdx, optIdx, ex.expectedAnswer, ex.options)}
-                              className={`w-full p-2.5 px-3 rounded-xl border text-xs font-bold text-right rtl:text-right ltr:text-left transition-all flex items-center justify-between cursor-pointer ${
+                              className={`w-full p-2.5 px-3 rounded-xl border text-sm font-bold text-start transition-all flex items-center justify-between cursor-pointer ${
                                 !answered
                                   ? 'bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-600 hover:bg-indigo-50 hover:border-indigo-300 dark:hover:bg-slate-700'
                                   : isCorrect
@@ -763,7 +763,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 opacity-60'
                               }`}
                             >
-                              <span>{opt}</span>
+                              <span dir="auto">{opt}</span>
                               {answered && isCorrect && <CheckCircle2 className="w-4 h-4 text-white" />}
                               {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-white" />}
                             </button>
@@ -775,13 +775,19 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                     {/* Feedback Note if answered */}
                     {feedback && (
                       <div
+                        ref={(el) => {
+                          if (el && !el.dataset.seen) {
+                            el.dataset.seen = '1';
+                            el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                          }
+                        }}
                         className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 animate-in zoom-in-95 duration-200 ${
                           feedback.isCorrect
                             ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 text-emerald-950 dark:text-emerald-200'
                             : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 text-amber-950 dark:text-amber-200'
                         }`}
                       >
-                        <span>{feedback.message}</span>
+                        <span dir="auto" className="text-start">{feedback.message}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -808,8 +814,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
         {/* Miss Noor stays with the learner: pose follows the step and the answer, tap her to hear it again */}
         {activeTab !== 'explanation' && (
-        <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-[#16233a] ps-4 pe-2 pt-2 pb-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
-          <p className="pb-3 max-w-[58%] text-[11px] font-bold leading-snug text-white/85">{noorStepLine}</p>
+        <div className="shrink-0 border-t border-[#ead9bd] bg-[#f6ead2] ps-4 pe-2 pt-2 pb-2 flex items-end justify-between gap-3" data-testid="lesson-noor-dock">
+          <p className="pb-3 max-w-[58%] text-xs font-bold leading-snug text-slate-700">{noorStepLine}</p>
           <NoorLessonCompanion
             pose={noorPose}
             speaking={noorSpeaking}
