@@ -352,3 +352,24 @@
   .onboarding-shell .ob-avatar + div p { font-size: 0.82rem; line-height: 1.35; }
   .onboarding-shell .ob-avatar img { height: 100% !important; }
 }
+
+
+/* Onboarding lives in Miss Noor's warm room, not the cold night shell. */
+.onboarding-shell { position: relative; color: #F3E3C8; }
+.onboarding-shell::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(120% 70% at 50% 0%, #6b4426 0%, #3a2416 45%, #221610 100%);
+}
+.onboarding-shell [class*="text-slate"] { color: #F3E3C8 !important; }
+.onboarding-shell [class*="border-slate"] { border-color: rgba(231,214,180,0.28) !important; }
+.onboarding-shell [class*="bg-white"] { background-color: rgba(255,249,239,0.08) !important; }
+.onboarding-shell [class*="bg-slate-200"] { background-color: rgba(231,214,180,0.2) !important; }
+.onboarding-shell [class*="bg-indigo-50"] { background-color: rgba(255,196,120,0.2) !important; }
+.onboarding-shell [class*="border-indigo"] { border-color: #FFC478 !important; }
+.onboarding-shell [class*="text-indigo"] { color: #FFD9A0 !important; }
+.onboarding-shell [class*="bg-indigo-600"] { background-color: #12403F !important; color: #FFF6E4 !important; box-shadow: 0 10px 24px rgba(18,64,63,0.4) !important; }
+.onboarding-shell [class*="bg-indigo-600"][class*="h-full"] { background-color: #FFC478 !important; box-shadow: none !important; }
+.onboarding-shell [class*="from-slate"] { background-image: linear-gradient(to top, #221610 65%, rgba(34,22,16,0)) !important; }
+.onboarding-shell .ob-avatar + div [class*="bg-white"] { background-color: #FFF9EF !important; border-color: #E7D6B4 !important; }
+.onboarding-shell .ob-avatar + div p { color: #3A2A18 !important; }
+.onboarding-shell .ob-avatar + div button { color: #B4693A !important; }

@@ -446,6 +446,7 @@ export const HomeScreen: React.FC = () => {
               alt={isArabic ? 'مادموزيل نور' : 'Mademoiselle Noor'}
               draggable={false}
               className="h-[16.5rem] w-auto object-contain object-bottom drop-shadow-[0_18px_30px_rgba(40,20,8,0.45)]"
+              style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)' }}
             />
           </div>
         </section>
