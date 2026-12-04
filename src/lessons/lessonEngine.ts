@@ -18,7 +18,9 @@ export interface GraphScene {
 
 export interface GraphQuestion extends GraphScene {
   kind: 'question';
-  choices: { id: string; correct: boolean; /** Accepted spoken phrases (Egyptian Arabic, numerals as words). */ phrases?: string[] }[];
+  choices: { id: string; correct: boolean; /** Accepted spoken phrases (Egyptian Arabic, numerals as words). */ phrases?: string[]; /** Where this choice leads, when the data names it. */ next?: string }[];
+  /** Where an unanswered question goes. */
+  timeoutNext?: string;
   /** Targets by scene id. `retry` is the gentle retry, used before `wrong` when retries remain. */
   onCorrect?: string;
   onWrong?: string;
@@ -38,6 +40,8 @@ export interface Cursor {
   graph: LessonGraph;
   /** The scenes the run is limited to, in order. The whole lesson unless a part was picked. */
   order: string[];
+  /** Set when one part was picked: then a jump may never leave that part. */
+  part?: string;
   current: string | null;
   retries: Record<string, number>;
   done: boolean;
@@ -46,12 +50,14 @@ export interface Cursor {
 export function start(graph: LessonGraph, partId?: string): Cursor {
   const order = partId ? graph.parts[partId] : graph.sequence;
   if (!order || order.length === 0) throw new Error(`Unknown or empty part: ${partId}`);
-  return { graph, order, current: order[0], retries: {}, done: false };
+  return { graph, order, part: partId, current: order[0], retries: {}, done: false };
 }
 
 /** Resolve a target into a scene id inside the run, or null when the run ends. A jump outside a picked part ends it. */
 function resolve(c: Cursor, target: string | undefined, after: string): string | null {
-  if (target) return c.order.includes(target) ? target : null;
+  // In a picked part every target must stay inside it. In the whole lesson a branch may
+  // reach a scene that sits outside `sequence` (a re-explain, a gentle retry).
+  if (target) return (c.part ? c.order.includes(target) : !!c.graph.scenes[target]) ? target : null;
   const i = c.order.indexOf(after);
   return i >= 0 && i + 1 < c.order.length ? c.order[i + 1] : null;
 }
@@ -64,12 +70,24 @@ export function advance(c: Cursor): Cursor {
   return { ...c, current: to, done: to === null };
 }
 
+/** No answer in time: the question's timeout target, else the gentle retry. */
+export function timeout(c: Cursor): Cursor {
+  const q = c.current ? (c.graph.scenes[c.current] as GraphQuestion) : null;
+  if (!q || q.kind !== 'question') return c;
+  const to = resolve(c, q.timeoutNext ?? q.onRetry, q.id);
+  return { ...c, current: to, done: to === null };
+}
+
 export type AnswerResult = 'correct' | 'retry' | 'wrong';
 
 export function answer(c: Cursor, choiceId: string): { cursor: Cursor; result: AnswerResult } {
   const q = c.current ? (c.graph.scenes[c.current] as GraphQuestion) : null;
   if (!q || q.kind !== 'question') return { cursor: c, result: 'wrong' };
   const choice = q.choices.find((x) => x.id === choiceId);
+  if (choice?.next) {
+    const to = resolve(c, choice.next, q.id);
+    return { cursor: { ...c, current: to, done: to === null }, result: choice.correct ? 'correct' : 'wrong' };
+  }
   if (choice?.correct) {
     const to = resolve(c, q.onCorrect, q.id);
     return { cursor: { ...c, current: to, done: to === null }, result: 'correct' };
@@ -91,7 +109,8 @@ export function graphProblems(g: LessonGraph): string[] {
     for (const id of ids) {
       const s = g.scenes[id];
       if (!s) { out.push(`part ${pid}: unknown scene ${id}`); continue; }
-      const targets = [s.next, ...(s.kind === 'question' ? [(s as GraphQuestion).onCorrect, (s as GraphQuestion).onWrong, (s as GraphQuestion).onRetry] : [])];
+      const q = s.kind === 'question' ? (s as GraphQuestion) : null;
+      const targets = [s.next, ...(q ? [q.onCorrect, q.onWrong, q.onRetry, q.timeoutNext, ...q.choices.map((x) => x.next)] : [])];
       for (const t of targets) if (t && !inPart.has(t)) out.push(`part ${pid}: ${id} branches to ${t} outside the part`);
     }
   }
