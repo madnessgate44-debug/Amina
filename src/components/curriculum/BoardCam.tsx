@@ -93,7 +93,7 @@ function apply(v: BoardView, st: BoardStep, t: number) {
 
 const Cell: React.FC<{ ghost?: boolean; tall?: boolean }> = ({ ghost, tall }) => (
   <span
-    className="rounded-[1.5px]"
+    className="inline-block rounded-[1.5px]"
     style={{
       width: tall ? 16 : 14,
       height: tall ? 6 : 14,
