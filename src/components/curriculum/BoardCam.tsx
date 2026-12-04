@@ -5,6 +5,7 @@
  */
 import React from 'react';
 import type { BoardSpec, BoardStep } from '../../lessons/manifest';
+import { BOARD_PLATES } from '../../lessons/boardPlates';
 
 const INK = '#3b2a1a';
 
@@ -132,6 +133,9 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // failure that shipped three empty scenes, so a missing plate stops the render here, by scene id.
   const plate = board.plate;
   if (!plate) throw new Error(`board scene ${sceneId ?? tpl} has no painted plate (schema 3.2 requires one)`);
+  // The paper on screen decides where content goes, not a chained display_method: if a scene switches
+  // method mid-way the plate does not change with it, so the slots follow the plate.
+  const plateTpl = Object.keys(BOARD_PLATES).find((k) => BOARD_PLATES[k] === plate) ?? tpl;
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
   // that into continuous movement over the rest of the scene.
   const tm = makeTm(beats, t, dur);
@@ -147,9 +151,9 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
       <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-      {isCardTpl(tpl) && (
+      {isCardTpl(plateTpl) && (
         <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
-          <PlateSlots v={v} tpl={tpl} />
+          <PlateSlots v={v} tpl={plateTpl} />
         </svg>
       )}
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
@@ -166,7 +170,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
           {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={INK} />}
           {tpl === 'map' && <MapBoard v={v} />}
           {tpl === 'bar_model' && <BarModel v={v} ink={INK} />}
-          {!isCardTpl(tpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
+          {!isCardTpl(plateTpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
           <div className="flex justify-center">

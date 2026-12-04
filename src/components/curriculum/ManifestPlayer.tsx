@@ -66,6 +66,17 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const isAr = manifest.language.startsWith('ar');
   const graph = useMemo(() => (problems.length ? null : toGraph(manifest)), [manifest, problems]);
   const byId = useMemo(() => new Map(manifest.scenes.map((s) => [s.id, s])), [manifest]);
+  // A plate that is still decoding when its scene starts shows the flat board for a second. Warm every
+  // plate in the lesson while the first scene is still playing.
+  useEffect(() => {
+    for (const sc of manifest.scenes) {
+      const path = sc.board?.plate;
+      if (!path) continue;
+      const img = new Image();
+      img.src = `/${path}`;
+      void img.decode?.().catch(() => undefined);
+    }
+  }, [manifest]);
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [playing, setPlaying] = useState(true);
   const [t, setT] = useState(0);
