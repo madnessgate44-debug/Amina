@@ -23,8 +23,8 @@ interface ObjState { visible: boolean; count: number; rect?: ManifestRect; flash
 
 export function overlayState(scene: ManifestScene, t: number): Record<string, ObjState> {
   const st: Record<string, ObjState> = {};
-  for (const o of scene.objects) st[o.id] = { visible: false, count: 0, flashUntil: -1 };
-  for (const ev of [...scene.overlays].sort((a, b) => a.t_ms - b.t_ms)) {
+  for (const o of (scene.objects ?? [])) st[o.id] = { visible: false, count: 0, flashUntil: -1 };
+  for (const ev of [...(scene.overlays ?? [])].sort((a, b) => a.t_ms - b.t_ms)) {
     if (ev.t_ms > t) break;
     const s = st[ev.object];
     if (s) applyEvent(s, ev, t);
@@ -172,7 +172,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             style={{ transform: scene.visual.kind === 'pose' ? `scale(1.05) ${camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1)}` : camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1), transformOrigin: scene.visual.kind === 'pose' ? 'left center' : 'center', transition: 'transform 120ms linear' }}
           />
         )}
-        {!isBoard && scene.objects.map((o) => {
+        {!isBoard && (scene.objects ?? []).map((o) => {
           const s = states[o.id];
           if (!s || !s.visible || !s.rect) return null;
           const flash = t < s.flashUntil;

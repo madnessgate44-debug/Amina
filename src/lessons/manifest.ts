@@ -94,8 +94,8 @@ export interface ManifestScene {
   visual: { kind: 'clip' | 'still' | 'pose' | 'board'; src?: string; poster?: string; pose?: string; motion?: string; camera?: string; primary_mover?: string };
   /** board_cam only: what the app draws, step by step. */
   board?: BoardSpec;
-  objects: ManifestObject[];
-  overlays: ManifestOverlay[];
+  objects?: ManifestObject[];
+  overlays?: ManifestOverlay[];
   expect: ManifestExpect | null;
   links: { lesson_id: string; scene_id: string } | null;
   verify?: { face_match?: boolean; objects_present?: string[]; difference_test?: boolean; checked_by?: string; checked_at?: string };
