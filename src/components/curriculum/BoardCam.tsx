@@ -50,22 +50,22 @@ export interface BoardView {
 }
 
 /** Everything the board shows at time `t`, derived from the steps alone. */
-export function boardView(board: BoardSpec, t: number): BoardView {
+export function boardView(board: BoardSpec, t: number, strings?: Record<string, string>): BoardView {
   const v: BoardView = { labels: {}, counts: {}, order: [] };
   for (const st of [...board.steps].sort((a, b) => a.t_ms - b.t_ms)) {
     if (st.t_ms > t) break;
-    apply(v, st, t);
+    apply(v, st, t, strings);
   }
   return v;
 }
 
-function text(st: BoardStep): string | undefined {
-  if (st.text_key) return BOARD_TEXT[st.text_key] ?? st.text_key;
+function text(st: BoardStep, strings?: Record<string, string>): string | undefined {
+  if (st.text_key) return strings?.[st.text_key] ?? BOARD_TEXT[st.text_key] ?? st.text_key;
   return st.text;
 }
 
-function apply(v: BoardView, st: BoardStep, t: number) {
-  const label = text(st);
+function apply(v: BoardView, st: BoardStep, t: number, strings?: Record<string, string>) {
+  const label = text(st, strings);
   if (st.op === 'title') { if (label) v.title = label; return; }
   if (st.op === 'move') { v.side = st.to === 'right' ? 'right' : st.to === 'left' ? 'left' : v.side; return; }
   if (st.op === 'rule') { if (label) v.labels.rule = label; if (!v.order.includes('rule')) v.order.push('rule'); return; }
@@ -73,8 +73,8 @@ function apply(v: BoardView, st: BoardStep, t: number) {
     if (!v.order.includes(st.element)) v.order.push(st.element);
     if (label) v.labels[st.element] = label;
     if (st.count !== undefined) v.counts[st.element] = st.count;
-    if (st.from_key) v.labels.line_from = BOARD_TEXT[st.from_key] ?? st.from_key;
-    if (st.to_key) v.labels.line_to = BOARD_TEXT[st.to_key] ?? st.to_key;
+    if (st.from_key) v.labels.line_from = strings?.[st.from_key] ?? BOARD_TEXT[st.from_key] ?? st.from_key;
+    if (st.to_key) v.labels.line_to = strings?.[st.to_key] ?? BOARD_TEXT[st.to_key] ?? st.to_key;
   }
   // the older block ops still feed the same view
   if (st.op === 'blocks' && st.id) {
@@ -86,7 +86,7 @@ function apply(v: BoardView, st: BoardStep, t: number) {
 
 const seen = (v: BoardView, el: string) => v.order.includes(el);
 
-export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; methods?: string[] }> = ({ board, t, method, methods }) => {
+export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; methods?: string[]; strings?: Record<string, string> }> = ({ board, t, method, methods, strings }) => {
   // A display_methods chain shows one example several ways inside a single scene:
   // the step that names a method switches the board to that method from then on.
   const chain = methods && methods.length ? methods : null;
@@ -99,7 +99,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; 
     if (!chain || current === active) live.push(st);
     if (st.method) active = st.method;
   }
-  const v = boardView({ ...board, steps: live }, t);
+  const v = boardView({ ...board, steps: live }, t, strings);
   const tpl = chain ? active : (board.template || method || 'number_line');
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} style={{ background: C.slate, border: `12px solid ${C.wood}` }}>

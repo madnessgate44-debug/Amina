@@ -114,6 +114,8 @@ export interface LessonManifest {
   voice?: { engine: string; voice: string; instructions?: string };
   method?: string;
   examples?: { id: string; label: string }[];
+  /** Label table the board steps key into (text_key, from_key, to_key). */
+  strings?: Record<string, string>;
   duration_target_s?: number;
   sequence: string[];
   parts: ManifestPart[];
