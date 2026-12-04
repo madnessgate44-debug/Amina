@@ -109,8 +109,13 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // the step that names a method switches the board to that method from then on.
   const chain = methods && methods.length ? methods : null;
   let active = chain?.[0] ?? method ?? board.template;
+  // The board's choreography is written as beats, not seconds. When the line is longer than the beats,
+  // stretch them so the drawing keeps moving for the whole line instead of stopping halfway.
+  const lastBeat = board.steps.reduce((m, st) => Math.max(m, st.t_ms), 0);
+  const stretch = dur && dur > 0 && lastBeat > 0 && lastBeat < dur * 0.8 ? Math.min(3, (dur * 0.9) / lastBeat) : 1;
+  const beats: BoardStep[] = stretch === 1 ? board.steps : board.steps.map((st) => ({ ...st, t_ms: Math.round(st.t_ms * stretch) }));
   const live: BoardStep[] = [];
-  for (const st of [...board.steps].sort((a, b) => a.t_ms - b.t_ms)) {
+  for (const st of [...beats].sort((a, b) => a.t_ms - b.t_ms)) {
     if (st.t_ms > t) break;
     // The step that names a new method already belongs to that method, and drops the earlier method's steps.
     if (st.method && st.method !== active) { active = st.method; live.length = 0; }
@@ -120,7 +125,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   const tpl = chain ? active : (board.template || method || 'number_line');
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
   // that into continuous movement over the rest of the scene.
-  const tm = makeTm(board.steps, t, dur);
+  const tm = makeTm(beats, t, dur);
   const hillMove = tm.at('ball', 'move');
   const uProgress = hillMove === undefined ? 0 : tm.ramp(hillMove);
   // A move in the hill scene only leans the number toward that ten and wobbles there: the picture
