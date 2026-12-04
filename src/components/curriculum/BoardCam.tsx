@@ -121,7 +121,8 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   const cardBoard = ['comparison', 'sequence', 'text_card'].includes(Object.keys(BOARD_PLATES).find((k) => BOARD_PLATES[k] === board.plate) ?? '');
   // A card board is read, not drawn: stretching its beats to the end of the line leaves a paper blank
   // for most of the scene, so its beats stop at 1.6x.
-  const stretch = !isHill && dur && dur > 0 && lastBeat > 0 && lastBeat < dur * 0.8 ? Math.min(cardBoard ? 1.6 : 3, (dur * 0.9) / lastBeat) : 1;
+  const paperBoard = ['comparison', 'text_card'].includes(Object.keys(BOARD_PLATES).find((k) => BOARD_PLATES[k] === board.plate) ?? '');
+  const stretch = !isHill && dur && dur > 0 && lastBeat > 0 && lastBeat < dur * 0.8 ? Math.min(paperBoard ? 1 : cardBoard ? 1.6 : 3, (dur * 0.9) / lastBeat) : 1;
   const beats: BoardStep[] = stretch === 1 ? board.steps : board.steps.map((st) => ({ ...st, t_ms: Math.round(st.t_ms * stretch) }));
   const live: BoardStep[] = [];
   for (const st of [...beats].sort((a, b) => a.t_ms - b.t_ms)) {
@@ -465,7 +466,7 @@ const CARD_SLOTS: Record<string, Rect[]> = {
   text_card: [{ x: 112, y: 168, w: 656, h: 930 }],
 };
 const DESK_SLOT: Rect = { x: 40, y: 935, w: 795, h: 300 };
-const ARM_SLOT: Rect = { x: 250, y: 930, w: 380, h: 300 };
+const ARM_SLOT: Rect = { x: 205, y: 888, w: 470, h: 360 };
 
 const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> = ({ r, size = 30, children }) => (
   <foreignObject x={r.x} y={r.y} width={r.w} height={r.h}>
@@ -490,13 +491,13 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
         <SlotBox r={slots[0]}>
           {armEl && <span style={{ fontSize: 26 }}>{v.labels[armEl]}</span>}
           {left && <span>{v.labels[left]}</span>}
-          {armEl && <div style={{ width: '78%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+          {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
         </SlotBox>
         <SlotBox r={slots[1]}>
           {armEl ? (
             <>
               <span>{'الذراع مفرود'}</span>
-              <div style={{ width: '78%' }}><ArmArt flexed={false} showLabels={false} /></div>
+              <div style={{ width: '92%' }}><ArmArt flexed={false} showLabels={false} /></div>
             </>
           ) : (right && <span>{v.labels[right]}</span>)}
         </SlotBox>
@@ -522,11 +523,11 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
       {slots.map((r, i) => {
         const e = rest[i];
         if (!e) return null;
-        return <SlotBox key={e} r={r} size={22}><span>{v.labels[e]}</span></SlotBox>;
+        return <SlotBox key={e} r={r} size={30}><span>{v.labels[e]}</span></SlotBox>;
       })}
       {armEl && (
         <SlotBox r={ARM_SLOT}>
-          <div style={{ width: 210 }}>
+          <div style={{ width: 268 }}>
             <ArmArt flexed={armEl !== 'arm_extend_diagram'} showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} />
           </div>
         </SlotBox>
