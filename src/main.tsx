@@ -11,7 +11,7 @@ installAiGate();
 const manifestPath = new URLSearchParams(window.location.search).get('manifest');
 const start = () => {
   const root = createRoot(document.getElementById('root')!);
-  if (manifestPath && manifestPath.startsWith('/manifests/')) {
+  if (manifestPath && manifestPath.startsWith('/lessons/')) {
     // Player-only view: plays one lesson from a scene manifest, no learner data.
     void fetch(manifestPath)
       .then((r) => r.json())
