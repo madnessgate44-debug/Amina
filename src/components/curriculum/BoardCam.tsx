@@ -6,6 +6,13 @@
 import React from 'react';
 import type { BoardSpec, BoardStep } from '../../lessons/manifest';
 
+const PLATES: Record<string, string> = {
+  number_line: '/board/line_plate2.png',
+  place_value: '/board/pv_plate.png',
+  coins_notes: '/board/coins_plate.png',
+};
+const INK = '#3b2a1a';
+
 const C = {
   slate: '#14343b',
   slateDeep: '#0f272c',
@@ -126,6 +133,9 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   }
   const v = boardView({ ...board, steps: live }, t, strings);
   const tpl = chain ? active : (board.template || method || 'number_line');
+  // Painted plates under the three boards that read as flat: the surface is painted, the app still draws
+  // the moving elements on top of it in ink.
+  const plate = PLATES[tpl];
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
   // that into continuous movement over the rest of the scene.
   const tm = makeTm(beats, t, dur);
@@ -139,7 +149,8 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
     ? Array.from({ length: 14 }, (_, i) => HILL_BEZ(0.5 + (hillU - 0.5) * (i / 13)))
     : [];
   return (
-    <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} style={{ background: C.slate, border: `12px solid ${C.wood}` }}>
+    <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} style={{ background: plate ? '#f0e2c6' : C.slate, border: `12px solid ${C.wood}` }}>
+      {plate && <img src={plate} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />}
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
         {v.title && (
           <div className="flex justify-center">
@@ -149,9 +160,9 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
         <div className="flex min-h-0 flex-1 flex-col">
           {tpl === 'rounding_hill' && <Hill v={v} u={hillU} trail={hillTrail} />}
           {tpl === 'base_ten_blocks' && <Blocks v={v} tm={tm} />}
-          {tpl === 'number_line' && <Line v={v} tm={tm} />}
-          {tpl === 'place_value' && <PlaceValue v={v} tm={tm} />}
-          {tpl === 'coins_notes' && <Coins v={v} tm={tm} />}
+          {tpl === 'number_line' && <Line v={v} tm={tm} ink={plate ? INK : undefined} />}
+          {tpl === 'place_value' && <PlaceValue v={v} tm={tm} ink={plate ? INK : undefined} />}
+          {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={plate ? INK : undefined} />}
           {tpl === 'map' && <MapBoard v={v} />}
           {tpl === 'bar_model' && <BarModel v={v} />}
           {(tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card') && <Science v={v} tpl={tpl} />}
@@ -264,7 +275,7 @@ const Blocks: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
   );
 };
 
-const Line: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
+const Line: React.FC<{ v: BoardView; tm: Tm; ink?: string }> = ({ v, tm, ink = C.chalk }) => {
   const num = (x?: string) => (x ? Number(x.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) : NaN);
   const fromRaw = num(v.labels.line_from ?? v.labels.n60);
   const toRaw = num(v.labels.line_to ?? v.labels.n70);
@@ -286,28 +297,28 @@ const Line: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
   const steps = Number.isFinite(tgtVal) ? Math.abs(tgtVal - dotHome) : 0;
   return (
     <div className="flex flex-1 flex-col justify-center gap-3">
-      <svg viewBox="0 0 100 40" className="w-full" style={{ overflow: 'visible' }}>
-        <line x1="0" y1="22" x2="100" y2="22" stroke={C.chalk} strokeWidth="1.6" />
+      <svg viewBox="0 0 100 46" className="w-full shrink-0" style={{ overflow: 'visible' }}>
+        <line x1="0" y1="20" x2="100" y2="20" stroke={ink} strokeWidth="1.6" />
         {Array.from({ length: hi - lo + 1 }).map((_, i) => {
           const val = lo + i;
           return (
             <g key={val}>
-              <line x1={at(val)} y1="17" x2={at(val)} y2="27" stroke={C.chalk} strokeWidth="1.1" />
-              <text x={at(val)} y="38" textAnchor="middle" fontSize="6.5" fill={C.chalk} style={{ direction: 'ltr' }}>{toIndic(val)}</text>
+              <line x1={at(val)} y1="15" x2={at(val)} y2="25" stroke={ink} strokeWidth="1.1" />
+              <text x={at(val)} y="36" textAnchor="middle" fontSize="7" fill={ink} style={{ direction: 'ltr' }}>{toIndic(val)}</text>
             </g>
           );
         })}
         {seen(v, 'target') && steps > 0 && (
           <g data-testid="step-ticks">
-            <line x1={at(dotHome)} y1="22" x2={at(tgtVal)} y2="22" stroke={C.orange} strokeWidth="2.4" />
+            <line x1={at(dotHome)} y1="20" x2={at(tgtVal)} y2="20" stroke={C.orange} strokeWidth="2.4" />
             {Array.from({ length: steps }).map((_, i) => {
               const vv = dotHome + Math.sign(tgtVal - dotHome) * (i + 1);
-              return <line key={i} x1={at(vv)} y1="14" x2={at(vv)} y2="30" stroke={C.orange} strokeWidth="2.2" />;
+              return <line key={i} x1={at(vv)} y1="12" x2={at(vv)} y2="28" stroke={C.orange} strokeWidth="2.2" />;
             })}
           </g>
         )}
-        {seen(v, 'dot') && <circle cx={at(dotVal)} cy="22" r="3.6" fill={C.orange} />}
-        {(seen(v, 'target') || seen(v, 'answer')) && <circle cx={at(Number.isFinite(tgtVal) ? tgtVal : hi)} cy="22" r="4.4" fill="none" stroke={C.gold} strokeWidth="1.8" />}
+        {seen(v, 'dot') && <circle cx={at(dotVal)} cy="20" r="3.6" fill={C.orange} />}
+        {(seen(v, 'target') || seen(v, 'answer')) && <circle cx={at(Number.isFinite(tgtVal) ? tgtVal : hi)} cy="20" r="4.4" fill="none" stroke={C.gold} strokeWidth="1.8" />}
       </svg>
       <div className="flex justify-between">
         {seen(v, 'gap_left') && <Chip text={v.labels.gap_left ?? ''} tone={C.mint} />}
@@ -317,7 +328,7 @@ const Line: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
   );
 };
 
-const PlaceValue: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
+const PlaceValue: React.FC<{ v: BoardView; tm: Tm; ink?: string }> = ({ v, tm, ink = C.chalk }) => {
   const split = (v.labels.digit_split ?? '٦٨').replace(/[0-9]/g, (d) => toIndic(d));
   const parts = split.split('');
   const n = parts.map((d) => Math.max(0, '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
@@ -326,20 +337,26 @@ const PlaceValue: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
   // Rods and cubes land one at a time, so the column is being built, not pasted in.
   const rodsShown = tensT === undefined ? 0 : Math.min(n[0], Math.floor((tm.t - tensT) / 200) + 1);
   const cubesShown = onesT === undefined ? 0 : Math.min(n[1], Math.floor((tm.t - onesT) / 150) + 1);
+  // The two painted trays on pv_plate.png, as fractions of the frame.
+  const TRAYS = [{ left: '6%', top: '25%', width: '42%', height: '45%' }, { left: '53%', top: '25%', width: '42%', height: '45%' }];
   return (
-    <div className="flex flex-1 items-stretch justify-center gap-4 py-2">
+    <div className="relative flex-1">
       {['tens_col', 'ones_col'].map((col, i) => (
-        <div key={col} className="flex flex-1 flex-col items-center justify-between rounded-2xl py-3" style={{ border: `2px ${seen(v, col) ? 'solid' : 'dashed'} ${seen(v, col) ? C.gold : C.chalk + '55'}`, background: seen(v, col) ? 'rgba(232,182,76,0.10)' : 'transparent' }}>
-          <span className="text-[13px] font-black" style={{ color: C.chalk }}>{v.labels[col] ?? (i === 0 ? 'عشرات' : 'آحاد')}</span>
-          <div className="flex min-h-0 w-full flex-1 items-start justify-center px-2 py-2" data-testid={`pv-blocks-${i}`}>
+        <div
+          key={col}
+          className="absolute flex flex-col items-center justify-between rounded-2xl px-1 py-2"
+          style={{ ...TRAYS[i], background: 'transparent' }}
+        >
+          <span className="rounded-full px-2 py-0.5 text-[13px] font-black" style={{ color: ink, background: 'rgba(255,250,235,0.75)' }}>{v.labels[col] ?? (i === 0 ? 'عشرات' : 'آحاد')}</span>
+          <div className="flex min-h-0 w-full flex-1 items-start justify-center px-1 py-1" data-testid={`pv-blocks-${i}`}>
             {seen(v, col) && (i === 0
-              ? <div className="flex h-full max-h-[260px] items-stretch justify-center gap-1.5">{Array.from({ length: rodsShown }).map((_, k) => (
-                  <div key={k} className="flex h-full max-h-[260px] w-5 flex-col gap-[2px] rounded-[3px] p-[2px]" style={{ background: 'rgba(232,182,76,0.14)', border: `1px solid ${C.gold}66` }}>
-                    {Array.from({ length: 10 }).map((__, j) => <span key={j} className="block w-full flex-1 rounded-[1px]" style={{ background: C.chalk }} />)}
+              ? <div className="flex h-full items-stretch justify-center gap-1">{Array.from({ length: rodsShown }).map((_, k) => (
+                  <div key={k} className="flex h-full w-[14px] flex-col gap-[2px] rounded-[3px] p-[2px]" style={{ background: 'linear-gradient(180deg, #d9a05b 0%, #c2803f 100%)', border: `1px solid ${C.wood}`, boxShadow: '0 2px 3px rgba(60,40,20,0.3)' }}>
+                    {Array.from({ length: 10 }).map((__, j) => <span key={j} className="block w-full flex-1 rounded-[1px]" style={{ background: '#f3e3c4', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }} />)}
                   </div>))}</div>
-              : <div className="flex max-w-[110px] flex-wrap content-start justify-center gap-1.5">{Array.from({ length: cubesShown }).map((_, k) => <span key={k} className="inline-block rounded-[2px]" style={{ width: 22, height: 22, background: C.chalk }} />)}</div>)}
+              : <div className="flex max-w-[110px] flex-wrap content-start justify-center gap-1.5">{Array.from({ length: cubesShown }).map((_, k) => <span key={k} className="inline-block rounded-[3px]" style={{ width: 22, height: 22, background: 'linear-gradient(160deg, #f6e6c6 0%, #d9b075 100%)', border: '1px solid #8a5a33', boxShadow: '0 2px 3px rgba(60,40,20,0.3)' }} />)}</div>)}
           </div>
-          <span className="text-[52px] font-black leading-none" style={{ color: seen(v, 'digit_split') ? C.chalk : 'transparent' }}>{parts[i] ?? ''}</span>
+          <span className="text-[46px] font-black leading-none" style={{ color: seen(v, 'digit_split') ? ink : 'transparent' }}>{parts[i] ?? ''}</span>
         </div>
       ))}
     </div>
@@ -583,33 +600,34 @@ const MapBoard: React.FC<{ v: BoardView }> = ({ v }) => {
   );
 };
 
-const Coins: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
+const Coins: React.FC<{ v: BoardView; tm: Tm; ink?: string }> = ({ v, tm, ink = C.chalk }) => {
   const countFrom = (s?: string) => { const n = numOf(s); return Number.isFinite(n) ? n : 0; };
   const notes = v.counts.notes ?? countFrom(v.labels.notes);
   const coins = v.counts.coins ?? countFrom(v.labels.coins);
   const notesT = tm.at('notes');
   const coinsT = tm.at('coins');
+  const lineT = tm.at('line');
   // Notes land one at a time, then the coins on top of them.
   const nShown = notesT === undefined ? 0 : Math.min(notes, Math.floor((tm.t - notesT) / 220) + 1);
   const cShown = coinsT === undefined ? 0 : Math.min(coins, Math.floor((tm.t - coinsT) / 180) + 1);
   return (
-    <div className="flex flex-1 flex-col justify-center gap-4">
+    <div className="flex flex-1 flex-col justify-center gap-2">
       <div className="flex flex-wrap items-center justify-center gap-2">
         {Array.from({ length: nShown }).map((_, i) => (
-          <span key={i} className="flex h-12 w-20 flex-col items-center justify-center rounded-md" style={{ background: C.chalk, color: C.slateDeep, border: `2px solid ${C.gold}` }}>
-            <span className="text-[15px] font-black leading-none">{toIndic(10)}</span>
-            <span className="text-[8px] font-black leading-none opacity-70">ج.م</span>
+          <span key={i} className="relative flex h-14 w-24 items-center justify-center overflow-hidden rounded-[4px]" style={{ background: 'linear-gradient(160deg, #fbf0d6 0%, #efdcb4 55%, #e6cf9f 100%)', border: '1px solid #b08a4a', boxShadow: '0 2px 4px rgba(60,40,20,0.35), inset 0 0 0 3px rgba(176,138,74,0.35)' }}>
+            <span className="absolute inset-1 rounded-[3px]" style={{ border: '1px dashed rgba(138,90,51,0.45)' }} />
+            <span className="relative text-[13px] font-black leading-none" style={{ color: '#5a3a1c' }}>١٠ جنيه</span>
           </span>
         ))}
         {seen(v, 'notes') && v.labels.notes && <Chip text={v.labels.notes} tone={C.mint} />}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {Array.from({ length: cShown }).map((_, i) => (
-          <span key={i} className="flex h-8 w-8 items-center justify-center rounded-full text-[12px] font-black" style={{ background: C.gold, color: C.slateDeep, border: `2px solid ${C.chalk}` }}>{toIndic(1)}</span>
+          <span key={i} className="flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-black" style={{ background: 'radial-gradient(circle at 35% 30%, #f5d489 0%, #d9a441 55%, #a9741f 100%)', color: '#4a2f10', border: '1px solid #8a5a33', boxShadow: '0 2px 3px rgba(60,40,20,0.35)' }}>{toIndic(1)}</span>
         ))}
         {seen(v, 'coins') && v.labels.coins && <Chip text={v.labels.coins} tone={C.mint} />}
       </div>
-      {seen(v, 'line') && <Line v={v} tm={tm} />}
+      {lineT !== undefined && tm.t >= lineT && <div className="w-full shrink-0" style={{ height: 170 }}><Line v={v} tm={tm} ink={ink} /></div>}
       {seen(v, 'answer') && <div className="flex justify-center"><Chip text={v.labels.answer ?? ''} /></div>}
     </div>
   );
