@@ -73,6 +73,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const [heard, setHeard] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const onEndedRef = useRef<() => void>(() => undefined);
   const scene = cursor?.current ? byId.get(cursor.current) : undefined;
   const isAsk = scene?.kind === 'ask' && !!scene.expect;
   const isBoard = scene?.cam === 'board_cam';
@@ -85,9 +86,22 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     a.currentTime = 0;
     if (playing) void a.play().catch(() => undefined);
     let raf = 0;
-    const tick = () => { setT(a.currentTime * 1000); raf = requestAnimationFrame(tick); };
+    // A lesson whose audio is not recorded yet runs silent on its own duration clock.
+    let silentFrom = -1;
+    let ended = false;
+    const onErr = () => { if (silentFrom < 0) silentFrom = performance.now(); };
+    a.addEventListener('error', onErr);
+    if (a.error) onErr();
+    const tick = () => {
+      if (silentFrom >= 0) {
+        const el = performance.now() - silentFrom;
+        setT(Math.min(el, scene.duration_ms));
+        if (el >= scene.duration_ms && !ended) { ended = true; onEndedRef.current(); return; }
+      } else setT(a.currentTime * 1000);
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); a.removeEventListener('error', onErr); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cursor?.current]);
 
@@ -131,6 +145,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const states = overlayState(scene, t);
   const pick = (choiceId: string) => setCursor(answer(cursor, choiceId).cursor);
   const onEnded = () => { setAudioDone(true); if (!isAsk) setCursor(advance(cursor)); };
+  onEndedRef.current = onEnded;
 
   const listen = () => {
     const Ctor = ((window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: SR }).webkitSpeechRecognition);
