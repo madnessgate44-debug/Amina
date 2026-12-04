@@ -240,52 +240,142 @@ const PlaceValue: React.FC<{ v: BoardView }> = ({ v }) => {
 };
 
 
-/** Arm diagram for the science lessons: bones as chalk bars, muscles as shapes that shorten when marked contracted. */
-const ArmDiagram: React.FC<{ flexed: boolean; bicepsShort: boolean; tricepsShort: boolean; bicepsRelax: boolean; tricepsRelax: boolean }> = ({ flexed, bicepsShort, tricepsShort, bicepsRelax, tricepsRelax }) => {
-  const hand = flexed ? { x: 76, y: 34 } : { x: 34, y: 104 };
-  const mus = (x: number, short: boolean, relax: boolean) => {
-    const h = short ? 22 : relax ? 44 : 34;
-    const w = short ? 11 : relax ? 5 : 8;
-    return <ellipse cx={x} cy={38} rx={w} ry={h / 2} fill={short ? C.orange : relax ? C.mint : C.chalk + '55'} opacity={0.95} />;
+/** Arm diagram for the science lessons. One drawing for flex and extend: upper arm and forearm meet at the elbow,
+ *  the two muscles sit on the upper arm bone, and the parts carry Arabic labels. */
+const ARM_LABELS = { biceps: 'العضلة الأمامية', triceps: 'العضلة الخلفية', joint: 'المفصل' };
+const ArmDiagram: React.FC<{ flexed: boolean; bicepsShort: boolean; tricepsShort: boolean; bicepsRelax: boolean; tricepsRelax: boolean; pull?: boolean; compact?: boolean }> = ({ flexed, bicepsShort, tricepsShort, bicepsRelax, tricepsRelax, pull, compact }) => {
+  const sh = { x: 58, y: 14 };
+  const el = { x: 58, y: 70 };
+  const hand = flexed ? { x: 96, y: 36 } : { x: 58, y: 122 };
+  const muscle = (side: 1 | -1, short: boolean, relax: boolean) => {
+    const cx = sh.x + side * 7.5;
+    const top = short ? 32 : relax ? 20 : 26;
+    const bot = short ? 56 : relax ? 66 : 62;
+    const rx = short ? 9.5 : relax ? 4.5 : 7;
+    const fill = short ? C.orange : relax ? C.mint : C.chalk + '66';
+    return (
+      <g>
+        <line x1={cx} y1={top - 6} x2={sh.x} y2={sh.y + 4} stroke={fill} strokeWidth="2" strokeLinecap="round" />
+        <line x1={cx} y1={bot + 6} x2={el.x + side * 1} y2={el.y - 2} stroke={fill} strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx={cx} cy={(top + bot) / 2} rx={rx} ry={(bot - top) / 2} fill={fill} stroke={C.slateDeep} strokeWidth="0.6" />
+      </g>
+    );
   };
+  const t = (x: number, y: number, txt: string, anchor: 'start' | 'end') => (
+    <text x={x} y={y} textAnchor={anchor} fontSize="5.4" fontWeight="800" fill={C.chalk} style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>{txt}</text>
+  );
   return (
-    <svg viewBox="0 0 100 112" className="mx-auto h-full max-h-[330px] w-full" role="img">
-      {mus(44, bicepsShort, bicepsRelax)}
-      {mus(24, tricepsShort, tricepsRelax)}
-      <line x1="34" y1="12" x2="34" y2="62" stroke={C.chalk} strokeWidth="5" strokeLinecap="round" />
-      <line x1="34" y1="62" x2={hand.x} y2={hand.y} stroke={C.chalk} strokeWidth="5" strokeLinecap="round" />
-      <circle cx="34" cy="62" r="4.5" fill={C.gold} />
+    <svg viewBox="0 0 110 130" className={`mx-auto h-auto w-full ${compact ? 'max-w-[290px]' : 'max-w-[320px]'}`} role="img" aria-label="arm">
+      {muscle(-1, tricepsShort, tricepsRelax)}
+      {muscle(1, bicepsShort, bicepsRelax)}
+      <line x1={sh.x} y1={sh.y} x2={el.x} y2={el.y} stroke={C.chalk} strokeWidth="6" strokeLinecap="round" />
+      <line x1={el.x} y1={el.y} x2={hand.x} y2={hand.y} stroke={C.chalk} strokeWidth="6" strokeLinecap="round" />
+      <circle cx={sh.x} cy={sh.y} r="4.5" fill={C.chalk} />
+      <circle cx={el.x} cy={el.y} r="5.2" fill={C.gold} stroke={C.slateDeep} strokeWidth="0.8" />
+      {pull && (
+        <g data-testid="pull-arrow">
+          <line x1={el.x + 17} y1="64" x2={el.x + 17} y2="40" stroke={C.orange} strokeWidth="2.6" strokeLinecap="round" />
+          <polygon points={`${el.x + 12.5},42 ${el.x + 21.5},42 ${el.x + 17},34`} fill={C.orange} />
+        </g>
+      )}
+      {/* labels with leader lines */}
+      <line x1={sh.x - 12} y1="42" x2="42" y2="42" stroke={C.chalk + '88'} strokeWidth="0.5" />
+      {t(40, 40, ARM_LABELS.triceps, 'end')}
+      <line x1={sh.x + 12} y1="46" x2="72" y2="86" stroke={C.chalk + '88'} strokeWidth="0.5" />
+      {t(104, 92, ARM_LABELS.biceps, 'end')}
+      <line x1={el.x - 5.5} y1={el.y} x2="36" y2={el.y} stroke={C.chalk + '88'} strokeWidth="0.5" />
+      {t(34, el.y + 1.8, ARM_LABELS.joint, 'end')}
     </svg>
   );
 };
 
+/** A bone pulled by a muscle: the drawing for "muscles pull, never push". */
+const PullDiagram: React.FC<{ pulling: boolean }> = ({ pulling }) => (
+  <svg viewBox="0 0 110 80" className="mx-auto w-full max-h-[300px]" role="img" aria-label="pull">
+    <rect x="6" y="6" width="9" height="62" rx="3" fill={C.chalk + '55'} />
+    <ellipse cx={pulling ? 38 : 44} cy="37" rx={pulling ? 22 : 28} ry={pulling ? 11 : 7} fill={pulling ? C.orange : C.mint} stroke={C.slateDeep} strokeWidth="0.6" />
+    <line x1="15" y1="37" x2={pulling ? 16 : 16} y2="37" stroke={C.chalk} strokeWidth="1" />
+    <line x1={pulling ? 60 : 72} y1="37" x2={pulling ? 66 : 76} y2="37" stroke={pulling ? C.orange : C.mint} strokeWidth="2.4" strokeLinecap="round" />
+    <rect x={pulling ? 66 : 76} y="31" width="30" height="12" rx="6" fill={C.chalk} />
+    <circle cx={pulling ? 96 : 106} cy="37" r="0" fill={C.chalk} />
+    {pulling && (
+      <g data-testid="pull-arrow">
+        <line x1="92" y1="58" x2="66" y2="58" stroke={C.orange} strokeWidth="2.8" strokeLinecap="round" />
+        <polygon points="70,53 70,63 60,58" fill={C.orange} />
+      </g>
+    )}
+  </svg>
+);
+
 const Science: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
   const has = (e: string) => seen(v, e);
-  const diagram = has('arm_flex_diagram') || has('arm_extend_diagram');
-  const flexed = has('arm_flex_diagram');
-  const lines = v.order.filter((e) => v.labels[e] && !['arm_flex_diagram', 'arm_extend_diagram'].includes(e) || (['arm_flex_diagram', 'arm_extend_diagram'].includes(e) && v.labels[e]));
   const tone = (e: string) => (/contract|short|pull|step1/.test(e) ? C.orange : /relax|long/.test(e) ? C.mint : C.chalk);
-  if (!diagram) {
-    const rows = v.order.filter((e) => v.labels[e]);
-    const isSeq = tpl === 'sequence';
+  const labelled = v.order.filter((e) => v.labels[e]);
+  const armEls = has('arm_flex_diagram') || has('arm_extend_diagram');
+
+  // s02 / s06: the shared arm drawing, only the state changes.
+  if (armEls) {
+    const flexed = has('arm_flex_diagram');
     return (
-      <div className="flex flex-1 flex-col justify-center gap-4">
-        {rows.map((e) => (
-          <div key={e} className="rounded-2xl px-5 py-6 text-center" style={{ background: C.chalk, color: C.slateDeep, borderInlineStart: `10px solid ${tone(e)}` }}>
-            <span className={`${isSeq ? 'text-[20px]' : 'text-[26px]'} font-black leading-snug`}>{v.labels[e]}</span>
-          </div>
-        ))}
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ArmDiagram flexed={flexed} bicepsShort={has('biceps_contract')} tricepsShort={has('triceps_contract')} bicepsRelax={has('biceps_relax')} tricepsRelax={has('triceps_relax')} />
+        </div>
+        <div className="flex flex-col items-center gap-2">{labelled.map((e) => <Chip key={e} text={v.labels[e]} tone={tone(e)} />)}</div>
       </div>
     );
   }
+
+  // s04: the answer shown on the arm itself, biceps shortened and the pull arrow on.
+  if (has('praise_card')) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className="flex min-h-0 flex-1 items-center justify-center"><ArmDiagram flexed bicepsShort tricepsShort={false} bicepsRelax={false} tricepsRelax pull /></div>
+        <div className="flex justify-center"><Chip text={v.labels.praise_card} tone={C.mint} /></div>
+      </div>
+    );
+  }
+
+  // s04r: the three steps on a rail, the arm beside them showing where the sequence is.
+  if (tpl === 'sequence' && has('step1_contract')) {
+    const steps = ['step1_contract', 'pull_bone', 'joint_bend'];
+    const shown = steps.filter((e) => has(e));
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className="flex min-h-0 flex-[1.2] items-center justify-center"><ArmDiagram compact flexed={has('joint_bend')} bicepsShort tricepsShort={false} bicepsRelax={false} tricepsRelax pull={has('pull_bone')} /></div>
+        <div className="flex flex-col items-stretch" data-testid="step-rail">
+          {shown.map((e, k) => {
+            const last = k === shown.length - 1;
+            return (
+              <React.Fragment key={e}>
+                {k > 0 && <svg viewBox="0 0 24 14" className="mx-auto h-4 w-6" aria-hidden="true" data-testid="step-arrow"><path d="M12 1v9m0 0l-5-5m5 5l5-5" fill="none" stroke={C.orange} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                <div className="rounded-xl px-4 py-2 text-center" style={{ background: last ? C.chalk : C.chalk + 'bb', color: C.slateDeep, borderInlineStart: `8px solid ${last ? C.orange : C.mint}` }}>
+                  <span className="text-[15px] font-black leading-snug">{v.labels[e]}</span>
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // s08: muscles pull, never push: a bone being pulled with an arrow, the rule as one label on the drawing.
+  if (has('card_rule')) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
+        <PullDiagram pulling={has('highlight_pull')} />
+        <div className="flex flex-col items-center gap-2">
+          <Chip text={v.labels.card_rule} tone={C.chalk} />
+          {has('highlight_pull') && <Chip text={v.labels.highlight_pull} tone={C.orange} />}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="min-h-0 flex-1">
-        <ArmDiagram flexed={flexed} bicepsShort={has('biceps_contract')} tricepsShort={has('triceps_contract')} bicepsRelax={has('biceps_relax')} tricepsRelax={has('triceps_relax')} />
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        {lines.map((e) => <Chip key={e} text={v.labels[e]} tone={tone(e)} />)}
-      </div>
+    <div className="flex flex-1 flex-col justify-center gap-3">
+      {labelled.map((e) => <div key={e} className="mx-auto"><Chip text={v.labels[e]} tone={tone(e)} /></div>)}
     </div>
   );
 };
