@@ -155,9 +155,10 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
     : [];
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
-      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-90 blur-lg" />
+      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-contain" data-testid="board-plate" />
       {isCardTpl(plateTpl) && (
-        <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
+        <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid meet" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
           <PlateSlots v={v} tpl={plateTpl} />
         </svg>
       )}
@@ -511,15 +512,28 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
   // or the keyword chips under it so the paper is used rather than a small line in an empty field.
   if (tpl === 'text_card') {
     const extra = rest.filter((e) => e !== armEl);
+    // The sheet is the whole card, so the sheet is used top to bottom: the line large in the upper
+    // third, an ink rule under it, then a hand-drawn sketch of what the words are about. A sheet with
+    // one small line and two thirds of empty paper is the failure this replaces.
+    const words = extra.map((e) => v.labels[e] ?? '').join(' ');
+    const sketch = /مصر|نيل|موقع|طول|عرض|مناخ|جغر|خريط/.test(words) ? 'map' : '';
     return (
       <foreignObject x={slots[0].x} y={slots[0].y} width={slots[0].w} height={slots[0].h}>
-        <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: armEl ? 'center' : 'flex-start', gap: 26, paddingTop: armEl ? 0 : 56, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
+        <div dir="rtl" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 34, paddingBottom: 30, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
           {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
-          {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 54 }}>{v.labels[e]}</span>)}
+          {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 50 }}>{v.labels[e]}</span>)}
           {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
           {!armEl && (
-            <svg viewBox="0 0 600 40" style={{ width: '72%', height: 44, marginTop: 16 }} aria-hidden="true">
+            <svg viewBox="0 0 600 40" style={{ width: '70%', height: 40, marginTop: 4 }} aria-hidden="true">
               <path d="M6 26 C 150 8, 440 8, 594 22" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" />
+            </svg>
+          )}
+          {sketch === 'map' && (
+            <svg viewBox="0 0 100 100" style={{ width: '82%', height: 380 }} aria-hidden="true" data-testid="text-card-sketch">
+              <path d={EGYPT_PATH} fill="rgba(59,42,26,0.06)" stroke={INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={NILE_PATH} fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={NILE_ROSETTA} fill="none" stroke={C.mint} strokeWidth="2.1" strokeLinecap="round" />
+              <path d={NILE_DAMIETTA} fill="none" stroke={C.mint} strokeWidth="2.1" strokeLinecap="round" />
             </svg>
           )}
         </div>

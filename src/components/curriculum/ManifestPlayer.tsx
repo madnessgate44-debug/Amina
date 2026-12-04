@@ -146,9 +146,15 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
 
   if (!cursor || finished) {
     return (
-      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col gap-3 bg-[#f6ead2] px-4 py-6 text-slate-900" dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-picker">
+      <div className={`mx-auto flex h-full w-full max-w-[430px] flex-col gap-3 bg-[#f6ead2] px-4 py-6 text-slate-900 ${finished ? 'justify-center' : ''}`} dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-picker">
         <h1 className="text-lg font-black">{manifest.title}</h1>
-        {finished && <p className="text-sm font-bold text-[#8a4a12]">{isAr ? 'خلصنا الدرس!' : 'Lesson finished!'}</p>}
+        {finished && (
+          <div className="overflow-hidden rounded-2xl border border-[#ead9bd] bg-[#fff7e8]" data-testid="lesson-finished-card">
+            <img src="/noor/happy.webp" alt="" className="mx-auto h-64 w-auto object-contain pt-3" />
+            <p className="px-4 py-2 text-center text-sm font-black text-[#8a4a12]">{isAr ? 'خلصنا الدرس!' : 'Lesson finished!'}</p>
+            <p className="px-4 pb-3 text-center text-xs font-bold text-[#8a4a12]">{manifest.parts.map((p) => p.title).join(' · ')}</p>
+          </div>
+        )}
         <button type="button" onClick={() => begin()} className="flex items-center justify-center gap-2 rounded-2xl bg-[#d98e4f] px-4 py-3 text-sm font-black text-white">
           {finished ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />}{isAr ? 'ابدئي مع نور: الدرس كامل' : 'Start with Miss Noor: whole lesson'}
         </button>
