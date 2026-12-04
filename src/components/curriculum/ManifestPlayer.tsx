@@ -156,7 +156,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
 
-      <div className="relative mx-3 overflow-hidden rounded-3xl bg-[#1d130c] shadow-lg" style={{ aspectRatio: '9 / 16', maxHeight: '58vh' }}>
+      <div className="relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#1d130c] shadow-lg" data-testid="scene-frame">
         <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
@@ -192,7 +192,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
 
       <audio key={scene.id} ref={audioRef} src={`/${scene.audio.includes('/') ? scene.audio : `lessons/${manifest.lesson_id}/audio/${scene.audio}`}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
-      <div className="px-4 pt-3">
+      <div className="px-4 pb-4 pt-3">
         <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>
         {isAsk && audioDone && (
           <div className="mt-2 space-y-2" data-testid="ask-choices">
