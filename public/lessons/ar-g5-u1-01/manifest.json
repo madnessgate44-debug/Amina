@@ -1,0 +1,631 @@
+{
+ "schema_version": "3.1",
+ "lesson_id": "ar-g5-u1-01",
+ "subject": "arabic",
+ "grade": "g5",
+ "language": "ar-EG",
+ "title": "سر الحياة: الفكرة الرئيسة والمفعول به",
+ "role": "full",
+ "method": "sequence",
+ "voice": {
+  "engine": "gemini-tts",
+  "voice": "Kore",
+  "instructions": "Egyptian Arabic, warm female teacher"
+ },
+ "kb_ref": "ar_g5_u1_l1",
+ "audio_status": "pending",
+ "prop": {
+  "id": "nile_felucca",
+  "label": "مجسم مركب شراعي في النيل",
+  "kind": "model"
+ },
+ "source": {
+  "book": "اللغة العربية، الصف الخامس الابتدائي",
+  "unit": "الوحدة الأولى",
+  "lesson_title": "سر الحياة",
+  "pages": "7-8"
+ },
+ "examples": [
+  {
+   "id": "ex_main_idea",
+   "label": "الفكرة الرئيسة: نهر النيل مصدر الحياة والزراعة"
+  },
+  {
+   "id": "ex_mafool",
+   "label": "المفعول به: زرع الفلاح القطن"
+  }
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "title": "الفكرة الرئيسة والمفعول به",
+   "scene_ids": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s05w",
+    "s05r",
+    "s06",
+    "s07",
+    "s08",
+    "s08w",
+    "s08r",
+    "s09"
+   ]
+  }
+ ],
+ "sequence": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "cam": "noor_cam",
+   "kind": "hook",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "يَا أَمِينَة، شُوفِي مَكَتَبِي عَلَيْهِ مُجَسَّم مَرْكَب صُغَيَّر فِي نَهْر النِّيل الجَمِيل.",
+   "caption_text": "مركب في النيل يعبّر عن سر الحياة",
+   "audio": "s01.wav",
+   "duration_ms": 5700,
+   "visual": {
+    "kind": "pose",
+    "pose": "talk_front",
+    "shot": "near"
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "الاستماع: سر الحياة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s02"
+  },
+  {
+   "id": "s02",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "sequence",
+   "line": "لَمَّا نِسْتَمِع لِلنَّصّ، بِنَبْدَأ الأَوَّل بِالفِكْرَة الرَّئِيسَة ثُمَّ نُرَتِّب الفِكَر الفَرْعِيَّة بِتَرْتِيبِهَا.",
+   "caption_text": "الفكرة الرئيسة أولاً ثم الفكر الفرعية",
+   "audio": "s02.wav",
+   "duration_ms": 5700,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "sequence",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "step_1",
+      "text_key": "main_idea_title"
+     },
+     {
+      "t_ms": 1500,
+      "op": "draw",
+      "element": "step_2",
+      "text_key": "sub_ideas_title"
+     }
+    ]
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "ترتيب الفكر عند الاستماع",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s03"
+  },
+  {
+   "id": "s03",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "map",
+   "line": "شُوفِي الخَرِيطَة، مَجْرَى النِّيلِ يَحْمِلُ المَاءَ والزَّرْعَ لِكُلِّ مُدُنِ مِصْرَ الطَّيِّبَةِ.",
+   "caption_text": "خريطة النيل يمتد فيها الماء والزرع",
+   "audio": "s03.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "map",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "river_path",
+      "text_key": "nile_path"
+     },
+     {
+      "t_ms": 1500,
+      "op": "mark",
+      "element": "delta",
+      "text_key": "agriculture_label"
+     }
+    ]
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "خريطة أثر النيل",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s04"
+  },
+  {
+   "id": "s04",
+   "cam": "noor_cam",
+   "kind": "ask",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "listening",
+   "display_method": "noor_only",
+   "line": "يَا أَمِينَة، مَا الفِكْرَةُ الرَّئِيسَةُ فِي نَصِّ سِرِّ الحَيَاةِ الَّتِي سَمِعْنَاهَا؟",
+   "caption_text": "حدّدي الفكرة الرئيسة لنص سر الحياة",
+   "audio": "s04.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "shot": "near"
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "السؤال عن الفكرة الرئيسة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "expect": {
+    "surface": "chips",
+    "mode": "tap_or_voice",
+    "choices": [
+     {
+      "id": "c",
+      "label": "نهر النيل مصدر الحياة والزراعة في مصر",
+      "correct": true,
+      "accept_phrases": [
+       "نهر النيل مصدر الحياة والزراعة في مصر",
+       "مصدر الحياة والزراعة",
+       "نهر النيل مصدر الحياة"
+      ],
+      "next": "s05"
+     },
+     {
+      "id": "w",
+      "label": "الفيضان ظاهرة خطيرة فقط",
+      "correct": false,
+      "accept_phrases": [
+       "الفيضان ظاهرة خطيرة فقط",
+       "الفيضان ظاهرة خطيرة"
+      ],
+      "next": "s05w"
+     }
+    ],
+    "retry_next": "s05r",
+    "timeout_next": "s05r",
+    "give_answer_next": "s05r",
+    "max_attempts": 1
+   }
+  },
+  {
+   "id": "s05",
+   "cam": "board_cam",
+   "kind": "react",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "text_card",
+   "line": "إِجَابَةٌ مُمَتَازَةٌ يَا أَمِينَة، الفِكْرَةُ الرَّئِيسَةُ أَنَّ النِّيلَ مَصْدَرُ الحَيَاةِ فِعْلًا.",
+   "caption_text": "إجابة صحيحة النيل مصدر الحياة والزراعة",
+   "audio": "s05.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "text_card",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "card",
+      "text_key": "main_idea_card"
+     }
+    ]
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "تأكيد الفكرة الرئيسة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s06"
+  },
+  {
+   "id": "s05w",
+   "cam": "board_cam",
+   "kind": "react",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "gentle_correct",
+   "display_method": "text_card",
+   "line": "فَكِّرِي ثَانِيَةً يَا أَمِينَة، النَّصُّ يَتَكَلَّمُ عَنْ أَهَمِّيَّةِ النِّيلِ لِكُلِّ مِصْرَ.",
+   "caption_text": "النص يتحدث عن دور النيل الأساسي",
+   "audio": "s05w.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "text_card",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "card",
+      "text_key": "main_idea_card"
+     }
+    ]
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "تصحيح الفكرة الرئيسة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s05r"
+  },
+  {
+   "id": "s05r",
+   "cam": "board_cam",
+   "kind": "reexplain",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "text_card",
+   "line": "الفِكْرَة الرَّئِيسَة فِي نَصّ سِرِّ الحَيَاة هِيَ أَنَّ النِّيلَ مَصْدَرُ الحَيَاةِ والزِّرَاعَةِ.",
+   "caption_text": "تأكيد بطاقة الفكرة الرئيسة",
+   "audio": "s05r.wav",
+   "duration_ms": 5700,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "text_card",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "card",
+      "text_key": "main_idea_card"
+     }
+    ]
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "إعادة شرح الفكرة الرئيسة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s06"
+  },
+  {
+   "id": "s06",
+   "cam": "noor_cam",
+   "kind": "praise",
+   "concept_id": "ar_g5_u1_l1_c1",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "celebrating",
+   "display_method": "noor_only",
+   "line": "شَاطْرَة يَا أَمِينَة! عَرَفْتِ كَيْفَ نُحَدِّدُ الفِكْرَةَ الرَّئِيسَةَ بِسُهُولَةٍ فِي النَّصِّ.",
+   "caption_text": "ممتازة في تحديد الفكرة الرئيسة",
+   "audio": "s06.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "pose",
+    "pose": "celebrate",
+    "shot": "near"
+   },
+   "example_id": "ex_main_idea",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "إشادة بالفهم",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s07"
+  },
+  {
+   "id": "s07",
+   "cam": "board_cam",
+   "kind": "recall",
+   "concept_id": "ar_g5_u1_l1_c2",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "comparison",
+   "line": "اِفْتَكْرِي يَا أَمِينَة دَرْسَ الفَاعِلِ، الجُمْلَةُ الفِعْلِيَّةُ تَبْدَأُ بِفِعْلٍ ثُمَّ فَاعِلٍ.",
+   "caption_text": "تذكّر الجملة الفعلية والفاعل",
+   "audio": "s07.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "comparison",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "left_box",
+      "text_key": "verb_label"
+     },
+     {
+      "t_ms": 1200,
+      "op": "draw",
+      "element": "right_box",
+      "text_key": "subject_label"
+     }
+    ]
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "ربط مع الجملة الفعلية والفاعل",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s08",
+   "links": {
+    "lesson_id": "ar-g4-grammar-01",
+    "scene_id": "s03"
+   }
+  },
+  {
+   "id": "s08",
+   "cam": "noor_cam",
+   "kind": "ask",
+   "concept_id": "ar_g5_u1_l1_c2",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "listening",
+   "display_method": "noor_only",
+   "line": "يَا أَمِينَة، مَا الكَلِمَةُ الَّتِي تُمَثِّلُ المَفْعُولَ بِهِ فِي جُمْلَةِ زَرَعَ الفَلَّاحُ القُطْنَ؟",
+   "caption_text": "استخرجي المفعول به من الجملة",
+   "audio": "s08.wav",
+   "duration_ms": 6200,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "shot": "near"
+   },
+   "example_id": "ex_mafool",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "السؤال عن المفعول به",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "expect": {
+    "surface": "chips",
+    "mode": "tap_or_voice",
+    "choices": [
+     {
+      "id": "c",
+      "label": "القطنَ",
+      "correct": true,
+      "accept_phrases": [
+       "القطن",
+       "القطنَ",
+       "كلمة القطن"
+      ],
+      "next": "s09"
+     },
+     {
+      "id": "w",
+      "label": "الفلاحُ",
+      "correct": false,
+      "accept_phrases": [
+       "الفلاح",
+       "الفلاحُ"
+      ],
+      "next": "s08w"
+     }
+    ],
+    "retry_next": "s08r",
+    "timeout_next": "s08r",
+    "give_answer_next": "s08r",
+    "max_attempts": 1
+   }
+  },
+  {
+   "id": "s08w",
+   "cam": "noor_cam",
+   "kind": "react",
+   "concept_id": "ar_g5_u1_l1_c2",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "gentle_correct",
+   "display_method": "noor_only",
+   "line": "الفَلَّاحُ هُوَ الفَاعِلُ يَا أَمِينَة، نَبْحَثُ عَمَّنْ وَقَعَ عَلَيْهِ الفِعْلُ.",
+   "caption_text": "الفلاح فاعل والقطن مفعول به",
+   "audio": "s08w.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "pose",
+    "pose": "gentle_correct",
+    "shot": "near"
+   },
+   "example_id": "ex_mafool",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "تصحيح المفعول به",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s08r"
+  },
+  {
+   "id": "s08r",
+   "cam": "board_cam",
+   "kind": "reexplain",
+   "concept_id": "ar_g5_u1_l1_c2",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "comparison",
+   "line": "فِي جُمْلَةِ زَرَعَ الفَلَّاحُ القُطْنَ، القُطْنُ مَفْعُولٌ بِهِ مَنْصُوبٌ بِالْفَتْحَةِ الظَّاهِرَةِ.",
+   "caption_text": "مقارنة الفاعل والمفعول به",
+   "audio": "s08r.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "comparison",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "left_col",
+      "text_key": "subject_card"
+     },
+     {
+      "t_ms": 1500,
+      "op": "draw",
+      "element": "right_col",
+      "text_key": "mafool_card"
+     }
+    ]
+   },
+   "example_id": "ex_mafool",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "إعادة شرح المفعول به بالمقارنة",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s09",
+   "display_methods": [
+    "comparison",
+    "text_card"
+   ]
+  },
+  {
+   "id": "s09",
+   "cam": "noor_cam",
+   "kind": "close",
+   "concept_id": "ar_g5_u1_l1_c2",
+   "kb_ref": "ar_g5_u1_l1",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "رَائِعٌ يَا أَمِينَة، نَلْتَقِي فِي الدَّرْسِ القَادِمِ لِنَكْتَشِفَ المَزِيدَ، مَعَ السَّلَامَةِ.",
+   "caption_text": "ختام الدرس واللقاء القادم",
+   "audio": "s09.wav",
+   "duration_ms": 5300,
+   "visual": {
+    "kind": "pose",
+    "pose": "wave_close",
+    "shot": "near"
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "ar_g5_u1_l1",
+    "topic_label": "خاتمة الدرس",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   }
+  }
+ ],
+ "strings": {
+  "main_idea_title": "الفكرة الرئيسة",
+  "sub_ideas_title": "الفكر الفرعية",
+  "main_idea_card": "نهر النيل مصدر الحياة والزراعة",
+  "nile_path": "مجرى نهر النيل",
+  "agriculture_label": "الزراعة والحضارة",
+  "verb_label": "الفعل: زرع",
+  "subject_label": "الفاعل: الفلاح",
+  "subject_card": "الفلاحُ: فاعل مرفوع",
+  "mafool_card": "القطنَ: مفعول به منصوب"
+ },
+ "coverage": [
+  {
+   "item": "الفكرة الرئيسة في نص مسموع",
+   "scene_ids": [
+    "s04",
+    "s05",
+    "s05r"
+   ],
+   "keywords": [
+    "الفِكْرَة",
+    "الرَّئِيسَة"
+   ]
+  },
+  {
+   "item": "المفعول به اسم منصوب يقع عليه فعل الفاعل",
+   "scene_ids": [
+    "s08",
+    "s08r"
+   ],
+   "keywords": [
+    "المَفْعُول",
+    "بِهِ"
+   ]
+  }
+ ]
+}

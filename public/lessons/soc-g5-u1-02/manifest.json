@@ -1,0 +1,594 @@
+{
+ "schema_version": "3.1",
+ "lesson_id": "soc-g5-u1-02",
+ "subject": "social_studies",
+ "grade": "g5",
+ "language": "ar-EG",
+ "title": "مظاهر سطح مصر",
+ "role": "full",
+ "method": "map",
+ "voice": {
+  "engine": "gemini-tts",
+  "voice": "Kore",
+  "instructions": "Egyptian Arabic, warm female teacher"
+ },
+ "kb_ref": "soc_g5_u1_l2",
+ "audio_status": "pending",
+ "prop": {
+  "id": "relief_map",
+  "label": "مجسم تضاريس مصر",
+  "kind": "map_model"
+ },
+ "source": {
+  "book": "دراسات اجتماعية، الصف الخامس الابتدائي",
+  "unit": "الوحدة الأولى",
+  "lesson_title": "مظاهر سطح مصر",
+  "pages": "15-22"
+ },
+ "examples": [
+  {
+   "id": "ex_delta",
+   "label": "أرض الدلتا على شكل مثلث أخضر"
+  },
+  {
+   "id": "ex_sinai",
+   "label": "ملامح شبه جزيرة سيناء والتضاريس"
+  }
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "title": "مظاهر سطح مصر والأقسام التضاريسية",
+   "scene_ids": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s04w",
+    "s04r",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09"
+   ]
+  }
+ ],
+ "sequence": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "cam": "noor_cam",
+   "kind": "hook",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "أَهْلًا يَا أَمِينَة، تَعَالِي نِتَعَرَّف عَلَى التَّضَارِيس الأَرْبَعَة فِي جُمْهُورِيَّة مِصْر العَرَبِيَّة.",
+   "caption_text": "الأقسام التضاريسية الأربعة لسطح مصر",
+   "audio": "s01.wav",
+   "duration_ms": 6190,
+   "visual": {
+    "kind": "pose",
+    "pose": "talk_front",
+    "shot": "near"
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "مظاهر سطح مصر",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s02"
+  },
+  {
+   "id": "s02",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "map",
+   "display_methods": [
+    "map",
+    "comparison"
+   ],
+   "line": "شُوفِي خَرِيطَة الدَّلْتَا يَا أَمِينَة، أَرْض خَصْبَة شَكْلَهَا مِثْلَث عِنْدَ المَصَبّ.",
+   "caption_text": "الدلتا أرض خصبة على شكل مثلث أخضر",
+   "audio": "s02.wav",
+   "duration_ms": 5760,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "map",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "delta_map",
+      "text_key": "delta_title",
+      "method": "map"
+     },
+     {
+      "t_ms": 1400,
+      "op": "mark",
+      "element": "triangle_shape",
+      "text_key": "triangle_label",
+      "method": "map"
+     },
+     {
+      "t_ms": 2900,
+      "op": "mark",
+      "element": "fertile_land",
+      "text_key": "fertile_label",
+      "method": "comparison"
+     }
+    ]
+   },
+   "example_id": "ex_delta",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "شكل الدلتا",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s03"
+  },
+  {
+   "id": "s03",
+   "cam": "noor_cam",
+   "kind": "ask",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "listening",
+   "display_method": "noor_only",
+   "line": "فَكَّرِي يَا أَمِينَة، مَا هُوَ شَكْلُ أَرْضِ الدَّلْتَا عَلَى الخَرِيطَة يَا شَاطْرَة؟",
+   "caption_text": "اختاري الشكل الهندسي لأرض الدلتا",
+   "audio": "s03.wav",
+   "duration_ms": 5760,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "shot": "near"
+   },
+   "example_id": "ex_delta",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "سؤال عن شكل الدلتا",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "expect": {
+    "surface": "chips",
+    "mode": "tap_or_voice",
+    "choices": [
+     {
+      "id": "c",
+      "label": "مثلث أخضر",
+      "correct": true,
+      "accept_phrases": [
+       "مثلث أخضر",
+       "مثلث",
+       "شكل مثلث"
+      ],
+      "next": "s04"
+     },
+     {
+      "id": "w",
+      "label": "شريط طويل ضيق",
+      "correct": false,
+      "accept_phrases": [
+       "شريط ضيق",
+       "شريط طويل",
+       "شريط طويل ضيق"
+      ],
+      "next": "s04w"
+     }
+    ],
+    "retry_next": "s04r",
+    "timeout_next": "s04r",
+    "give_answer_next": "s04r",
+    "max_attempts": 1
+   }
+  },
+  {
+   "id": "s04",
+   "cam": "noor_cam",
+   "kind": "react",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "encouraging",
+   "display_method": "noor_only",
+   "line": "مِمْتَازَة يَا أَمِينَة! الدَّلْتَا أَرْض مِثْلَثِيَّة خَصْبَة عِنْدَ المَصَبِّ فِي البَحْرِ.",
+   "caption_text": "إجابة ممتازة عن أرض الدلتا المثلثية",
+   "audio": "s04.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "pose",
+    "pose": "encourage",
+    "shot": "near"
+   },
+   "example_id": "ex_delta",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "إجابة صحيحة شكل الدلتا",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s05"
+  },
+  {
+   "id": "s04w",
+   "cam": "noor_cam",
+   "kind": "react",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "gentle_correct",
+   "display_method": "noor_only",
+   "line": "فَكَّرِي ثَانِيَةً يَا أَمِينَة، الشَّرِيطُ الضَّيِّقُ هُوَ الوَادِي وليسَ الدَّلْتَا.",
+   "caption_text": "ملاحظة لطيفة للتفرقة بين الوادي والدلتا",
+   "audio": "s04w.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "pose",
+    "pose": "gentle_correct",
+    "shot": "near"
+   },
+   "example_id": "ex_delta",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "توجيه الفرق بين الوادي والدلتا",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s04r"
+  },
+  {
+   "id": "s04r",
+   "cam": "board_cam",
+   "kind": "reexplain",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "comparison",
+   "line": "الوَادِي شَرِيطٌ طَوِيل، أَمَّا الدَّلْتَا فَإِنَّهَا مِثْلَثٌ أَخْضَرُ يَنْتَهِي عِنْدَ البَحْرِ.",
+   "caption_text": "مقارنة الشكل بين وادي النيل والدلتا",
+   "audio": "s04r.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "comparison",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "valley_shape",
+      "text_key": "valley_label"
+     },
+     {
+      "t_ms": 1500,
+      "op": "draw",
+      "element": "delta_shape",
+      "text_key": "delta_comp_label"
+     },
+     {
+      "t_ms": 3200,
+      "op": "mark",
+      "element": "sea_mouth",
+      "text_key": "sea_label"
+     }
+    ]
+   },
+   "example_id": "ex_delta",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "مقارنة شكل الوادي والدلتا",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s05"
+  },
+  {
+   "id": "s05",
+   "cam": "board_cam",
+   "kind": "explain",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "sequence",
+   "display_methods": [
+    "sequence",
+    "text_card"
+   ],
+   "line": "شِبْهُ جَزِيرَةِ سِينَاءَ يَا أَمِينَة تَتَمَيَّزُ بِالهِضَابِ والمُرْتَفَعَاتِ فِي الجَنُوبِ.",
+   "caption_text": "تضاريس شبه جزيرة سيناء من الهضاب والجبال",
+   "audio": "s05.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "sequence",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "sinai_map",
+      "text_key": "sinai_title",
+      "method": "sequence"
+     },
+     {
+      "t_ms": 1800,
+      "op": "mark",
+      "element": "plateau_area",
+      "text_key": "plateau_label",
+      "method": "sequence"
+     },
+     {
+      "t_ms": 3500,
+      "op": "caption_card",
+      "element": "mountains_card",
+      "text_key": "mountain_card_label",
+      "method": "text_card"
+     }
+    ]
+   },
+   "example_id": "ex_sinai",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "تضاريس شبه جزيرة سيناء",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s06"
+  },
+  {
+   "id": "s06",
+   "cam": "noor_cam",
+   "kind": "praise",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "celebrating",
+   "display_method": "noor_only",
+   "line": "أَحْسَنْتِ جِدًّا يَا أَمِينَة! المَعْلُومَاتُ عَنْ تَضَارِيسِ سِينَاءَ وَاضِحَةٌ لَدَيْكِ.",
+   "caption_text": "ثناء على تميز أمينة في فهم تضاريس سيناء",
+   "audio": "s06.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "pose",
+    "pose": "celebrate",
+    "shot": "near"
+   },
+   "example_id": "ex_sinai",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "إتقان تضاريس سيناء",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   },
+   "next": "s07"
+  },
+  {
+   "id": "s07",
+   "cam": "board_cam",
+   "kind": "recall",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "map",
+   "line": "افْتَكْرِي يَا أَمِينَة، المَوْقِعُ الفَلَكِيُّ كَانَ عَنْ دَوَائِرِ العَرْضِ وخُطُوطِ الطُّولِ.",
+   "caption_text": "ربط الدرس السابق بالموقع الفلكي لمصر",
+   "audio": "s07.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "map",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "astro_map",
+      "text_key": "astro_map_title"
+     },
+     {
+      "t_ms": 1500,
+      "op": "mark",
+      "element": "grid_lines",
+      "text_key": "grid_lines_label"
+     }
+    ]
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "ربط بالموقع الفلكي",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s08",
+   "links": {
+    "lesson_id": "soc-g5-u1-01",
+    "scene_id": "s02"
+   }
+  },
+  {
+   "id": "s08",
+   "cam": "board_cam",
+   "kind": "practice",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "text_card",
+   "line": "جَرِّبِي مَعِي يَا أَمِينَة، المُنْخَفَضُ أَرْضٌ مُنْخَفِضَةٌ تَحِيطُ بِهَا المُرْتَفَعَاتُ.",
+   "caption_text": "تطبيق وممارسة على مفهوم المنخفضات والهضاب",
+   "audio": "s08.wav",
+   "duration_ms": 5330,
+   "visual": {
+    "kind": "board"
+   },
+   "board": {
+    "template": "text_card",
+    "steps": [
+     {
+      "t_ms": 0,
+      "op": "draw",
+      "element": "depress_card",
+      "text_key": "depress_card_text"
+     },
+     {
+      "t_ms": 1600,
+      "op": "mark",
+      "element": "low_land_box",
+      "text_key": "low_land_highlight"
+     }
+    ]
+   },
+   "example_id": "ex_sinai",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "تطبيق على مفاهيم السطح",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "next": "s09",
+   "expect": {
+    "surface": "chips",
+    "mode": "tap_or_voice",
+    "choices": [
+     {
+      "id": "c",
+      "label": "منخفض",
+      "correct": true,
+      "accept_phrases": [
+       "منخفض",
+       "أرض منخفضة",
+       "منخفض الفيوم"
+      ],
+      "next": "s09"
+     },
+     {
+      "id": "w",
+      "label": "هضبة مرتفعة",
+      "correct": false,
+      "accept_phrases": [
+       "هضبة",
+       "هضبة مرتفعة",
+       "مرتفعات"
+      ],
+      "next": "s04r"
+     }
+    ],
+    "retry_next": "s04r",
+    "timeout_next": "s04r",
+    "give_answer_next": "s04r",
+    "max_attempts": 1
+   }
+  },
+  {
+   "id": "s09",
+   "cam": "noor_cam",
+   "kind": "close",
+   "concept_id": "soc_g5_u1_l2_c1",
+   "kb_ref": "soc_g5_u1_l2",
+   "noor_state": "talking",
+   "display_method": "noor_only",
+   "line": "عَمَلٌ رَائِعٌ يَا أَمِينَة، نَلْتَقِي فِي الدَّرْسِ القَادِمِ لإِكْمَالِ المَنَاخِ، سَلَام.",
+   "caption_text": "ختام درس مظاهر سطح مصر مع تمنيات بالنجاح",
+   "audio": "s09.wav",
+   "duration_ms": 4900,
+   "visual": {
+    "kind": "pose",
+    "pose": "wave_close",
+    "shot": "near"
+   },
+   "example_id": "general",
+   "source_ref": {
+    "lesson_id": "soc-g5-u1-02",
+    "topic_label": "ختام الدرس",
+    "supports": "page"
+   },
+   "cut": {
+    "in": "cut"
+   }
+  }
+ ],
+ "strings": {
+  "delta_title": "خريطة الدلتا ووادي النيل",
+  "triangle_label": "شكل مثلث أخضر",
+  "fertile_label": "أراضي زراعية خصبة",
+  "valley_label": "وادي النيل شريط طويل ضيق",
+  "delta_comp_label": "الدلتا أرض مثلثة عند المصب",
+  "sea_label": "مصَبّ النيل في البحر المتوسط",
+  "sinai_title": "تضاريس شبه جزيرة سيناء",
+  "plateau_label": "هضاب مرتفعة ومستوية",
+  "mountain_card_label": "جبال وسيول جنوب سيناء",
+  "astro_map_title": "مراجعة الموقع الفلكي لمصر",
+  "grid_lines_label": "خطوط الطول ودوائر العرض",
+  "depress_card_text": "تعريف المنخفضات والهضاب في مصر",
+  "low_land_highlight": "أرض منخفضة تحيط بها مرتفعات"
+ },
+ "coverage": [
+  {
+   "item": "الدلتا مثلث أخضر عند مصب النيل",
+   "scene_ids": [
+    "s02",
+    "s04"
+   ],
+   "keywords": [
+    "الدَّلْتَا",
+    "مِثْلَث"
+   ]
+  },
+  {
+   "item": "شبه جزيرة سيناء والهضاب",
+   "scene_ids": [
+    "s05"
+   ],
+   "keywords": [
+    "سِينَاءَ",
+    "الهِضَابِ"
+   ]
+  }
+ ]
+}
