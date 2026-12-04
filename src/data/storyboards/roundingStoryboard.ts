@@ -62,6 +62,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'close',
     scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
+    clips: { ar: 'beat-01.mp4', fr: 'beat-01.mp4' },
     stillIndex: 2,
     figureHeightPct: 104,
     figureBottomPct: -28,

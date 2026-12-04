@@ -261,6 +261,7 @@ const StoryboardStage: React.FC<{
                 }}
                 src={src}
                 playsInline
+                muted={language !== 'fr'}
                 preload={i === idx ? 'auto' : 'metadata'}
                 className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
                 style={{
@@ -294,9 +295,15 @@ const StoryboardStage: React.FC<{
               }}
             />
           )}
-          {!clipMode && shot.scene && (
-            <div className="absolute" style={{ left: '1.9%', top: '25.7%', width: '80.6%', height: '39.2%' }}>
-              <AnimatedBoard scene={shot.scene} mode={boardMode} language={language} playing={playing} sceneKey={idx} />
+          {shot.scene && (
+            <div className="absolute" style={{ left: '5.56%', top: '12.5%', width: '61.1%', height: '55.5%' }}>
+              <AnimatedBoard
+                scene={shot.scene}
+                mode={clipMode ? 'ambient' : boardMode}
+                language={language}
+                playing={clipMode ? audioStarted && playing : playing}
+                sceneKey={idx}
+              />
             </div>
           )}
 
