@@ -91,13 +91,12 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; 
   // the step that names a method switches the board to that method from then on.
   const chain = methods && methods.length ? methods : null;
   let active = chain?.[0] ?? method ?? board.template;
-  let current = active;
   const live: BoardStep[] = [];
   for (const st of [...board.steps].sort((a, b) => a.t_ms - b.t_ms)) {
-    if (st.method) current = st.method;
     if (st.t_ms > t) break;
-    if (!chain || current === active) live.push(st);
-    if (st.method) active = st.method;
+    // The step that names a new method already belongs to that method, and drops the earlier method's steps.
+    if (st.method && st.method !== active) { active = st.method; live.length = 0; }
+    live.push(st);
   }
   const v = boardView({ ...board, steps: live }, t, strings);
   const tpl = chain ? active : (board.template || method || 'number_line');
