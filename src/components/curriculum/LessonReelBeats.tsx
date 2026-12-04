@@ -25,7 +25,7 @@ import { buildReelsForConcept, isValidReel, sourceLabelFor } from '../../service
 import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundingStoryboard';
 import { Language } from '../../types';
 import { displayName } from '../../utils/displayName';
-import { AnimatedBoard } from './board/AnimatedBoard';
+import { AnimatedBoard, StageBackdrop } from './board/AnimatedBoard';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
 const POSE_FOR_KIND: Record<ReelKind, string> = {
@@ -248,6 +248,7 @@ const StoryboardStage: React.FC<{
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
           style={{ aspectRatio: '620 / 954' }}
         >
+          <StageBackdrop mode={boardMode} />
           {/* The acted clip: Miss Noor plays the beat on the space set, with the
               left half of the frame left clear for the board below. */}
           {mountedClips.map((i) => {
@@ -295,7 +296,7 @@ const StoryboardStage: React.FC<{
             />
           )}
           {!clipMode && shot.scene && (
-            <div className="absolute" style={{ left: '1.9%', top: '25.7%', width: '80.6%', height: '39.2%' }}>
+            <div className="absolute" style={{ left: '3%', top: '15%', width: '56%', height: '27%' }}>
               <AnimatedBoard scene={shot.scene} mode={boardMode} language={language} playing={playing} sceneKey={idx} />
             </div>
           )}
