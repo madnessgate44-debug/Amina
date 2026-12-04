@@ -10,6 +10,7 @@
  *
  * Drawn art drops in without code changes:
  *   /noor/board/<lessonId>-<beat>.webp   a drawn board frame for that beat
+ *   /noor/board/<shot.boardAr>            that shot's Arabic plate, when it names one
  *   /noor/full/<pose>.webp               the full-figure Noor still
  *   /noor/full/beat-<n>.webp             the still for shot n of a storyboard
  * When a file is absent the beat falls back to the typographic board and the
@@ -122,6 +123,7 @@ const StoryboardStage: React.FC<{
   const [playing, setPlaying] = useState(true);
   const [moving, setMoving] = useState(false);
   const [boardMissing, setBoardMissing] = useState<Record<number, boolean>>({});
+  const [boardFallback, setBoardFallback] = useState<Record<number, boolean>>({});
   const [stillMissing, setStillMissing] = useState<Record<number, boolean>>({});
   const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
 
@@ -195,13 +197,20 @@ const StoryboardStage: React.FC<{
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
           style={{ aspectRatio: '620 / 954' }}
         >
-          {storyboard.map((_, i) =>
-            boardMissing[i] ? null : (
+          {storyboard.map((_, i) => {
+            if (boardMissing[i]) return null;
+            const basePath = `/noor/board/${lesson.id}-${i + 1}.webp`;
+            const arPlate = storyboard[i].boardAr;
+            const onArPlate = isAr && !!arPlate && !boardFallback[i];
+            return (
               <img
                 key={`board-${i}`}
-                src={`/noor/board/${lesson.id}-${i + 1}.webp`}
+                src={onArPlate ? `/noor/board/${arPlate}` : basePath}
                 alt=""
-                onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
+                onError={() => {
+                  if (onArPlate) setBoardFallback((prev) => ({ ...prev, [i]: true }));
+                  else setBoardMissing((prev) => ({ ...prev, [i]: true }));
+                }}
                 className={`noor-stage-fade absolute inset-0 h-full w-full object-cover ${i === idx ? 'noor-stage-drift' : ''}`}
                 style={{
                   opacity: i === idx ? 1 : 0,
@@ -209,8 +218,8 @@ const StoryboardStage: React.FC<{
                   animation: i === idx ? `${i % 2 === 0 ? 'noorDriftIn' : 'noorDriftOut'} 11s ease-out both` : undefined,
                 }}
               />
-            ),
-          )}
+            );
+          })}
 
           <div
             className="noor-stage-move absolute -translate-x-1/2"
