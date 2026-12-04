@@ -379,7 +379,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
     []
   );
   const railCircleBtn =
-    'w-12 h-12 rounded-full bg-slate-900/70 backdrop-blur-md text-white flex items-center justify-center border border-white/15';
+    'w-12 h-12 rounded-full bg-[#2a1b11]/80 backdrop-blur-md text-white flex items-center justify-center border border-white/15';
 
   const sectionRef = useRef(null as HTMLDivElement | null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
@@ -443,7 +443,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/40 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-t from-[#1a100a]/80 via-[#1a100a]/35 to-[#1a100a]/40 pointer-events-none"
       />
 
       <div
@@ -455,7 +455,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           if (delta) container.scrollBy({ top: delta });
         }}
       >
-        <div className="pointer-events-none sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-gradient-to-b from-[#0f1e33] via-[#0f1e33]/90 to-transparent">
+        <div className="pointer-events-none sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-gradient-to-b from-[#1a100a] via-[#1a100a]/90 to-transparent">
           <h1
             className="text-lg font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
           >
@@ -537,7 +537,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                   type="button"
                   onClick={() => setActiveTab('companion')}
                   aria-label={isAr ? 'كلمي نور' : language === 'fr' ? 'Parler à Noor' : 'Talk to Noor'}
-                  className="relative w-11 h-11 rounded-full ring-1 ring-white bg-slate-900/70 shrink-0 shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8923e]"
+                  className="relative w-11 h-11 rounded-full ring-1 ring-white bg-[#2a1b11]/80 shrink-0 shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8923e]"
                 >
                   <span className="block w-full h-full rounded-full overflow-hidden">
                     <img
@@ -548,7 +548,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute -top-0.5 end-0.5 w-3 h-3 rounded-full bg-[#e8923e] ring-2 ring-slate-900"
+                    className="absolute -top-0.5 end-0.5 w-3 h-3 rounded-full bg-[#e8923e] ring-2 ring-[#2a1b11]"
                   />
                 </button>
               </div>
@@ -569,20 +569,20 @@ export const ReelCard: React.FC<ReelCardProps> = ({
               </div>
               <div
                 key={shownReaction}
-                className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-slate-900/80 backdrop-blur-md border border-white/15 text-white px-3.5 py-2.5 shadow-lg ${motion ? 'noor-caption-enter' : ''}`} style={motion ? { animationDelay: '400ms' } : undefined}
+                className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-[#fff7e8] border border-[#ead9bd] text-slate-900 px-3.5 py-2.5 shadow-lg ${motion ? 'noor-caption-enter' : ''}`} style={motion ? { animationDelay: '400ms' } : undefined}
               >
-                <p className="text-sm font-bold leading-snug text-white">
+                <p className="text-sm font-bold leading-snug text-slate-900">
                   {isReacting && chosen !== null ? '…' : shownReaction.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim()}
                 </p>
                 {(namedMisconception || offlineTeacher) && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {namedMisconception && (
-                      <span className="text-xs font-bold text-[#e8923e] bg-slate-950/70 border border-[#e8923e]/40 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-[#8a4a12] bg-[#ffe9c9] border border-[#e8923e]/50 px-2 py-0.5 rounded-full">
                         {isAr ? 'عرفنا الغلطة' : reel.language === 'fr' ? 'Erreur identifiée' : 'Misconception named'}
                       </span>
                     )}
                     {offlineTeacher && (
-                      <span className="text-xs font-bold text-white/90 bg-slate-950/70 border border-white/15 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-slate-800 bg-[#f2e6cf] border border-[#ead9bd] px-2 py-0.5 rounded-full">
                         {isAr ? 'معلمة بدون إنترنت' : reel.language === 'fr' ? 'Maîtresse hors ligne' : 'Offline teacher'}
                       </span>
                     )}
@@ -594,7 +594,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             {/* Reaction & utility row: preserves laugh/wow/like, voice mute, ask Noor, and skip */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div
-                className="inline-flex items-center gap-1 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 p-1"
+                className="inline-flex items-center gap-1 rounded-full bg-[#2a1b11]/80 backdrop-blur-md border border-white/15 p-1"
                 data-testid="emoji-reactions"
               >
                 {(
@@ -645,7 +645,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                         return !m;
                       });
                     }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-[#2a1b11]/80 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     {muted ? <VolumeX className="w-4 h-4" strokeWidth={2} /> : <Volume2 className="w-4 h-4" strokeWidth={2} />}
                     <span>{isAr ? 'الصوت' : language === 'fr' ? 'Voix' : 'Voice'}</span>
@@ -657,7 +657,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                     type="button"
                     onClick={onTeachMore}
                     aria-label={isAr ? 'علّمني أكتر' : reel.language === 'fr' ? 'Explique-moi plus' : 'Teach me more'}
-                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/80 backdrop-blur-md border border-[#e8923e]/60 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-[#2a1b11]/85 backdrop-blur-md border border-[#e8923e]/60 text-white text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     <Sparkles className="w-4 h-4 text-[#e8923e]" strokeWidth={2} />
                     <span>{isAr ? 'اسأل نور' : reel.language === 'fr' ? 'Demander à Noor' : 'Ask Noor'}</span>
@@ -669,7 +669,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                     type="button"
                     onClick={onSkip}
                     aria-label={isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}
-                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-[#2a1b11]/80 backdrop-blur-md border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     <ChevronsDown className="w-4 h-4" strokeWidth={2} />
                     <span>{isAr ? 'تخطّي' : reel.language === 'fr' ? 'Passer' : 'Skip'}</span>
@@ -696,17 +696,17 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                         revealCorrect
                           ? 'bg-[#e8923e] text-slate-950 border-2 border-[#e8923e] ' + (motion ? 'feed-correct' : '')
                           : revealWrong
-                          ? 'bg-rose-950/90 text-white border-2 border-rose-400/70 ' + (motion ? 'feed-shake' : '')
+                          ? 'bg-rose-100 text-rose-950 border-2 border-rose-400 ' + (motion ? 'feed-shake' : '')
                           : chosen !== null
-                          ? 'bg-slate-900/50 text-white/50 border border-white/10'
-                          : 'bg-slate-900/80 text-white border border-white/20 hover:border-[#e8923e]/70'
+                          ? 'bg-[#fff7e8]/60 text-slate-500 border border-[#ead9bd]'
+                          : 'bg-[#fff7e8] text-slate-900 border border-[#ead9bd] hover:border-[#e8923e]'
                       }`}
                     >
                       <span dir={/[\u0600-\u06FF]/.test(opt.text) ? 'rtl' : 'ltr'} className="flex-1 text-start">
                         {opt.text}
                       </span>
                       {revealCorrect && <Check className="w-5 h-5 shrink-0" strokeWidth={2.5} />}
-                      {revealWrong && <XIcon className="w-5 h-5 shrink-0 text-rose-300" strokeWidth={2.5} />}
+                      {revealWrong && <XIcon className="w-5 h-5 shrink-0 text-rose-700" strokeWidth={2.5} />}
                       {revealCorrect && motion && (
                         <span className="absolute inset-0 pointer-events-none" aria-hidden="true">
                           {confetti.map((c, k) => (
@@ -735,7 +735,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             )}
 
             {isQuestion && chosen === null && voiceEnabled && (
-              <div className="mt-3 flex items-center gap-3 rounded-2xl bg-slate-900/75 backdrop-blur-md border border-white/15 px-3 py-2">
+              <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#2a1b11]/80 backdrop-blur-md border border-white/15 px-3 py-2">
                 <VoiceInputControl
                   buttonSize="md"
                   handsFree={handsFreeOn}
@@ -779,11 +779,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({
           {/* Bottom-anchored info block: subject-duration chip, bold title, max-2-line subtitle */}
           <div className="w-full text-start mt-6 mb-3">
             <div className="mb-2 flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-full bg-slate-900/80 backdrop-blur-md border border-white/10 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+              <span className="inline-flex items-center rounded-full bg-[#2a1b11]/85 backdrop-blur-md border border-white/10 px-3 py-1 text-xs font-semibold text-white shadow-sm">
                 {metaChipText}
               </span>
               {reasonText && (
-                <span className="inline-flex items-center rounded-full bg-slate-900/70 backdrop-blur-md border border-[#e8923e]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#e8923e]">
+                <span className="inline-flex items-center rounded-full bg-[#2a1b11]/80 backdrop-blur-md border border-[#e8923e]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#e8923e]">
                   {reasonText}
                 </span>
               )}
@@ -840,7 +840,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
             type="button"
             onClick={handleScrollDown}
             aria-label={scrollCueLabel}
-            className="min-w-[44px] min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-slate-900/80 border border-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-md"
+            className="min-w-[44px] min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-[#2a1b11]/85 border border-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-md"
           >
             <ChevronsDown className="w-3.5 h-3.5 text-[#e8923e]" strokeWidth={2} />
             <span>{scrollCueLabel}</span>

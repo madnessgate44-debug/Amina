@@ -57,7 +57,7 @@ export const ReelVisual: React.FC<ReelVisualProps> = ({ reel, isAr, reducedMotio
 
   return (
     <figure
-      className={`mt-4 rounded-2xl border border-white/12 bg-[#1D2A44]/70 overflow-hidden ${className}`}
+      className={`mt-4 rounded-2xl border border-white/12 bg-[#3a2616]/70 overflow-hidden ${className}`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       <canvas
