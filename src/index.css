@@ -213,7 +213,7 @@
 }
 
 /* Feed stage motion (existing functions only) */
-.feed-stage-bg{background:radial-gradient(120% 70% at 80% 0%,#1D5E5B 0%,#12403F 40%,#081C1C 100%)}
+.feed-stage-bg{background:radial-gradient(120% 70% at 80% 0%,#6b4426 0%,#3a2416 45%,#1B120C 100%)}
 @keyframes feedRise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
 @keyframes feedWord{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes feedFade{from{opacity:0}to{opacity:1}}
