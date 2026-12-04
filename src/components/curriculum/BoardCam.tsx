@@ -147,7 +147,10 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // Counted from the scene's own steps, not from the steps that have fired: a plate that changes
   // mid-scene because the second step arrived is a jump on screen.
   const labelled = board.steps.filter((st) => st.text_key && (strings?.[st.text_key] ?? '').trim()).length;
-  const soloSheet = plateTpl === 'sequence' && labelled === 1;
+  // Three steps on a five-strip plate leaves two empty cards and a thin line on each of the rest.
+  // Up to three steps are written stacked on the single sheet, which fills the paper; only a scene
+  // that fills four or five strips uses the strip plate.
+  const soloSheet = plateTpl === 'sequence' && labelled <= 3;
   const shownPlate = soloSheet ? 'board/text_card_plate.png' : plate;
   const shownTpl = soloSheet ? 'text_card' : plateTpl;
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
