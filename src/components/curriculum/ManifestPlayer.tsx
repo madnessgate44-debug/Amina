@@ -160,7 +160,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
-          <BoardCam board={scene.board!} t={t} />
+          <BoardCam board={scene.board!} t={t} method={scene.display_method} methods={scene.display_methods} />
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
@@ -190,7 +190,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         </div>
       </div>
 
-      <audio key={scene.id} ref={audioRef} src={`/${scene.audio}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
+      <audio key={scene.id} ref={audioRef} src={`/${scene.audio.includes('/') ? scene.audio : `lessons/${manifest.lesson_id}/audio/${scene.audio}`}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
       <div className="px-4 pt-3">
         <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>

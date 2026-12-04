@@ -20,7 +20,7 @@ export type Pose = (typeof POSE_BANK)[number];
 
 export interface ManifestCut { in?: 'cut' | 'dissolve'; ms?: number }
 
-export type BoardOp = 'title' | 'number' | 'blocks' | 'ghost' | 'line' | 'marker' | 'arrow' | 'chip' | 'rule' | 'pulse' | 'erase' | 'hold';
+export type BoardOp = 'title' | 'number' | 'blocks' | 'ghost' | 'line' | 'marker' | 'arrow' | 'chip' | 'rule' | 'pulse' | 'erase' | 'hold' | 'draw' | 'mark' | 'move' | 'item' | 'caption_card';
 export interface BoardStep {
   t_ms: number;
   op: BoardOp;
@@ -36,13 +36,20 @@ export interface BoardStep {
   value?: number;
   look_at?: number;
   from?: number;
-  to?: number;
+  /** A count target, or where a `move` takes its element. */
+  to?: number | string;
   half?: boolean;
   step?: number;
   move_to?: number;
   at?: string;
   style?: 'solid' | 'dashed';
   ms?: number;
+  /** Named element the app draws inside the template (hill, ball, tens_rods, ...). */
+  element?: string;
+  from_key?: string;
+  to_key?: string;
+  /** In a display_methods chain, which method this step belongs to. */
+  method?: string;
 }
 export interface BoardSpec { template: string; palette?: string; steps: BoardStep[] }
 
@@ -60,6 +67,12 @@ export interface ManifestExpect {
 export interface ManifestScene {
   id: string;
   kind: SceneKind;
+  /** How this scene's idea is shown (number_line, rounding_hill, base_ten_blocks, ...). */
+  display_method?: string;
+  /** Two or more methods shown in sequence inside one scene; each board step names its method. */
+  display_methods?: string[];
+  /** Which worked example this scene shows (top-level examples[]). */
+  example_id?: string;
   /** Which camera this scene is shot on. Mandatory in v3. */
   cam: Cam;
   cut?: ManifestCut;
@@ -100,6 +113,7 @@ export interface LessonManifest {
   character_ref?: string;
   voice?: { engine: string; voice: string; instructions?: string };
   method?: string;
+  examples?: { id: string; label: string }[];
   duration_target_s?: number;
   sequence: string[];
   parts: ManifestPart[];
@@ -107,7 +121,7 @@ export interface LessonManifest {
 }
 
 const ACTIONS: OverlayAction[] = ['show', 'hide', 'count', 'highlight', 'pulse'];
-const BOARD_OPS: BoardOp[] = ['title', 'number', 'blocks', 'ghost', 'line', 'marker', 'arrow', 'chip', 'rule', 'pulse', 'erase', 'hold'];
+const BOARD_OPS: BoardOp[] = ['title', 'number', 'blocks', 'ghost', 'line', 'marker', 'arrow', 'chip', 'rule', 'pulse', 'erase', 'hold', 'draw', 'mark', 'move', 'item', 'caption_card'];
 const CAMS: Cam[] = ['noor_cam', 'board_cam'];
 
 export function sceneProblems(s: ManifestScene): string[] {
@@ -158,7 +172,7 @@ export function sceneProblems(s: ManifestScene): string[] {
 
 /** A lesson ships whole or not at all: any invalid scene, dangling target, or missing required kind rejects it. */
 export function manifestProblems(m: LessonManifest): string[] {
-  if (m.schema_version !== 3) return [`unsupported schema_version ${m.schema_version}`];
+  if (m.schema_version !== 3 && m.schema_version !== 3.1) return [`unsupported schema_version ${m.schema_version}`];
   const out: string[] = [];
   const byId = new Map(m.scenes.map((s) => [s.id, s]));
   for (const s of m.scenes) for (const p of sceneProblems(s)) out.push(`${s.id}: ${p}`);
