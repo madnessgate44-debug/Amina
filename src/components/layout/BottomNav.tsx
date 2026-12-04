@@ -31,9 +31,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ overlay = false }) => {
   return (
     <nav
       className={`${overlay ? 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-lg' : 'sticky bottom-0'} z-40 safe-bottom`}
-      style={{ backgroundColor: '#161E34', borderTop: '1px solid rgba(255,255,255,0.06)' }}
+      style={{ backgroundColor: '#1B120C', borderTop: '1px solid rgba(231,214,180,0.14)' }}
     >
-      <div className="max-w-lg mx-auto grid grid-cols-4" style={{ backgroundColor: '#161E34' }}>
+      <div className="max-w-lg mx-auto grid grid-cols-4" style={{ backgroundColor: '#1B120C' }}>
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
