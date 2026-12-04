@@ -38,6 +38,13 @@ interface LessonStudyModalProps {
   onClose: () => void;
 }
 
+// True when the text is mainly Latin letters (French), not Arabic.
+const mostlyLatin = (t: string): boolean => {
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  const lat = (t.match(/[A-Za-z\u00C0-\u00FF]/g) || []).length;
+  return lat > ar;
+};
+
 export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onClose }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
@@ -440,7 +447,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               studentName={studentName}
             />
 
-            {lesson.readingText && !frNote && (
+            {lesson.readingText && !(isAr && mostlyLatin(lesson.readingText)) && (
               <details className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-700">
                   <BookOpen className="h-3.5 w-3.5" />
