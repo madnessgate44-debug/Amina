@@ -140,26 +140,25 @@ assert.deepEqual(manifestProblems(fixture()), []);
   expectProblem(m, 'unsupported schema_version 2');
 }
 
-// The board draws only what its steps have reached, and a ten is a bar of ten cells.
+// The board draws only what its steps have reached.
 {
   const board = {
-    template: 'tens_grouping',
+    template: 'rounding_hill',
     steps: [
-      { t_ms: 0, op: 'title' as const, text_key: 'round_to_ten' },
-      { t_ms: 500, op: 'blocks' as const, id: 'tens', count: 4, unit: 10, stagger_ms: 350 },
-      { t_ms: 2600, op: 'ghost' as const, id: 'gap', count: 3, next_to: 'tens' },
-      { t_ms: 3000, op: 'chip' as const, value: 3, at: 'gap' },
+      { t_ms: 0, op: 'draw' as const, element: 'hill' },
+      { t_ms: 400, op: 'draw' as const, element: 'flag_left', text_key: 'hill_left' },
+      { t_ms: 1800, op: 'marker' as const, element: 'ball', text_key: 'n68' },
+      { t_ms: 3600, op: 'move' as const, element: 'ball', to: 'right' },
     ],
   };
   let v = boardView(board, 0);
-  assert.equal(v.title, 'نقرّب لأقرب عشرة');
-  assert.equal(v.groups.length, 0, 'nothing before its step');
-  v = boardView(board, 1200);
-  assert.equal(v.groups[0].visible, 3, 'bars arrive staggered');
+  assert.deepEqual(v.order, ['hill'], 'nothing before its step');
+  v = boardView(board, 1000);
+  assert.deepEqual(v.order, ['hill', 'flag_left']);
+  assert.equal(v.labels.flag_left, '٦٠');
   v = boardView(board, 4000);
-  assert.equal(v.groups[0].visible, 4);
-  assert.equal(v.groups[1].ghost, true);
-  assert.equal(v.chips[0].text, '٣');
+  assert.equal(v.labels.ball, '٦٨');
+  assert.equal(v.side, 'right', 'the ball rolls to the nearer ten');
 }
 
 // The adapter: sequence order is the default, an ask's choices carry their own branch.
