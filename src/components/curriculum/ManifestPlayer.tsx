@@ -51,6 +51,22 @@ function applyEvent(s: ObjState, ev: ManifestOverlay, t: number) {
   } else { s.visible = true; s.flashUntil = Math.max(s.flashUntil, ev.t_ms + FLASH_MS); }
 }
 
+
+/* A still scene is a slideshow frame, not a freeze: the manifest's one camera move
+   plays over the scene's own audio, eased, and stops at the cut. board_cam is drawn
+   by the app, so camera motion never applies there. */
+const CAM_EASE = (p: number) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+export function camTransform(cam: string | undefined, p: number): string {
+  const e = CAM_EASE(Math.min(1, Math.max(0, p)));
+  switch (cam) {
+    case 'push_in': return `scale(${(1 + 0.12 * e).toFixed(4)})`;
+    case 'pull_out': return `scale(${(1.12 - 0.12 * e).toFixed(4)})`;
+    case 'pan_x': return `scale(1.08) translateX(${(-3.5 + 7 * e).toFixed(3)}%)`;
+    case 'tilt_y': return `scale(1.08) translateY(${(-3 + 6 * e).toFixed(3)}%)`;
+    default: return 'scale(1)';
+  }
+}
+
 type SR = { new (): { lang: string; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; stop: () => void } };
 
 export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () => void }> = ({ manifest, onClose }) => {
@@ -157,7 +173,13 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
-          <img key={scene.id} src={`/${scene.visual.kind === 'pose' ? (POSE_SRC[scene.visual.pose ?? ''] ?? 'noor/talking.webp') : scene.visual.src}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img
+            key={scene.id}
+            src={`/${scene.visual.kind === 'pose' ? (POSE_SRC[scene.visual.pose ?? ''] ?? 'noor/talking.webp') : scene.visual.src}`}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ transform: camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1), transition: 'transform 120ms linear' }}
+          />
         )}
         {!isBoard && scene.objects.map((o) => {
           const s = states[o.id];
