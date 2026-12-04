@@ -335,7 +335,7 @@ const PlaceValue: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
 
 /** The painted arm plate. Two image states (bent, extended); the board overlays Arabic labels with leader lines and a
  *  highlight on whichever muscle is contracted. Coordinates are in the 300x400 space of the 3:4 plate. */
-const ARM_LABELS = { biceps: 'العضلة الأمامية', triceps: 'العضلة الخلفية', joint: 'المفصل' };
+const ARM_LABELS = { biceps: 'العضلة الأمامية (البايسبس)', triceps: 'العضلة الخلفية', joint: 'المفصل' };
 type Pt = [number, number];
 const ARM_GEO = {
   flexed: {
@@ -596,6 +596,7 @@ const Coins: React.FC<{ v: BoardView; tm: Tm }> = ({ v, tm }) => {
         ))}
         {seen(v, 'coins') && v.labels.coins && <Chip text={v.labels.coins} tone={C.mint} />}
       </div>
+      {seen(v, 'line') && <Line v={v} tm={tm} />}
       {seen(v, 'answer') && <div className="flex justify-center"><Chip text={v.labels.answer ?? ''} /></div>}
     </div>
   );
