@@ -16,8 +16,8 @@
  * approved cut bust, so the page never breaks on missing art.
  */
 
-import React, { useMemo, useState } from 'react';
-import { Play, Volume2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pause, Play, Volume2 } from 'lucide-react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { Reel, ReelKind } from '../../types/reel';
 import { buildReelsForConcept, isValidReel, sourceLabelFor } from '../../services/reels/reelGenerator';
@@ -86,37 +86,26 @@ const Progress: React.FC<{ count: number; isAr: boolean; isFr: boolean; onOpenRe
   </div>
 );
 
-/**
- * The camera move each shot plays: she is pushed in while she talks to the
- * child, and the frame settles back while she stands at the board.
- */
-const ZOOM_CLASS: Record<string, string> = {
-  close: 'noor-shot-zoom-in',
-  medium: 'noor-shot-zoom-in-soft',
-  full: 'noor-shot-zoom-out',
-  wide: 'noor-shot-zoom-out',
-};
-
-const SHOT_MOTION_CSS = `
-@keyframes noorShotZoomIn { from { transform: scale(1); } to { transform: scale(1.07); } }
-@keyframes noorShotZoomInSoft { from { transform: scale(1); } to { transform: scale(1.04); } }
-@keyframes noorShotZoomOut { from { transform: scale(1.06); } to { transform: scale(1); } }
-@keyframes noorBoardDrift { from { transform: scale(1); } to { transform: scale(1.03); } }
-.noor-shot-zoom-in { animation: noorShotZoomIn ease-in-out both; }
-.noor-shot-zoom-in-soft { animation: noorShotZoomInSoft ease-in-out both; }
-.noor-shot-zoom-out { animation: noorShotZoomOut ease-in-out both; }
-.noor-board-drift { animation: noorBoardDrift 16s ease-in-out both; transform-origin: 50% 100%; }
+const STAGE_CSS = `
+@keyframes noorWalkBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.6%); } }
+.noor-walking { animation: noorWalkBob 0.36s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) {
-  .noor-shot-zoom-in, .noor-shot-zoom-in-soft, .noor-shot-zoom-out, .noor-board-drift { animation: none; }
+  .noor-walking { animation: none; }
+  .noor-stage-move, .noor-stage-fade { transition-duration: 1ms !important; }
 }
 `;
 
+const MOVE_MS = 1100;
+
 /**
- * The drawn storyboard: one shot per beat. The board frame is the scene, Noor
- * stands in it at the authored size, and her line sits under the shot. Missing
- * art falls back per shot, so one absent file never breaks the reel.
+ * The drawn storyboard as one continuous scene. The room stays put: the board
+ * frame cross-fades from shot to shot, and Miss Noor travels between her
+ * marks (close-up, then out to the board, then along it) instead of cutting.
+ * While she moves she bobs, so a change of place reads as a walk. Her pose
+ * cross-fades on arrival. Playback runs on its own and can be paused or
+ * jumped; a missing still never breaks the scene.
  */
-const StoryboardReel: React.FC<{
+const StoryboardStage: React.FC<{
   lesson: OfficialCurriculumLesson;
   storyboard: Storyboard;
   language: Language;
@@ -126,91 +115,166 @@ const StoryboardReel: React.FC<{
   onOpenReel: () => void;
   studentName: string;
 }> = ({ lesson, storyboard, language, isAr, isFr, onSpeak, onOpenReel, studentName }) => {
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [moving, setMoving] = useState(false);
   const [boardMissing, setBoardMissing] = useState<Record<number, boolean>>({});
-  const [figureMissing, setFigureMissing] = useState<Record<number, boolean>>({});
+  const [stillMissing, setStillMissing] = useState<Record<number, boolean>>({});
   const sourceLabel = useMemo(() => sourceLabelFor(lesson, language), [lesson, language]);
 
+  const lineOf = (i: number): string => {
+    const shot = storyboard[i];
+    const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
+    return raw.split('{name}').join(studentName);
+  };
+  const line = lineOf(idx);
+  const shot = storyboard[idx];
+
+  // Walk bob for the length of each move.
+  useEffect(() => {
+    setMoving(true);
+    const t = window.setTimeout(() => setMoving(false), MOVE_MS);
+    return () => window.clearTimeout(t);
+  }, [idx]);
+
+  // Auto-advance: reading time for the line, never shorter than the move.
+  useEffect(() => {
+    if (!playing) return undefined;
+    if (idx >= storyboard.length - 1) {
+      const stop = window.setTimeout(() => setPlaying(false), 4500);
+      return () => window.clearTimeout(stop);
+    }
+    const ms = Math.min(9000, Math.max(4800, 2600 + line.length * 70));
+    const t = window.setTimeout(() => setIdx((n) => n + 1), ms);
+    return () => window.clearTimeout(t);
+  }, [idx, playing, line, storyboard.length]);
+
+  const left = shot.side === 'left' ? 27 : shot.side === 'right' ? 77 : 50;
+  const ease = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
+
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
-      <style>{SHOT_MOTION_CSS}</style>
-      <Progress count={storyboard.length} isAr={isAr} isFr={isFr} onOpenReel={onOpenReel} />
-      {storyboard.map((shot, i) => {
-        const raw = isAr ? shot.lineAr : isFr ? shot.lineFr : shot.lineEn;
-        const line = raw.split('{name}').join(studentName);
-        const boardSrc = `/noor/board/${lesson.id}-${i + 1}.webp`;
-        const figureSrc = figureMissing[i] ? '/noor/cut/normal.png' : `/noor/full/beat-${shot.stillIndex ?? i + 1}.webp`;
-        return (
-          <section
-            key={`${lesson.id}-shot-${i + 1}`}
-            data-testid="lesson-beat"
-            className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
-          >
-            <div
-              className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-              style={{ aspectRatio: '620 / 835' }}
+    <div className="space-y-3 animate-in fade-in duration-200">
+      <style>{STAGE_CSS}</style>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-1 items-center gap-1 pe-3">
+          {storyboard.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`${i + 1}/${storyboard.length}`}
+              onClick={() => {
+                setIdx(i);
+                setPlaying(true);
+              }}
+              className="flex h-4 flex-1 items-center"
             >
-              {!boardMissing[i] && (
-                <img
-                  src={boardSrc}
-                  alt=""
-                  onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
-                  className="absolute inset-0 h-full w-full object-cover noor-board-drift"
-                />
-              )}
-              <div
-                className="absolute -translate-x-1/2"
-                style={{
-                  left: shot.side === 'left' ? '27%' : shot.side === 'right' ? '77%' : '50%',
-                  height: `${shot.figureHeightPct}%`,
-                  bottom: `${shot.figureBottomPct}%`,
-                  aspectRatio: '420 / 728',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSpeak(line)}
-                  aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
-                  className="block h-full w-full cursor-pointer"
-                  style={shot.flip ? { transform: 'scaleX(-1)' } : undefined}
-                >
+              <span className={`h-1.5 w-full rounded-full transition-colors ${i === idx ? 'bg-[#D98E4F]' : i < idx ? 'bg-white/50' : 'bg-white/20'}`} />
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={onOpenReel}
+          title={isAr ? 'شغّلي الريل كامل' : isFr ? 'Lire le reel en entier' : 'Play the full reel'}
+          className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10"
+        >
+          <Play className="w-3 h-3" />
+          <span>{isAr ? 'الريل' : 'Reel'}</span>
+        </button>
+      </div>
+
+      <section
+        data-testid="lesson-beat"
+        data-shot={idx + 1}
+        className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1a2b]"
+      >
+        <div
+          className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
+          style={{ aspectRatio: '620 / 835' }}
+        >
+          {storyboard.map((_, i) =>
+            boardMissing[i] ? null : (
+              <img
+                key={`board-${i}`}
+                src={`/noor/board/${lesson.id}-${i + 1}.webp`}
+                alt=""
+                onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
+                className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
+                style={{ opacity: i === idx ? 1 : 0, transition: 'opacity 700ms ease-in-out' }}
+              />
+            ),
+          )}
+
+          <div
+            className="noor-stage-move absolute -translate-x-1/2"
+            style={{
+              left: `${left}%`,
+              height: `${shot.figureHeightPct}%`,
+              bottom: `${shot.figureBottomPct}%`,
+              aspectRatio: '420 / 728',
+              transition: `left ${MOVE_MS}ms ${ease}, height ${MOVE_MS}ms ${ease}, bottom ${MOVE_MS}ms ${ease}`,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => onSpeak(line)}
+              aria-label={isAr ? 'اسمعي نور تاني' : isFr ? 'Réécouter Miss Noor' : 'Hear Miss Noor again'}
+              className={`relative block h-full w-full cursor-pointer ${moving ? 'noor-walking' : ''}`}
+            >
+              {storyboard.map((s, i) => {
+                const still = s.stillIndex ?? i + 1;
+                return stillMissing[i] ? null : (
                   <img
-                    src={figureSrc}
+                    key={`still-${i}`}
+                    src={`/noor/full/beat-${still}.webp`}
                     alt=""
-                    onError={() => setFigureMissing((prev) => ({ ...prev, [i]: true }))}
-                    className={`h-full w-full max-w-none object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] ${ZOOM_CLASS[shot.camera]}`}
+                    onError={() => setStillMissing((prev) => ({ ...prev, [i]: true }))}
+                    className="noor-stage-fade absolute inset-0 h-full w-full max-w-none object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
                     style={{
-                      transformOrigin: '50% 100%',
-                      animationDuration: shot.camera === 'close' ? '11s' : shot.camera === 'wide' ? '13s' : '9s',
+                      opacity: i === idx ? 1 : 0,
+                      transform: s.flip ? 'scaleX(-1)' : undefined,
+                      transition: 'opacity 450ms ease-in-out',
                     }}
                   />
-                </button>
-              </div>
-              <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
-                {i + 1}/{storyboard.length}
-              </span>
-            </div>
+                );
+              })}
+            </button>
+          </div>
 
-            <div className="space-y-1.5 px-4 pb-4 pt-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-100" dir={isAr ? 'rtl' : 'ltr'}>
-                {line}
-              </p>
-              <div className="flex items-center justify-between pt-0.5">
-                <span className="text-[10px] font-semibold text-slate-300" dir={isAr ? 'rtl' : 'ltr'}>
-                  {sourceLabel}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onSpeak(line)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-[#f0b27a]"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>{isAr ? 'اسمعيها' : isFr ? 'Écouter' : 'Listen'}</span>
-                </button>
-              </div>
+          <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
+            {idx + 1}/{storyboard.length}
+          </span>
+        </div>
+
+        <div className="space-y-1.5 px-4 pb-4 pt-3">
+          <p key={idx} className="min-h-[2.75rem] text-sm font-bold leading-relaxed text-slate-100 animate-in fade-in duration-500" dir={isAr ? 'rtl' : 'ltr'}>
+            {line}
+          </p>
+          <div className="flex items-center justify-between pt-0.5">
+            <span className="text-[10px] font-semibold text-slate-300" dir={isAr ? 'rtl' : 'ltr'}>
+              {sourceLabel}
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                className="flex items-center gap-1 text-[11px] font-bold text-slate-200"
+              >
+                {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{playing ? (isAr ? 'إيقاف' : isFr ? 'Pause' : 'Pause') : isAr ? 'شغّلي' : isFr ? 'Lecture' : 'Play'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSpeak(line)}
+                className="flex items-center gap-1 text-[11px] font-bold text-[#f0b27a]"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>{isAr ? 'اسمعيها' : isFr ? 'Écouter' : 'Listen'}</span>
+              </button>
             </div>
-          </section>
-        );
-      })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
@@ -257,7 +321,7 @@ export const LessonReelBeats: React.FC<{
   const storyboard = STORYBOARD_BY_LESSON[lesson.id];
   if (storyboard && storyboard.length) {
     return (
-      <StoryboardReel
+      <StoryboardStage
         lesson={lesson}
         storyboard={storyboard}
         language={language}
