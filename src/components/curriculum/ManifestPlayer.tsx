@@ -204,6 +204,14 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
 
+      {/* Every pose this lesson uses is decoded before its first frame: a scene that opens on Noor
+          must never show an empty paper block while her portrait is still loading. */}
+      <div aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" data-testid="pose-preload">
+        {Array.from(new Set(manifest.scenes.flatMap((sc) => {
+          const vis = sc.visual as { kind?: string; pose?: string } | undefined;
+          return vis && vis.kind === 'pose' ? [vis.pose ?? 'talk_front'] : [];
+        }))).map((pz) => <img key={pz} src={`/${POSE_SRC(pz)}`} alt="" decoding="sync" />)}
+      </div>
       <div className="relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg" data-testid="scene-frame">
         <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
@@ -220,7 +228,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             talking={playing && !audioDone}
             transform={stillTransform}
           />
-        ) : (
+        ) : scene.visual.src ? (
           <img
             key={scene.id}
             src={`/${scene.visual.src}`}
@@ -228,6 +236,10 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             className="absolute inset-0 h-full w-full object-cover"
             style={{ transform: stillTransform, transformOrigin: 'center', transition: 'transform 120ms linear' }}
           />
+        ) : (
+          // A scene that names no picture still gets Noor talking: an empty cream frame above the
+          // question chips is the failure this replaces.
+          <NoorStage key={scene.id} pose={'talk_front'} src={`/${POSE_SRC('talk_front')}`} t={t} talking={playing && !audioDone} transform={stillTransform} />
         )}
         {!isBoard && (scene.objects ?? []).map((o) => {
           const s = states[o.id];
