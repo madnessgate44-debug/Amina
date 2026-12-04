@@ -442,8 +442,9 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
             {lesson.readingText && (
               <details className="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                <summary className="cursor-pointer list-none text-[11px] font-bold text-slate-300">
-                  {isAr ? 'نص الكتاب للمراجعة' : isFr ? 'Texte du manuel (référence)' : 'Textbook text (reference)'}
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-bold text-slate-300">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  {isAr ? 'من الكتاب' : isFr ? 'Du manuel' : 'From the book'}
                 </summary>
                 <p
                   {...srcDir(lesson.readingText)}
@@ -814,8 +815,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
         {/* Bottom Footer Actions */}
         <div className="p-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">
-            📖 {isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}
+          <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-bold">
+            <BookOpen className="h-3.5 w-3.5 shrink-0" /> {isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}
           </span>
 
           <div className="flex items-center gap-2">
