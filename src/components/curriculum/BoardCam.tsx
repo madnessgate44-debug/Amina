@@ -73,6 +73,8 @@ function apply(v: BoardView, st: BoardStep, t: number) {
     if (!v.order.includes(st.element)) v.order.push(st.element);
     if (label) v.labels[st.element] = label;
     if (st.count !== undefined) v.counts[st.element] = st.count;
+    if (st.from_key) v.labels.line_from = BOARD_TEXT[st.from_key] ?? st.from_key;
+    if (st.to_key) v.labels.line_to = BOARD_TEXT[st.to_key] ?? st.to_key;
   }
   // the older block ops still feed the same view
   if (st.op === 'blocks' && st.id) {
@@ -184,6 +186,10 @@ const Line: React.FC<{ v: BoardView }> = ({ v }) => {
   const lo = Number.isFinite(from) ? from : 60;
   const hi = Number.isFinite(to) && to > lo ? to : lo + 10;
   const at = (val: number) => ((val - lo) / (hi - lo)) * 100;
+  const num = (x?: string) => (x ? Number(x.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) : NaN);
+  const tgtLabel = v.labels.target ?? v.labels.answer;
+  const tgtVal = num(tgtLabel);
+  const tgtAt = Number.isFinite(tgtVal) ? Math.max(0, Math.min(100, at(tgtVal))) : 100;
   const dot = v.labels.dot ? Number(v.labels.dot.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) : lo + (hi - lo) * 0.8;
   return (
     <div className="flex flex-1 flex-col justify-center gap-3">
@@ -199,11 +205,11 @@ const Line: React.FC<{ v: BoardView }> = ({ v }) => {
           );
         })}
         {seen(v, 'dot') && <circle cx={at(dot)} cy="22" r="3.6" fill={C.orange} />}
-        {seen(v, 'target') && <circle cx="100" cy="22" r="4.4" fill="none" stroke={C.gold} strokeWidth="1.8" />}
+        {(seen(v, 'target') || seen(v, 'answer')) && <circle cx={tgtAt} cy="22" r="4.4" fill="none" stroke={C.gold} strokeWidth="1.8" />}
       </svg>
       <div className="flex justify-between">
         {seen(v, 'gap_left') && <Chip text={v.labels.gap_left ?? ''} tone={C.mint} />}
-        {seen(v, 'target') && <Chip text={v.labels.target ?? ''} />}
+        {(seen(v, 'target') || seen(v, 'answer')) && <Chip text={tgtLabel ?? ''} />}
       </div>
     </div>
   );
