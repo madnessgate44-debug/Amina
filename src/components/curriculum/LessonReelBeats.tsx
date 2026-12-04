@@ -89,9 +89,12 @@ const Progress: React.FC<{ count: number; isAr: boolean; isFr: boolean; onOpenRe
 const STAGE_CSS = `
 @keyframes noorWalkBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.6%); } }
 .noor-walking { animation: noorWalkBob 0.36s ease-in-out 3; }
+@keyframes noorDriftIn { from { transform: scale(1.02) translate3d(0.6%, 0.5%, 0); } to { transform: scale(1.075) translate3d(-0.9%, -0.7%, 0); } }
+@keyframes noorDriftOut { from { transform: scale(1.07) translate3d(-0.8%, -0.5%, 0); } to { transform: scale(1.02) translate3d(0.7%, 0.6%, 0); } }
 @media (prefers-reduced-motion: reduce) {
   .noor-walking { animation: none; }
   .noor-stage-move, .noor-stage-fade { transition-duration: 1ms !important; }
+  .noor-stage-drift { animation: none !important; }
 }
 `;
 
@@ -149,7 +152,7 @@ const StoryboardStage: React.FC<{
     return () => window.clearTimeout(t);
   }, [idx, playing, line, storyboard.length]);
 
-  const left = shot.side === 'left' ? 27 : shot.side === 'right' ? 77 : 50;
+  const left = shot.figureLeftPct ?? (shot.side === 'left' ? 18 : shot.side === 'right' ? 82 : 50);
   const ease = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 
   return (
@@ -190,7 +193,7 @@ const StoryboardStage: React.FC<{
       >
         <div
           className="relative w-full overflow-hidden bg-gradient-to-b from-[#0d3b34] to-[#08251f]"
-          style={{ aspectRatio: '620 / 835' }}
+          style={{ aspectRatio: '620 / 954' }}
         >
           {storyboard.map((_, i) =>
             boardMissing[i] ? null : (
@@ -199,8 +202,12 @@ const StoryboardStage: React.FC<{
                 src={`/noor/board/${lesson.id}-${i + 1}.webp`}
                 alt=""
                 onError={() => setBoardMissing((prev) => ({ ...prev, [i]: true }))}
-                className="noor-stage-fade absolute inset-0 h-full w-full object-cover"
-                style={{ opacity: i === idx ? 1 : 0, transition: 'opacity 700ms ease-in-out' }}
+                className={`noor-stage-fade absolute inset-0 h-full w-full object-cover ${i === idx ? 'noor-stage-drift' : ''}`}
+                style={{
+                  opacity: i === idx ? 1 : 0,
+                  transition: 'opacity 700ms ease-in-out',
+                  animation: i === idx ? `${i % 2 === 0 ? 'noorDriftIn' : 'noorDriftOut'} 11s ease-out both` : undefined,
+                }}
               />
             ),
           )}
