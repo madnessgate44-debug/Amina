@@ -415,12 +415,14 @@ interface ArmArtProps {
   pull?: boolean;
   showLabels?: boolean;
   compact?: boolean;
+  /** On a sheet the drawing may take most of the paper; on a desk it stays small. */
+  wide?: boolean;
 }
-const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels = true, compact }) => {
+const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels = true, compact, wide }) => {
   const g = flexed ? ARM_GEO.flexed : ARM_GEO.extended;
   const parts: ('biceps' | 'triceps' | 'joint')[] = ['biceps', 'triceps', 'joint'];
   return (
-    <div className={`relative mx-auto w-full ${compact ? 'max-w-[250px]' : 'max-w-[310px]'}`} style={{ aspectRatio: '3 / 4' }} data-testid="arm-art" data-state={flexed ? 'flexed' : 'extended'}>
+    <div className={`relative mx-auto w-full ${wide ? 'max-w-[470px]' : compact ? 'max-w-[250px]' : 'max-w-[310px]'}`} style={{ aspectRatio: '3 / 4' }} data-testid="arm-art" data-state={flexed ? 'flexed' : 'extended'}>
       <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
       {/* the arm plate is keyed to transparency, so it needs no box behind it */}
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -497,13 +499,13 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
         <SlotBox r={slots[0]} size={44}>
           {armEl && <span style={{ fontSize: 30 }}>{v.labels[armEl]}</span>}
           {left && <span>{v.labels[left]}</span>}
-          {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+          {armEl && <div style={{ width: '92%' }}><ArmArt wide flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
         </SlotBox>
         <SlotBox r={slots[1]} size={44}>
           {armEl ? (
             <>
               <span>{'الذراع مفرود'}</span>
-              <div style={{ width: '92%' }}><ArmArt flexed={false} showLabels={false} /></div>
+              <div style={{ width: '92%' }}><ArmArt wide flexed={false} showLabels={false} /></div>
             </>
           ) : (right && <span>{v.labels[right]}</span>)}
         </SlotBox>
@@ -526,7 +528,7 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
         <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 34, paddingBottom: 30, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
           {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
           {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 50 }}>{v.labels[e]}</span>)}
-          {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
+          {armEl && <div style={{ width: '94%' }}><ArmArt wide flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
           {!armEl && (
             <svg viewBox="0 0 600 40" style={{ width: '70%', height: 40, marginTop: 4 }} aria-hidden="true">
               <path d="M6 26 C 150 8, 440 8, 594 22" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" />
