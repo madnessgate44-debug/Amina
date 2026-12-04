@@ -86,7 +86,7 @@ function apply(v: BoardView, st: BoardStep, t: number, strings?: Record<string, 
 
 const seen = (v: BoardView, el: string) => v.order.includes(el);
 
-export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; methods?: string[]; strings?: Record<string, string> }> = ({ board, t, method, methods, strings }) => {
+export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; method?: string; methods?: string[]; strings?: Record<string, string> }> = ({ board, t, dur, method, methods, strings }) => {
   // A display_methods chain shows one example several ways inside a single scene:
   // the step that names a method switches the board to that method from then on.
   const chain = methods && methods.length ? methods : null;
@@ -100,6 +100,18 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; 
   }
   const v = boardView({ ...board, steps: live }, t, strings);
   const tpl = chain ? active : (board.template || method || 'number_line');
+  // Per-element motion: the timeline says when an element appears and where it goes, the app turns
+  // that into continuous movement over the rest of the scene.
+  const ordered = [...board.steps].sort((a, b) => a.t_ms - b.t_ms);
+  const firstStep = (el: string, op?: string) => ordered.find((s) => s.element === el && (!op || s.op === op));
+  const ramp = (t0: number, t1: number) => Math.min(1, Math.max(0, (t - t0) / Math.max(1, t1 - t0)));
+  const end = dur && dur > 0 ? dur : (ordered.length ? ordered[ordered.length - 1].t_ms + 1200 : t + 1);
+  const hillMove = firstStep('ball', 'move');
+  const uProgress = hillMove ? ramp(hillMove.t_ms, end) : 0;
+  const hillU = 0.5 + 0.45 * uProgress;
+  const hillTrail: [number, number][] = firstStep('ball')
+    ? Array.from({ length: 14 }, (_, i) => HILL_BEZ(0.5 + (0.45 * uProgress * i) / 13))
+    : [];
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} style={{ background: C.slate, border: `12px solid ${C.wood}` }}>
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
@@ -109,11 +121,13 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; method?: string; 
           </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col">
-          {tpl === 'rounding_hill' && <Hill v={v} />}
+          {tpl === 'rounding_hill' && <Hill v={v} u={hillU} trail={hillTrail} />}
           {tpl === 'base_ten_blocks' && <Blocks v={v} />}
           {tpl === 'number_line' && <Line v={v} />}
           {tpl === 'place_value' && <PlaceValue v={v} />}
           {tpl === 'coins_notes' && <Coins v={v} />}
+          {tpl === 'map' && <MapBoard v={v} />}
+          {tpl === 'bar_model' && <BarModel v={v} />}
           {(tpl === 'comparison' || tpl === 'sequence' || tpl === 'text_card') && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
@@ -130,22 +144,36 @@ const Chip: React.FC<{ text: string; tone?: string }> = ({ text, tone }) => (
   <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ background: tone ?? C.orange, color: C.slateDeep }}>{text}</span>
 );
 
-const Hill: React.FC<{ v: BoardView }> = ({ v }) => {
-  const at = v.side === 'right' ? 84 : 34;
+/** A point on the hill's own curve, so the ball and its number travel along the slope itself. */
+export const HILL_BEZ = (u: number): [number, number] => {
+  const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+  return [a * 8 + b * 50 + c * 92, a * 88 + b * -6 + c * 88];
+};
+
+/** The hill rolls: the number chip and its ball travel down the slope from the top toward the right
+ *  ten, for the whole scene, leaving a dashed trail behind them. */
+const Hill: React.FC<{ v: BoardView; u: number; trail: [number, number][] }> = ({ v, u, trail }) => {
+  const [bx, by] = HILL_BEZ(u);
+  const d = trail.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
   return (
-    <div className="relative flex-1">
+    <div className="relative flex-1" data-testid="hill-board" data-u={u.toFixed(3)}>
       <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="none">
         <path d="M 8 88 Q 50 -6 92 88" fill="none" stroke={C.chalk} strokeWidth="2.2" />
         <line x1="4" y1="88" x2="96" y2="88" stroke={C.chalk} strokeWidth="1.6" opacity="0.7" />
         {seen(v, 'flag_left') && <line x1="8" y1="88" x2="8" y2="70" stroke={C.mint} strokeWidth="2" />}
         {seen(v, 'flag_right') && <line x1="92" y1="88" x2="92" y2="70" stroke={C.mint} strokeWidth="2" />}
-        {seen(v, 'ball') && (
-          <circle cx={at} cy={v.side === 'right' ? 84 : 62} r="6" fill={C.orange} style={{ transition: 'cx 900ms ease-in-out, cy 900ms ease-in-out' }} />
+        {seen(v, 'ball') && trail.length > 1 && (
+          <path d={d} fill="none" stroke={C.orange} strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
         )}
+        {seen(v, 'ball') && <circle cx={bx} cy={by} r="6" fill={C.orange} />}
       </svg>
       {seen(v, 'flag_left') && <div className="absolute bottom-[2%] start-[2%]"><Chip text={v.labels.flag_left ?? '٦٠'} tone={C.mint} /></div>}
       {seen(v, 'flag_right') && <div className="absolute bottom-[2%] end-[2%]"><Chip text={v.labels.flag_right ?? '٧٠'} tone={C.mint} /></div>}
-      {seen(v, 'ball') && <div className="absolute inset-x-0 top-[6%] flex justify-center"><Chip text={v.labels.ball ?? ''} /></div>}
+      {seen(v, 'ball') && (
+        <div className="absolute" style={{ left: `${bx}%`, top: `${by}%`, transform: 'translate(-50%,-165%)' }}>
+          <Chip text={v.labels.ball ?? ''} />
+        </div>
+      )}
     </div>
   );
 };
@@ -378,6 +406,101 @@ const Science: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
   return (
     <div className="flex flex-1 flex-col justify-center gap-3">
       {labelled.map((e) => <div key={e} className="mx-auto"><Chip text={v.labels[e]} tone={tone(e)} /></div>)}
+    </div>
+  );
+};
+
+/** A bar model: one bar split into the parts the step marks, the total above it, and any side panels below.
+ *  Segment widths follow the numbers in the labels, so ٥ and ٣ really do sit 5 to 3. */
+const numOf = (s?: string) => {
+  if (!s) return NaN;
+  const latin = s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٫/g, '.');
+  const m = latin.match(/[\d.]+/);
+  return m ? Number(m[0]) : NaN;
+};
+
+const BarModel: React.FC<{ v: BoardView }> = ({ v }) => {
+  const parts = ['bar1', 'bar2', 'bar3'].filter((e) => seen(v, e));
+  const weights = parts.map((e) => { const n = numOf(v.labels[e]); return Number.isFinite(n) && n > 0 ? n : 1; });
+  const total = seen(v, 'total') ? v.labels.total : undefined;
+  const top = seen(v, 'bar_top') ? v.labels.bar_top : undefined;
+  const panels = ['left_panel', 'right_panel'].filter((e) => seen(v, e));
+  return (
+    <div className="flex flex-1 flex-col justify-center gap-3">
+      {top && <div className="flex justify-center"><Chip text={top} tone={C.mint} /></div>}
+      {total && (
+        <div className="flex flex-col items-center gap-1">
+          <Chip text={total} tone={C.gold} />
+          <svg viewBox="0 0 100 6" className="w-full" style={{ maxWidth: 220 }} aria-hidden="true">
+            <path d="M2 1 v4 M2 4 h96 M98 1 v4" fill="none" stroke={C.gold} strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </div>
+      )}
+      <div className="flex h-16 w-full overflow-hidden rounded-xl" style={{ border: `2px solid ${C.chalk}`, background: 'rgba(244,239,225,0.06)' }} data-testid="bar-model">
+        {parts.length > 0 ? parts.map((e, i) => (
+          <div key={e} className="flex items-center justify-center text-[26px] font-black"
+            style={{
+              flexGrow: weights[i], flexBasis: 0,
+              background: i % 2 ? 'rgba(232,182,76,0.26)' : 'rgba(127,196,168,0.22)',
+              borderInlineStart: i ? `2px solid ${C.chalk}` : undefined,
+              color: C.chalk,
+            }}>
+            {v.labels[e] ?? ''}
+          </div>
+        )) : <div className="flex-1" />}
+      </div>
+      {panels.length > 0 && (
+        <div className="flex gap-3">
+          {panels.map((e) => (
+            <div key={e} className="flex flex-1 items-center justify-center rounded-xl px-3 py-4 text-[22px] font-black"
+              style={{ background: 'rgba(232,182,76,0.14)', border: `2px solid ${C.gold}88`, color: C.chalk }}>{v.labels[e]}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** A drawn map of Egypt: the country outline, the Nile running south to north into a delta fan, and whatever the
+ *  scene marks on it, latitude lines, the Tropic of Cancer, or the border cross. */
+const MAP_OUTLINE = 'M18 20 L82 20 L86 26 L80 34 L86 40 L76 56 L68 70 L66 80 L18 80 Z';
+const MapBoard: React.FC<{ v: BoardView }> = ({ v }) => {
+  const has = (e: string) => seen(v, e);
+  const titleEl = ['egypt_map', 'delta_map', 'borders_map'].find((e) => v.labels[e]);
+  const chips = v.order.filter((e) => v.labels[e] && e !== titleEl);
+  const fertile = has('fertile_land');
+  const fan = has('delta') || has('triangle_shape');
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <style>{'@keyframes mapdraw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}@keyframes mapmark{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}'}</style>
+      {titleEl && <div className="flex justify-center"><Chip text={v.labels[titleEl] ?? ''} tone={C.chalk} /></div>}
+      <div className="relative min-h-0 flex-1">
+        <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet" data-testid="map-board">
+          <path d={MAP_OUTLINE} fill="rgba(244,239,225,0.05)" stroke={C.chalk} strokeWidth="1.8" strokeLinejoin="round" />
+          {has('river_path') && (
+            <path d="M50 80 L52 68 L51 56 L49 44 L48 32" fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round"
+              strokeDasharray="240" style={{ animation: 'mapdraw 1.4s ease-out forwards' }} />
+          )}
+          {fan && (
+            <path d="M48 32 L40 21 L58 21 Z" fill={fertile ? 'rgba(127,196,168,0.55)' : 'rgba(232,182,76,0.35)'}
+              stroke={fertile ? C.mint : C.gold} strokeWidth="1.4"
+              style={{ transformOrigin: '48px 30px', animation: 'mapmark .6s ease-out forwards' }} />
+          )}
+          {has('lat_lines') && [30, 45, 60].map((y) => (
+            <line key={y} x1="12" y1={y} x2="92" y2={y} stroke={C.chalk} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.7" />
+          ))}
+          {has('tropic_cancer') && <line x1="12" y1="62" x2="92" y2="62" stroke={C.orange} strokeWidth="1.6" strokeDasharray="5 3" />}
+          {has('north_south_lines') && (
+            <g stroke={C.gold} strokeWidth="1.2" strokeDasharray="4 3" opacity="0.9">
+              <line x1="50" y1="12" x2="50" y2="92" />
+              <line x1="12" y1="50" x2="92" y2="50" />
+            </g>
+          )}
+        </svg>
+      </div>
+      <div className="flex flex-col items-center gap-1.5">
+        {chips.map((e) => <Chip key={e} text={v.labels[e] ?? ''} tone={/fertile|delta|tropic/.test(e) ? C.mint : C.chalk} />)}
+      </div>
     </div>
   );
 };

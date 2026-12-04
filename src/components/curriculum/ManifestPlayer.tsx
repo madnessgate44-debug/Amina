@@ -164,6 +164,15 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     r.start();
   };
 
+  // A still scene never sits still: even with no camera move in the manifest, the frame keeps
+  // pushing in and drifts a little, so the picture is alive for the whole line.
+  const stillP = scene.duration_ms > 0 ? Math.min(1, Math.max(0, t / scene.duration_ms)) : 1;
+  const stillE = CAM_EASE(stillP);
+  const sway = `translate(${(0.6 * Math.sin(stillP * Math.PI * 2)).toFixed(3)}%, ${(0.4 * Math.sin(stillP * Math.PI * 2 + 1.2)).toFixed(3)}%)`;
+  const stillTransform = scene.visual.kind === 'pose'
+    ? (scene.visual.camera ? `scale(1.05) ${camTransform(scene.visual.camera, stillP)}` : `scale(${(1.05 + 0.07 * stillE).toFixed(4)}) ${sway}`)
+    : camTransform(scene.visual.camera, stillP);
+
   return (
     <div className="mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900" dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
       <div className="flex items-center justify-between px-4 py-3">
@@ -175,7 +184,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
-          <BoardCam board={scene.board!} t={t} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} />
+          <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} />
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
@@ -184,7 +193,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             src={`/${scene.visual.kind === 'pose' ? POSE_SRC(scene.visual.pose) : scene.visual.src}`}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ transform: scene.visual.kind === 'pose' ? `scale(1.05) ${camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1)}` : camTransform(scene.visual.camera, scene.duration_ms > 0 ? t / scene.duration_ms : 1), transformOrigin: scene.visual.kind === 'pose' ? 'left center' : 'center', transition: 'transform 120ms linear' }}
+            style={{ transform: stillTransform, transformOrigin: scene.visual.kind === 'pose' ? 'left center' : 'center', transition: 'transform 120ms linear' }}
           />
         )}
         {!isBoard && (scene.objects ?? []).map((o) => {
