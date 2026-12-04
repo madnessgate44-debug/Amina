@@ -144,7 +144,9 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // A sequence scene with one step does not belong on the five-strip plate: one line on a narrow
   // strip and four empty cards reads as a broken board. A lone step is written on the single sheet
   // instead, the way a teacher would set it down.
-  const labelled = v.order.filter((e) => v.labels[e] && e !== 'rule' && e !== 'title').length;
+  // Counted from the scene's own steps, not from the steps that have fired: a plate that changes
+  // mid-scene because the second step arrived is a jump on screen.
+  const labelled = board.steps.filter((st) => st.text_key && (strings?.[st.text_key] ?? '').trim()).length;
   const soloSheet = plateTpl === 'sequence' && labelled === 1;
   const shownPlate = soloSheet ? 'board/text_card_plate.png' : plate;
   const shownTpl = soloSheet ? 'text_card' : plateTpl;
