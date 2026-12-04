@@ -93,10 +93,10 @@ function apply(v: BoardView, st: BoardStep, t: number) {
 
 const Cell: React.FC<{ ghost?: boolean; tall?: boolean }> = ({ ghost, tall }) => (
   <span
-    className="inline-block rounded-[1.5px]"
+    className={tall ? 'block w-full flex-1 rounded-[1.5px]' : 'inline-block rounded-[1.5px]'}
     style={{
-      width: tall ? 16 : 14,
-      height: tall ? 6 : 14,
+      width: tall ? undefined : 22,
+      height: tall ? undefined : 22,
       background: ghost ? 'transparent' : C.chalk,
       border: ghost ? `1px dashed ${C.mint}` : 'none',
       opacity: ghost ? 0.9 : 1,
@@ -108,7 +108,7 @@ const Block: React.FC<{ unit: number; ghost?: boolean }> = ({ unit, ghost }) => 
   if (unit >= 10) {
     // A ten is a rod of ten cells: exact, countable at a glance, never a dot grid.
     return (
-      <span className="flex flex-col items-center gap-[2px] rounded-[4px] p-[3px]" style={{ background: ghost ? 'transparent' : 'rgba(232,182,76,0.14)', border: ghost ? `1px dashed ${C.mint}` : `1px solid ${C.gold}66` }}>
+      <span className="flex h-full w-9 flex-col items-center gap-[2px] rounded-[4px] p-[3px]" style={{ background: ghost ? 'transparent' : 'rgba(232,182,76,0.14)', border: ghost ? `1px dashed ${C.mint}` : `1px solid ${C.gold}66` }}>
         {Array.from({ length: 10 }).map((_, i) => <Cell key={i} ghost={ghost} tall />)}
       </span>
     );
@@ -146,11 +146,11 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number }> = ({ board, t }
           </div>
         )}
 
-        <div className="flex flex-1 flex-col justify-center gap-4">
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
           {v.groups.map((g) => {
             const chips = v.chips.filter((c) => c.at === g.id);
             return (
-              <div key={g.id} data-group={g.id} data-visible={g.visible} className="flex items-center gap-2">
+              <div key={g.id} data-group={g.id} data-visible={g.visible} className="flex min-h-0 flex-1 items-stretch gap-2">
                 <div className="flex flex-1 flex-wrap items-center gap-2">
                   {Array.from({ length: g.count }).map((_, i) => (
                     <span key={i} style={{ opacity: i < g.visible ? 1 : 0, transition: 'opacity 160ms ease-out' }}>

@@ -84,10 +84,9 @@
    "audio": "lessons/ar-g4-rounding-01/audio/s01.wav",
    "duration_ms": 7480,
    "visual": {
-    "kind": "still",
-    "src": "lessons/ar-g4-rounding-01/img/s01-counted.png",
-    "camera": "push_in",
-    "primary_mover": "finger"
+    "kind": "pose",
+    "pose": "hook_tray",
+    "motion": "slow_push"
    },
    "objects": [],
    "overlays": [],
