@@ -31,7 +31,6 @@ import {
   FileText,
   ChevronRight,
   ChevronLeft,
-  BookOpen,
 } from 'lucide-react';
 
 interface LessonStudyModalProps {
