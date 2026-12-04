@@ -426,7 +426,7 @@ const StoryboardStage: React.FC<{
             >
               <span className="flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white backdrop-blur">
                 <Play className="h-4 w-4" />
-                <span>{isAr ? 'شغّلي' : isFr ? 'Lecture' : 'Play'}</span>
+                <span>{isAr ? 'ابدئي مع نور' : isFr ? 'Commence avec Miss Noor' : 'Start with Miss Noor'}</span>
               </span>
             </button>
           )}

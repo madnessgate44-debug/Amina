@@ -430,8 +430,8 @@ export const ParentDashboardModal: React.FC<ParentDashboardModalProps> = ({ onCl
                                   : 'In Progress'}
                               </span>
                             </div>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                              📖 {isAr ? lesson?.sourceRef.bookAr : lesson?.sourceRef.bookEn}
+                            <p className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+                              <BookOpen className="w-3 h-3 shrink-0" /> {isAr ? lesson?.sourceRef.bookAr : lesson?.sourceRef.bookEn}
                             </p>
                           </div>
 
