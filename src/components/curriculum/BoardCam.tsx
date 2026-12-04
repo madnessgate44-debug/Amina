@@ -240,109 +240,102 @@ const PlaceValue: React.FC<{ v: BoardView }> = ({ v }) => {
 };
 
 
-/** Arm diagram for the science lessons. One drawing for flex and extend: upper arm and forearm meet at the elbow,
- *  the two muscles sit on the upper arm bone, and the parts carry Arabic labels. */
+/** The painted arm plate. Two image states (bent, extended); the board overlays Arabic labels with leader lines and a
+ *  highlight on whichever muscle is contracted. Coordinates are in the 300x400 space of the 3:4 plate. */
 const ARM_LABELS = { biceps: 'العضلة الأمامية', triceps: 'العضلة الخلفية', joint: 'المفصل' };
-const ArmDiagram: React.FC<{ flexed: boolean; bicepsShort: boolean; tricepsShort: boolean; bicepsRelax: boolean; tricepsRelax: boolean; pull?: boolean; compact?: boolean }> = ({ flexed, bicepsShort, tricepsShort, bicepsRelax, tricepsRelax, pull, compact }) => {
-  const sh = { x: 58, y: 14 };
-  const el = { x: 58, y: 70 };
-  const hand = flexed ? { x: 96, y: 36 } : { x: 58, y: 122 };
-  const muscle = (side: 1 | -1, short: boolean, relax: boolean) => {
-    const cx = sh.x + side * 7.5;
-    const top = short ? 32 : relax ? 20 : 26;
-    const bot = short ? 56 : relax ? 66 : 62;
-    const rx = short ? 9.5 : relax ? 4.5 : 7;
-    const fill = short ? C.orange : relax ? C.mint : C.chalk + '66';
-    return (
-      <g>
-        <line x1={cx} y1={top - 6} x2={sh.x} y2={sh.y + 4} stroke={fill} strokeWidth="2" strokeLinecap="round" />
-        <line x1={cx} y1={bot + 6} x2={el.x + side * 1} y2={el.y - 2} stroke={fill} strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx={cx} cy={(top + bot) / 2} rx={rx} ry={(bot - top) / 2} fill={fill} stroke={C.slateDeep} strokeWidth="0.6" />
-      </g>
-    );
-  };
-  const t = (x: number, y: number, txt: string, anchor: 'start' | 'end') => (
-    <text x={x} y={y} textAnchor={anchor} fontSize="5.4" fontWeight="800" fill={C.chalk} style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>{txt}</text>
-  );
+type Pt = [number, number];
+const ARM_GEO = {
+  flexed: {
+    src: 'science/arm_flexed.webp',
+    biceps: { at: [100, 150] as Pt, label: [214, 34] as Pt, from: [170, 40] as Pt, ring: { cx: 98, cy: 150, rx: 36, ry: 64, rot: -8 } },
+    triceps: { at: [44, 220] as Pt, label: [96, 384] as Pt, from: [52, 372] as Pt, ring: { cx: 48, cy: 190, rx: 20, ry: 70, rot: -6 } },
+    joint: { at: [112, 312] as Pt, label: [294, 366] as Pt, from: [236, 360] as Pt, ring: { cx: 112, cy: 314, rx: 30, ry: 28, rot: 0 } },
+    pull: { x1: 270, y1: 300, x2: 270, y2: 190 },
+  },
+  extended: {
+    src: 'science/arm_extended.webp',
+    biceps: { at: [97, 96] as Pt, label: [294, 70] as Pt, from: [196, 66] as Pt, ring: { cx: 96, cy: 100, rx: 20, ry: 62, rot: 4 } },
+    triceps: { at: [58, 118] as Pt, label: [294, 150] as Pt, from: [196, 146] as Pt, ring: { cx: 58, cy: 118, rx: 28, ry: 56, rot: 8 } },
+    joint: { at: [86, 186] as Pt, label: [294, 232] as Pt, from: [196, 228] as Pt, ring: { cx: 84, cy: 186, rx: 22, ry: 20, rot: 0 } },
+    pull: { x1: 150, y1: 300, x2: 150, y2: 190 },
+  },
+};
+interface ArmArtProps {
+  flexed: boolean;
+  hot?: 'biceps' | 'triceps';
+  jointHot?: boolean;
+  pull?: boolean;
+  showLabels?: boolean;
+  compact?: boolean;
+}
+const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels = true, compact }) => {
+  const g = flexed ? ARM_GEO.flexed : ARM_GEO.extended;
+  const parts: ('biceps' | 'triceps' | 'joint')[] = ['biceps', 'triceps', 'joint'];
   return (
-    <svg viewBox="0 0 110 130" className={`mx-auto h-auto w-full ${compact ? 'max-w-[290px]' : 'max-w-[320px]'}`} role="img" aria-label="arm">
-      {muscle(-1, tricepsShort, tricepsRelax)}
-      {muscle(1, bicepsShort, bicepsRelax)}
-      <line x1={sh.x} y1={sh.y} x2={el.x} y2={el.y} stroke={C.chalk} strokeWidth="6" strokeLinecap="round" />
-      <line x1={el.x} y1={el.y} x2={hand.x} y2={hand.y} stroke={C.chalk} strokeWidth="6" strokeLinecap="round" />
-      <circle cx={sh.x} cy={sh.y} r="4.5" fill={C.chalk} />
-      <circle cx={el.x} cy={el.y} r="5.2" fill={C.gold} stroke={C.slateDeep} strokeWidth="0.8" />
-      {pull && (
-        <g data-testid="pull-arrow">
-          <line x1={el.x + 17} y1="64" x2={el.x + 17} y2="40" stroke={C.orange} strokeWidth="2.6" strokeLinecap="round" />
-          <polygon points={`${el.x + 12.5},42 ${el.x + 21.5},42 ${el.x + 17},34`} fill={C.orange} />
-        </g>
-      )}
-      {/* labels with leader lines */}
-      <line x1={sh.x - 12} y1="42" x2="42" y2="42" stroke={C.chalk + '88'} strokeWidth="0.5" />
-      {t(40, 40, ARM_LABELS.triceps, 'end')}
-      <line x1={sh.x + 12} y1="46" x2="72" y2="86" stroke={C.chalk + '88'} strokeWidth="0.5" />
-      {t(104, 92, ARM_LABELS.biceps, 'end')}
-      <line x1={el.x - 5.5} y1={el.y} x2="36" y2={el.y} stroke={C.chalk + '88'} strokeWidth="0.5" />
-      {t(34, el.y + 1.8, ARM_LABELS.joint, 'end')}
-    </svg>
+    <div className={`relative mx-auto w-full ${compact ? 'max-w-[250px]' : 'max-w-[310px]'}`} style={{ aspectRatio: '3 / 4' }} data-testid="arm-art" data-state={flexed ? 'flexed' : 'extended'}>
+      <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+      <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px ${C.slate}` }} aria-hidden="true" />
+      <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        {hot && (() => { const r = g[hot].ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} ${r.cx} ${r.cy})`} fill="none" stroke={C.gold} strokeWidth="4" strokeDasharray="1 0" opacity="0.95" data-testid="muscle-ring" />; })()}
+        {jointHot && (() => { const r = g.joint.ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={C.gold} strokeWidth="4" data-testid="joint-ring" />; })()}
+        {pull && (
+          <g data-testid="pull-arrow">
+            <line x1={g.pull.x1} y1={g.pull.y1} x2={g.pull.x2} y2={g.pull.y2 + 14} stroke={C.orange} strokeWidth="7" strokeLinecap="round" />
+            <polygon points={`${g.pull.x2 - 15},${g.pull.y2 + 18} ${g.pull.x2 + 15},${g.pull.y2 + 18} ${g.pull.x2},${g.pull.y2 - 6}`} fill={C.orange} />
+          </g>
+        )}
+        {showLabels && parts.map((k) => {
+          const t = g[k];
+          const label = ARM_LABELS[k];
+          const lit = (k === hot) || (k === 'joint' && jointHot);
+          return (
+            <g key={k}>
+              <line x1={t.from[0]} y1={t.from[1]} x2={t.at[0]} y2={t.at[1]} stroke={C.chalk} strokeWidth="1.6" opacity="0.9" />
+              <circle cx={t.at[0]} cy={t.at[1]} r="3.6" fill={C.chalk} stroke={C.slateDeep} strokeWidth="1" />
+              <text x={t.label[0]} y={t.label[1]} textAnchor={t.label[0] > 150 ? 'end' : 'start'} fontSize="17" fontWeight="800" fill={lit ? C.gold : C.chalk} stroke={C.slateDeep} strokeWidth="3.5" paintOrder="stroke" style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>{label}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
   );
 };
-
-/** A bone pulled by a muscle: the drawing for "muscles pull, never push". */
-const PullDiagram: React.FC<{ pulling: boolean }> = ({ pulling }) => (
-  <svg viewBox="0 0 110 80" className="mx-auto w-full max-h-[300px]" role="img" aria-label="pull">
-    <rect x="6" y="6" width="9" height="62" rx="3" fill={C.chalk + '55'} />
-    <ellipse cx={pulling ? 38 : 44} cy="37" rx={pulling ? 22 : 28} ry={pulling ? 11 : 7} fill={pulling ? C.orange : C.mint} stroke={C.slateDeep} strokeWidth="0.6" />
-    <line x1="15" y1="37" x2={pulling ? 16 : 16} y2="37" stroke={C.chalk} strokeWidth="1" />
-    <line x1={pulling ? 60 : 72} y1="37" x2={pulling ? 66 : 76} y2="37" stroke={pulling ? C.orange : C.mint} strokeWidth="2.4" strokeLinecap="round" />
-    <rect x={pulling ? 66 : 76} y="31" width="30" height="12" rx="6" fill={C.chalk} />
-    <circle cx={pulling ? 96 : 106} cy="37" r="0" fill={C.chalk} />
-    {pulling && (
-      <g data-testid="pull-arrow">
-        <line x1="92" y1="58" x2="66" y2="58" stroke={C.orange} strokeWidth="2.8" strokeLinecap="round" />
-        <polygon points="70,53 70,63 60,58" fill={C.orange} />
-      </g>
-    )}
-  </svg>
-);
 
 const Science: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
   const has = (e: string) => seen(v, e);
   const tone = (e: string) => (/contract|short|pull|step1/.test(e) ? C.orange : /relax|long/.test(e) ? C.mint : C.chalk);
   const labelled = v.order.filter((e) => v.labels[e]);
-  const armEls = has('arm_flex_diagram') || has('arm_extend_diagram');
+  const centre = 'flex min-h-0 flex-1 items-center justify-center';
 
-  // s02 / s06: the shared arm drawing, only the state changes.
-  if (armEls) {
+  // s02 / s06: the same painted arm, only the state changes.
+  if (has('arm_flex_diagram') || has('arm_extend_diagram')) {
     const flexed = has('arm_flex_diagram');
+    const hot = has('biceps_contract') ? 'biceps' : has('triceps_contract') ? 'triceps' : undefined;
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex min-h-0 flex-1 items-center justify-center">
-          <ArmDiagram flexed={flexed} bicepsShort={has('biceps_contract')} tricepsShort={has('triceps_contract')} bicepsRelax={has('biceps_relax')} tricepsRelax={has('triceps_relax')} />
-        </div>
-        <div className="flex flex-col items-center gap-2">{labelled.map((e) => <Chip key={e} text={v.labels[e]} tone={tone(e)} />)}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className={centre}><ArmArt flexed={flexed} hot={hot} /></div>
+        <div className="flex flex-col items-center gap-1.5">{labelled.map((e) => <Chip key={e} text={v.labels[e]} tone={tone(e)} />)}</div>
       </div>
     );
   }
 
-  // s04: the answer shown on the arm itself, biceps shortened and the pull arrow on.
+  // s04: the answer on the arm: biceps lit and the pull arrow on the forearm.
   if (has('praise_card')) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex min-h-0 flex-1 items-center justify-center"><ArmDiagram flexed bicepsShort tricepsShort={false} bicepsRelax={false} tricepsRelax pull /></div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className={centre}><ArmArt flexed hot="biceps" pull /></div>
         <div className="flex justify-center"><Chip text={v.labels.praise_card} tone={C.mint} /></div>
       </div>
     );
   }
 
-  // s04r: the three steps on a rail, the arm beside them showing where the sequence is.
+  // s04r: the three steps on a rail, the arm above with the current step lit on it.
   if (tpl === 'sequence' && has('step1_contract')) {
     const steps = ['step1_contract', 'pull_bone', 'joint_bend'];
     const shown = steps.filter((e) => has(e));
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-2">
-        <div className="flex min-h-0 flex-[1.2] items-center justify-center"><ArmDiagram compact flexed={has('joint_bend')} bicepsShort tricepsShort={false} bicepsRelax={false} tricepsRelax pull={has('pull_bone')} /></div>
+        <div className={centre}><ArmArt compact flexed hot="biceps" pull={has('pull_bone')} jointHot={has('joint_bend')} showLabels={false} /></div>
         <div className="flex flex-col items-stretch" data-testid="step-rail">
           {shown.map((e, k) => {
             const last = k === shown.length - 1;
@@ -360,12 +353,12 @@ const Science: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     );
   }
 
-  // s08: muscles pull, never push: a bone being pulled with an arrow, the rule as one label on the drawing.
+  // s08: muscles pull, never push: the arrow along the forearm, one rule chip under the drawing.
   if (has('card_rule')) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
-        <PullDiagram pulling={has('highlight_pull')} />
-        <div className="flex flex-col items-center gap-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className={centre}><ArmArt flexed hot="biceps" pull={has('highlight_pull')} showLabels={false} /></div>
+        <div className="flex flex-col items-center gap-1.5">
           <Chip text={v.labels.card_rule} tone={C.chalk} />
           {has('highlight_pull') && <Chip text={v.labels.highlight_pull} tone={C.orange} />}
         </div>
