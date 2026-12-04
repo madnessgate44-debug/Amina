@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { LessonStudyModal } from '../curriculum/LessonStudyModal';
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Mission, SchoolDayKey } from '../../types';
@@ -165,17 +166,23 @@ export const HomeScreen: React.FC = () => {
     pickedBook?.title ||
     currentDayRecord?.lessonsCovered?.[0]?.topic ||
     (isArabic
-      ? 'العضلات'
+      ? 'التقريب'
       : isFrench
-      ? 'Les muscles'
-      : 'The muscles');
+      ? 'Arrondir les nombres'
+      : 'Rounding numbers');
 
   const resumeProgress =
     missionsForToday.length > 0
       ? Math.max(15, Math.round((completedMissionsCount / missionsForToday.length) * 100))
       : 65;
 
+  React.useEffect(() => {
+    if (!noorSessionOpen) return;
+    document.body.classList.add('lesson-open');
+    return () => document.body.classList.remove('lesson-open');
+  }, [noorSessionOpen]);
   const [lessonPlayerOpen, setLessonPlayerOpen] = useState(false);
+  const [reelLessonOpen, setReelLessonOpen] = useState(null as ReturnType<typeof curriculumService.getAllLessons>[number] | null);
   const handleResumeLesson = () => {
     // The one action opens the real next thing: the pending mission if there is
     // one, else the book she is on with Noor, else Noor's own lesson scene.
@@ -188,6 +195,13 @@ export const HomeScreen: React.FC = () => {
       setNoorSessionOpen(true);
       return;
     }
+    // Default path: her rounding lesson, played as reels in the lesson screen.
+    const reelLesson = curriculumService.getAllLessons().find((l) => l.id === 'off_math_u1_l5');
+    if (reelLesson) {
+      setReelLessonOpen(reelLesson);
+      return;
+    }
+    setLessonPick('arrondi');
     setNoorSessionOpen(true);
   };
   const handleLessonQuestionScene = () => {
@@ -255,19 +269,19 @@ export const HomeScreen: React.FC = () => {
 
       {/* Fullscreen Noor interactive lesson overlay */}
       {noorSessionOpen && (
-        <div className={`fixed inset-x-0 top-0 bottom-0 z-40 mx-auto w-full max-w-lg flex flex-col bg-[#FBF4E6] h-[100dvh] ${lessonPick === 'book' ? '' : 'pt-[5.4rem]'}`}>
+        <div className={`fixed inset-x-0 top-0 bottom-0 z-[60] mx-auto w-full max-w-lg flex flex-col bg-[#FBF4E6] h-[100dvh] ${lessonPick === 'book' ? '' : 'pt-[5.4rem]'}`}>
           <div
-            className={`absolute top-2 end-2 z-50 flex gap-1.5 ${
+            className={`absolute top-2 end-2 z-50 flex gap-1.5 max-w-[calc(100%-11.5rem)] overflow-x-auto ${
               lessonPick === 'book' ? 'hidden' : ''
             }`}
             dir={isArabic ? 'rtl' : 'ltr'}
           >
             {(
               [
+                ['arrondi', isArabic ? 'التقريب' : 'Arrondir'],
                 ['muscles', isArabic ? 'العضلات' : 'Muscles'],
                 ['os', isArabic ? 'العظام' : 'Les os'],
                 ['graines', isArabic ? 'البذور' : 'Graines'],
-                ['arrondi', isArabic ? 'التقريب' : 'Arrondir'],
               ] as const
             )
               .filter(([k]) => k === 'muscles' || k === 'arrondi' || lessonSpecs[k])
@@ -277,7 +291,7 @@ export const HomeScreen: React.FC = () => {
                   type="button"
                   onClick={() => setLessonPick(k)}
                   aria-pressed={lessonPick === k}
-                  className={`px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${
+                  className={`shrink-0 px-2.5 py-2 min-h-[36px] rounded-full text-[12px] font-extrabold ${
                     lessonPick === k
                       ? 'bg-[#FFD25E] text-[#12403F]'
                       : 'bg-[#12403F]/80 text-white'
@@ -291,9 +305,10 @@ export const HomeScreen: React.FC = () => {
             type="button"
             onClick={() => setBookOpen((v) => !v)}
             aria-expanded={bookOpen}
-            className="absolute top-12 end-2 z-50 px-3 py-1.5 min-h-[36px] rounded-full bg-[#12403F] text-white text-[12px] font-extrabold"
+            aria-label={isArabic ? 'دروس الكتاب' : 'Leçons du livre'}
+            className="absolute top-2 start-[6.25rem] z-50 w-9 h-9 flex items-center justify-center rounded-full bg-[#12403F] text-white"
           >
-            {isArabic ? '📖 دروس الكتاب' : '📖 Leçons du livre'}
+            <BookOpen className="w-4 h-4" />
           </button>
           {bookOpen && (
             <div
@@ -360,7 +375,7 @@ export const HomeScreen: React.FC = () => {
             onClick={() => setNoorSessionOpen(false)}
             className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold"
           >
-            {isArabic ? 'الرئيسية ←' : '← Accueil'}
+            {isArabic ? 'الرئيسية' : 'Accueil'}
           </button>
           {typeof window !== 'undefined' &&
           window.location.search.includes('legacySession') ? (
@@ -517,6 +532,10 @@ export const HomeScreen: React.FC = () => {
         </section>
 
       </div>
+
+      {reelLessonOpen && (
+        <LessonStudyModal lesson={reelLessonOpen} onClose={() => setReelLessonOpen(null)} />
+      )}
 
       {/* Modals */}
       {showReconstructionModal && (

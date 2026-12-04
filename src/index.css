@@ -373,3 +373,6 @@
 .onboarding-shell .ob-avatar + div [class*="bg-white"] { background-color: #FFF9EF !important; border-color: #E7D6B4 !important; }
 .onboarding-shell .ob-avatar + div p { color: #3A2A18 !important; }
 .onboarding-shell .ob-avatar + div button { color: #B4693A !important; }
+
+/* A lesson owns the screen: no tab bar under it. */
+body.lesson-open nav.safe-bottom { display: none !important; }
