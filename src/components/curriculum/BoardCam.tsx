@@ -167,33 +167,30 @@ const Chip: React.FC<{ text: string; tone?: string }> = ({ text, tone }) => (
   <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ background: tone ?? C.orange, color: C.slateDeep }}>{text}</span>
 );
 
-/** A point on the hill's own curve, so the ball and its number travel along the slope itself. */
+/** A point on the painted path: bottom left, up over the crest, down to the bottom right. */
 export const HILL_BEZ = (u: number): [number, number] => {
   const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
-  return [a * 8 + b * 50 + c * 92, a * 88 + b * -6 + c * 88];
+  return [a * 22 + b * 56 + c * 80, a * 96 + b * -10 + c * 96];
 };
 
-/** The hill rolls: the number chip and its ball travel down the slope from the top toward the right
- *  ten, for the whole scene, leaving a dashed trail behind them. */
+/** The painted hill plate with the number riding its path: the chip and the ball move down the painted
+ *  track toward the right signpost, leaving a dashed trail, while the plate stays still behind them. */
 const Hill: React.FC<{ v: BoardView; u: number; trail: [number, number][] }> = ({ v, u, trail }) => {
   const [bx, by] = HILL_BEZ(u);
   const d = trail.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
   return (
-    <div className="relative flex-1" data-testid="hill-board" data-u={u.toFixed(3)}>
-      <svg viewBox="0 0 100 100" className="h-full w-full" preserveAspectRatio="none">
-        <path d="M 8 88 Q 50 -6 92 88" fill="none" stroke={C.chalk} strokeWidth="2.2" />
-        <line x1="4" y1="88" x2="96" y2="88" stroke={C.chalk} strokeWidth="1.6" opacity="0.7" />
-        {seen(v, 'flag_left') && <line x1="8" y1="88" x2="8" y2="70" stroke={C.mint} strokeWidth="2" />}
-        {seen(v, 'flag_right') && <line x1="92" y1="88" x2="92" y2="70" stroke={C.mint} strokeWidth="2" />}
+    <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl" data-testid="hill-board" data-u={u.toFixed(3)}>
+      <img src="/board/hill_plate.png" alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
         {seen(v, 'ball') && trail.length > 1 && (
-          <path d={d} fill="none" stroke={C.orange} strokeWidth="1.5" strokeDasharray="3 3" opacity="0.8" />
+          <path d={d} fill="none" stroke={C.orange} strokeWidth="1.1" strokeDasharray="2.5 2" opacity="0.9" />
         )}
-        {seen(v, 'ball') && <circle cx={bx} cy={by} r="6" fill={C.orange} />}
+        {seen(v, 'ball') && <circle cx={bx} cy={by} r="4.4" fill={C.orange} stroke={C.chalk} strokeWidth="0.7" />}
       </svg>
-      {seen(v, 'flag_left') && <div className="absolute bottom-[2%] start-[2%]"><Chip text={v.labels.flag_left ?? '٦٠'} tone={C.mint} /></div>}
-      {seen(v, 'flag_right') && <div className="absolute bottom-[2%] end-[2%]"><Chip text={v.labels.flag_right ?? '٧٠'} tone={C.mint} /></div>}
+      {seen(v, 'flag_left') && <div className="absolute" style={{ left: '4%', top: '74%' }}><Chip text={v.labels.flag_left ?? '٦٠'} tone={C.mint} /></div>}
+      {seen(v, 'flag_right') && <div className="absolute" style={{ right: '3%', top: '76%' }}><Chip text={v.labels.flag_right ?? '٧٠'} tone={C.mint} /></div>}
       {seen(v, 'ball') && (
-        <div className="absolute" style={{ left: `${bx}%`, top: `${by}%`, transform: 'translate(-50%,-165%)' }}>
+        <div className="absolute" style={{ left: `${bx}%`, top: `${by}%`, transform: 'translate(-50%,-150%)' }}>
           <Chip text={v.labels.ball ?? ''} />
         </div>
       )}
@@ -344,14 +341,14 @@ const ARM_LABELS = { biceps: 'العضلة الأمامية (البايسبس)',
 type Pt = [number, number];
 const ARM_GEO = {
   flexed: {
-    src: 'science/arm_flexed.webp',
+    src: 'board/arm_bent_child.png',
     biceps: { at: [100, 150] as Pt, label: [214, 34] as Pt, from: [170, 40] as Pt, ring: { cx: 98, cy: 150, rx: 36, ry: 64, rot: -8 } },
     triceps: { at: [44, 220] as Pt, label: [96, 384] as Pt, from: [52, 372] as Pt, ring: { cx: 48, cy: 190, rx: 20, ry: 70, rot: -6 } },
     joint: { at: [112, 312] as Pt, label: [294, 366] as Pt, from: [236, 360] as Pt, ring: { cx: 112, cy: 314, rx: 30, ry: 28, rot: 0 } },
     pull: { a: [184, 268] as Pt, b: [252, 166] as Pt },
   },
   extended: {
-    src: 'science/arm_extended.webp',
+    src: 'board/arm_straight_child.png',
     biceps: { at: [97, 96] as Pt, label: [294, 70] as Pt, from: [196, 66] as Pt, ring: { cx: 96, cy: 100, rx: 20, ry: 62, rot: 4 } },
     triceps: { at: [58, 118] as Pt, label: [294, 150] as Pt, from: [196, 146] as Pt, ring: { cx: 58, cy: 118, rx: 28, ry: 56, rot: 8 } },
     joint: { at: [86, 186] as Pt, label: [294, 232] as Pt, from: [196, 228] as Pt, ring: { cx: 84, cy: 186, rx: 22, ry: 20, rot: 0 } },
