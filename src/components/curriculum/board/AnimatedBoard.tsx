@@ -213,8 +213,9 @@ export const AnimatedBoard: React.FC<{
           style={{
             borderRadius: chrome ? '16px' : '0px',
             background: chrome
-              ? 'radial-gradient(130% 120% at 50% 0%, rgba(20,32,58,0.94) 0%, rgba(9,15,30,0.96) 60%, rgba(5,8,18,0.97) 100%)'
+              ? 'radial-gradient(120% 110% at 50% -10%, rgba(46,66,104,0.95) 0%, rgba(16,24,46,0.96) 45%, rgba(6,10,20,0.97) 100%)'
               : 'transparent',
+            boxShadow: chrome ? 'inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -40px 60px rgba(0,0,0,0.35)' : 'none',
           }}
         >
         <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label={isText ? bodyText : noun}>
@@ -253,7 +254,7 @@ export const AnimatedBoard: React.FC<{
             y={82}
             textAnchor="middle"
             fill={glow.ink}
-            style={{ font: '900 64px/1 ui-monospace, SFMono-Regular, Menlo, monospace', filter: `drop-shadow(${glow.inkGlow})` }}
+            style={{ font: '900 78px/1 ui-monospace, SFMono-Regular, Menlo, monospace', filter: `drop-shadow(${glow.inkGlow})` }}
           >
             {boardNumber(shown, language)}
           </text>
@@ -273,11 +274,17 @@ export const AnimatedBoard: React.FC<{
             if (i >= shown) return null;
             const fresh = i === shown - 1;
             return (
-              <g key={`cell-${i}`} style={{ transformOrigin: `${c.x}px ${c.y}px`, animation: 'boardPop 240ms ease-out both' }}>
-                <circle cx={c.x} cy={c.y} r={c.r + 5} fill="url(#orbHalo)" opacity={0.55} />
-                <circle cx={c.x} cy={c.y} r={c.r} fill="url(#orbCore)" stroke={glow.orbRim} strokeWidth={1.1} />
-                <ellipse cx={c.x} cy={c.y} rx={c.r * 0.95} ry={c.r * 0.3} fill="none" stroke={glow.orbRimSoft} strokeWidth={0.9} />
-                {fresh && <circle cx={c.x} cy={c.y} r={c.r + 6} fill="none" stroke={glow.accent} strokeWidth={2} opacity={0.9} />}
+              <g key={`cell-${i}`} style={{ transformOrigin: `${c.x}px ${c.y}px`, animation: 'orangeLand 420ms cubic-bezier(.2,1.4,.5,1) both' }}>
+                <ellipse cx={c.x} cy={c.y + c.r * 0.92} rx={c.r * 0.9} ry={c.r * 0.3} fill="rgba(6,4,2,0.45)" />
+                <circle cx={c.x} cy={c.y} r={c.r + 5} fill="url(#orbHalo)" opacity={0.6} />
+                <circle cx={c.x} cy={c.y} r={c.r} fill="url(#orbCore)" stroke={glow.orbRim} strokeWidth={0.9} />
+                <ellipse cx={c.x - c.r * 0.32} cy={c.y - c.r * 0.36} rx={c.r * 0.34} ry={c.r * 0.24} fill="rgba(255,255,255,0.75)" />
+                <path
+                  d={`M ${c.x - c.r * 0.1} ${c.y - c.r * 0.92} q ${c.r * 0.55} ${-c.r * 0.5} ${c.r * 1.05} ${-c.r * 0.12} q ${-c.r * 0.55} ${c.r * 0.28} ${-c.r * 1.05} ${c.r * 0.12} z`}
+                  fill="#5fbf6a"
+                  opacity={0.95}
+                />
+                {fresh && <circle cx={c.x} cy={c.y} r={c.r + 6} fill="none" stroke={glow.accent} strokeWidth={1.8} opacity={0.85} />}
               </g>
             );
           })}
@@ -308,10 +315,59 @@ export const AnimatedBoard: React.FC<{
 
       </div>
 
-      <style>{`@keyframes boardPop { from { transform: scale(0.45); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      <style>{`@keyframes orangeLand { 0% { transform: scale(0.3) translateY(-14px); opacity: 0; } 60% { transform: scale(1.08) translateY(0); opacity: 1; } 80% { transform: scale(0.97); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes boardPop { from { transform: scale(0.45); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { @keyframes boardPop { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } } }`}</style>
     </div>
   );
 };
 
 export default AnimatedBoard;
+
+/**
+ * The room the board hangs in, drawn in code so it never carries a painted
+ * numeral. Warm classroom for the room and seated environments, starfield for
+ * space. It sits behind the panel and behind Miss Noor.
+ */
+export const StageBackdrop: React.FC<{ mode: BoardMode }> = ({ mode }) => {
+  if (mode === 'space') {
+    return (
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,#070b1c 0%,#0a1030 45%,#05070f 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 40% at 22% 18%, rgba(110,231,255,0.18) 0%, rgba(110,231,255,0) 70%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 78% 72%, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0) 70%)' }} />
+        <svg viewBox="0 0 100 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          {Array.from({ length: 70 }).map((_, i) => (
+            <circle
+              key={`bd-${i}`}
+              cx={((i * 37) % 100) + ((i * 7) % 3)}
+              cy={((i * 53) % 200) + ((i * 11) % 3)}
+              r={i % 6 === 0 ? 0.55 : 0.3}
+              fill="#cfe4ff"
+              opacity={0.2 + ((i * 29) % 50) / 100}
+            />
+          ))}
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0" style={{ bottom: '26%', background: 'linear-gradient(180deg,#f7e6cb 0%,#eed6b4 55%,#e2c49c 100%)' }} />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 12% 12%, rgba(255,222,168,0.55) 0%, rgba(255,222,168,0) 70%)' }} />
+      <div className="absolute inset-x-0 bottom-0" style={{ height: '26%', background: 'linear-gradient(180deg,#c39a6d 0%,#a97f52 45%,#8a6339 100%)' }} />
+      <div className="absolute inset-x-0" style={{ bottom: '26%', height: '2px', background: 'rgba(90,62,36,0.35)' }} />
+      <div
+        className="absolute"
+        style={{
+          right: '6%',
+          bottom: '20%',
+          width: '58%',
+          height: '7%',
+          background: 'radial-gradient(50% 50% at 50% 50%, rgba(60,38,18,0.38) 0%, rgba(60,38,18,0) 70%)',
+          filter: 'blur(2px)',
+        }}
+      />
+    </div>
+  );
+};
