@@ -66,8 +66,8 @@ export const NoorLessonCompanion: React.FC<NoorLessonCompanionProps> = ({ pose, 
           draggable={false}
           className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
           style={{
-            maskImage: 'linear-gradient(to bottom, #000 84%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0, #000 10%, #000 90%, rgba(0,0,0,0) 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, #000 84%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0, #000 10%, #000 90%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to bottom, #000 84%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0, #000 18%, #000 82%, rgba(0,0,0,0) 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 84%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0, #000 18%, #000 82%, rgba(0,0,0,0) 100%)',
             maskComposite: 'intersect',
             WebkitMaskComposite: 'source-in',
           }}

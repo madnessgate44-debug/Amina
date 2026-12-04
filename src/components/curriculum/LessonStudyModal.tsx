@@ -5,7 +5,7 @@
 
 import { wrapGuillemets } from '../../utils/guillemets';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
 import { displayName } from '../../utils/displayName';
@@ -52,12 +52,24 @@ const vocabTitle = (word: string, isAr: boolean): string => {
   return m ? word.replace(m[0], '').trim() : word;
 };
 
+const toIndic = (s: string): string =>
+  s.replace(/(\d),(\d)/g, '$1٫$2').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+const isMostlyLatin = (t: string): boolean =>
+  (t.match(/[A-Za-z\u00C0-\u00FF]/g) || []).length > (t.match(/[\u0600-\u06FF]/g) || []).length;
+
 export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onClose }) => {
   const { language, student } = useApp();
   const isAr = language === 'ar';
   const srcDir = (txt?: string) => (isAr && txt && !/[\u0600-\u06FF]/.test(txt) ? ({ dir: 'ltr' as const, lang: 'fr', className: 'text-left' }) : ({} as { dir?: 'ltr'; lang?: string; className?: string }));
   const frNote = isAr && !/[\u0600-\u06FF]/.test(lesson.readingText || lesson.objectives?.[0] || 'x') ? 'نص الكتاب الأصلي بالفرنسية، وعناوين التطبيق بالعربية.' : '';
   const isFr = language === 'fr';
+  // The exercise set follows the app language; Arabic never shows a French item.
+  const exercises = useMemo(() => {
+    const own = lesson.exercisesByLanguage?.[language as 'ar' | 'fr' | 'en'] ?? lesson.exercises;
+    return isAr ? own.filter((e) => !isMostlyLatin(e.question)) : own;
+  }, [lesson, language, isAr]);
+  const showNum = (s: string) => (isAr ? toIndic(s) : s);
+  const [focusedEx, setFocusedEx] = useState(0);
   const speechLanguage = lesson.instructionLanguage || lesson.contentLanguage || language;
   const teacherGuide = lesson.teacherGuide;
   const studentName = student?.name || (isAr ? 'صديقي' : isFr ? 'ami' : 'friend');
@@ -261,8 +273,8 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         : isFr
         ? 'Des pages en plus pour aller plus loin.'
         : 'Extra pages if you want to go further.'
-      : Object.keys(exerciseFeedback).length > 0
-      ? lastAnswerWasWrong
+      : exerciseFeedback[focusedEx]
+      ? !exerciseFeedback[focusedEx].isCorrect
         ? isAr
           ? 'مفيش مشكلة. اقري الإجابة الصحيحة تحت وكمّلي.'
           : isFr
@@ -290,6 +302,22 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
     });
     return () => setNoorSpeaking(false);
   }, [activeTab]);
+
+  // The dock line follows the question in view, so it resets on a fresh question.
+  useEffect(() => {
+    if (activeTab !== 'exercises') return undefined;
+    const cards = Array.from(document.querySelectorAll('[data-ex]'));
+    if (!cards.length || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const best = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (best) setFocusedEx(Number((best.target as HTMLElement).dataset.ex));
+      },
+      { threshold: [0.3, 0.6, 0.9] }
+    );
+    cards.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, [activeTab, exercises.length]);
 
   const handleNoorTap = () => {
     setNoorSpeaking(true);
@@ -442,7 +470,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
             }`}
           >
             <Award className="w-3.5 h-3.5 text-amber-500" />
-            <span>{isAr ? `التمارين (${lesson.exercises.length})` : isFr ? `Exercices (${lesson.exercises.length})` : `Exercises (${lesson.exercises.length})`}</span>
+            <span>{isAr ? `التمارين (${exercises.length})` : isFr ? `Exercices (${exercises.length})` : `Exercises (${exercises.length})`}</span>
           </button>
         </div>
 
@@ -719,13 +747,14 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                   : 'Miss Noor exercises based on the lesson. Answer each question to receive audio feedback!'}
               </p>
 
-              {lesson.exercises.map((ex, exIdx) => {
+              {exercises.map((ex, exIdx) => {
                 const answered = selectedAnswers[exIdx] !== undefined;
                 const feedback = exerciseFeedback[exIdx];
 
                 return (
                   <div
                     key={exIdx}
+                    data-ex={exIdx}
                     className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-3"
                   >
                     <div className="flex items-center justify-between text-[11px]">
@@ -744,7 +773,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
 
                     <div className="flex items-start justify-between gap-2">
                       <p dir="auto" className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed flex-1 text-start">
-                        {ex.question}
+                        {showNum(ex.question)}
                       </p>
                       <button
                         type="button"
@@ -782,7 +811,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 opacity-60'
                               }`}
                             >
-                              <span dir="auto">{opt}</span>
+                              <span dir="auto">{showNum(opt)}</span>
                               {answered && isCorrect && <CheckCircle2 className="w-4 h-4 text-white" />}
                               {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-white" />}
                             </button>
@@ -806,7 +835,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
                             : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 text-amber-950 dark:text-amber-200'
                         }`}
                       >
-                        <span dir="auto" className="text-start">{feedback.message}</span>
+                        <span dir="auto" className="text-start">{showNum(feedback.message)}</span>
                         <button
                           type="button"
                           onClick={() => {
