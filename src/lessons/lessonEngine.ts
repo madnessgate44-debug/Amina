@@ -18,7 +18,7 @@ export interface GraphScene {
 
 export interface GraphQuestion extends GraphScene {
   kind: 'question';
-  choices: { id: string; correct: boolean }[];
+  choices: { id: string; correct: boolean; /** Accepted spoken phrases (Egyptian Arabic, numerals as words). */ phrases?: string[] }[];
   /** Targets by scene id. `retry` is the gentle retry, used before `wrong` when retries remain. */
   onCorrect?: string;
   onWrong?: string;
@@ -81,4 +81,47 @@ export function answer(c: Cursor, choiceId: string): { cursor: Cursor; result: A
   }
   const to = resolve(c, q.onWrong, q.id);
   return { cursor: { ...c, current: to, done: to === null }, result: 'wrong' };
+}
+
+/** Parts are self-contained: every branch and `next` target of a scene in a part must be a scene id in the same part. */
+export function graphProblems(g: LessonGraph): string[] {
+  const out: string[] = [];
+  for (const [pid, ids] of Object.entries(g.parts)) {
+    const inPart = new Set(ids);
+    for (const id of ids) {
+      const s = g.scenes[id];
+      if (!s) { out.push(`part ${pid}: unknown scene ${id}`); continue; }
+      const targets = [s.next, ...(s.kind === 'question' ? [(s as GraphQuestion).onCorrect, (s as GraphQuestion).onWrong, (s as GraphQuestion).onRetry] : [])];
+      for (const t of targets) if (t && !inPart.has(t)) out.push(`part ${pid}: ${id} branches to ${t} outside the part`);
+    }
+  }
+  for (const id of g.sequence) if (!g.scenes[id]) out.push(`sequence: unknown scene ${id}`);
+  return out;
+}
+
+const INDIC = '٠١٢٣٤٥٦٧٨٩';
+export function normalizeSpoken(t: string): string {
+  return t
+    .replace(/[٠-٩]/g, (d) => String(INDIC.indexOf(d)))
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[.,!?؟،"«»]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/** Match a transcript to one choice by its accepted phrases. Null when none or several different choices match, so the app falls back to tap. */
+export function matchSpoken(transcript: string, choices: GraphQuestion['choices']): string | null {
+  const said = ` ${normalizeSpoken(transcript)} `;
+  const hits = new Set<string>();
+  for (const ch of choices) {
+    for (const p of ch.phrases ?? []) {
+      const n = normalizeSpoken(p);
+      if (n && said.includes(` ${n} `)) hits.add(ch.id);
+    }
+  }
+  return hits.size === 1 ? [...hits][0] : null;
 }

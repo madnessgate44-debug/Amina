@@ -51,25 +51,6 @@ function applyEvent(s: ObjState, ev: ManifestOverlay, t: number) {
   }
 }
 
-const Dots: React.FC<{ n: number; rect: ManifestRect; max: number }> = ({ n, rect, max }) => {
-  const total = Math.max(max, n, 1);
-  const aspect = rect.w / Math.max(rect.h, 1);
-  const cols = Math.max(1, Math.ceil(Math.sqrt(total * aspect)));
-  const rows = Math.ceil(total / cols);
-  const size = Math.min(100 / cols, 100 / rows) * 0.8;
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" className="h-full w-full">
-      {Array.from({ length: n }).map((_, i) => {
-        const c = i % cols;
-        const r = Math.floor(i / cols);
-        return (
-          <circle key={i} cx={(c + 0.5) * (100 / cols)} cy={(r + 0.5) * (100 / rows)} r={size / 2} fill="#f08a2c" stroke="#b85c0f" strokeWidth={size / 12} />
-        );
-      })}
-    </svg>
-  );
-};
-
 export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () => void }> = ({ manifest: raw, onClose }) => {
   const { ok: manifest, skipped } = useMemo(() => validateManifest(raw), [raw]);
   const isAr = manifest.language.startsWith('ar');
@@ -145,7 +126,6 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
           return (
             <div key={o.id} className="pointer-events-none absolute" style={{ left: `${s.rect.x}%`, top: `${s.rect.y}%`, width: `${s.rect.w}%`, height: `${s.rect.h}%` }}>
               <div className={`h-full w-full ${flash ? 'animate-pulse rounded-xl ring-4 ring-amber-300' : ''}`}>
-                {many || s.count >= 1 ? <Dots n={Math.max(s.count, 1)} rect={s.rect} max={o.count ?? s.count} /> : null}
               </div>
               {many && (
                 <span className="absolute -top-7 start-0 rounded-full bg-[#fff7e8] px-2.5 py-0.5 text-xs font-black text-[#8a4a12] shadow">
