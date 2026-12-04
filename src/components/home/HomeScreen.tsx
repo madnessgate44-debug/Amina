@@ -165,10 +165,10 @@ export const HomeScreen: React.FC = () => {
     pickedBook?.title ||
     currentDayRecord?.lessonsCovered?.[0]?.topic ||
     (isArabic
-      ? 'البركان يستيقظ'
+      ? 'العضلات'
       : isFrench
-      ? 'Le volcan qui se réveille'
-      : 'The volcano wakes up');
+      ? 'Les muscles'
+      : 'The muscles');
 
   const resumeProgress =
     missionsForToday.length > 0
@@ -255,7 +255,7 @@ export const HomeScreen: React.FC = () => {
 
       {/* Fullscreen Noor interactive lesson overlay */}
       {noorSessionOpen && (
-        <div className="fixed inset-x-0 top-12 bottom-0 z-40 mx-auto w-full max-w-lg flex flex-col bg-[#FBF4E6] h-[calc(100dvh-3rem)]">
+        <div className={`fixed inset-x-0 top-0 bottom-0 z-40 mx-auto w-full max-w-lg flex flex-col bg-[#FBF4E6] h-[100dvh] ${lessonPick === 'book' ? '' : 'pt-[5.4rem]'}`}>
           <div
             className={`absolute top-2 end-2 z-50 flex gap-1.5 ${
               lessonPick === 'book' ? 'hidden' : ''
