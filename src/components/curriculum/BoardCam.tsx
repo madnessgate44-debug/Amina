@@ -250,14 +250,14 @@ const ARM_GEO = {
     biceps: { at: [100, 150] as Pt, label: [214, 34] as Pt, from: [170, 40] as Pt, ring: { cx: 98, cy: 150, rx: 36, ry: 64, rot: -8 } },
     triceps: { at: [44, 220] as Pt, label: [96, 384] as Pt, from: [52, 372] as Pt, ring: { cx: 48, cy: 190, rx: 20, ry: 70, rot: -6 } },
     joint: { at: [112, 312] as Pt, label: [294, 366] as Pt, from: [236, 360] as Pt, ring: { cx: 112, cy: 314, rx: 30, ry: 28, rot: 0 } },
-    pull: { x1: 270, y1: 300, x2: 270, y2: 190 },
+    pull: { a: [184, 268] as Pt, b: [252, 166] as Pt },
   },
   extended: {
     src: 'science/arm_extended.webp',
     biceps: { at: [97, 96] as Pt, label: [294, 70] as Pt, from: [196, 66] as Pt, ring: { cx: 96, cy: 100, rx: 20, ry: 62, rot: 4 } },
     triceps: { at: [58, 118] as Pt, label: [294, 150] as Pt, from: [196, 146] as Pt, ring: { cx: 58, cy: 118, rx: 28, ry: 56, rot: 8 } },
     joint: { at: [86, 186] as Pt, label: [294, 232] as Pt, from: [196, 228] as Pt, ring: { cx: 84, cy: 186, rx: 22, ry: 20, rot: 0 } },
-    pull: { x1: 150, y1: 300, x2: 150, y2: 190 },
+    pull: { a: [128, 300] as Pt, b: [128, 230] as Pt },
   },
 };
 interface ArmArtProps {
@@ -276,14 +276,25 @@ const ArmArt: React.FC<ArmArtProps> = ({ flexed, hot, jointHot, pull, showLabels
       <img src={`/${g.src}`} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
       <div className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 22px 18px ${C.slate}` }} aria-hidden="true" />
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <text x="10" y="16" fontSize="13" fontWeight="800" fill={C.chalk} opacity="0.85" textAnchor="start" style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>الخلف</text>
+        <text x="290" y="16" fontSize="13" fontWeight="800" fill={C.chalk} opacity="0.85" textAnchor="end" style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}>الأمام</text>
         {hot && (() => { const r = g[hot].ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} ${r.cx} ${r.cy})`} fill="none" stroke={C.gold} strokeWidth="4" strokeDasharray="1 0" opacity="0.95" data-testid="muscle-ring" />; })()}
         {jointHot && (() => { const r = g.joint.ring; return <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={C.gold} strokeWidth="4" data-testid="joint-ring" />; })()}
-        {pull && (
-          <g data-testid="pull-arrow">
-            <line x1={g.pull.x1} y1={g.pull.y1} x2={g.pull.x2} y2={g.pull.y2 + 14} stroke={C.orange} strokeWidth="7" strokeLinecap="round" />
-            <polygon points={`${g.pull.x2 - 15},${g.pull.y2 + 18} ${g.pull.x2 + 15},${g.pull.y2 + 18} ${g.pull.x2},${g.pull.y2 - 6}`} fill={C.orange} />
-          </g>
-        )}
+        {pull && (() => {
+          // The arrow runs along the forearm, just beside it, in the direction the forearm moves.
+          const [x1, y1] = g.pull.a; const [x2, y2] = g.pull.b;
+          const dx = x2 - x1; const dy = y2 - y1; const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len; const uy = dy / len;
+          const hx = x2 + ux * 4; const hy = y2 + uy * 4;
+          const px = -uy; const py = ux;
+          const base = [x2 - ux * 18, y2 - uy * 18];
+          return (
+            <g data-testid="pull-arrow">
+              <line x1={x1} y1={y1} x2={base[0]} y2={base[1]} stroke={C.orange} strokeWidth="7" strokeLinecap="round" />
+              <polygon points={`${base[0] + px * 14},${base[1] + py * 14} ${base[0] - px * 14},${base[1] - py * 14} ${hx},${hy}`} fill={C.orange} />
+            </g>
+          );
+        })()}
         {showLabels && parts.map((k) => {
           const t = g[k];
           const label = ARM_LABELS[k];
