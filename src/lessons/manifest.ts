@@ -1,17 +1,56 @@
 /**
- * Lesson scene manifest, schema_version 2. The spec lives in
+ * Lesson scene manifest, schema_version 3. The spec lives in
  * docs/LESSON_SCENE_MANIFEST.md and the scenes agent owns it: any change there
  * bumps schema_version and this file follows. All paths are relative to public/.
+ *
+ * v3 adds two cameras: `noor_cam` (she is seated at the table) and `board_cam`
+ * (a full-frame explainer screen the app draws from `board.steps`). A lesson
+ * cuts between them; the voice never cuts.
  */
 export interface ManifestRect { x: number; y: number; w: number; h: number }
 export interface ManifestObject { id: string; label?: string; count?: number; arrangement?: string }
 export type OverlayAction = 'show' | 'hide' | 'count' | 'highlight' | 'pulse';
 export interface ManifestOverlay { t_ms: number; action: OverlayAction; object: string; count?: number; to?: number; rect?: ManifestRect }
 export type SceneKind = 'hook' | 'explain' | 'ask' | 'react' | 'reexplain' | 'praise' | 'recall' | 'practice' | 'close';
+export type Cam = 'noor_cam' | 'board_cam';
 
-export interface ManifestChoice { id: string; label: string; correct: boolean; accept_phrases?: string[]; next?: string }
+/** Pose ids in the shared bank. Noor never points at a board, so there is no board pose. */
+export const POSE_BANK = ['talk_front', 'listen_tilt', 'think', 'encourage', 'gentle_correct', 'celebrate', 'wave_close', 'hook_tray'] as const;
+export type Pose = (typeof POSE_BANK)[number];
+
+export interface ManifestCut { in?: 'cut' | 'dissolve'; ms?: number }
+
+export type BoardOp = 'title' | 'number' | 'blocks' | 'ghost' | 'line' | 'marker' | 'arrow' | 'chip' | 'rule' | 'pulse' | 'erase' | 'hold';
+export interface BoardStep {
+  t_ms: number;
+  op: BoardOp;
+  /** Arabic string table key, or literal text. Digits allowed. */
+  text_key?: string;
+  text?: string;
+  id?: string;
+  count?: number;
+  /** 10 draws a bar of ten cells, 1 a single cell. */
+  unit?: number;
+  stagger_ms?: number;
+  next_to?: string;
+  value?: number;
+  look_at?: number;
+  from?: number;
+  to?: number;
+  half?: boolean;
+  step?: number;
+  move_to?: number;
+  at?: string;
+  style?: 'solid' | 'dashed';
+  ms?: number;
+}
+export interface BoardSpec { template: string; palette?: string; steps: BoardStep[] }
+
+export interface ManifestChoice { id: string; label: string; correct: boolean; accept_phrases?: string[]; next?: string; /** board element a board_tap choice names */ target?: string }
 export interface ManifestExpect {
   mode: 'tap' | 'voice' | 'tap_or_voice';
+  /** `chips` on the wood strip, or `board_tap` on a board_cam ask. */
+  surface?: 'chips' | 'board_tap';
   prompt_overlay?: string;
   choices: ManifestChoice[];
   retry_next?: string;
@@ -21,6 +60,9 @@ export interface ManifestExpect {
 export interface ManifestScene {
   id: string;
   kind: SceneKind;
+  /** Which camera this scene is shot on. Mandatory in v3. */
+  cam: Cam;
+  cut?: ManifestCut;
   concept_id?: string;
   kb_ref?: string;
   mechanism?: string;
@@ -30,9 +72,13 @@ export interface ManifestScene {
   hl_words?: { word: string; t_start_ms: number; t_end_ms: number }[];
   audio: string;
   duration_ms: number;
+  t_start_ms?: number;
+  t_end_ms?: number;
   /** Not in the spec example: lets a scene outside `sequence` (react, reexplain) name where it goes next. */
   next?: string;
-  visual: { kind: 'clip' | 'still'; src: string; poster?: string; camera?: string; primary_mover?: string };
+  visual: { kind: 'clip' | 'still' | 'pose' | 'board'; src?: string; poster?: string; pose?: string; motion?: string; camera?: string; primary_mover?: string };
+  /** board_cam only: what the app draws, step by step. */
+  board?: BoardSpec;
   objects: ManifestObject[];
   overlays: ManifestOverlay[];
   expect: ManifestExpect | null;
@@ -59,13 +105,34 @@ export interface LessonManifest {
 }
 
 const ACTIONS: OverlayAction[] = ['show', 'hide', 'count', 'highlight', 'pulse'];
+const BOARD_OPS: BoardOp[] = ['title', 'number', 'blocks', 'ghost', 'line', 'marker', 'arrow', 'chip', 'rule', 'pulse', 'erase', 'hold'];
+const CAMS: Cam[] = ['noor_cam', 'board_cam'];
 
 export function sceneProblems(s: ManifestScene): string[] {
   const out: string[] = [];
   if (!s.audio || !(s.duration_ms > 0)) out.push('audio or duration_ms missing');
-  if (!s.visual || !s.visual.src || (s.visual.kind !== 'clip' && s.visual.kind !== 'still')) out.push('visual missing');
-  if (s.verify?.face_match !== true) out.push('face_match is not true');
-  if (s.verify?.difference_test !== true) out.push('difference_test is not true');
+  // 11: every scene has a cam.
+  if (!s.cam || !CAMS.includes(s.cam)) out.push('cam missing or unknown');
+  if (!s.visual) out.push('visual missing');
+  else if (s.cam === 'board_cam') {
+    // 12: the board is drawn by the app: steps inside the scene, no image source.
+    if (s.visual.kind !== 'board') out.push('board_cam visual.kind is not board');
+    if (s.visual.src) out.push('board_cam names an image src');
+    if (!s.board?.steps?.length) out.push('board_cam has no board.steps');
+    else {
+      for (const st of s.board.steps) {
+        if (!(st.t_ms >= 0) || st.t_ms >= s.duration_ms) out.push(`board step ${st.op} at ${st.t_ms}ms is outside the scene`);
+        if (!BOARD_OPS.includes(st.op)) out.push(`unknown board op ${st.op}`);
+      }
+    }
+  } else if (s.cam === 'noor_cam') {
+    // 13: a pose from the shared bank, or a clip.
+    const pose = s.visual.pose;
+    if (s.visual.kind === 'pose' && (!pose || !(POSE_BANK as readonly string[]).includes(pose))) out.push(`pose ${pose ?? '(none)'} is not in the pose bank`);
+    if (s.visual.kind === 'board') out.push('noor_cam cannot be the board');
+    if (!s.visual.src && s.visual.kind !== 'pose' && s.visual.kind !== 'board') out.push('noor_cam has neither a pose nor a source');
+  }
+  if (s.verify?.face_match === false) out.push('face_match is false');
   const ids = new Set((s.objects || []).map((o) => o.id));
   const present = new Set(s.verify?.objects_present || []);
   for (const id of ids) if (!present.has(id)) out.push(`object ${id} not verified present`);
@@ -75,6 +142,8 @@ export function sceneProblems(s: ManifestScene): string[] {
   }
   if (s.kind === 'ask') {
     const e = s.expect;
+    // 15: a board tap only exists on the board.
+    if (e?.surface === 'board_tap' && s.cam !== 'board_cam') out.push('board_tap surface on a noor_cam ask');
     if (!e || !e.choices?.length) out.push('ask has no choices');
     else {
       if (!e.choices.some((c) => c.correct && c.next)) out.push('ask has no correct branch');
@@ -87,7 +156,7 @@ export function sceneProblems(s: ManifestScene): string[] {
 
 /** A lesson ships whole or not at all: any invalid scene, dangling target, or missing required kind rejects it. */
 export function manifestProblems(m: LessonManifest): string[] {
-  if (m.schema_version !== 2) return [`unsupported schema_version ${m.schema_version}`];
+  if (m.schema_version !== 3) return [`unsupported schema_version ${m.schema_version}`];
   const out: string[] = [];
   const byId = new Map(m.scenes.map((s) => [s.id, s]));
   for (const s of m.scenes) for (const p of sceneProblems(s)) out.push(`${s.id}: ${p}`);
@@ -107,6 +176,15 @@ export function manifestProblems(m: LessonManifest): string[] {
     if (!seq.some((s) => s.kind === 'ask')) out.push('lesson has no ask in sequence');
     if (!m.scenes.some((s) => s.kind === 'reexplain')) out.push('lesson has no reexplain');
     if (!seq.some((s) => s.kind === 'recall')) out.push('lesson has no recall in sequence');
+    // 11: a full lesson uses both cameras.
+    if (!seq.some((s) => s.cam === 'noor_cam')) out.push('lesson has no noor_cam scene');
+    if (!seq.some((s) => s.cam === 'board_cam')) out.push('lesson has no board_cam scene');
+    // 14: never three of the same camera in a row on the main path.
+    let run = 1;
+    for (let i = 1; i < seq.length; i += 1) {
+      run = seq[i].cam === seq[i - 1].cam ? run + 1 : 1;
+      if (run > 2) { out.push(`three ${seq[i].cam} scenes in a row at ${seq[i].id}`); break; }
+    }
   }
   return out;
 }

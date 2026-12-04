@@ -1,23 +1,25 @@
-# Lesson scene manifest, schema_version 2
+# Lesson scene manifest, schema_version 3 (adds two cameras: noor_cam and board_cam)
 
 Owner: scenes agent. Any change bumps `schema_version` and is announced to main and the sprint agent.
 Target location in repo: `docs/LESSON_SCENE_MANIFEST.md` (spec) and `public/lessons/<lesson_id>/manifest.json` (data).
 All paths in a manifest are relative to the repo `public/` root.
 
+> Counted-scene standard (doc note, no schema change): for scenes that count objects, Muse makes a natural loosely grouped heap of real objects on trays plus a loose pile, camera close to the table with Noor visible above it; the app draws the exact grouping (rings per ten, count chips) over `overlays[].rect`. Generators cannot count, so never rely on the picture for exact numbers.
+
 ## 0. Non-negotiable look (Ahmad's design wins over older repo docs)
 
 - Noor is LARGE and SEATED at a wooden table in the warm sunlit room (window and plants on the left). She is the one explaining, with her own hands.
-- No board beside her, no space/cosmos plate, no dot grids, no glass screen.
+- No board BESIDE a small Noor, no space/cosmos plate, no dot grids, no glass screen. (v3: a full-frame `board_cam` shot is allowed. It is a CUT to the explainer screen, never a board in the same frame as Noor.)
 - The face is always `assets/noor/canonical-face.png`. Every still and clip is image-to-image / image-to-video from that file. Never text-only for the character.
 - No text, digits, letters, prices or labels painted into any image or clip. Numbers and labels are drawn by the app as overlays.
 - Clips carry no audio. Audio is rendered separately (TTS) and muxed or played by the app.
-- Objects the line talks about must be physically in the scene (real fruit in trays, not dots).
+- In `noor_cam`, objects the line talks about are physically on the table (real fruit, not dots). In `board_cam` the idea is drawn by the app, step by step, exactly.
 
 ## 1. Lesson file
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "lesson_id": "ar-g4-rounding-01",
   "subject": "math",
   "grade": 4,
@@ -131,6 +133,78 @@ Fields:
 
 The lesson and scene being recalled. Must exist. The recalled scene may be shown as a short poster frame.
 
+## 2b. Two cameras (NEW in v3)
+
+Every scene has a `cam`:
+
+- `noor_cam`: Noor seated in the warm room, large, talking, listening or reacting. Asset: a still from the shared Noor pose bank (see below) plus app micro-motion; a Muse clip only where the scene list marks one. Ask scenes put their choice chips on the bare wood strip.
+- `board_cam`: full-frame explainer screen, "the board in her imagination". No Noor in the frame. Drawn entirely by the app from `board` steps (exact numbers, no Muse call, no image file). Her voice carries on over it.
+
+```json
+{
+  "id": "s02", "cam": "board_cam", "kind": "explain",
+  "cut": { "in": "dissolve", "ms": 300 },
+  "visual": { "kind": "board" },
+  "board": {
+    "template": "tens_grouping",
+    "palette": "slate_warm",
+    "steps": [
+      { "t_ms": 300,  "op": "title",   "text_key": "round_to_ten" },
+      { "t_ms": 800,  "op": "blocks",  "id": "tens", "count": 4, "unit": 10, "stagger_ms": 350 },
+      { "t_ms": 2600, "op": "blocks",  "id": "ones", "count": 7, "unit": 1,  "stagger_ms": 150 },
+      { "t_ms": 4000, "op": "ghost",   "id": "gap",  "count": 3, "next_to": "ones" },
+      { "t_ms": 5000, "op": "chip",    "value": 3, "at": "gap" }
+    ]
+  }
+}
+```
+
+`cut.in`: `cut` (hard, 0 ms) or `dissolve` (150 to 400 ms). Audio never cuts: each scene has its own voice file and the next scene's voice starts on the cut. Default: `dissolve` 300 ms into `board_cam`, `cut` back to `noor_cam`.
+
+### noor_cam fields
+
+`visual`: `{ "kind": "pose", "pose": "<pose id>", "motion": "slow_push" | "none" | "blink_loop" }` or `{ "kind": "clip", "src": "..." }`. `pose` ids come from `assets/noor/poses/` (the pose bank, made once with Muse from the canonical face, reused by every lesson): `talk_front`, `listen_tilt`, `think`, `encourage`, `gentle_correct`, `celebrate`, `wave_close`, plus `hook_tray` (one tray of fruit on the table) per lesson if the hook needs a prop. Noor never points at a board. All poses: both hands inside the frame, chair out, bare wood strip, no text.
+
+### board_cam fields
+
+`board.template` and `board.steps[]`. Every step has `t_ms` (inside the scene's `duration_ms`) and an `op`:
+
+| op | what the app draws |
+| --- | --- |
+| `title` | the one-line header chip (text from an Arabic string table, digits allowed) |
+| `number` | a big number; `digits` highlight per digit: `{ "op":"number","value":47,"look_at":1 }` boxes the digit being looked at |
+| `blocks` | `count` blocks of `unit` (ten = a bar of ten cells, one = a single cell), staggered in. This is exact, not a picture of fruit |
+| `ghost` | dashed outline blocks showing what is missing to complete a group |
+| `line` | number line from `from` to `to` with ticks; `half` shows the midpoint |
+| `marker` | a dot at a value on the line; `move_to` animates it |
+| `arrow` | an arc between two values with a step count chip; `style` solid or dashed |
+| `chip` | a count or rule chip |
+| `rule` | the bottom rule bar (e.g. five or more goes up) |
+| `pulse`, `erase`, `hold` | emphasis, clear an element, do nothing for `ms` |
+
+Palette `slate_warm`: deep teal slate, chalk white, gold for the thing being looked at, orange for the child's number, mint for the midpoint, wooden frame border. Same palette in every lesson so the board is one place the child learns to recognise.
+
+### Ask on board_cam
+
+`expect.surface`: `chips` (default, chips on the wood strip in noor_cam) or `board_tap` (tap a tick or a block on the board, e.g. tap 40 or 50 on the number line; `choices[].target` names the board element). Voice answers match `accept_phrases` as before.
+
+### Sequence rules
+
+- A full lesson contains BOTH cams. On the main path no more than two scenes of the same cam in a row.
+- Interaction crosses the cut: an `ask` is `noor_cam` (she asks, listens, reacts) or `board_cam` with `board_tap`; its `react` is `noor_cam`.
+- `reexplain` is `board_cam` by a different template than the `explain` it repeats (grouping then number line, or the reverse).
+- `recall` and `practice` may use either.
+- Muse is used for the pose bank and at most two optional clips per lesson (hook and close). Everything else is a still or app-drawn.
+
+### Validator additions (v3)
+
+11. Every scene has `cam`; lesson has at least one of each.
+12. `board_cam` scenes have `board.steps`, all `t_ms` < `duration_ms`, and no `visual.src`.
+13. `noor_cam` scenes name a `pose` that exists in the pose bank, or a clip.
+14. No more than two consecutive scenes of the same `cam` on the main path.
+15. `expect.surface` is `board_tap` only on a `board_cam` ask.
+16. Post-render check for `board_cam`: screenshot at 0, 50, 100 percent of duration; numbers exact, digit boxed is the digit the line talks about, nothing overlaps, readable on a small phone, no Latin digits where Arabic-Indic is the house style.
+
 ## 3. Teaching flow (the teacher behaviour)
 
 A complete lesson follows this arc. It is a minimum, not a template to pad:
@@ -227,3 +301,7 @@ Then check frames at 0, 25, 50, 75 and 100 percent against the canonical face an
 ## 8. Changes from v1
 
 Added: `kind`, `concept_id`, `kb_ref`, `mechanism`, `noor_state`, `text_span`, `hl_words`, `t_start_ms`, `t_end_ms`, `visual.camera`, `visual.primary_mover`, `objects[].arrangement`, `expect` (tap or voice, `accept_phrases`), `links`, `parts`, `sequence`, `method`, `duration_target_s`, `verify.difference_test`. v1 files are invalid under v2 until migrated.
+
+## 9. Changes from v2 (v3)
+
+Added `cam` (`noor_cam`, `board_cam`), `cut`, `board` (template, palette, steps), `visual.kind` values `pose` and `board`, `visual.pose`, `visual.motion`, `expect.surface` and `choices[].target`. Rule 0 now allows a full-frame board shot by cut. Validator rules 11 to 16. Existing v2 manifests are valid v3 if every scene gets `cam: "noor_cam"`.

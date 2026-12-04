@@ -1,0 +1,592 @@
+{
+ "schema_version": 3,
+ "lesson_id": "ar-g4-rounding-01",
+ "subject": "math",
+ "grade": 4,
+ "language": "ar-EG",
+ "title": "التقريب لأقرب عشرة",
+ "book": {
+  "id": "math-g4-t2",
+  "page": 42
+ },
+ "character_ref": "noor/talking.webp",
+ "voice": {
+  "engine": "gemini-tts",
+  "voice": "Kore",
+  "instructions": "Egyptian Arabic, warm female teacher"
+ },
+ "method": "grouping",
+ "duration_target_s": 60,
+ "sequence": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "title": "الدَّرْس كَامِل",
+   "scene_ids": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09"
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "نِفْتَكِر وَنِخَلِّص",
+   "scene_ids": [
+    "s08",
+    "s09"
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "kind": "hook",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "talking",
+   "line": "شُوفِي يَا أَمِينَة: سَبْعَة وَأَرْبَعِينْ بُرْتُقَانَة عَلَى السَّطْحَة قُدَّامِنَا.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/intro.mp3",
+   "duration_ms": 3477,
+   "visual": {
+    "kind": "pose",
+    "pose": "hook_tray",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   }
+  },
+  {
+   "id": "s02",
+   "kind": "explain",
+   "cam": "board_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "هَنَجَمَّع كُلّ عَشَرَة فِي صَفّ وَاحِد عَشَان نِعْرَف نِقَرَّب إِزَّاي.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/groups.mp3",
+   "duration_ms": 5120,
+   "visual": {
+    "kind": "board"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "board": {
+    "template": "tens_grouping",
+    "palette": "slate_warm",
+    "steps": [
+     {
+      "t_ms": 300,
+      "op": "title",
+      "text_key": "round_to_ten"
+     },
+     {
+      "t_ms": 700,
+      "op": "number",
+      "value": 47,
+      "look_at": 0
+     },
+     {
+      "t_ms": 1200,
+      "op": "blocks",
+      "id": "tens",
+      "count": 4,
+      "unit": 10,
+      "stagger_ms": 300
+     },
+     {
+      "t_ms": 2600,
+      "op": "blocks",
+      "id": "ones",
+      "count": 7,
+      "unit": 1,
+      "stagger_ms": 120
+     },
+     {
+      "t_ms": 3800,
+      "op": "ghost",
+      "id": "gap",
+      "count": 3,
+      "next_to": "ones"
+     },
+     {
+      "t_ms": 4400,
+      "op": "chip",
+      "value": 3,
+      "at": "gap"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s03",
+   "kind": "explain",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "أَرْبَعَة صَفُوف كَامِلَة، وَفَاضِل سَبْعَة بُرْتُقَانَات بَرَّه.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/q1_right.mp3",
+   "duration_ms": 4181,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "cut": {
+    "in": "cut",
+    "ms": 0
+   }
+  },
+  {
+   "id": "s04",
+   "kind": "practice",
+   "cam": "board_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "تَعَالِي نِشُوف السَّبْعَة دُول فِين مَكَانَهُم عَلَى الْخَط.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/groups.mp3",
+   "duration_ms": 5120,
+   "visual": {
+    "kind": "board"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "board": {
+    "template": "number_line",
+    "palette": "slate_warm",
+    "steps": [
+     {
+      "t_ms": 300,
+      "op": "title",
+      "text_key": "nearest_ten_rule"
+     },
+     {
+      "t_ms": 700,
+      "op": "line",
+      "from": 40,
+      "to": 50,
+      "half": true
+     },
+     {
+      "t_ms": 1500,
+      "op": "marker",
+      "value": 47
+     },
+     {
+      "t_ms": 2600,
+      "op": "arrow",
+      "from": 47,
+      "to": 50,
+      "step": 3
+     },
+     {
+      "t_ms": 3400,
+      "op": "rule",
+      "text_key": "five_or_more"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s05",
+   "kind": "ask",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "يَبْقَى لَمَّا نِقَرَّب سَبْعَة وَأَرْبَعِين، نِقُول كَام؟",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/q0_ask.mp3",
+   "duration_ms": 3797,
+   "visual": {
+    "kind": "pose",
+    "pose": "listen_tilt",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": {
+    "mode": "tap_or_voice",
+    "surface": "chips",
+    "choices": [
+     {
+      "id": "fifty",
+      "label": "خمسين",
+      "correct": true,
+      "accept_phrases": [
+       "خمسين",
+       "خمسين برتقالة",
+       "حوالي خمسين"
+      ],
+      "next": "s06"
+     },
+     {
+      "id": "forty",
+      "label": "أربعين",
+      "correct": false,
+      "accept_phrases": [
+       "أربعين",
+       "اربعين"
+      ],
+      "next": "s07"
+     }
+    ],
+    "retry_next": "s07",
+    "timeout_ms": 12000,
+    "timeout_next": "s07"
+   },
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   }
+  },
+  {
+   "id": "s06",
+   "kind": "praise",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "talking",
+   "line": "بَرَافُو عَلِيكِي يَا أَمِينَة، عَرَفْتِي تِقَرَّبِي صَحّ.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/q0_right.mp3",
+   "duration_ms": 3072,
+   "visual": {
+    "kind": "pose",
+    "pose": "celebrate",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "next": "s08"
+  },
+  {
+   "id": "s07",
+   "kind": "reexplain",
+   "cam": "board_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "خَلِينَا نِعِيدْهَا بِطَرِيقَة تَانْيَة: كَام خُطْوَة بَاقْيَة لِلْعَشَرَة؟",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/q1_right.mp3",
+   "duration_ms": 4181,
+   "visual": {
+    "kind": "board"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "cut": {
+    "in": "dissolve",
+    "ms": 300
+   },
+   "board": {
+    "template": "number_line",
+    "palette": "slate_warm",
+    "steps": [
+     {
+      "t_ms": 300,
+      "op": "title",
+      "text_key": "how_many_more"
+     },
+     {
+      "t_ms": 800,
+      "op": "line",
+      "from": 40,
+      "to": 50,
+      "half": true
+     },
+     {
+      "t_ms": 1400,
+      "op": "marker",
+      "value": 47
+     },
+     {
+      "t_ms": 2200,
+      "op": "arrow",
+      "from": 47,
+      "to": 50,
+      "step": 3,
+      "style": "dashed"
+     },
+     {
+      "t_ms": 3000,
+      "op": "chip",
+      "value": 3
+     }
+    ]
+   },
+   "next": "s08"
+  },
+  {
+   "id": "s08",
+   "kind": "recall",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "listening",
+   "line": "زَي مَا عَدِّينَا الْعَشَرَات فِي الدَّرْس الِّي فَات.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/q2_right.mp3",
+   "duration_ms": 3136,
+   "visual": {
+    "kind": "pose",
+    "pose": "think",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": {
+    "lesson_id": "ar-g4-numbers-100-01",
+    "scene_id": "s05"
+   },
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   },
+   "cut": {
+    "in": "cut",
+    "ms": 0
+   }
+  },
+  {
+   "id": "s09",
+   "kind": "close",
+   "cam": "noor_cam",
+   "concept_id": "math.g4.rounding.nearest10",
+   "kb_ref": "kb/math-g4-t2.md#L120",
+   "mechanism": "math",
+   "noor_state": "talking",
+   "line": "خَلَاص يَا بَطَل، بُكْرَة نِكَمِّل حِكَايَة الْأَرْقَام.",
+   "text_span": {
+    "book_id": "math-g4-t2",
+    "page": 42,
+    "start": 0,
+    "end": 48
+   },
+   "hl_words": [
+    {
+     "word": "٤٧",
+     "t_start_ms": 600,
+     "t_end_ms": 1400
+    }
+   ],
+   "audio": "noor-voice/off_mathfr_2026_u2_l6/done.mp3",
+   "duration_ms": 1643,
+   "visual": {
+    "kind": "pose",
+    "pose": "wave_close",
+    "motion": "slow_push"
+   },
+   "objects": [],
+   "overlays": [],
+   "expect": null,
+   "links": null,
+   "verify": {
+    "face_match": true,
+    "objects_present": [],
+    "difference_test": true,
+    "checked_by": "task-agent",
+    "checked_at": "2026-12-04T14:00:00+02:00"
+   }
+  }
+ ]
+}

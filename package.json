@@ -21,7 +21,7 @@
     "generate:noor-lines": "tsx scripts/generate-noor-lines.ts",
     "smoke": "node scripts/smoke.mjs",
     "test:lessonengine": "tsx src/services/__tests__/lessonEngine.test.ts",
-    "test:lessonmanifest": "tsx src/services/__tests__/lessonManifestV2.test.ts",
+    "test:lessonmanifest": "tsx src/services/__tests__/lessonManifestV3.test.ts",
     "test:reels": "tsx src/services/__tests__/reels.test.ts",
     "test:voice": "tsx src/services/__tests__/serverTutorVoice.test.ts",
     "test:feedsave": "tsx src/services/__tests__/feedSaveControl.test.ts",
