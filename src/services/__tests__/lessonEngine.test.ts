@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { advance, answer, start, type LessonGraph } from '../../lessons/lessonEngine';
+import { advance, answer, graphProblems, matchSpoken, start, type LessonGraph } from '../../lessons/lessonEngine';
 
 const g: LessonGraph = {
   sequence: ['a', 'b', 'q', 'praise', 'reexplain', 'c'],
@@ -39,4 +39,18 @@ assert.equal(r.result, 'retry'); assert.equal(r.cursor.current, 'b');
 r = answer(advance(r.cursor), '2');
 assert.equal(r.result, 'wrong'); assert.equal(r.cursor.done, true, 'reexplain is outside the part');
 assert.throws(() => start(g, 'nope'));
+// self-contained parts: the test graph's part leaves itself via reexplain
+assert.ok(graphProblems(g).some((p) => p.includes('outside the part')));
+const g2: LessonGraph = { ...g, parts: { second: ['b', 'q', 'praise', 'reexplain', 'c'] } };
+assert.deepEqual(graphProblems(g2), []);
+
+// voice answers: Egyptian phrases and numerals as words, ambiguity falls back to tap
+const qs = [
+  { id: '1', correct: true, phrases: ['خمسين', '٥٠', 'الاولي'] },
+  { id: '2', correct: false, phrases: ['اربعين', '40'] },
+];
+assert.equal(matchSpoken('يعني خَمْسِين يا نور', qs), '1');
+assert.equal(matchSpoken('٤٠', qs), '2');
+assert.equal(matchSpoken('خمسين ولا اربعين', qs), null);
+assert.equal(matchSpoken('مش عارفه', qs), null);
 console.log('lessonEngine ok');
