@@ -44,6 +44,11 @@ export interface StoryboardShot {
    */
   clips?: { ar?: string; fr?: string; en?: string };
   /**
+   * The counting beat, with no panel at all: the objects arrive on the plate's
+   * own surface while she counts them. Set to the plate that has the surface.
+   */
+  surface?: 'room' | 'space';
+  /**
    * What the board itself shows and animates for this shot. When a shot has a
    * scene, the board draws it live instead of resting on the drawn plate.
    */
@@ -62,6 +67,8 @@ export const ROUNDING_STORYBOARD: Storyboard = [
   {
     camera: 'medium',
     scene: { kind: 'count', total: 47, nounAr: 'برتقالة', nounFr: 'oranges', nounEn: 'oranges' },
+    surface: 'room',
+    clips: { ar: 'beat-01.mp4', fr: 'beat-01.mp4' },
     stillIndex: 2,
     figureHeightPct: 74,
     figureBottomPct: -2,
@@ -77,6 +84,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
     figureBottomPct: -6,
     figureLeftPct: 78,
     scene: { kind: 'text', valueAr: '٤٧ ≈ ٥٠', valueFr: '47 ≈ 50', valueEn: '47 ≈ 50', ar: 'التقريب: قيمة قريبة وأبسط', fr: 'Arrondir : une valeur proche et plus simple', en: 'Rounding: a nearby, simpler value' },
+    clips: { fr: 'beat-02.mp4' },
     lineAr: 'التقريب يعني نسجّل العدد بقيمة قريبة وأبسط: حوالي ٥٠ برتقالة!',
     lineFr: "Arrondir, c'est remplacer un nombre par une valeur proche et plus simple : environ 50 oranges !",
     lineEn: 'Rounding means giving a number a nearby, simpler value: about 50 oranges!',
@@ -88,6 +96,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
     figureBottomPct: 9,
     figureLeftPct: 82,
     scene: { kind: 'text', valueAr: '٤٧', valueFr: '47', valueEn: '47', ar: 'بين ٤٠ و٥٠', fr: 'entre 40 et 50', en: 'between 40 and 50' },
+    clips: { fr: 'beat-03.mp4' },
     lineAr: 'شوفي على خط الأعداد: ٤٧ بين ٤٠ و٥٠.',
     lineFr: 'Regarde la droite graduée : 47 est entre 40 et 50.',
     lineEn: 'Look at the number line: 47 sits between 40 and 50.',
@@ -99,6 +108,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
     figureBottomPct: 9,
     figureLeftPct: 82,
     scene: { kind: 'text', valueAr: '٥٠', valueFr: '50', valueEn: '50', ar: 'أقرب لـ ٥٠: ٣ مقابل ٧', fr: 'plus proche de 50 : 3 contre 7', en: 'closer to 50: 3 against 7' },
+    clips: { fr: 'beat-04.mp4' },
     lineAr: '٤٧ بعد عن ٤٠ ٧ وعن ٥٠ ٣. الأقرب: ٥٠!',
     lineFr: '47 est à 7 de 40, et à 3 de 50. Le plus proche : 50 !',
     lineEn: '47 is 7 away from 40, and 3 away from 50. The closest is 50!',
@@ -115,6 +125,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
       fr: '5 ou plus : on monte\nmoins de 5 : on garde',
       en: '5 or more: go up\nunder 5: keep',
     },
+    clips: { fr: 'beat-05.mp4' },
     lineAr: 'القاعدة: بنبص على الرقم اللي بعده. ٥ أو أكثر يرقى، أقل من ٥ نسيبه زي ما هو.',
     lineFr: 'La règle : on regarde le chiffre juste après. 5 ou plus, on monte ; moins de 5, on garde.',
     lineEn: 'The rule: look at the digit right after. 5 or more, we go up; under 5, we keep it.',
@@ -126,6 +137,7 @@ export const ROUNDING_STORYBOARD: Storyboard = [
     figureBottomPct: 9,
     figureLeftPct: 82,
     scene: { kind: 'text', valueAr: '٦٫٤ ≈ ٦', valueFr: '6,4 ≈ 6', valueEn: '6.4 ≈ 6', ar: 'العشور ٤، أقل من ٥', fr: 'dixièmes 4, moins de 5', en: 'tenths 4, under 5' },
+    clips: { fr: 'beat-06.mp4' },
     lineAr: 'الشمام بـ ٦٫٤ جنيه. للمقرب لوحدة: رقم العشور ٤، أقل من ٥، يبقى ٦!',
     lineFr: "Le melon coûte 6,4 livres. À l'unité : le chiffre des dixièmes est 4, moins de 5, on garde 6 !",
     lineEn: 'The melon costs 6.4 pounds. To the nearest whole: the tenths digit is 4, under 5, so we keep 6!',
