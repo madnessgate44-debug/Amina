@@ -111,7 +111,7 @@ export const NoorStage: React.FC<{
           willChange: 'transform',
         }}
       >
-        <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+        <img src={src} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
       </div>
     );
   };
@@ -123,7 +123,7 @@ export const NoorStage: React.FC<{
       style={{ transform: `scaleY(${breath.toFixed(4)})`, transformOrigin: 'center bottom', transition: 'transform 120ms linear' }}
     >
       <div className="absolute inset-0" style={{ transform, transformOrigin: 'left center', transition: 'transform 120ms linear' }}>
-        <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
         {size.w > 0 && feature(fit.mouth, 'mouth', talk, 1.45)}
         {size.w > 0 && feature(fit.eyes[0], 'eye-l', blink, 1.5)}
         {size.w > 0 && feature(fit.eyes[1], 'eye-r', blink, 1.5)}

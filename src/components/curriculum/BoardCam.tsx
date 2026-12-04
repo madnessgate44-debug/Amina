@@ -141,6 +141,13 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
   // The paper on screen decides where content goes, not a chained display_method: if a scene switches
   // method mid-way the plate does not change with it, so the slots follow the plate.
   const plateTpl = Object.keys(BOARD_PLATES).find((k) => BOARD_PLATES[k] === plate) ?? tpl;
+  // A sequence scene with one step does not belong on the five-strip plate: one line on a narrow
+  // strip and four empty cards reads as a broken board. A lone step is written on the single sheet
+  // instead, the way a teacher would set it down.
+  const labelled = v.order.filter((e) => v.labels[e] && e !== 'rule' && e !== 'title').length;
+  const soloSheet = plateTpl === 'sequence' && labelled === 1;
+  const shownPlate = soloSheet ? 'board/text_card_plate.png' : plate;
+  const shownTpl = soloSheet ? 'text_card' : plateTpl;
   // Per-element motion: the timeline says when an element appears and where it goes, the app turns
   // that into continuous movement over the rest of the scene.
   const tm = makeTm(beats, t, dur);
@@ -155,11 +162,11 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
     : [];
   return (
     <div className="absolute inset-0" data-testid="board-cam" data-template={tpl} data-plate={plate} style={{ background: '#f0e2c6', border: `12px solid ${C.wood}` }}>
-      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-90 blur-lg" />
-      <img src={`/${plate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-contain" data-testid="board-plate" />
-      {isCardTpl(plateTpl) && (
+      <img src={`/${shownPlate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-90 blur-lg" />
+      <img src={`/${shownPlate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-contain" data-testid="board-plate" />
+      {isCardTpl(shownTpl) && (
         <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid meet" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
-          <PlateSlots v={v} tpl={plateTpl} />
+          <PlateSlots v={v} tpl={shownTpl} />
         </svg>
       )}
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
@@ -176,7 +183,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
           {tpl === 'coins_notes' && <Coins v={v} tm={tm} ink={INK} />}
           {tpl === 'map' && <MapBoard v={v} ink={INK} />}
           {tpl === 'bar_model' && <BarModel v={v} ink={INK} />}
-          {!isCardTpl(plateTpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
+          {!isCardTpl(shownTpl) && tpl !== 'rounding_hill' && tpl !== 'base_ten_blocks' && tpl !== 'number_line' && tpl !== 'place_value' && tpl !== 'coins_notes' && tpl !== 'map' && tpl !== 'bar_model' && <Science v={v} tpl={tpl} />}
         </div>
         {v.labels.rule && (
           <div className="flex justify-center">
@@ -490,12 +497,12 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     const right = rest[1];
     return (
       <>
-        <SlotBox r={slots[0]}>
-          {armEl && <span style={{ fontSize: 26 }}>{v.labels[armEl]}</span>}
+        <SlotBox r={slots[0]} size={44}>
+          {armEl && <span style={{ fontSize: 30 }}>{v.labels[armEl]}</span>}
           {left && <span>{v.labels[left]}</span>}
           {armEl && <div style={{ width: '92%' }}><ArmArt flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
         </SlotBox>
-        <SlotBox r={slots[1]}>
+        <SlotBox r={slots[1]} size={44}>
           {armEl ? (
             <>
               <span>{'الذراع مفرود'}</span>
@@ -541,7 +548,10 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     );
   }
 
-  // sequence: one step per card, in order; anything past the third card sits on the desk below
+  // sequence: one step per card, in order; anything past the third card sits on the desk below.
+  // The strips are narrow, so the type is set as large as the strip carries: a lone step is written
+  // down its card like a label, not left as a small line in the middle of an empty card.
+  const solo = rest.length === 1;
   return (
     <>
       {slots.map((r, i) => {
