@@ -18,3 +18,6 @@ artifacts/**/*.png
 tmpgen/
 .tmp/
 public/local-asr/
+
+# Lesson pipeline output (videos, audio, QA frames) is scratch space; CI uploads it as a run artifact.
+artifacts/lesson-pipeline/

@@ -200,13 +200,15 @@
             "t_ms": 1200,
             "op": "number",
             "text_key": "num_065",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "num_065"
           },
           {
             "t_ms": 2600,
             "op": "mark",
             "text_key": "pv_hundredths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_hundredths"
           }
         ]
       },
@@ -252,7 +254,8 @@
             "t_ms": 1600,
             "op": "mark",
             "text_key": "lbl_bird1",
-            "method": "number_line"
+            "method": "number_line",
+            "element": "lbl_bird1"
           }
         ]
       },
@@ -326,13 +329,15 @@
             "t_ms": 1200,
             "op": "item",
             "text_key": "pv_hundredths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_hundredths"
           },
           {
             "t_ms": 2400,
             "op": "item",
             "text_key": "pv_thousandths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_thousandths"
           }
         ]
       },
@@ -378,13 +383,15 @@
             "t_ms": 1200,
             "op": "number",
             "text_key": "num_875",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "num_875"
           },
           {
             "t_ms": 2600,
             "op": "mark",
             "text_key": "pv_thousandths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_thousandths"
           }
         ]
       },
@@ -525,13 +532,15 @@
             "t_ms": 0,
             "op": "mark",
             "text_key": "pv_thousandths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_thousandths"
           },
           {
             "t_ms": 1400,
             "op": "number",
             "text_key": "num_875",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "num_875"
           }
         ]
       },
@@ -577,7 +586,8 @@
             "t_ms": 1600,
             "op": "mark",
             "text_key": "lbl_bird3",
-            "method": "number_line"
+            "method": "number_line",
+            "element": "lbl_bird3"
           }
         ]
       },
@@ -645,7 +655,8 @@
             "t_ms": 0,
             "op": "mark",
             "text_key": "pv_tenths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_tenths"
           }
         ]
       },
@@ -782,7 +793,8 @@
             "t_ms": 1400,
             "op": "mark",
             "text_key": "pv_thousandths",
-            "method": "place_value"
+            "method": "place_value",
+            "element": "pv_thousandths"
           }
         ]
       },
