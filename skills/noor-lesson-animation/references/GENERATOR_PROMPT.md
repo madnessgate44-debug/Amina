@@ -34,6 +34,14 @@ example_id, line, caption_text, audio, duration_ms, visual, source_ref, cut, nex
 board = { "template": <equals display_method>, "plate": "board/<method>_plate.png", "steps": [...] }
 The `plate` field is REQUIRED. A board without it fails validation (R01) before any content rule runs.
 
+## DRAWING (read before writing any board scene)
+A board scene must draw, not only write text: at least one step names an `element` the renderer paints on that scene's template.
+`objects` and `overlays` do NOT draw on a board. Ids per template, what each paints, and which templates are closed or open:
+`references/RENDERER_VOCABULARY.md`. Never invent an element id; on rounding_hill, base_ten_blocks, number_line, place_value,
+coins_notes and bar_model an id the renderer does not read is silently ignored. Drawings obey `references/DRAWING_LAW.md`
+(night palette tokens only, fixed strokes, one light, max 5 objects, library objects only, never draw inline). The validator
+checks for this (R22, R23) will land later; write to them now.
+
 ## RULES
 1. prop: an object from a child's world, NOT the previous lesson's prop. Never fruit or food to show a number.
 2. display_method: `noor_only` on noor_cam; on board_cam one of:
