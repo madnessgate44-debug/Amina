@@ -268,4 +268,3 @@ export const SeaBand: React.FC<{ x0: number; w: number; top: number; bottom: num
       </g>
     );
   };
-
