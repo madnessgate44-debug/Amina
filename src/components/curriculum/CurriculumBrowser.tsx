@@ -6,6 +6,8 @@
 import { unitNameForLanguage, bookLabelFr } from '../../services/curriculum/frenchLabels';
 import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import { findCatalogLesson } from '../../services/lessons/lessonCatalog';
+import { manifestPathFor } from '../../lessons/manifestIndex';
+import { planFor } from '../../lessons/planIndex';
 import React, { useState, useMemo, useEffect } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService, SubjectCurriculumSummary } from '../../services/curriculum/curriculumService';
@@ -665,9 +667,24 @@ export const CurriculumBrowser: React.FC = () => {
                                   )}
                                 </div>
 
-                                <h4 className="text-xs font-bold text-white pt-0.5">
-                                  {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
-                                </h4>
+                                {/* A lesson with a manifest opens its explanation straight from its
+                                    title; the chevron beside it still opens the details. */}
+                                {manifestPathFor(lesson.id) || planFor(lesson.id) ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setNoorSceneLessonId(lesson.id);
+                                      setActiveTab('home');
+                                    }}
+                                    className="block w-full text-start text-xs font-bold text-white pt-0.5 hover:underline cursor-pointer"
+                                  >
+                                    {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
+                                  </button>
+                                ) : (
+                                  <h4 className="text-xs font-bold text-white pt-0.5">
+                                    {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
+                                  </h4>
+                                )}
                                 <p className="text-xs text-slate-300">
                                   {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
                                 </p>
@@ -749,7 +766,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
+                                      if (manifestPathFor(lesson.id) || planFor(lesson.id) || findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
                                         setNoorSceneLessonId(lesson.id);
                                         setActiveTab('home');
                                         return;
@@ -911,7 +928,7 @@ export const CurriculumBrowser: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            if (findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
+                            if (manifestPathFor(lesson.id) || planFor(lesson.id) || findCatalogLesson(lesson.id, isAr ? 'ar' : 'fr')) {
                               setNoorSceneLessonId(lesson.id);
                               setActiveTab('home');
                               return;
