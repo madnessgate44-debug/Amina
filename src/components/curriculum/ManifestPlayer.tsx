@@ -104,6 +104,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const [heard, setHeard] = useState<string | null>(null);
   // Mouth opening measured from the narration that is actually playing, 0..1.
   const [mouth, setMouth] = useState(0);
+  const mouthRef = useRef(0);
+  const lastTickRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const onEndedRef = useRef<() => void>(() => undefined);
@@ -150,8 +152,19 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
           analyser.getByteTimeDomainData(buf);
           let sum = 0;
           for (let i = 0; i < buf.length; i += 1) { const d = (buf[i] - 128) / 128; sum += d * d; }
-          setMouth(Math.min(1, Math.sqrt(sum / buf.length) * 4.5));
-        } else setMouth(0);
+          const target = Math.min(1, Math.sqrt(sum / buf.length) * 3.2);
+          // A face cannot jump between frames: smooth with an 80 ms attack and a 120 ms release and
+          // clamp how far the mouth may travel in one frame, so the opening follows the voice instead
+          // of flickering with the raw loudness of each buffer.
+          const now = performance.now();
+          const dt = Math.min(0.1, Math.max(0.001, (now - lastTickRef.current) / 1000));
+          lastTickRef.current = now;
+          const tau = target > mouthRef.current ? 0.08 : 0.12;
+          const k = 1 - Math.exp(-dt / tau);
+          const eased = mouthRef.current + (target - mouthRef.current) * k;
+          mouthRef.current = Math.max(mouthRef.current - 0.18, Math.min(mouthRef.current + 0.18, eased));
+          setMouth(mouthRef.current);
+        } else { mouthRef.current = 0; setMouth(0); }
       }
       raf = requestAnimationFrame(tick);
     };
