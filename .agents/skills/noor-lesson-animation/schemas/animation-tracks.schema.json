@@ -34,15 +34,15 @@
     "timeline": {
       "type": "object",
       "required": [
-        "duration_ms",
+        "clock",
         "fps",
         "width",
-        "height"
+        "height",
+        "scene_durations_ms"
       ],
       "properties": {
-        "duration_ms": {
-          "type": "integer",
-          "minimum": 1
+        "clock": {
+          "const": "scene_local_ms"
         },
         "fps": {
           "type": "number",
@@ -55,6 +55,14 @@
         "height": {
           "type": "integer",
           "minimum": 1
+        },
+        "scene_durations_ms": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "additionalProperties": false
