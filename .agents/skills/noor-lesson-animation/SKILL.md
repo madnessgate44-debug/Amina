@@ -56,6 +56,10 @@ Create a compact knowledge base before writing narration:
 
 The script must be Noor's original teacher explanation in her own words. It must not quote or paraphrase the book sentence-by-sentence. Apply the Difference Test: describe each visual without reusing the textbook sentence. If the scene description collapses into a literal illustration of a sentence or keyword, redesign it.
 
+### 3.0 Respect the requested delivery units
+
+If the user specifies a number of pages, parts, scenes, or teaching units, preserve that exact output count and label what each unit means. Do not silently reinterpret "four pages" as four scenes, four methods, or four slides. If the user does not specify a segmentation count, produce a coherent whole-lesson package with concept-driven scenes; do not force an arbitrary four-part structure. The number of scenes is determined by the concepts, narration beats, and meaningful changes in the teaching visual, not by a fixed template.
+
 ### 3. Design the visual teaching method
 
 Select **2–4 different visual explanation forms** for the lesson, based on the type of knowledge. Do not use one template for the whole lesson. Reuse the forms only when the second use teaches a genuinely different relationship or angle.
