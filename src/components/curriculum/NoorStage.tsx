@@ -91,6 +91,23 @@ export const NoorStage: React.FC<{
   const phase = (Object.keys(POSE_FIT).indexOf(pose) + 1) * 900;
   const blink = (t + phase) % BLINK_EVERY_MS < BLINK_MS ? 0.1 : 1;
 
+  // Her head is the box around the eyes: wide enough to carry the jaw, tall enough to carry the hair
+  // that moves with a tilt. Derived from the eye boxes so every pose gets one without new data.
+  const head: NoorFeature = {
+    cx: (fit.eyes[0].cx + fit.eyes[1].cx) / 2,
+    cy: (fit.eyes[0].cy + fit.eyes[1].cy) / 2 - 55,
+    w: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 2.9,
+    h: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 3.6,
+  };
+
+  // She moves with her head and shoulders, not only her lips: a slow tilt and turn of the head on
+  // top of a body that leans and shifts its weight, and a small nod while her line plays.
+  const tilt = 1.6 * Math.sin((t / 2600) * Math.PI * 2 + (phase / 900));
+  const turn = 0.9 * Math.sin((t / 3700) * Math.PI * 2 + 1.1);
+  const nod = talking ? 0.5 * Math.sin((t / 1000) * Math.PI * 2 * 1.1) : 0;
+  const lean = 0.5 * Math.sin((t / 5200) * Math.PI * 2);
+  const shift = 0.4 * Math.sin((t / 4300) * Math.PI * 2 + 0.7);
+
   const feature = (f: NoorFeature, key: string, squash: number, feather: number) => {
     const cx = offX + f.cx * scale;
     const cy = offY + f.cy * scale;
@@ -120,10 +137,34 @@ export const NoorStage: React.FC<{
     <div
       ref={box}
       className="absolute inset-0"
-      style={{ transform: `scaleY(${breath.toFixed(4)})`, transformOrigin: 'center bottom', transition: 'transform 120ms linear' }}
+      style={{ transform: `translateX(${shift.toFixed(2)}%) rotate(${lean.toFixed(2)}deg) scaleY(${breath.toFixed(4)})`, transformOrigin: 'center bottom', transition: 'transform 120ms linear' }}
     >
       <div className="absolute inset-0" style={{ transform, transformOrigin: 'left center', transition: 'transform 120ms linear' }}>
         <img src={src} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
+        {size.w > 0 && (() => {
+          const cx = offX + head.cx * scale;
+          const cy = offY + head.cy * scale;
+          const rx = (head.w / 2) * scale;
+          const ry = (head.h / 2) * scale;
+          if (!rx || !ry) return null;
+          return (
+            <div
+              aria-hidden="true"
+              data-testid="noor-head"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                transform: `rotate(${tilt.toFixed(2)}deg) translate(${turn.toFixed(2)}%, ${nod.toFixed(2)}%)`,
+                transformOrigin: `${cx}px ${cy + ry * 0.9}px`,
+                maskImage: `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, #000 62%, rgba(0,0,0,0) 100%)`,
+                WebkitMaskImage: `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, #000 62%, rgba(0,0,0,0) 100%)`,
+                willChange: 'transform',
+              }}
+            >
+              <img src={src} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
+            </div>
+          );
+        })()}
         {size.w > 0 && feature(fit.mouth, 'mouth', talk, 1.45)}
         {size.w > 0 && feature(fit.eyes[0], 'eye-l', blink, 1.5)}
         {size.w > 0 && feature(fit.eyes[1], 'eye-r', blink, 1.5)}
