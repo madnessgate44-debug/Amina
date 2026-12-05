@@ -1,0 +1,847 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "arabic-g5-u1-l2-reading-river",
+  "subject": "arabic",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "لم ألوث ماء النهر",
+  "role": "full",
+  "method": "text_card",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "ara_g5_u1_l2",
+  "audio_status": "pending",
+  "prop": {
+    "id": "clay_tablet",
+    "label": "لوحة طينية صغيرة",
+    "kind": "model"
+  },
+  "source": {
+    "book": "كتاب اللغة العربية — الصف الخامس الابتدائي — الفصل الدراسي الأول",
+    "unit": "الوحدة الأولى",
+    "lesson_title": "لم ألوث ماء النهر",
+    "pages": "9-12"
+  },
+  "examples": [
+    {
+      "id": "ex_nile",
+      "label": "الرجل لم يلوث ماء النهر ولم يمنع الفيضان"
+    },
+    {
+      "id": "ex_bread",
+      "label": "أعطيتُ الخبزَ للجوعى"
+    }
+  ],
+  "strings": {
+    "lbl_proud": "لم ألوث ماء النهر",
+    "lbl_flood": "ولم أمنع الفيضان",
+    "lbl_nile": "نهر النيل",
+    "lbl_not_pollute": "ما لوثش المية",
+    "lbl_not_block": "ما منعش الفيضان",
+    "lbl_sentence": "أعطيتُ الخبزَ للجوعى",
+    "lbl_mansoub": "الخبزَ مفعول به منصوب",
+    "lbl_verb": "أعطى",
+    "lbl_doer": "الفاعل: أنا",
+    "lbl_obj": "المفعول به: الخبز",
+    "lbl_value": "حفظ المية مسؤولية"
+  },
+  "coverage": [
+    {
+      "item": "موضع الافتخار",
+      "scene_ids": [
+        "s02"
+      ],
+      "keywords": [
+        "افتخار"
+      ]
+    },
+    {
+      "item": "الفيضان",
+      "scene_ids": [
+        "s03"
+      ],
+      "keywords": [
+        "الفيضان"
+      ]
+    },
+    {
+      "item": "قيمة المحافظة على الماء",
+      "scene_ids": [
+        "s05",
+        "s10"
+      ],
+      "keywords": [
+        "المية"
+      ]
+    },
+    {
+      "item": "أدوات الربط",
+      "scene_ids": [
+        "s06"
+      ],
+      "keywords": [
+        "يربط"
+      ]
+    },
+    {
+      "item": "المفعول به",
+      "scene_ids": [
+        "s07",
+        "s07b"
+      ],
+      "keywords": [
+        "مفعول"
+      ]
+    }
+  ],
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s07b",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "لم ألوث ماء النهر",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s07b",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، فِي مِصْر الْقَدِيمَة كَان فِي رَاجِل بِيِفْتَخِر بِحَاجَة غَرِيبَة، تِخْمِنِي إِيهْ هِيَّ؟",
+      "caption_text": "راجل من مصر القديمة بيفتخر بحاجة",
+      "audio": "s01.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_nile",
+      "line": "النَّص بِيِحْكِي عَن مِصْرِي قَدِيم كَان بِيِفْتَخِر إِنَّه عُمْرُه مَا لَوَّث مَيَّة النَّهْر.",
+      "caption_text": "افتخار الرجل إنه حافظ على مية النهر",
+      "audio": "s02.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "quote_card",
+            "text_key": "lbl_proud",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "lbl_flood",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "موضع الافتخار",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "map",
+      "example_id": "ex_nile",
+      "line": "النَّهْر كَان شَرْيَان مِصْر، وَالْفَيَضَان اللِّي بِيِيجِي كُل سَنَة كَان بِيِسْقِي الْأَرْض.",
+      "caption_text": "الفيضان كان بيسقي الأرض كل سنة",
+      "audio": "s03.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "map",
+        "plate": "board/map_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "nile_map",
+            "text_key": "lbl_nile",
+            "method": "map"
+          },
+          {
+            "t_ms": 1800,
+            "op": "mark",
+            "text_key": "lbl_flood",
+            "method": "map"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "النيل والفيضان",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الرَّاجِل مَا مَنَعْش الْفَيَضَان عَن النَّاس، وِدِي حَاجَة كَبِيرَة جِدًا.",
+      "caption_text": "الفيضان لازم يوصل للناس",
+      "audio": "s04.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "لم يمنع الفيضان",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_nile",
+      "line": "خَلِّينَا نِقَارِن: الرَّاجِل مَا لَوَّثْش الْمَيَّة، وَفِي نَفْس الْوَقْت مَا مَنَعْش الْخَيْر عَن النَّاس.",
+      "caption_text": "حافظ على المية وما منعش الخير",
+      "audio": "s05.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "lbl_not_pollute",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1800,
+            "op": "item",
+            "text_key": "lbl_not_block",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "المقارنة بين اللوث والمنع",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَبِالْمُنَاسَبَة، النَّص بِيِرْبِط الْأَفْكَار بِحُرُوف زِي «و» وَ«لَم»، عَشَان الْمَعْنَى يِبْقَى وَاضِح.",
+      "caption_text": "أدوات الربط بتوضح المعنى",
+      "audio": "s06.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "أدوات الربط",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_bread",
+      "line": "فِي الْجُمْلَة «أَعْطَيْت الْخُبْز لِلْجُوعَى»، كَلِمَة الْخُبْز مَفْعُول بِه مَنْصُوب.",
+      "caption_text": "الخبز مفعول به منصوب بالفتحة",
+      "audio": "s07.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "sentence_card",
+            "text_key": "lbl_sentence",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "lbl_mansoub",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "المفعول به",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07b"
+    },
+    {
+      "id": "s07b",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_bread",
+      "line": "نِرَتِّب الْجُمْلَة: الْفِعْل الْأَوَّل، وَبَعْدِه الْفَاعِل، وَفِي الْآخِر الْمَفْعُول بِه.",
+      "caption_text": "ترتيب الجملة فعل وفاعل ومفعول به",
+      "audio": "s07b.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "order_chain",
+            "text_key": "lbl_verb",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "lbl_doer",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 2800,
+            "op": "item",
+            "text_key": "lbl_obj",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "ترتيب الجملة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "بِمَاذَا افْتَخَر الرَّاجِل فِي النَّص، اِخْتَارِي الْإِجَابَة الصَّحِيحَة مِنْ الْأَرْبَعَة؟",
+      "caption_text": "بماذا افتخر الرجل",
+      "audio": "s08.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "سؤال النص",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "أنه لم يلوث ماء النهر ولم يمنع الفيضان",
+            "correct": true,
+            "accept_phrases": [
+              "لم يلوث",
+              "ماء النهر",
+              "الفيضان"
+            ],
+            "next": "s09"
+          },
+          {
+            "id": "c_house",
+            "label": "أنه بنى بيتاً كبيراً",
+            "correct": false,
+            "accept_phrases": [
+              "بيت",
+              "بيت كبير"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_travel",
+            "label": "أنه سافر إلى بلاد كثيرة",
+            "correct": false,
+            "accept_phrases": [
+              "سافر",
+              "بلاد"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_money",
+            "label": "أنه جمع مالاً كثيراً",
+            "correct": false,
+            "accept_phrases": [
+              "مال",
+              "جمع مال"
+            ],
+            "next": "s14"
+          }
+        ],
+        "retry_next": "s15",
+        "timeout_ms": 6000,
+        "timeout_next": "s15",
+        "give_answer_next": "s16",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "celebrating",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "بَرَافُو! هُوَّ افْتَخَر إِنَّه عُمْرُه مَا لَوَّث مَيَّة النَّهْر، وَإِنَّه مَا مَنَعْش الْفَيضَان.",
+      "caption_text": "الإجابة الصح إنه لم يلوث ولم يمنع",
+      "audio": "s09.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "praise_card",
+            "text_key": "lbl_value",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "lbl_proud",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_nile",
+      "line": "نِفْهَمْهَا تَانِي: اللِّي بِيِحَافِظ عَلَى الْمَيَّة بِيِحَافِظ عَلَى حَيَاة النَّاس كُلَّهَا.",
+      "caption_text": "حفظ المية يعني حفظ حياة الناس",
+      "audio": "s10.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "value_card",
+            "text_key": "lbl_value",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "lbl_not_pollute",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "إعادة شرح القيمة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "إِنْتَي قَرَأْتِي وَفَهِمْتِي، وَدِي أَحْسَن حَاجَة فِي الدَّرْس النَّهَارْدَة.",
+      "caption_text": "قراءة وفهم ممتازين",
+      "audio": "s11.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر سَوَا: النَّص بَدَأ بِإِيهْ، وَانْتَهَى بِإِيهْ فِي الْآخِر؟",
+      "caption_text": "تذكير ببداية النص ونهايته",
+      "audio": "s12.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "lbl_proud",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "lbl_flood",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "تذكير",
+        "supports": "extension",
+        "note": "سؤال تذكير مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "scene_id": "s02"
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِكْتُب رِسَالَة لِمُدِير الْمَدْرَسَة عَن حَمْلَة الْمَيَّة، سَلَام يَا أَمِينَة.",
+      "caption_text": "هنكتب رسالة عن حملة المية",
+      "audio": "s13.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ، الْإِجَابَة مُش كِدَه. النَّص بِيِتَكَلِّم عَن الْمَيَّة وَالنَّهْر، مُش عَن الْفِلُوس وَلَا السَّفَر.",
+      "caption_text": "الإجابة في النص عن المية والنهر",
+      "audio": "s14.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، اِرْجَعِي لِلنَّص وَقَرَأِي الْجُمْلَة الْأَخِيرَة تَانِي بِهُدُوء.",
+      "caption_text": "جربي تاني بهدوء",
+      "audio": "s15.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s16",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-u1-l2-reading-river_c1",
+      "kb_ref": "arabic-g5-u1-l2-reading-river",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: افْتَخَر إِنَّه مَا لَوَّث مَيَّة النَّهْر، وَلَا مَنَع الْفَيَضَان عَن النَّاس.",
+      "caption_text": "الافتخار كان على حفظ المية",
+      "audio": "s16.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "answer_card",
+            "text_key": "lbl_proud",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "lbl_flood",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-u1-l2-reading-river",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    }
+  ],
+  "duration_target_s": 94.48
+}
