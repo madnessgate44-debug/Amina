@@ -34,6 +34,19 @@
 - Codex subagents: native Codex workflow supports spawning bounded specialists in parallel and collecting results when that capability exists in the active host. Documentation does not prove that every client/account has it enabled.
 - None of these is a prebuilt curriculum analyst / storyboard director / animator / Noor performer team. The role definitions in this Skill become real agents only when a runtime actually starts them.
 
+## Skills currently connected to ChatGPT in this session
+
+The connected plugin-skill catalogue returned **107 entries** on 5 December 2026. These are third-party app/plugin Skills, not all authored by OpenAI. The relevant adjacent entries found in that catalogue are:
+
+| Connected Skill family | Relevant entry | Useful capability | Why it is not the Noor lesson engine |
+|---|---|---|---|
+| Canva | `canva-social-media-campaign` | Produces an editable social campaign including a 15-second vertical MP4 | A social/reel creative workflow, not curriculum analysis or a three-layer interactive lesson. Canva's AI/video allowance and rights must be checked at use time; no free quota is assumed. |
+| Canva | `canva-agent-guide`, `canva-edit-design`, `canva-cli` | Canva workflow discovery, editable design changes, and API/asset operations | Useful production/editor tooling, but does not enforce Noor identity, curriculum sources, or real educational-object motion. |
+| Figma | `figma-use-motion`, `figma-implement-motion` | Keyframes and motion context in Figma; translate design motion to application code | Design/UI motion only; not a standalone educational video renderer or curriculum explainer. |
+| Vercel | `build-agents`, `eve` | Architect and implement agent systems, subagents, durable workflows | Agent-runtime/build guidance, not a prebuilt team of school-teaching/video agents. |
+
+These connected Skills are useful as optional production or design helpers when their connected account and free-tier constraints permit. They are not OpenAI-authored video Skills. The native ChatGPT `image_gen` tool can create/transform images, but it is not a video renderer and cannot replace Noor's generated performance clips or the code-driven teaching animation.
+
 ## Project-local system already available on main
 
 The current main branch contains lessonkit/manifest.schema.json (schema 3.2) and lessonkit/validate_lesson.py (standard-library validator with structural checks and rules R01–R21). This is authoritative for the lesson core. It checks audio/camera/board plate/pose and board-step structure; question branches and reachability; lesson shape; 8–14 word lines; digit and feminine-address/pointing rules; caption correctness; unique lines; previous-lesson prop; method diversity and worked examples; coverage; strings; extension notes; and audio duration within 200 ms.
