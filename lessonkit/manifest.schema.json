@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lessonkit/manifest.schema.json",
+  "title": "Miss Noor lesson scene manifest, schema_version 3.2",
+  "description": "Structure of one lesson manifest. 3.2 = v3 (docs/LESSON_SCENE_MANIFEST.md) + the 3.1 additions (docs/text-to-animation/LESSON_SCENE_MANIFEST.md) + a mandatory painted plate on every board scene (src/lessons/manifest.ts). Cross-field rules (word counts, branches, coverage, method variety) live in validate_lesson.py, not here.",
+  "type": "object",
+  "required": ["schema_version", "lesson_id", "subject", "language", "title", "method", "voice", "prop", "source", "parts", "sequence", "scenes"],
+  "properties": {
+    "schema_version": { "enum": [3.2, "3.2"] },
+    "lesson_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "mode": { "enum": ["reel"] },
+    "subject": { "enum": ["math", "arabic", "french", "science", "english", "social_studies"] },
+    "grade": { "type": ["number", "string"] },
+    "language": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "role": { "type": "string" },
+    "method": { "type": "string", "minLength": 1 },
+    "voice": {
+      "type": "object",
+      "required": ["engine", "voice"],
+      "properties": { "engine": { "type": "string" }, "voice": { "type": "string" }, "instructions": { "type": "string" } }
+    },
+    "kb_ref": { "type": "string" },
+    "audio_status": { "enum": ["pending", "rendered"] },
+    "duration_target_s": { "type": "number" },
+    "prop": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": { "id": { "type": "string", "minLength": 1 }, "label": { "type": "string", "minLength": 1 }, "kind": { "type": "string" } }
+    },
+    "source": {
+      "type": "object",
+      "required": ["book", "unit", "lesson_title", "pages"],
+      "properties": {
+        "book": { "type": "string" },
+        "unit": { "type": "string" },
+        "lesson_title": { "type": "string" },
+        "pages": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?$" }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "label"], "properties": { "id": { "type": "string" }, "label": { "type": "string" } } }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "scene_ids", "keywords"],
+        "properties": {
+          "item": { "type": "string" },
+          "scene_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "keywords": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "strings": { "type": "object" },
+    "sequence": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "scene_ids"],
+        "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "scene_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/scene" }
+    }
+  },
+  "definitions": {
+    "scene": {
+      "type": "object",
+      "required": ["id", "kind", "cam", "display_method", "example_id", "source_ref", "line", "caption_text", "audio", "duration_ms", "visual"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["hook", "explain", "ask", "react", "reexplain", "praise", "recall", "practice", "close"] },
+        "cam": { "enum": ["noor_cam", "board_cam"] },
+        "cut": { "type": "object", "properties": { "in": { "enum": ["cut", "dissolve"] }, "ms": { "type": "number" } } },
+        "concept_id": { "type": "string" },
+        "kb_ref": { "type": "string" },
+        "mechanism": { "type": "string" },
+        "noor_state": { "enum": ["talking", "listening", "encouraging", "gentle_correct", "thinking", "celebrating", "idle"] },
+        "display_method": { "type": "string" },
+        "display_methods": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+        "example_id": { "type": "string" },
+        "source_ref": {
+          "type": "object",
+          "required": ["lesson_id", "topic_label", "supports"],
+          "properties": {
+            "lesson_id": { "type": "string" },
+            "topic_label": { "type": "string" },
+            "supports": { "enum": ["page", "extension"] },
+            "note": { "type": "string" }
+          }
+        },
+        "line": { "type": "string", "minLength": 1 },
+        "caption_text": { "type": "string", "minLength": 1 },
+        "text_span": { "type": "object", "required": ["book_id", "page", "start", "end"] },
+        "hl_words": {
+          "type": "array",
+          "items": { "type": "object", "required": ["word", "t_start_ms", "t_end_ms"] }
+        },
+        "audio": { "type": "string", "minLength": 1 },
+        "duration_ms": { "type": "number", "minimum": 1 },
+        "t_start_ms": { "type": "number" },
+        "t_end_ms": { "type": "number" },
+        "next": { "type": "string" },
+        "visual": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["clip", "still", "pose", "board"] },
+            "src": { "type": "string" },
+            "poster": { "type": "string" },
+            "pose": { "type": "string" },
+            "motion": { "type": "string" },
+            "camera": { "type": "string" },
+            "primary_mover": { "type": "string" },
+            "shot": { "type": "string" }
+          }
+        },
+        "board": {
+          "type": "object",
+          "required": ["template", "plate", "steps"],
+          "properties": {
+            "template": { "type": "string" },
+            "plate": { "type": "string", "pattern": "^board/[a-z0-9_-]+\\.png$" },
+            "palette": { "type": "string" },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["t_ms", "op"],
+                "properties": {
+                  "t_ms": { "type": "number", "minimum": 0 },
+                  "op": { "enum": ["title", "number", "blocks", "ghost", "line", "marker", "arrow", "chip", "rule", "pulse", "erase", "hold", "draw", "mark", "move", "item", "caption_card"] },
+                  "text_key": { "type": "string" },
+                  "method": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "objects": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t_ms", "action", "object"],
+            "properties": { "action": { "enum": ["show", "hide", "count", "highlight", "pulse"] } }
+          }
+        },
+        "expect": {
+          "type": ["object", "null"],
+          "properties": {
+            "mode": { "enum": ["tap", "voice", "tap_or_voice"] },
+            "surface": { "enum": ["chips", "board_tap"] },
+            "choices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "label", "correct"],
+                "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "correct": { "type": "boolean" }, "accept_phrases": { "type": "array", "items": { "type": "string" } }, "next": { "type": "string" }, "target": { "type": "string" } }
+              }
+            },
+            "retry_next": { "type": "string" },
+            "timeout_ms": { "type": "number" },
+            "timeout_next": { "type": "string" },
+            "give_answer_next": { "type": "string" },
+            "max_attempts": { "type": "number" }
+          }
+        },
+        "links": {
+          "type": ["object", "null"],
+          "properties": { "lesson_id": { "type": "string" }, "scene_id": { "type": "string" } }
+        },
+        "verify": { "type": "object" }
+      }
+    }
+  }
+}
