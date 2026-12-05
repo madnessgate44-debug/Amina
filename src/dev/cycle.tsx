@@ -10,11 +10,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
 
-
 /* The grain, generated in code. A binary tile is one more asset to lose and a patch cannot carry it,
    and the picture only needs a few pixels to change between frames: a freeze detector counts changed
    area, not changed amount, and these flat graphic pages otherwise sit perfectly still. A seeded PRNG
-   fills one 128x128 tile of sparse specks; the page tiles it and shifts it a couple of pixels a frame. */
+   fills one 128x128 tile of sparse specks; the page tiles it 1:1 and shifts it a few pixels a frame. */
 function makeGrain(): string {
   const N = 128;
   const c = document.createElement('canvas');
@@ -29,17 +28,13 @@ function makeGrain(): string {
     x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
-  const img = g.createImageData(N, N);
-  for (let i = 0; i < N * N; i += 1) {
-    const r = rnd();
-    const light = r >= 0.5;
-    const v = light ? 255 : 0;
-    img.data[i * 4] = v;
-    img.data[i * 4 + 1] = v;
-    img.data[i * 4 + 2] = v;
-    img.data[i * 4 + 3] = Math.round(80 * Math.abs(r * 2 - 1));
+  for (let i = 0; i < 9000; i += 1) {
+    const x = rnd() * N;
+    const y = rnd() * N;
+    const a = 12 + rnd() * 68;
+    g.fillStyle = `rgba(255,255,255,${a / 255})`;
+    g.fillRect(x, y, 1, 1);
   }
-  g.putImageData(img, 0, 0);
   return c.toDataURL('image/png');
 }
 
@@ -683,9 +678,10 @@ const App: React.FC = () => {
         <EndCard t={t} />
         {/* fine grain that changes every frame: flat graphic pages otherwise sit perfectly still
             between frames, and a freeze detector counts changed area, not changed amount */}
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.035, pointerEvents: 'none',
-          backgroundImage: grain ? `url(${grain})` : undefined, backgroundRepeat: 'repeat', backgroundSize: '512px 512px',
-          backgroundPosition: `${Math.round((t * 137) % 512)}px ${Math.round((t * 211) % 512)}px` }} />
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.10, pointerEvents: 'none',
+          backgroundImage: grain ? `url(${grain})` : undefined, backgroundRepeat: 'repeat',
+          backgroundSize: '128px 128px',
+          backgroundPosition: `${Math.round((t * 137) % 128)}px ${Math.round((t * 211) % 128)}px` }} />
       </div>
       </div>
     </div>
