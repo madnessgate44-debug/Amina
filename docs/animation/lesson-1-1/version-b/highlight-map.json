@@ -1,0 +1,58 @@
+{
+  "lessonId": "1-1",
+  "conceptId": "muscles-os-articulation",
+  "version": "version-b",
+  "durationMs": 30000,
+  "fps": 25,
+  "panel": { "y": 1560, "height": 140, "width": 920, "radius": 24, "border": "2px", "fill": "rgba(255,255,255,0.92)" },
+  "highlight": { "colour": "#14263F", "background": "#FFC24B", "backgroundAlpha": 0.45, "toleranceMs": 100 },
+  "timingSource": "placeholder: uniform slot per word (tc_in+350 .. tc_out-250)",
+  "shots": [
+    { "shot": 1, "t": [0, 4000], "text_fr": "Les mouvements de ton bras",
+      "words": [ { "w": "Les", "start": null, "end": null }, { "w": "mouvements", "start": null, "end": null },
+                 { "w": "de", "start": null, "end": null }, { "w": "ton", "start": 1586, "end": 1895 },
+                 { "w": "bras", "start": 1895, "end": 2205 } ],
+      "hl": ["bras"] },
+
+    { "shot": 2, "t": [4000, 8000], "text_fr": "Le bras se plie au niveau du coude",
+      "words": [ { "w": "Le", "start": null, "end": null }, { "w": "bras", "start": null, "end": null },
+                 { "w": "se", "start": null, "end": null }, { "w": "plie", "start": null, "end": null },
+                 { "w": "au", "start": null, "end": null }, { "w": "niveau", "start": null, "end": null },
+                 { "w": "du", "start": null, "end": null }, { "w": "coude", "start": 6442, "end": 6704 } ],
+      "hl": ["coude"] },
+
+    { "shot": 3, "t": [8000, 12400], "text_fr": "Le muscle fléchisseur se contracte et devient ferme",
+      "words": [ { "w": "Le", "start": 8893, "end": 9164 }, { "w": "muscle", "start": 9164, "end": 9436 },
+                 { "w": "fléchisseur", "start": null, "end": null }, { "w": "se", "start": null, "end": null },
+                 { "w": "contracte", "start": null, "end": null }, { "w": "et", "start": null, "end": null },
+                 { "w": "devient", "start": null, "end": null }, { "w": "ferme", "start": null, "end": null } ],
+      "hl": ["muscle"] },
+
+    { "shot": 4, "t": [12400, 16800], "text_fr": "Le muscle extenseur se relâche pendant la flexion",
+      "words": [ { "w": "Le", "start": null, "end": null }, { "w": "muscle", "start": 13919, "end": 14212 },
+                 { "w": "extenseur", "start": null, "end": null }, { "w": "se", "start": null, "end": null },
+                 { "w": "relâche", "start": null, "end": null }, { "w": "pendant", "start": null, "end": null },
+                 { "w": "la", "start": null, "end": null }, { "w": "flexion", "start": null, "end": null } ],
+      "hl": ["muscle"] },
+
+    { "shot": 5, "t": [16800, 21200], "text_fr": "Les muscles tirent sur les os",
+      "words": [ { "w": "Les", "start": null, "end": null }, { "w": "muscles", "start": 17421, "end": 17693 },
+                 { "w": "tirent", "start": 19321, "end": 19593 }, { "w": "sur", "start": null, "end": null },
+                 { "w": "les", "start": null, "end": null }, { "w": "os", "start": null, "end": null } ],
+      "hl": ["tirent"] },
+
+    { "shot": 6, "t": [21200, 25600], "text_fr": "Le coude est une articulation du bras",
+      "words": [ { "w": "Le", "start": null, "end": null }, { "w": "coude", "start": 22500, "end": 22817 },
+                 { "w": "est", "start": null, "end": null }, { "w": "une", "start": 24717, "end": 25034 },
+                 { "w": "articulation", "start": 25034, "end": 25350 }, { "w": "du", "start": null, "end": null },
+                 { "w": "bras", "start": null, "end": null } ],
+      "hl": ["articulation"] },
+
+    { "shot": 7, "t": [25600, 30000], "text_fr": "Quand tu tends le bras, quel muscle travaille",
+      "words": [ { "w": "Quand", "start": null, "end": null }, { "w": "tu", "start": 26493, "end": 26764 },
+                 { "w": "tends", "start": 26764, "end": 27036 }, { "w": "le", "start": 27036, "end": 27307 },
+                 { "w": "bras", "start": 27307, "end": 27579 }, { "w": "quel", "start": null, "end": null },
+                 { "w": "muscle", "start": 28393, "end": 28664 }, { "w": "travaille", "start": 28664, "end": 28936 } ],
+      "hl": ["tends", "travaille"] }
+  ]
+}

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Noor 1-1 Version B — scene</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #F2E7D5; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #stage svg { display: block; width: 1080px; height: 1920px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="root" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="cardClip"><rect x="60" y="120" width="960" height="1380" rx="56"/></clipPath>
+  </defs>
+
+  <!-- canvas ground -->
+  <rect id="bg" x="0" y="0" width="1080" height="1920" fill="#F2E7D5"/>
+  <!-- stage card: the scene's frame. Nothing is drawn between y 1500 and 1920. -->
+  <rect id="card" x="60" y="120" width="960" height="1380" rx="56" fill="#FFF7EC" stroke="#E0CFB4" stroke-width="3"/>
+
+  <!-- ───────────── Noor: layered sprite, no rig, no visemes ───────────── -->
+  <g id="noor">
+    <g id="bust">
+      <path d="M 700,524 C 700,438 762,404 840,404 C 918,404 980,438 980,524 Z"
+            fill="#FF7A59" stroke="#14263F" stroke-width="6"/>
+      <path d="M 818,408 L 840,446 L 862,408 Z" fill="#FFF7EC" stroke="#14263F" stroke-width="5"/>
+      <rect x="818" y="338" width="44" height="72" rx="12" fill="#E0CFB4" stroke="#14263F" stroke-width="5"/>
+    </g>
+    <g id="head">
+      <ellipse cx="840" cy="258" rx="86" ry="92" fill="#14263F"/>
+      <circle cx="926" cy="232" r="34" fill="#14263F"/>
+      <ellipse cx="912" cy="252" rx="9" ry="12" fill="#FF7A59"/>
+      <ellipse cx="840" cy="270" rx="70" ry="80" fill="#E0CFB4" stroke="#14263F" stroke-width="5"/>
+      <ellipse cx="772" cy="282" rx="12" ry="14" fill="#E0CFB4" stroke="#14263F" stroke-width="5"/>
+      <ellipse cx="908" cy="282" rx="12" ry="14" fill="#E0CFB4" stroke="#14263F" stroke-width="5"/>
+      <circle cx="772" cy="307" r="8" fill="#FFC24B" stroke="#14263F" stroke-width="3"/>
+      <circle cx="908" cy="307" r="8" fill="#FFC24B" stroke="#14263F" stroke-width="3"/>
+      <path d="M 772,272 C 768,202 802,174 840,174 C 878,174 912,202 908,272
+               C 894,236 870,226 840,226 C 810,226 786,238 772,272 Z" fill="#14263F"/>
+      <path d="M 806,258 Q 818,251 831,256" fill="none" stroke="#14263F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 849,256 Q 862,251 874,258" fill="none" stroke="#14263F" stroke-width="5" stroke-linecap="round"/>
+      <g id="eyeL">
+        <ellipse cx="818" cy="282" rx="11" ry="12" fill="#FFF7EC" stroke="#14263F" stroke-width="3.5"/>
+        <circle cx="818" cy="282" r="6.5" fill="#14263F"/>
+        <circle cx="820.5" cy="279.5" r="2.2" fill="#FFF7EC"/>
+      </g>
+      <g id="eyeR">
+        <ellipse cx="862" cy="282" rx="11" ry="12" fill="#FFF7EC" stroke="#14263F" stroke-width="3.5"/>
+        <circle cx="862" cy="282" r="6.5" fill="#14263F"/>
+        <circle cx="864.5" cy="279.5" r="2.2" fill="#FFF7EC"/>
+      </g>
+      <path d="M 840,292 Q 846,303 838,306" fill="none" stroke="#14263F" stroke-width="3.5" stroke-linecap="round"/>
+      <path id="mouthClosed" d="M 828,318 Q 840,326 852,318" fill="none" stroke="#14263F" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse id="mouthOpen" cx="840" cy="319" rx="12" ry="8.5" fill="#14263F"/>
+    </g>
+  </g>
+
+  <!-- ───────────── teaching scene: the arm ───────────── -->
+  <g id="armCam" clip-path="url(#cardClip)">
+   <g id="world">
+
+    <!-- sleeve -->
+    <path d="M 378,522 L 378,464 C 378,420 402,396 440,396 C 478,396 502,420 502,464 L 502,522 Z" fill="#17679E" stroke="#14263F" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- back muscle: behind the bone -->
+    <path id="haloBack" d="" fill="none" stroke="#FFC24B" stroke-width="12" stroke-linejoin="round"/>
+    <path id="tri" d="" fill="#FF7A59" stroke="#14263F" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- humerus -->
+    <rect x="412" y="520" width="56" height="370" rx="28" fill="#F2E7D5" stroke="#14263F" stroke-width="6"/>
+
+    <!-- front muscle: in front of the bone -->
+    <path id="haloFront" d="" fill="none" stroke="#FFC24B" stroke-width="12" stroke-linejoin="round"/>
+
+    <!-- forearm + hand: rotates about the elbow (440,890) -->
+    <g id="forearm">
+      <rect x="-28" y="0" width="56" height="340" rx="28" fill="#F2E7D5" stroke="#14263F" stroke-width="6"/>
+      <ellipse cx="-30" cy="366" rx="15" ry="26" fill="#E0CFB4" stroke="#14263F" stroke-width="5"/>
+      <path d="M -34,330 L 34,330 L 34,404 C 34,438 18,454 0,454 C -18,454 -34,438 -34,404 Z"
+            fill="#E0CFB4" stroke="#14263F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M -11,394 L -11,428" fill="none" stroke="#14263F" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 9,394 L 9,428" fill="none" stroke="#14263F" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <path id="bi" d="" fill="#FF7A59" stroke="#14263F" stroke-width="6" stroke-linejoin="round"/>
+    <!-- joints -->
+    <circle cx="440" cy="890" r="30" fill="#5ED0C0" stroke="#14263F" stroke-width="6"/>
+    <circle cx="440" cy="520" r="26" fill="#5ED0C0" stroke="#14263F" stroke-width="6"/>
+
+    <circle id="ring" cx="440" cy="890" r="30" fill="none" stroke="#FFC24B" stroke-width="10"/>
+
+    <g id="lenMark" stroke="#14263F" stroke-width="6" stroke-linecap="round" fill="none">
+      <path id="lenPath" d=""/>
+      <path id="lenCapA" d=""/>
+      <path id="lenCapB" d=""/>
+    </g>
+
+    <g id="pushArrow">
+      <line id="pushShaft" x1="0" y1="0" x2="0" y2="0" stroke="#14263F" stroke-width="14" stroke-linecap="round"/>
+      <polygon id="pushHead" points="0,0 0,0 0,0" fill="#14263F"/>
+    </g>
+    <g id="pullArrow">
+      <line id="pullUnder" x1="0" y1="0" x2="0" y2="0" stroke="#FFF7EC" stroke-width="40" stroke-linecap="round"/>
+      <line id="pullShaft" x1="0" y1="0" x2="0" y2="0" stroke="#14263F" stroke-width="16" stroke-linecap="round"/>
+      <polygon id="pullHead" points="0,0 0,0 0,0" fill="#14263F"/>
+    </g>
+
+   </g>
+  </g>
+</svg>
+</div>
+
+<script>
+"use strict";
+(function () {
+  var FPS = 25, DURATION = 30;
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var lerp = function (a, b, p) { return a + (b - a) * p; };
+
+  /* easing curves, verbatim from block B */
+  function cubic(x1, y1, x2, y2) {
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    var fx = function (t) { return ((ax * t + bx) * t + cx) * t; };
+    var fy = function (t) { return ((ay * t + by) * t + cy) * t; };
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var t = x, i, e, d;
+      for (i = 0; i < 10; i++) {
+        e = fx(t) - x;
+        if (Math.abs(e) < 1e-6) break;
+        d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      return fy(t);
+    };
+  }
+  var E = {
+    lin: function (x) { return x; },
+    std: cubic(0.4, 0, 0.2, 1),
+    enter: cubic(0, 0, 0.2, 1),
+    gentle: cubic(0.45, 0, 0.55, 1)
+  };
+
+  /* keyframe table sampler: keys = [[t, value, easingIntoThisKey], ...] */
+  function key(t, keys) {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (var i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) {
+        var a = keys[i - 1], b = keys[i];
+        var span = b[0] - a[0];
+        var p = span > 0 ? (t - a[0]) / span : 1;
+        p = (E[b[2]] || E.lin)(clamp(p, 0, 1));
+        return a[1] + (b[1] - a[1]) * p;
+      }
+    }
+    return keys[keys.length - 1][1];
+  }
+
+  /* shots: frame-aligned tc grid at 25 fps (t * 25 is an integer at every edge) */
+  var SHOTS = [
+    { n: 1, in: 0.00, out: 4.00, s0: 1.06, s1: 1.06, fx0: 520, fx1: 520, fy0: 940, fy1: 940, ce: 'lin', fx: 0.30, cam: 'static', trans: 'fade_300' },
+    { n: 2, in: 4.00, out: 8.00, s0: 1.06, s1: 1.10, fx0: 520, fx1: 520, fy0: 940, fy1: 930, ce: 'std', fx: 0, cam: 'push_in', trans: 'cut' },
+    { n: 3, in: 8.00, out: 12.40, s0: 1.10, s1: 1.28, fx0: 520, fx1: 560, fy0: 930, fy1: 760, ce: 'std', fx: 0, cam: 'push_in', trans: 'reveal_850' },
+    { n: 4, in: 12.40, out: 16.80, s0: 1.28, s1: 1.06, fx0: 560, fx1: 520, fy0: 760, fy1: 940, ce: 'gentle', fx: 0, cam: 'pull_out', trans: 'cut' },
+    { n: 5, in: 16.80, out: 21.20, s0: 1.06, s1: 1.06, fx0: 520, fx1: 486, fy0: 940, fy1: 940, ce: 'std', fx: 0, cam: 'pan_x', trans: 'cut' },
+    { n: 6, in: 21.20, out: 25.60, s0: 1.06, s1: 1.14, fx0: 520, fx1: 515, fy0: 940, fy1: 960, ce: 'std', fx: 0, cam: 'push_in', trans: 'cut' },
+    { n: 7, in: 25.60, out: 30.00, s0: 1.14, s1: 1.14, fx0: 515, fx1: 515, fy0: 960, fy1: 960, ce: 'lin', fx: 0.30, cam: 'static', trans: 'fade_300' }
+  ];
+
+  /* elbow angle: 0 = arm hanging straight, 126 = folded toward the shoulder */
+  var THETA = [
+    [0.00, 0], [4.35, 0],
+    [6.10, 112, 'gentle'], [9.00, 112],
+    [11.20, 124, 'gentle'], [16.79, 124],
+    [16.80, 100], [18.90, 100],
+    [20.50, 126, 'gentle'], [21.79, 126],
+    [24.40, 0, 'gentle'], [30.00, 0]
+  ];
+  var NEUTRAL = [[0, 0], [4.30, 0], [5.00, 1, 'gentle'], [25.75, 1], [26.45, 0, 'gentle'], [30, 0]];
+  var HALO_F = [[0, 0], [8.90, 0], [9.75, 1, 'enter'], [22.85, 1], [22.99, 0, 'std'], [30, 0]];
+  var HALO_B = [[0, 0], [22.95, 0], [23.09, 1, 'std'], [25.60, 1], [25.74, 0, 'std'], [30, 0]];
+  var HEAD_ROT = [
+    [0, 0], [0.60, 0], [1.10, -3.0, 'gentle'], [1.60, 0, 'gentle'],
+    [4.20, 0], [4.70, -2.5, 'gentle'], [8.20, -2.5], [8.80, -1.8, 'gentle'],
+    [12.60, -1.8], [13.20, -2.6, 'gentle'], [17.00, -2.6], [17.60, -1.6, 'gentle'],
+    [21.40, -1.6], [22.00, -2.4, 'gentle'], [25.90, -2.4], [26.50, -4.0, 'gentle'],
+    [27.10, -1.5, 'gentle'], [30.00, -1.5]
+  ];
+  var RINGS = [
+    { t0: 2.40, d: 0.95, r0: 30, r1: 100, a: 0.85 },
+    { t0: 4.35, d: 0.75, r0: 30, r1: 86, a: 0.90 },
+    { t0: 24.55, d: 0.70, r0: 30, r1: 78, a: 1.00 },
+    { t0: 26.90, d: 0.85, r0: 30, r1: 112, a: 0.85 }
+  ];
+  var BLINKS = [2.20, 5.90, 10.90, 14.80, 18.20, 23.90, 28.40];
+
+  var BREATH = (function () {
+    var a = [], i, t;
+    for (i = 0; i <= 60; i++) {
+      t = i * DURATION / 60;
+      a.push([t, -1.6 * (0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4.4)), 'lin']);
+    }
+    return a;
+  })();
+
+  function blink(t) {
+    for (var i = 0; i < BLINKS.length; i++) {
+      var w = BLINKS[i];
+      if (t > w - 0.07 && t < w + 0.13) {
+        if (t < w) return 1 - 0.92 * ((t - (w - 0.07)) / 0.07);
+        if (t < w + 0.06) return 0.08;
+        return 0.08 + 0.92 * ((t - (w + 0.06)) / 0.07);
+      }
+    }
+    return 1;
+  }
+
+  function shotAt(t) {
+    for (var i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].in) return SHOTS[i];
+    return SHOTS[0];
+  }
+
+  /* muscle belly: flat inner edge against the bone, belly bulging outward (dir = +1 / -1) */
+  function belly(xi, cy, w, ry, dir) {
+    var y0 = cy - ry, y1 = cy + ry, k = xi + dir * w * 1.35;
+    return 'M ' + xi.toFixed(2) + ' ' + y0.toFixed(2) +
+      ' C ' + k.toFixed(2) + ' ' + (cy - ry * 0.52).toFixed(2) + ' ' + k.toFixed(2) + ' ' + (cy + ry * 0.52).toFixed(2) +
+      ' ' + xi.toFixed(2) + ' ' + y1.toFixed(2) + ' Z';
+  }
+
+  function setArrow(shaft, head, x1, y1, x2, y2, extra) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / L, uy = dy / L;
+    var hl = Math.min(38, L * 0.55), hw = 24;
+    var bx = x2 - ux * hl, by = y2 - uy * hl;
+    shaft.setAttribute('x1', x1); shaft.setAttribute('y1', y1);
+    shaft.setAttribute('x2', bx); shaft.setAttribute('y2', by);
+    if (extra) {
+      extra.setAttribute('x1', x1); extra.setAttribute('y1', y1);
+      extra.setAttribute('x2', bx); extra.setAttribute('y2', by);
+    }
+    head.setAttribute('points',
+      x2 + ',' + y2 + ' ' + (bx - uy * hw) + ',' + (by + ux * hw) + ' ' + (bx + uy * hw) + ',' + (by - ux * hw));
+  }
+
+  /* the only renderer: a pure function of t */
+  function render(t) {
+    if (!isFinite(t)) t = 0;
+    t = clamp(t, 0, DURATION);
+
+    var sh = shotAt(t);
+    var u = t - sh.in;
+    var p = sh.out > sh.in ? clamp(u / (sh.out - sh.in), 0, 1) : 1;
+    var ce = E[sh.ce] || E.lin;
+
+    var s = lerp(sh.s0, sh.s1, ce(p));
+    var fx = lerp(sh.fx0, sh.fx1, ce(p));
+    var fy = lerp(sh.fy0, sh.fy1, ce(p));
+    $('armCam').setAttribute('transform',
+      'translate(' + fx.toFixed(3) + ' ' + fy.toFixed(3) + ') scale(' + s.toFixed(5) +
+      ') translate(' + (-fx).toFixed(3) + ' ' + (-fy).toFixed(3) + ')');
+
+    var fo = 1, fdy = 0;
+    if (sh.fx > 0 && u < sh.fx) {
+      var q = E.enter(u / sh.fx);
+      fo = q; fdy = (1 - q) * 14;
+    }
+    $('world').setAttribute('opacity', fo.toFixed(4));
+    $('world').setAttribute('transform', 'translate(60 ' + (60 + fdy).toFixed(3) + ')');
+
+    /* pose */
+    var th = key(t, THETA);
+    $('forearm').setAttribute('transform', 'translate(440 890) rotate(' + (-th).toFixed(4) + ')');
+
+    var n = key(t, NEUTRAL);
+    var c = clamp((th - 40) / 85, 0, 1);
+    var fw = lerp(50, lerp(44, 74, c), n), bw = lerp(50, lerp(74, 40, c), n);
+    var fry = lerp(142, lerp(146, 100, c), n), fcy = lerp(700, 700 - 14 * c, n);
+    var bry = lerp(142, lerp(100, 150, c), n), bcy = lerp(700, 700 + 14 * (1 - c), n);
+
+    $('bi').setAttribute('d', belly(470, fcy, fw, fry, 1));
+    $('tri').setAttribute('d', belly(410, bcy, bw, bry, -1));
+
+    var hf = key(t, HALO_F), hb = key(t, HALO_B);
+    var hfScale = 0.90 + 0.10 * E.enter(clamp((t - 8.90) / 0.85, 0, 1));
+    var hfo = $('haloFront');
+    hfo.setAttribute('d', belly(480, fcy, fw + 14, fry + 11, 1));
+    hfo.setAttribute('opacity', hf.toFixed(4));
+    hfo.setAttribute('transform', 'translate(0 ' + fcy.toFixed(3) + ') scale(' + hfScale.toFixed(4) +
+      ') translate(0 ' + (-fcy).toFixed(3) + ')');
+    hfo.style.display = hf > 0.002 ? '' : 'none';
+    var hbo = $('haloBack');
+    hbo.setAttribute('d', belly(400, bcy, bw + 14, bry + 11, -1));
+    hbo.setAttribute('opacity', hb.toFixed(4));
+    hbo.style.display = hb > 0.002 ? '' : 'none';
+
+    var lm = $('lenMark');
+    var showLen = t >= 13.60 && t < 16.80;
+    lm.style.display = showLen ? '' : 'none';
+    if (showLen) {
+      var e2 = E.std(clamp((t - 13.60) / 0.70, 0, 1));
+      var x = 410 - bw - 40, yA = bcy - bry, yB = lerp(yA, bcy + bry, e2);
+      $('lenPath').setAttribute('d', 'M ' + x + ' ' + yA.toFixed(2) + ' L ' + x + ' ' + yB.toFixed(2));
+      $('lenCapA').setAttribute('d', 'M ' + (x - 11) + ' ' + yA.toFixed(2) + ' L ' + (x + 11) + ' ' + yA.toFixed(2));
+      $('lenCapB').setAttribute('d', 'M ' + (x - 11) + ' ' + yB.toFixed(2) + ' L ' + (x + 11) + ' ' + yB.toFixed(2));
+    }
+
+    var rg = $('ring'), ra = 0, rr = 30;
+    for (var i = 0; i < RINGS.length; i++) {
+      var R = RINGS[i];
+      if (t >= R.t0 && t <= R.t0 + R.d) {
+        var rp = E.std((t - R.t0) / R.d);
+        ra = R.a * (1 - rp);
+        rr = lerp(R.r0, R.r1, rp);
+      }
+    }
+    rg.setAttribute('r', rr.toFixed(3));
+    rg.setAttribute('opacity', ra.toFixed(4));
+    rg.style.display = ra > 0.002 ? '' : 'none';
+
+    /* shot 5: a push that moves nothing, then a pull that lifts the arm */
+    var push = $('pushArrow'), pull = $('pullArrow');
+    var pushOn = (t >= 16.95 && t < 18.75);
+    if (pushOn) {
+      var tail = lerp(766, 726, E.std(clamp((t - 17.55) / 0.85, 0, 1)));
+      var op = t < 17.35 ? clamp((t - 16.95) / 0.30, 0, 1) : 1 - clamp((t - 18.35) / 0.40, 0, 1);
+      setArrow($('pushShaft'), $('pushHead'), tail, 845, 655, 845);
+      push.setAttribute('opacity', op.toFixed(4));
+    }
+    push.style.display = pushOn ? '' : 'none';
+    var pullOn = (t >= 18.75 && t < 21.20);
+    if (pullOn) {
+      var op2 = clamp((t - 18.75) / 0.30, 0, 1) * (1 - clamp((t - 20.80) / 0.40, 0, 1));
+      var y1 = fcy + fry * 0.72, y2 = fcy - fry * 0.78;
+      setArrow($('pullShaft'), $('pullHead'), 470 + fw * 0.42, y1, 470 + fw * 0.42, y2, $('pullUnder'));
+      pull.setAttribute('opacity', op2.toFixed(4));
+    }
+    pull.style.display = pullOn ? '' : 'none';
+
+    /* Noor */
+    $('head').setAttribute('transform', 'rotate(' + key(t, HEAD_ROT).toFixed(4) + ' 840 400)');
+    $('bust').setAttribute('transform', 'translate(0 ' + key(t, BREATH).toFixed(3) + ')');
+    var sy = blink(t);
+    var eyeTr = function (cx) { return 'translate(' + cx + ' 282) scale(1 ' + sy.toFixed(4) + ') translate(' + (-cx) + ' -282)'; };
+    $('eyeL').setAttribute('transform', eyeTr(818));
+    $('eyeR').setAttribute('transform', eyeTr(862));
+    var talking = (sh.n === 1 || sh.n === 7);
+    $('mouthOpen').style.display = talking ? '' : 'none';
+    $('mouthClosed').style.display = talking ? 'none' : '';
+  }
+
+  window.DURATION = DURATION;
+  window.FPS = FPS;
+  window.seekTo = function (t) { render(t); };
+  window.SHOTS = SHOTS;
+
+  render(0);
+  var hm = /[#&]t=([0-9.]+)/.exec(location.hash);
+  if (hm) render(parseFloat(hm[1]));
+
+  /* optional local preview; seekTo stays the source of truth */
+  if (location.search.indexOf('play') > -1) {
+    var t0 = null;
+    requestAnimationFrame(function loop(ts) {
+      if (t0 === null) t0 = ts;
+      render(((ts - t0) / 1000) % DURATION);
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>
