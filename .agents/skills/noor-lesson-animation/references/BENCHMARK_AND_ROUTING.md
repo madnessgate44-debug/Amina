@@ -48,6 +48,34 @@ Known gaps for this Skill:
 
 The supplemental sidecar schema and validator cover these missing layer and cross-reference checks without replacing the 3.2 lesson manifest.
 
+## Nine corpus manifests and existing lesson builders
+
+The latest main snapshot checked on 5 December 2026 includes nine schema 3.2 sample manifests paired with the nine source lessons:
+
+| Sample manifest | Subject / form | Scenes | Noor / board scenes |
+|---|---|---:|---:|
+| science-g5-t1-u9-l3-water-cycle | Science / process cycle | 23 | 11 / 12 |
+| science-g5-t2-u10-l1-earth-systems | Science / interacting systems | 16 | 8 / 8 |
+| math-ar-u1-l1-decimals-place-value | Maths Arabic / place value | 16 | 8 / 8 |
+| math-g5-t1-u1-l6-estimer-somme-decimaux | Maths French / estimation | 12 | 6 / 6 |
+| arabic-g5-u1-l2-reading-river | Arabic / reading and grammar | 17 | 8 / 9 |
+| arabic-g5-poetry-hikayat-ataa | Arabic / poetry and metaphor | 17 | 8 / 9 |
+| french-g5-u1-l1-salutations | French / vocabulary and dialogue | 16 | 8 / 8 |
+| english-g5-u1-l1-life-along-the-nile | English / reading and ecosystem | 12 | 7 / 5 |
+| social-g5-u1-l1-astronomical-location | Social studies / geography | 11 | 6 / 5 |
+
+Existing lesson-specific builder scripts were found for six of those examples: `lesson1_water_cycle.py`, `lesson2_reading_river.py`, `lesson3_decimals.py`, `lesson4_poetry.py`, `lesson6_french.py`, and `lesson8_earth_systems.py`. The shared `lessonkit/mk.py` provides reusable manifest-building helpers. The checked snapshot did not include one lesson-specific builder for every one of the nine manifests. These files are useful project-native starting material, not a finished renderer or a single automatic lesson-to-video Skill.
+
+### Sample quality gate — important
+
+The nine manifests were parsed and inspected. In that snapshot, **all Noor-camera scenes use `visual.kind: "pose"`**, not approved generated video clips. The core schema/validator permits poses; the stricter Noor sidecar in this Skill rejects pose-based Noor performance. The examples therefore help with script, scene structure, explanation-method selection, source mapping, and branching, but they are not yet compliant final character media.
+
+Board-step lists across the examples are predominantly `draw`, `item`, and `mark` operations. Those may progressively reveal components, but they do not automatically prove that the educational object itself moves. Only the French-decimals sample showed explicit `move` operations in the inspected board-step lists (two occurrences); this still does not prove the rendered pixels move. The Skill must require a primary instructional mover, a genuine from/to state change, and actual before/after frame-difference evidence.
+
+The `audio` fields in the manifests are path references. Their presence does not prove the referenced WAV files exist, contain real speech, or match measured timings. Check the actual files.
+
+**Decision:** reuse these nine manifests and six builders to learn the repository's existing lesson grammar. Do not accept a `pose` as Noor video, a reveal-only board sequence as educational animation, or an audio path as proof of a recorded voice. Keep the existing schema 3.2 and core validator; extend only the separate media-layer/timeline checks.
+
 ## Reuse and routing
 
 ### 1. OpenAI
