@@ -59,22 +59,20 @@ const TALK_HZ = 4.5;
 
 /** Gesture beats: home pose, then one gesture pose, then home, then the next gesture. */
 const GESTURE_CYCLE_MS = 3600;
-const GESTURE_FADE_MS = 300;
+/** The change of posture is a wipe, not a dissolve: a soft edge crosses her in 260 ms, so only a
+ *  thin band is ever between two poses and there is no double face. */
+const WIPE_MS = 260;
 
-const smooth = (v: number) => {
-  const x = Math.min(1, Math.max(0, v));
-  return x * x * (3 - 2 * x);
-};
-
-/** How strongly a gesture pose is on screen at scene time t (ms), 0..1. */
-export const gestureWeight = (t: number, index: number, count: number) => {
-  if (!count) return 0;
+/** Where the gesture pose starts being visible across the frame (0-100%), or null when it is off. */
+export const gestureEdge = (t: number, index: number, count: number): number | null => {
+  if (!count) return null;
   const slot = Math.floor(t / GESTURE_CYCLE_MS) % (count + 1);
-  if (slot === 0 || slot !== index + 1) return 0;
+  if (slot !== index + 1) return null;
   const local = t % GESTURE_CYCLE_MS;
-  const inW = smooth(local / GESTURE_FADE_MS);
-  const outW = smooth((GESTURE_CYCLE_MS - local) / GESTURE_FADE_MS);
-  return Math.min(inW, outW);
+  if (local < WIPE_MS) return 100 - (100 * local) / WIPE_MS;
+  const tail = GESTURE_CYCLE_MS - local;
+  if (tail < WIPE_MS) return 100 * (1 - tail / WIPE_MS);
+  return 0;
 };
 
 export const NoorStage: React.FC<{
@@ -107,7 +105,7 @@ export const NoorStage: React.FC<{
   const srcFor = (name: string) => src.replace(/\/poses\/[^/]+\.png$/, `/poses/${name}.png`);
 
   /** One full Noor: portrait, head layer, mouth and eyes, all driven by the same scene clock. */
-  const layer = (name: string, image: string, opacity: number, key: string) => {
+  const layer = (name: string, image: string, opacity: number, key: string, edge: number | null = null) => {
     const fit = POSE_FIT[name] ?? POSE_FIT.talk_front;
     const scale = size.w > 0 && size.h > 0 ? Math.max(size.w / IMG_W, size.h / IMG_H) : 0;
     const offX = (size.w - IMG_W * scale) / 2;
@@ -167,7 +165,15 @@ export const NoorStage: React.FC<{
         key={key}
         data-pose={name}
         data-opacity={opacity.toFixed(2)}
-        style={{ position: 'absolute', inset: 0, opacity, transform, transformOrigin: 'left center', transition: 'opacity 90ms linear' }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          opacity,
+          transform,
+          transformOrigin: 'left center',
+          maskImage: edge === null ? undefined : `linear-gradient(90deg, rgba(0,0,0,0) ${edge.toFixed(1)}%, #000 ${Math.min(100, edge + 7).toFixed(1)}%)`,
+          WebkitMaskImage: edge === null ? undefined : `linear-gradient(90deg, rgba(0,0,0,0) ${edge.toFixed(1)}%, #000 ${Math.min(100, edge + 7).toFixed(1)}%)`,
+        }}
       >
         <img src={image} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
         {size.w > 0 && (() => {
@@ -212,8 +218,8 @@ export const NoorStage: React.FC<{
     >
       {home}
       {beats.map((g, i) => {
-        const w = gestureWeight(t, i, beats.length);
-        return w > 0.001 ? layer(g, srcFor(g), w, `gesture-${g}`) : null;
+        const edge = gestureEdge(t, i, beats.length);
+        return edge === null ? null : layer(g, srcFor(g), 1, `gesture-${g}`, edge);
       })}
     </div>
   );
