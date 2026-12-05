@@ -194,7 +194,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const stillE = CAM_EASE(stillP);
   const sway = `translate(${(0.6 * Math.sin(stillP * Math.PI * 2)).toFixed(3)}%, ${(0.4 * Math.sin(stillP * Math.PI * 2 + 1.2)).toFixed(3)}%)`;
   const stillTransform = scene.visual.kind === 'pose'
-    ? (scene.visual.camera ? `scale(1.05) ${camTransform(scene.visual.camera, stillP)}` : `scale(${(1.05 + 0.07 * stillE).toFixed(4)}) ${sway}`)
+    ? (scene.visual.camera ? `scale(1.05) ${camTransform(scene.visual.camera, stillP)}` : `scale(${(1.08 + 0.1 * stillE).toFixed(4)}) ${sway}`)
     : camTransform(scene.visual.camera, stillP);
 
   return (
