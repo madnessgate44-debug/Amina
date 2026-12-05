@@ -6,14 +6,17 @@ Supplemental schema: schemas/animation-tracks.schema.json.
 
 This sidecar supplements the core lesson manifest. It is not a second curriculum schema and must not duplicate lesson text, objectives, scene content, or the source coverage map.
 
-## One lesson, one clock
+## One lesson, one scene graph, one local clock per scene
 
-- The schema 3.2 manifest owns the curriculum, scene sequence, scene durations, and educational board instructions.
+The core manifest is an interactive scene graph. Its `sequence` is the default route; `expect.choices`, `retry_next`, `timeout_next`, `give_answer_next`, and each scene's `next` can expose additional branches. The default sequence is therefore not guaranteed to enumerate every scene.
+
+- The schema 3.2 manifest owns the curriculum, the full set of scenes, branch logic, scene durations, and educational board instructions.
 - The sidecar owns the three independently replaceable animation tracks and reference/highlight timing.
-- Every cue uses absolute integer milliseconds on one global timeline.
-- Scene intervals are derived from the core manifest sequence and each scene's duration_ms.
-- The sidecar total duration must match the summed sequence duration.
-- Every cue references a valid scene ID and must fall inside that scene's interval.
+- Every cue uses integer milliseconds relative to the start of its own `scene_id`. Every scene-local clock starts at zero.
+- `timeline.scene_durations_ms` maps every core scene ID, including branch-only scenes, to the same `duration_ms` as the core manifest.
+- All three motion layers and the reference/highlight track use the same local clock within a scene.
+- A renderer calculates cumulative offsets for the selected path through the scene graph when it builds a linear MP4. It must not rewrite the sidecar's scene-local cue times.
+- Every cue references a valid core scene ID and must fall inside that scene's local interval.
 - Replacing a Noor clip must not require reauthoring board movement; replacing board movement must not require regenerating Noor footage.
 
 ## Track A — application_motion
