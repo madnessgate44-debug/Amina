@@ -27,9 +27,11 @@ Read these repository sources before making a lesson:
 2. `docs/noor-teaching-and-animation-rules.md` — controlling teaching/animation rules.
 3. `lessonkit/manifest.schema.json` and `lessonkit/validate_lesson.py` — authoritative schema 3.2 and validator on main. Reuse them; do not create another full lesson schema or duplicate R01–R21.
 4. `docs/text-to-animation/README.md`, then `DECISIONS.md`, `GENERATOR_PROMPT.md`, `EXPLANATION_METHODS.md`, `LESSON_CREATION_METHOD.md`, `LESSON_SCENE_MANIFEST.md`, and `PLAN.md`.
-5. Read all nine complete lessons in `docs/text-to-animation/corpus/` before generalizing teaching methods. They span science, maths, Arabic reading and poetry, social studies, French, and English.
-6. Read `docs/text-to-animation/TIMELINE-water-cycle.md` for the measured Arabic voice sample and timing pattern.
-7. Inspect existing renderer assets, renderer README, manifests, open PRs, recent render logs, installed video Skills, and the current branch. In particular, PR #224 is a candidate renderer export, not proof that the renderer is merged or production-ready.
+5. Read all nine complete source lessons in `docs/text-to-animation/corpus/` before generalizing teaching methods.
+6. Read the nine paired schema 3.2 sample manifests in the same folder. Treat them as instructional design examples and draft scaffolds, not as proof of final animation or approved Noor footage.
+7. Read `lessonkit/mk.py` and inspect the available lesson-specific builders: `lessonkit/lesson1_water_cycle.py`, `lessonkit/lesson2_reading_river.py`, `lessonkit/lesson3_decimals.py`, `lessonkit/lesson4_poetry.py`, `lessonkit/lesson6_french.py`, and `lessonkit/lesson8_earth_systems.py`. Reuse these project-native patterns where appropriate. Do not assume every corpus lesson has a builder: the current checked set has six lesson-specific builders, not nine, and `mk.py` is a manifest helper, not a renderer or a complete automatic curriculum-to-video system.
+8. Read `docs/text-to-animation/TIMELINE-water-cycle.md` for the measured Arabic voice sample and timing pattern.
+9. Inspect existing renderer assets, renderer README, manifests, open PRs, recent render logs, installed video Skills, and the current branch. In particular, PR #224 is a candidate renderer export, not proof that the renderer is merged or production-ready.
 
 If any controlling source has moved, fetch the current path. Never rely on stale instructions or on a missing file described by another document.
 
@@ -61,10 +63,6 @@ The script must be Noor's original teacher explanation in her own words. It must
 
 If the user specifies a number of pages, parts, scenes, or teaching units, preserve that exact output count and label what each unit means. Do not silently reinterpret "four pages" as four scenes, four methods, or four slides. If the user does not specify a segmentation count, produce a coherent whole-lesson package with concept-driven scenes; do not force an arbitrary four-part structure. The number of scenes is determined by the concepts, narration beats, and meaningful changes in the teaching visual, not by a fixed template.
 
-### 3. Respect the requested delivery units
-
-If the user specifies a number of pages, parts, scenes, or teaching units, preserve that exact count and label what each unit means. Do not silently reinterpret four pages as four scenes, methods, or slides. If the user has not specified a segmentation count, produce a coherent whole-lesson package with concept-driven scenes; do not force an arbitrary four-part structure. Scene count follows concepts, narration beats, and meaningful state changes.
-
 ### 3. Design the visual teaching method
 
 Select **2–4 different visual explanation forms** for the lesson, based on the type of knowledge. Do not use one template for the whole lesson. Reuse the forms only when the second use teaches a genuinely different relationship or angle.
@@ -82,6 +80,16 @@ Candidate forms include:
 - metaphor/poetry image that transforms to reveal the meaning;
 - question pause followed by a reasoned reveal;
 - experiment or observable simulation.
+
+### 3.1 Interpret the current schema 3.2 sample manifests correctly
+
+The nine paired manifest examples currently in the corpus are useful for lesson structure, narration, method selection, and curriculum coverage, but they are not accepted final media:
+- In the checked 5 December 2026 snapshot, every `noor_cam` scene in all nine sample manifests uses `visual.kind: "pose"`, not an approved generated video clip. The core schema 3.2 validator permits poses for Noor; this Skill deliberately applies a stricter character gate. A sample pose does not satisfy the final Noor Performance layer.
+- The board steps across the samples are predominantly `draw`, `item`, and `mark` reveal operations. Those operations can help construct a diagram, but a sequence of reveals is not, by itself, proof that the learning object moved or transformed.
+- Only the French-decimals sample contains explicit `move` operations in its board-step list (two occurrences in the checked snapshot). Even that does not prove a rendered object visibly moves.
+- Manifest `audio` values are asset path references; the presence of a path in JSON does not prove the WAV file exists, contains speech, or matches the timing.
+
+Use those manifests to reuse sound pedagogical structures. Re-check the current repository on each task. For final acceptance, a `noor_cam` scene must reference an approved generated Noor video clip, and each explanatory board scene must show an actual concept-bearing object/quantity changing state, with before/after frame evidence. Missing clips or movement evidence means `ASSET_BLOCKED` or `RENDER_BLOCKED`, not an accepted video.
 
 Every educational scene must identify:
 1. the single concept it teaches;
@@ -112,7 +120,7 @@ Keep three layers separately authored and independently replaceable:
 - If a needed clip is missing, mark the performance asset as missing. Do not invent an asset or quietly replace it with a still image.
 
 **Layer C — Educational Content Animation**
-- The learning object itself must move or transform: water evaporates/condenses/flows, a muscle contracts, quantities regroup, graph values change, branches connect, or a route is drawn.
+- The learning object itself must move or transform: water evaporates/condenses/flows, a muscle contracts, quantities regroup, graph values change, branches connect, or a route is drawn. A board-step list containing only draw/item/mark reveals does not pass unless the instructional object itself changes state in a visible, concept-relevant way.
 - A moving camera, moving caption, animated dots unrelated to the concept, or a slideshow does not count as educational animation.
 - Keep one primary instructional mover per visual region. Supporting motion must reinforce it, not compete with it.
 
