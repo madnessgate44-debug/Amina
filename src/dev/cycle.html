@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noor explanation render</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #0E1428; overflow: hidden; }
+      #root { width: 100vw; height: 100vh; }
+      /* The export clock sets every frame explicitly: a CSS transition would leave the picture
+         between two frames it was given. */
+      html.export * { transition: none !important; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./cycle.tsx"></script>
+  </body>
+</html>
