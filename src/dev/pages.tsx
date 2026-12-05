@@ -12,12 +12,15 @@ import { val, Ramp } from './plan';
 import { OBJECTS } from './objects';
 
 // Call-site names for the vocabulary primitives. No drawing happens in this file.
-const glass = Glass;
-const iceBlock = IceBlock;
-const waterBand = WaterBand;
+// these are components, so they take a props object: calling them as plain functions passed the
+// numbers in as props and drew NaN geometry (an empty beaker page). Wrapped as functions of their
+// own arguments, every call site stays readable and the components get real props.
+const glass = (x: number, y: number, w: number, h: number) => <Glass x={x} y={y} w={w} h={h} />;
+const iceBlock = (cx: number, cy: number, w: number, h: number, t: number, drift = 0) => <IceBlock cx={cx} cy={cy} w={w} h={h} t={t} drift={drift} />;
+const waterBand = (x: number, w: number, top: number, bottom: number, t: number, phase = 0) => <WaterBand x={x} w={w} top={top} bottom={bottom} t={t} phase={phase} />;
 const particles = (x: number, y: number, w: number, h: number, state: 'solid' | 'liquid' | 'gas', t: number) =>
   <Particles x={x} y={y} w={w} h={h} state={state} t={t} />;
-const label = (x: number, y: number, text: string, size = 40, fill = LABEL) =>
+const label = (x: number, y: number, text: string, size = 40, fill: string = LABEL) =>
   <Text x={x} y={y} text={text} size={size} fill={fill} />;
 
 // ---- 1. the water cycle: the loop, the landscape, the tags -------------------
@@ -449,8 +452,11 @@ const BeakerPage: React.FC<{ t: number; t0: number; t1: number; params: BeakerPa
 type Icon = 'ice' | 'heat' | 'water' | 'steam' | 'cloud' | 'sun';
 type FlowParams = { numbered?: boolean; nodes: { label: string; icon?: Icon; at?: number }[] };
 
+// OBJECTS.icon is a component: call it as JSX, never as a function (a function call returns
+// ReactNode | Promise<ReactNode>, which does not typecheck, and it skips React's hooks).
+const IconArt = OBJECTS.icon;
 const icon = (kind: Icon | undefined, cx: number, cy: number, t: number, _k?: number) =>
-  OBJECTS.icon({ kind, x: cx, y: cy, t });
+  <IconArt kind={kind} x={cx} y={cy} t={t} />;
 
 const FlowPage: React.FC<{ t: number; t0: number; t1: number; params: FlowParams }> =
   ({ t, t0, t1, params }) => {
