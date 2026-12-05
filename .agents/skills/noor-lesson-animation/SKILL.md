@@ -103,7 +103,7 @@ At least two different methods must appear in a lesson. When a worked example is
 
 ### 4. Build the storyboard and a shared timeline
 
-Create a shot list with exact start/end times. Each narration segment, character clip, app-motion cue, educational visual, and reference highlight uses the same global timeline.
+Create a shot list with exact start/end times. The core manifest is a branching scene graph, not necessarily one linear film. Each scene therefore has a local clock starting at zero; narration, Noor, app motion, educational visuals, and reference highlights inside that scene share the same scene-local clock. A renderer computes cumulative offsets for whichever valid branch path it composes.
 
 Keep three layers separately authored and independently replaceable:
 
@@ -150,7 +150,7 @@ Record each PASS/FAIL/SKIP. A SKIP is not a pass. Preserve R01–R21; correct le
 
 Create one supplemental sidecar using schemas/animation-tracks.schema.json. It references the core manifest scene IDs and stores the independently replaceable tracks: Application Motion, Noor Performance, Educational Content Animation, and the separate reference/highlight track.
 
-The sidecar must not duplicate the teaching knowledge base, curriculum text, objectives, or scene definitions. It stores cue IDs, scene IDs, absolute start/end times, action/state transitions, Noor clip provenance and approval references, and frame-proof targets.
+The sidecar must not duplicate the teaching knowledge base, curriculum text, objectives, or scene definitions. It stores cue IDs, scene IDs, scene-local start/end times, action/state transitions, Noor clip provenance and approval references, and frame-proof targets. It includes every core scene, including retry, timeout, wrong-answer, and give-answer branch scenes; the core manifest sequence is only the default route, not the complete scene list.
 
 Validate the sidecar against the core manifest:
 
