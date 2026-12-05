@@ -61,6 +61,10 @@ The script must be Noor's original teacher explanation in her own words. It must
 
 If the user specifies a number of pages, parts, scenes, or teaching units, preserve that exact output count and label what each unit means. Do not silently reinterpret "four pages" as four scenes, four methods, or four slides. If the user does not specify a segmentation count, produce a coherent whole-lesson package with concept-driven scenes; do not force an arbitrary four-part structure. The number of scenes is determined by the concepts, narration beats, and meaningful changes in the teaching visual, not by a fixed template.
 
+### 3. Respect the requested delivery units
+
+If the user specifies a number of pages, parts, scenes, or teaching units, preserve that exact count and label what each unit means. Do not silently reinterpret four pages as four scenes, methods, or slides. If the user has not specified a segmentation count, produce a coherent whole-lesson package with concept-driven scenes; do not force an arbitrary four-part structure. Scene count follows concepts, narration beats, and meaningful state changes.
+
 ### 3. Design the visual teaching method
 
 Select **2–4 different visual explanation forms** for the lesson, based on the type of knowledge. Do not use one template for the whole lesson. Reuse the forms only when the second use teaches a genuinely different relationship or angle.
@@ -212,7 +216,8 @@ Reject: static slideshow; book-page video; moving text over a static illustratio
 
 ## References
 
-- `references/THREE_LAYER_CONTRACT.md` — renderer-neutral manifest and timing contract.
+- `references/THREE_LAYER_CONTRACT.md` — timing and sidecar contract that extends the schema 3.2 core manifest.
 - `references/BENCHMARK_AND_ROUTING.md` — existing Skills and renderer comparison with reuse decisions.
-- `schemas/animation-tracks.schema.json` — structural schema for the package.
-- `scripts/validate_animation_tracks.py` — standard-library structural and semantic validator.
+- `schemas/animation-tracks.schema.json` — structural schema for the supplemental tracks sidecar only.
+- `scripts/validate_animation_tracks.py` — validates the supplemental tracks against schema 3.2 scene references.
+- Core lesson schema and validator: `lessonkit/manifest.schema.json` and `lessonkit/validate_lesson.py`.
