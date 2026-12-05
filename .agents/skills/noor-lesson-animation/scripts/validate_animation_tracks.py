@@ -44,7 +44,10 @@ def validate(sidecar, manifest, require_ready=False):
         ranges[scene_id] = (cursor, end)
         cursor = end
 
-    timeline = sidecar.get("timeline") or {}
+    timeline = sidecar.get("timeline")
+    if not isinstance(timeline, dict):
+        errors.append("timeline must be an object")
+        timeline = {}
     total = timeline.get("duration_ms")
     if not isinstance(total, int) or total <= 0:
         errors.append("timeline.duration_ms must be a positive integer")
@@ -55,7 +58,10 @@ def validate(sidecar, manifest, require_ready=False):
         if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
             errors.append(f"timeline.{field} must be positive")
 
-    tracks = sidecar.get("tracks") or {}
+    tracks = sidecar.get("tracks")
+    if not isinstance(tracks, dict):
+        errors.append("tracks must be an object")
+        tracks = {}
     names = ("application_motion", "noor_performance", "educational_visuals", "text_reference")
     items = {}
     for name in names:
@@ -77,9 +83,10 @@ def validate(sidecar, manifest, require_ready=False):
                 errors.append(f"{label} needs a non-empty id")
             elif cue_id in cue_ids:
                 errors.append(f"duplicate cue id {cue_id!r}")
-            cue_ids.add(cue_id)
+            else:
+                cue_ids.add(cue_id)
             scene_id = cue.get("scene_id")
-            if scene_id not in ranges:
+            if not isinstance(scene_id, str) or scene_id not in ranges:
                 errors.append(f"{label}: unknown scene_id {scene_id!r}")
                 continue
             start, end = cue.get("start_ms"), cue.get("end_ms")
@@ -110,7 +117,8 @@ def validate(sidecar, manifest, require_ready=False):
             continue
         cue_id = cue.get("id", "?")
         scene_id = cue.get("scene_id")
-        noor_cued.add(scene_id)
+        if isinstance(scene_id, str):
+            noor_cued.add(scene_id)
         if cue.get("source_type") != "approved_generated_video_clip":
             errors.append(f"Noor cue {cue_id}: only approved generated video clips are allowed")
         for field in ("asset_path", "canonical_character_ref", "approval_ref"):
@@ -121,8 +129,15 @@ def validate(sidecar, manifest, require_ready=False):
             errors.append(f"Noor cue {cue_id}: asset_path must be a video file")
         if cue.get("performance_state") not in NOOR_STATES:
             errors.append(f"Noor cue {cue_id}: unsupported performance_state")
+        core_scene = by_id.get(scene_id, {}) if isinstance(scene_id, str) else {}
+        visual = core_scene.get("visual") if isinstance(core_scene, dict) else None
+        if isinstance(visual, dict) and visual.get("src") and cue.get("asset_path") != visual.get("src"):
+            errors.append(f"Noor cue {cue_id}: asset_path does not match core scene visual.src")
     for scene_id in noor_scenes:
-        visual = (by_id[scene_id].get("visual") or {})
+        visual = by_id[scene_id].get("visual")
+        if not isinstance(visual, dict):
+            errors.append(f"Noor camera scene {scene_id}: visual must be an object")
+            visual = {}
         if visual.get("kind") != "clip":
             errors.append(f"Noor camera scene {scene_id}: core visual.kind must be clip")
         if scene_id not in noor_cued:
@@ -135,10 +150,17 @@ def validate(sidecar, manifest, require_ready=False):
             continue
         cue_id = cue.get("id", "?")
         scene_id = cue.get("scene_id")
-        if scene_id not in board_scenes:
+        if not isinstance(scene_id, str) or scene_id not in board_scenes:
             errors.append(f"educational cue {cue_id}: must reference a board_cam scene")
         else:
             educational_scenes.add(scene_id)
+            core_scene = by_id[scene_id]
+            if core_scene.get("concept_id") and cue.get("concept_id") != core_scene.get("concept_id"):
+                errors.append(f"educational cue {cue_id}: concept_id differs from core scene")
+            core_methods = {core_scene.get("display_method")}
+            core_methods.update(core_scene.get("display_methods") or [])
+            if cue.get("method") not in core_methods:
+                errors.append(f"educational cue {cue_id}: method is not declared by core scene")
         for field in ("concept_id", "method", "primary_mover", "visual_intent", "action", "from_state", "to_state"):
             if not cue.get(field):
                 errors.append(f"educational cue {cue_id}: {field} is required")
@@ -149,9 +171,10 @@ def validate(sidecar, manifest, require_ready=False):
             errors.append(f"educational cue {cue_id}: proof object is required")
         else:
             before, after = proof.get("before_ms"), proof.get("after_ms")
+            cue_start, cue_end = cue.get("start_ms"), cue.get("end_ms")
             if not isinstance(before, int) or not isinstance(after, int) or before >= after:
                 errors.append(f"educational cue {cue_id}: proof requires before_ms < after_ms")
-            elif not cue.get("start_ms", -1) <= before < after <= cue.get("end_ms", -1):
+            elif not isinstance(cue_start, int) or not isinstance(cue_end, int) or not cue_start <= before < after <= cue_end:
                 errors.append(f"educational cue {cue_id}: proof timestamps must be inside the cue")
     for scene_id in board_scenes:
         if scene_id not in educational_scenes:
@@ -165,7 +188,8 @@ def validate(sidecar, manifest, require_ready=False):
                 errors.append(f"text-reference cue {cue.get('id','?')}: malformed word cue")
                 continue
             start, end = word.get("start_ms"), word.get("end_ms")
-            if not isinstance(start, int) or not isinstance(end, int) or not cue.get("start_ms", -1) <= start < end <= cue.get("end_ms", -1):
+            cue_start, cue_end = cue.get("start_ms"), cue.get("end_ms")
+            if not isinstance(start, int) or not isinstance(end, int) or not isinstance(cue_start, int) or not isinstance(cue_end, int) or not cue_start <= start < end <= cue_end:
                 errors.append(f"text-reference cue {cue.get('id','?')}: highlight timing falls outside the reference cue")
 
     status = sidecar.get("status")
@@ -177,6 +201,15 @@ def validate(sidecar, manifest, require_ready=False):
             errors.append("--require-ready needs RENDERED_UNVERIFIED or VERIFIED status")
         if not noor_track:
             errors.append("--require-ready needs approved generated Noor clips")
+        for cue in items["educational_visuals"]:
+            if isinstance(cue, dict):
+                proof = cue.get("proof") if isinstance(cue.get("proof"), dict) else {}
+                if not proof.get("frame_difference_evidence"):
+                    errors.append(f"educational cue {cue.get('id','?')}: --require-ready needs frame_difference_evidence")
+        for cue in noor_track:
+            if isinstance(cue, dict) and cue.get("asset_path") and not str(cue["asset_path"]).startswith(("http://", "https://")):
+                if not Path(cue["asset_path"]).is_file():
+                    errors.append(f"Noor cue {cue.get('id','?')}: clip file does not exist at asset_path")
     if status == "VERIFIED" and not require_ready:
         errors.append("use --require-ready when validating a VERIFIED sidecar")
     return errors
