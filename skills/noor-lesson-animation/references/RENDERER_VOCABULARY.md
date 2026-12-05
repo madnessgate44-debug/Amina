@@ -114,6 +114,15 @@ comparison, sequence, text_card (slots on the paper; ids only decide order), map
 Templates in the renderer: 10 (the 10 above and below). The registry has 16 display methods; ten_frame, abacus, hundred_chart,
 balance_scale, ruler, noor_only have no board template.
 
+## Two renderers (found on main after #374)
+
+This file covers the in-app board, `BoardCam.tsx`, where text-only cards are the norm. The video export has its own renderer, `src/dev/cycle.tsx`
+(README: `scripts/cycle/README.md`), and that one does draw sea, sun, vapour, cloud, rain, land and river, in SVG, as pure functions of `t`.
+It is not a manifest renderer: its pages, lines and beats are written in the file (five page types: cycle loop, two panels, chain, mind map, question card),
+and its objects are one `World` component driven by 0 to 1 amounts (`sun`, `sea`, `vapour`, `cloud`, `heavy`, `rain`, `land`, `river`). No manifest field
+reaches it today. Two consequences: (1) a manifest cannot ask for those drawings; (2) it uses colours beyond the law's tokens (PANEL2, PANEL3, GOLD2, WHITE,
+EARTH, BLUE_L, ...), so it is not yet to DRAWING_LAW.
+
 ## Not in the renderer (do not ask for them)
 
 There is no painter for sea, sun, vapour, cloud, rain, river on a card plate, no ten_frame, abacus, hundred_chart,

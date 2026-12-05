@@ -30,7 +30,18 @@ At most 5 drawn objects on a page. At most 2 colours of fill per object plus its
 A page may only use objects from the library. A needed object that is not in the library is a hard FAIL that names the object. It is never
 drawn inline in a manifest, a component or a prompt. The fix is to add the object to the library through the gate.
 
+## 8. Hold: the picture stays still after each idea (OUR PROPOSAL, not a research result)
+Research behind it: lessons split into pauses teach better than one continuous run (EXPLAINER_RULES E1, E2). The numbers below are our design choice.
+- After every beat that draws or changes something, the board holds: the voice is silent, nothing moves, the last thing drawn stays lit.
+- Plan format: a step `{ "t_ms": 4200, "op": "hold", "ms": 1200 }`. `hold` is already a board op and `ms` already a step field in `manifest.ts` and the schema;
+  the app ignores both today. Rule: ms from 500 to 5000, the hold ends inside the scene, no other step starts inside it (validator R24).
+- Default lengths (proposal): 1200 ms after a beat that draws, 2000 ms right before an ask, never under 800 ms for a beat that draws.
+- `duration_ms` includes the hold, and the scene audio contains that silence, so the clock and the voice agree.
+- Video-export renderer (`src/dev/cycle.tsx`): each beat gets `hold_s` in the plan, replacing the one fixed gap (`GAP = 0.35` s) between lines.
+- What the renderer must do: BoardCam stretches step times to fill the line (`stretch` up to 3x); a scene that contains a hold step must NOT be stretched,
+  or the hold lands at the wrong time. The lesson pipeline TTS step must write the hold as silence at that point in the scene audio.
+
 ## Enforcement
-Validator rules R22 (a board scene must draw) and R23 (ids the template does not read fail) are written and land with the drawing pieces, not before. To add when the library exists: R24 element id is a
-library object; R25 at most 5 objects; R26 no inline drawing (no raw svg, path, hex in a scene). Sections 1 to 5 are checked on the object
+Validator rules R22 (a board scene must draw), R23 (ids the template does not read fail) and R24 (hold) are written and land with the drawing pieces, not before. To add when the library exists: R25 element id is a
+library object; R26 at most 5 objects; R27 no inline drawing (no raw svg, path, hex in a scene). Sections 1 to 5 are checked on the object
 file by the gate script, not by taste.
