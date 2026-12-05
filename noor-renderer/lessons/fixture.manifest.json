@@ -1,0 +1,23 @@
+{
+  "id": "fixture",
+  "title": "Leçon test (fixture)",
+  "language": "fr",
+  "voice": "fr_FR-siwis-medium",
+  "voiceLabel": "placeholder-local-piper",
+  "size": [540, 960],
+  "scenes": [
+    {
+      "type": "hook",
+      "visual": "mountain.png",
+      "motion": "push-in",
+      "narration": "Bonjour ! Ceci est une leçon test : Noor présente la montagne et le lac.",
+      "interaction": null
+    },
+    {
+      "type": "recap",
+      "visuals": ["mountain.png", "lake.png"],
+      "narration": "Bravo ! Tu as vu deux images et entendu Noor. À très vite !",
+      "interaction": null
+    }
+  ]
+}
