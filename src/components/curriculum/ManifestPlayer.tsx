@@ -289,7 +289,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
           style={baseLook
             // Full-bleed scenes never sit still: a slow push and drift runs for the whole scene, so
             // a plate or a portrait keeps moving between beats and no frame holds.
-            ? { transform: `scale(${(1.05 + 0.07 * stillP).toFixed(4)}) translate(${(0.9 * Math.sin(stillP * Math.PI * 2)).toFixed(3)}%, ${(0.7 * Math.sin(stillP * Math.PI * 2 + 1.1)).toFixed(3)}%)`, transition: 'transform 90ms linear' }
+            ? { transform: `scale(${(1.05 + 0.07 * (stillP + 0.35)).toFixed(4)}) translate(${(0.9 * Math.sin((stillP + 0.35) * Math.PI * 2)).toFixed(3)}%, ${(0.7 * Math.sin((stillP + 0.35) * Math.PI * 2 + 1.1)).toFixed(3)}%)`, transition: 'transform 90ms linear' }
             : { animation: `${cutMs}ms ease-out cam-in` }}
         >
         {isBoard ? (
