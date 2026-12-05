@@ -1,0 +1,787 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "french-g5-u1-l1-salutations",
+  "subject": "french",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "التحيات والتعريف بالنفس",
+  "role": "full",
+  "method": "comparison",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "fre_g5_u1_l1",
+  "audio_status": "pending",
+  "prop": {
+    "id": "name_card",
+    "label": "كارت اسم للتعريف بالنفس",
+    "kind": "card"
+  },
+  "source": {
+    "book": "كتاب اللغة الفرنسية — الصف الخامس الابتدائي — الفصل الدراسي الأول",
+    "unit": "الوحدة الأولى",
+    "lesson_title": "التحيات والتعريف بالنفس",
+    "pages": "4-9"
+  },
+  "examples": [
+    {
+      "id": "ex_bonjour",
+      "label": "التحية حسب الوقت من اليوم"
+    },
+    {
+      "id": "ex_present",
+      "label": "التعريف بالنفس والسؤال عن الاسم"
+    }
+  ],
+  "strings": {
+    "fr_day": "Bonjour: من الصبح للضهر",
+    "fr_night": "Bonsoir: بعد الضهر",
+    "fr_intro": "Je m'appelle Sara",
+    "fr_intro_rule": "اسمك بعد Je m'appelle",
+    "fr_hello": "Bonjour",
+    "fr_ask": "Comment tu t'appelles",
+    "fr_answer": "Je m'appelle Sara",
+    "fr_salut": "Salut: للأصحاب",
+    "fr_bonjour": "Bonjour: لكل الناس",
+    "fr_bye": "Au revoir: عند المشي"
+  },
+  "coverage": [
+    {
+      "item": "التحيات حسب الوقت",
+      "scene_ids": [
+        "s02",
+        "s10"
+      ],
+      "keywords": [
+        "Bonjour"
+      ]
+    },
+    {
+      "item": "التعريف بالنفس",
+      "scene_ids": [
+        "s03"
+      ],
+      "keywords": [
+        "m'appelle"
+      ]
+    },
+    {
+      "item": "السؤال عن الاسم",
+      "scene_ids": [
+        "s04"
+      ],
+      "keywords": [
+        "appelles"
+      ]
+    },
+    {
+      "item": "Salut للأصحاب",
+      "scene_ids": [
+        "s06"
+      ],
+      "keywords": [
+        "Salut"
+      ]
+    }
+  ],
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "التحيات والتعريف بالنفس",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، فِي الْفَرَنْسَاوِي كُل وَقْت لُه تَحِيَّة، وَمِش أَي تَحِيَّة تِنْفَع دَايْمًا.",
+      "caption_text": "كل وقت له تحية بالفرنساوي",
+      "audio": "s01.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_bonjour",
+      "line": "الصُّبْح بِنْقُول Bonjour، وَبَعْد الضُّهْر بِنْقُول Bonsoir، وَبِاللَّيْل بِنْقُول Bonne nuit.",
+      "caption_text": "تحية الصبح غير تحية بالليل",
+      "audio": "s02.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "fr_day",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1800,
+            "op": "item",
+            "text_key": "fr_night",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "التحيات حسب الوقت",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_present",
+      "line": "لَمَّا تِعَرِّفِي نَفْسِك بِتْقُولِي Je m'appelle، وَبَعْدِهَا اسْمِك، زِي Je m'appelle Sara.",
+      "caption_text": "التعريف بالنفس بصيغة واحدة",
+      "audio": "s03.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "sentence_card",
+            "text_key": "fr_intro",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "fr_intro_rule",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "التعريف بالنفس",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَلَمَّا تِسْأَلِي حَد تَانِي، بِتْقُولِي Comment tu t'appelles، وَهُوَّ يِرُد عَلِيكِي.",
+      "caption_text": "السؤال عن الاسم",
+      "audio": "s04.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "السؤال عن الاسم",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_present",
+      "line": "الْحِوَار بِيِمْشِي بِالتَّرْتِيب: تَحِيَّة، وَبَعْدِهَا سُؤَال عَن الِاسْم، وَبَعْدِهَا رَد وَتَعْرِيف.",
+      "caption_text": "ترتيب الحوار تحية وسؤال ورد",
+      "audio": "s05.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "dialogue_chain",
+            "text_key": "fr_hello",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "fr_ask",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 2800,
+            "op": "item",
+            "text_key": "fr_answer",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "ترتيب الحوار",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_bonjour",
+      "line": "وَفِي تَحِيَّة تَانِيَة اسْمَهَا Salut، بِنْقُولْهَا لِلْأَصْحَاب بَسِّ، مُش لِلنَّاس كُلَّهَا.",
+      "caption_text": "Salut للأصحاب بس",
+      "audio": "s06.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "word_card",
+            "text_key": "fr_salut",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "fr_bonjour",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "التحية غير الرسمية",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَخُدِي بَالِك، التَّحِيَّة الصَّح فِي الْوَقْت الصَّح بِتَخَلِّي الْكَلَام مُؤَدَّب وَجَمِيل.",
+      "caption_text": "التحية في وقتها بتخلي الكلام مؤدب",
+      "audio": "s07.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "أدب التحية",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَوْ دَخَلْتِي الصَّف الصُّبْح، تِقُولِي لِلْمَدَام إِيهْ بِالْفَرَنْسَاوِي؟",
+      "caption_text": "تحية الصبح للمعلمة",
+      "audio": "s08.wav",
+      "duration_ms": 4040,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "سؤال التحية",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "Bonjour",
+            "correct": true,
+            "accept_phrases": [
+              "Bonjour",
+              "بونجور"
+            ],
+            "next": "s09"
+          },
+          {
+            "id": "c_night",
+            "label": "Bonne nuit",
+            "correct": false,
+            "accept_phrases": [
+              "Bonne nuit",
+              "بون نوي"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_bye",
+            "label": "Au revoir",
+            "correct": false,
+            "accept_phrases": [
+              "Au revoir",
+              "أو رفوار"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_thanks",
+            "label": "Merci",
+            "correct": false,
+            "accept_phrases": [
+              "Merci",
+              "ميرسي"
+            ],
+            "next": "s14"
+          }
+        ],
+        "retry_next": "s15",
+        "timeout_ms": 6000,
+        "timeout_next": "s15",
+        "give_answer_next": "s16",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "celebrating",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "صَح! الصُّبْح بِنْقُول Bonjour، وَهِيَّ تَحِيَّة مُؤَدَّبَة لِلنَّاس كُلَّهَا.",
+      "caption_text": "Bonjour تحية الصبح",
+      "audio": "s09.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "praise_card",
+            "text_key": "fr_hello",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "fr_day",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_bonjour",
+      "line": "نِرَاجِع بِالتَّرْتِيب: الصُّبْح Bonjour، بَعْد الضُّهْر Bonsoir، وَلِلْأَصْحَاب Salut، وَعِنْد الْمَشْي Au revoir.",
+      "caption_text": "مراجعة التحيات بالترتيب",
+      "audio": "s10.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "greeting_chain",
+            "text_key": "fr_hello",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "fr_night",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 2800,
+            "op": "item",
+            "text_key": "fr_bye",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "مراجعة التحيات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "بَرَافُو، إِنْتَي عَرَفْتِي تِخْتَارِي التَّحِيَّة الصَّح فِي الْوَقْت الصَّح.",
+      "caption_text": "اختيار التحية الصح",
+      "audio": "s11.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر: التَّحِيَّة اللِّي بِنْقُولْهَا لِلْأَصْحَاب بَسِّ اسْمَهَا إِيهْ؟",
+      "caption_text": "تذكير بتحية الأصحاب",
+      "audio": "s12.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "fr_salut",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "تذكير",
+        "supports": "extension",
+        "note": "سؤال تذكير مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "scene_id": "s06"
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِتْعَلَّم نِعَرِّف نَفْسِنَا وَنِقُول سِنِّنَا، سَلَام يَا أَمِينَة.",
+      "caption_text": "التعريف بالنفس المرة الجاية",
+      "audio": "s13.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ، دِي تَحِيَّة غَلَط فِي الصُّبْح. الصُّبْح بِنْقُول Bonjour بَسِّ، مُش Bonne nuit.",
+      "caption_text": "Bonne nuit مش تحية الصبح",
+      "audio": "s14.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، فَكِّرِي فِي الْوَقْت: إِحْنَا الصُّبْح وَلَّا بِاللَّيْل؟",
+      "caption_text": "فكري في الوقت الأول",
+      "audio": "s15.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s16",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "french-g5-u1-l1-salutations_c1",
+      "kb_ref": "french-g5-u1-l1-salutations",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: الصُّبْح بِنْقُول Bonjour، وَهِيَّ التَّحِيَّة اللِّي بِنْبَدَأ بِهَا الْكَلَام.",
+      "caption_text": "Bonjour بداية الكلام في الصبح",
+      "audio": "s16.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "answer_card",
+            "text_key": "fr_hello",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "fr_day",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "french-g5-u1-l1-salutations",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    }
+  ],
+  "duration_target_s": 83.13
+}

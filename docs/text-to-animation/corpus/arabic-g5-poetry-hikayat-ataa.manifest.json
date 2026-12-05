@@ -1,0 +1,836 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+  "subject": "arabic",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "حكاية عطاء",
+  "role": "full",
+  "method": "text_card",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "ara_g5_u1_l4",
+  "audio_status": "pending",
+  "prop": {
+    "id": "dew_leaf",
+    "label": "ورقة عليها ندى الصبح",
+    "kind": "model"
+  },
+  "source": {
+    "book": "كتاب اللغة العربية — الصف الخامس الابتدائي — الفصل الدراسي الأول",
+    "unit": "الوحدة الأولى",
+    "lesson_title": "حكاية عطاء",
+    "pages": "39-45"
+  },
+  "examples": [
+    {
+      "id": "ex_dew",
+      "label": "الصورة: العطاء كالندى على الزرع"
+    },
+    {
+      "id": "ex_kind",
+      "label": "السخاء: إعطاء بلا انتظار مقابل"
+    }
+  ],
+  "strings": {
+    "img_dew": "العطاء كالندى",
+    "dew_meaning": "بيروي الزرع كل صباح",
+    "dew_side": "الندى: بيعطي بهدوء",
+    "money_side": "المال المخبأ: ما بيعطيش",
+    "word_give": "السخاء: إعطاء بلا مقابل",
+    "word_dew": "الندى: عطاء هادي",
+    "give_side": "بيعطي كل يوم",
+    "no_reply": "ما بيستعجلش رد",
+    "gram_sentence": "أكرمَ الشاعرُ الضيفَ",
+    "gram_label": "الضيفَ: مفعول به منصوب"
+  },
+  "coverage": [
+    {
+      "item": "الصورة الشعرية",
+      "scene_ids": [
+        "s02",
+        "s03"
+      ],
+      "keywords": [
+        "الندى"
+      ]
+    },
+    {
+      "item": "قيمة العطاء",
+      "scene_ids": [
+        "s07"
+      ],
+      "keywords": [
+        "العطاء"
+      ]
+    },
+    {
+      "item": "معنى السخاء",
+      "scene_ids": [
+        "s06"
+      ],
+      "keywords": [
+        "السخاء"
+      ]
+    },
+    {
+      "item": "مراجعة المفعول به",
+      "scene_ids": [
+        "s07b"
+      ],
+      "keywords": [
+        "مفعول"
+      ]
+    },
+    {
+      "item": "إعادة قراءة النص",
+      "scene_ids": [
+        "s15"
+      ],
+      "keywords": [
+        "بيت"
+      ]
+    }
+  ],
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s07b",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "حكاية عطاء",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s07b",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، الشَّاعِر فِي النَّص بِيِشَبِّه الْعَطَاء بِحَاجَة فِي الطَّبِيعَة، تِخْمِنِي إِيهْ هِيَّ؟",
+      "caption_text": "الشاعر بيشبه العطاء بحاجة في الطبيعة",
+      "audio": "s01.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_dew",
+      "line": "الشَّاعِر بِيْقُول إِنَّ الْعَطَاء زِي النَّدَى، بِيْنَزِّل عَلَى الزَّرَع الصُّبْح وِيِرْوِيه.",
+      "caption_text": "العطاء زي الندى بيروي الزرع",
+      "audio": "s02.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "image_card",
+            "text_key": "img_dew",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "dew_meaning",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "الصورة الشعرية",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_dew",
+      "line": "وَالنَّدَى مَا بِيْطْلُبْش مُقَابِل، وَلَا بِيِتْكَلِّم، بَسِّ بِيِعْطِي كُل صُبْح مِنْ غَيْر كَلَام.",
+      "caption_text": "الندى بيعطي من غير كلام",
+      "audio": "s03.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "dew_side",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1800,
+            "op": "item",
+            "text_key": "money_side",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "مقارنة الندى بالمال",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَعَشَان كِدَه الصُّورَة حَلْوَة، لِأَنَّهَا قَرِيبَة مِنْ حَيَاتْنَا كُل يَوْم.",
+      "caption_text": "الصورة قريبة من حياتنا",
+      "audio": "s04.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "قرب الصورة من الحياة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_dew",
+      "line": "الصُّورَة عِنْدَهَا تَلَات خُطُوَات: الْعَطَاء زِي النَّدَى، وَالنَّدَى بِيِرْوِي، وَالزَّرَع بِيِكْبَر.",
+      "caption_text": "من الصورة للمعنى للنتيجة",
+      "audio": "s05.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "image_chain",
+            "text_key": "img_dew",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "dew_meaning",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 2800,
+            "op": "mark",
+            "text_key": "word_dew",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "خطوات الصورة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_kind",
+      "line": "وَالسَّخَاء مَعْنَاه إِنَّك تِدِّي مِنْ غَيْر مَا تِسْتَغْنَى وَمِنْ غَيْر مَا تِنْتَظِر حَاجَة.",
+      "caption_text": "السخاء إعطاء بلا مقابل",
+      "audio": "s06.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "word_card",
+            "text_key": "word_give",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "word_dew",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "معنى السخاء",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَالْقِيمَة اللِّي فِي النَّص هِيَّ إِنَّ الْعَطَاء يِخَلِّي الْحَيَاة أَحْسَن لِكُل النَّاس.",
+      "caption_text": "العطاء بيحسّن حياة الناس",
+      "audio": "s07.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "قيمة النص",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s07b"
+    },
+    {
+      "id": "s07b",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_kind",
+      "line": "وَفِي النَّص مَفَاعِيل بِه كَتِيرَة، زِي «أَكْرَم الشَّاعِر الضَّيْف»، وَالضَّيْف مَفْعُول بِه مَنْصُوب.",
+      "caption_text": "الضيف مفعول به منصوب",
+      "audio": "s07b.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "sentence_card",
+            "text_key": "gram_sentence",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "mark",
+            "text_key": "gram_label",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "مراجعة المفعول به",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "بِأَي حَاجَة شَبَّه الشَّاعِر الْعَطَاء فِي النَّص، اِخْتَارِي مِنْ الْأَرْبَعَة؟",
+      "caption_text": "بأي حاجة شبه الشاعر العطاء",
+      "audio": "s08.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "سؤال النص",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "بالندى اللي بيروي الزرع في الصباح",
+            "correct": true,
+            "accept_phrases": [
+              "الندى",
+              "ندى"
+            ],
+            "next": "s09"
+          },
+          {
+            "id": "c_money",
+            "label": "بالمال المخبأ في الصندوق",
+            "correct": false,
+            "accept_phrases": [
+              "المال",
+              "الصندوق"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_voice",
+            "label": "بالصوت العالي",
+            "correct": false,
+            "accept_phrases": [
+              "الصوت"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_travel",
+            "label": "بالسفر البعيد",
+            "correct": false,
+            "accept_phrases": [
+              "السفر"
+            ],
+            "next": "s14"
+          }
+        ],
+        "retry_next": "s15",
+        "timeout_ms": 6000,
+        "timeout_next": "s15",
+        "give_answer_next": "s16",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "celebrating",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "صَح! الشَّاعِر قَالَ إِنَّ الْعَطَاء زِي النَّدَى، لِأَنَّ النَّدَى بِيِعْطِي وِيِرْوِي بِهُدُوء.",
+      "caption_text": "الندى بيعطي بهدوء زي العطاء",
+      "audio": "s09.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "praise_card",
+            "text_key": "img_dew",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "dew_side",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_kind",
+      "line": "نِفْهَمْهَا تَانِي: اللِّي بِيِعْطِي زِي النَّدَى مَا بِيِسْتَعْجِلْش رَد، وَبِيِفْضَل يِعْطِي كُل يَوْم.",
+      "caption_text": "العطاء ما بيستعجلش رد",
+      "audio": "s10.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "give_side",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "no_reply",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "إعادة شرح القيمة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "بَرَافُو يَا أَمِينَة، إِنْتَي حَسِّيتِي بِالصُّورَة وَفْهِمْتِي الْقِيمَة مَعَ بَعْض.",
+      "caption_text": "حسيتي بالصورة وفهمتي القيمة",
+      "audio": "s11.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر: الشَّاعِر شَبَّه الْعَطَاء بِإِيهْ فِي أَوَّل النَّص؟",
+      "caption_text": "تذكير بصورة النص الأولى",
+      "audio": "s12.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "img_dew",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "تذكير",
+        "supports": "extension",
+        "note": "سؤال تذكير مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "scene_id": "s02"
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِكْتُب رِسَالَة شُكْر لِمُعَلِّمَتِك، سَلَام يَا أَمِينَة.",
+      "caption_text": "هنكتب رسالة شكر المرة الجاية",
+      "audio": "s13.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ، النَّص بِيِتَكَلِّم عَن النَّدَى وَالزَّرَع، مُش عَن الْفِلُوس وَلَا الصَّوْت الْعَالِي.",
+      "caption_text": "الصورة في النص عن الندى",
+      "audio": "s14.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، اِرْجَعِي لِلْبَيْت الْأَوَّل وَقَرَأِيه تَانِي بِصَوْت هَادِي.",
+      "caption_text": "جربي تاني بصوت هادي",
+      "audio": "s15.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s16",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "arabic-g5-poetry-hikayat-ataa_c1",
+      "kb_ref": "arabic-g5-poetry-hikayat-ataa",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: الشَّاعِر شَبَّه الْعَطَاء بِالنَّدَى اللِّي بِيِرْوِي الزَّرَع كُل صُبْح.",
+      "caption_text": "العطاء زي الندى في الصبح",
+      "audio": "s16.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "answer_card",
+            "text_key": "img_dew",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "dew_meaning",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "arabic-g5-poetry-hikayat-ataa",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    }
+  ],
+  "duration_target_s": 92.33
+}

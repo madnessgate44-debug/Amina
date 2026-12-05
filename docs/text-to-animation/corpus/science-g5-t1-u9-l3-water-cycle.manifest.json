@@ -1,0 +1,1139 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+  "subject": "science",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "إلى أين يذهب الماء؟ دورة الماء",
+  "role": "full",
+  "method": "sequence",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "sci_g5_t1_u9_l3",
+  "audio_status": "pending",
+  "prop": {
+    "id": "glass_lid",
+    "label": "كوباية ماية بغطا",
+    "kind": "model"
+  },
+  "source": {
+    "book": "كتاب العلوم — الصف الخامس الابتدائي — الفصل الدراسي الأول",
+    "unit": "الوحدة التاسعة",
+    "lesson_title": "إلى أين يذهب الماء؟ دورة الماء",
+    "pages": "98-101"
+  },
+  "examples": [
+    {
+      "id": "ex_sea",
+      "label": "الشمس تسخّن ماء البحر فيطلع بخار"
+    },
+    {
+      "id": "ex_cloud",
+      "label": "السحابة ترجّع الماية مطر يرجع للنهر والبحر"
+    }
+  ],
+  "coverage": [
+    {
+      "item": "التبخّر",
+      "scene_ids": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "keywords": [
+        "بخار"
+      ]
+    },
+    {
+      "item": "التكاثف",
+      "scene_ids": [
+        "s06",
+        "s08"
+      ],
+      "keywords": [
+        "تكاثف"
+      ]
+    },
+    {
+      "item": "البرودة",
+      "scene_ids": [
+        "s06"
+      ],
+      "keywords": [
+        "برودة"
+      ]
+    },
+    {
+      "item": "المطر",
+      "scene_ids": [
+        "s09",
+        "s11"
+      ],
+      "keywords": [
+        "مطر"
+      ]
+    },
+    {
+      "item": "دورة الماء",
+      "scene_ids": [
+        "s12"
+      ],
+      "keywords": [
+        "دورة"
+      ]
+    },
+    {
+      "item": "دور الشمس",
+      "scene_ids": [
+        "s02",
+        "s15",
+        "s16"
+      ],
+      "keywords": [
+        "الشمس"
+      ]
+    },
+    {
+      "item": "رجوع المية للنهر والبحر",
+      "scene_ids": [
+        "s11"
+      ],
+      "keywords": [
+        "النهر"
+      ]
+    }
+  ],
+  "strings": {
+    "cyc_sea": "١. البحر",
+    "cyc_evap": "٢. تبخّر",
+    "cyc_cloud": "٣. سحابة",
+    "cyc_rain": "٤. مطر ونهر",
+    "cyc_back": "الدورة ترجع من الأول",
+    "panel_right": "تبخّر: الماية بتبقى بخار",
+    "panel_left": "تكاثف: البخار بيبقى نقط",
+    "evap": "بخار",
+    "cond": "تكاثف",
+    "heat_lbl": "الشمس بتسخّن",
+    "hand_lbl": "الإيد المبلولة بتنشف",
+    "cloud_lbl": "السحابة بتتقل",
+    "rain_fall": "المطر بينزل",
+    "path_river": "المطر يمشي في النهر",
+    "back_sea": "ويرجع للبحر",
+    "cycle_name": "دورة الماء",
+    "cycle_steps": "الشمس ترفع ← السحابة ترجّع ← النهر يوصّل",
+    "sun_role": "الشمس هي اللي بترفع الماية",
+    "stop_cycle": "لو الشمس غابت الدورة تقف",
+    "ans_card": "الإجابة: الدورة تقف"
+  },
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s21",
+    "s22"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "دورة الماء",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s23",
+        "s21",
+        "s22"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، فِكْرِي مَعَايَا: المَيَّة اللِّي فِي البَحْر، بُكْرَة تِرْجَع تَانِي لِنَفْس المَكَان؟",
+      "caption_text": "المية بتلف وترجع لنفس المكان",
+      "audio": "s01.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_sea",
+      "line": "بصّ على البحر ده. الشمس بتسخّنه كل يوم من أول الصبح.",
+      "caption_text": "الشمس بتسخّن مية البحر فيطلع منها بخار",
+      "audio": "s02.wav",
+      "duration_ms": 5600,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "cycle_nodes",
+            "text_key": "cyc_sea",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 900,
+            "op": "item",
+            "text_key": "cyc_evap",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1800,
+            "op": "item",
+            "text_key": "cyc_cloud",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 2700,
+            "op": "item",
+            "text_key": "cyc_rain",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 3600,
+            "op": "line",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 4400,
+            "op": "mark",
+            "text_key": "cyc_back",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "الشمس والبحر (TIMELINE n01)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_sea",
+      "line": "الماية اللي فوق بتبدأ تطلع بخار، خفيف جدًا وما بنشوفهوش.",
+      "caption_text": "البخار خفيف وما بنشوفهوش بس هو موجود",
+      "audio": "s03.wav",
+      "duration_ms": 6240,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "panel_right",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "evap",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 2400,
+            "op": "mark",
+            "text_key": "heat_lbl",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "التبخّر (TIMELINE n02)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "خَلِّينَا نِمْشِي مَعَ المَيَّة خُطْوَة خُطْوَة، مِنْ لَحْظَة مَا الشَّمْس تِلْمِسْهَا.",
+      "caption_text": "رحلة المية من البحر للسحابة وللأرض",
+      "audio": "s04.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "وصل بين المراحل",
+        "supports": "extension",
+        "note": "جملة ربط بين البلوكات في الفيلم"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "general",
+      "line": "زي إيدك المبلولة لما تنشف في الهوا: الماية ما اختفتش، بقت بخار.",
+      "caption_text": "الإيد بتنشف لأن الماية بتبقى بخار في الهوا",
+      "audio": "s05.wav",
+      "duration_ms": 5920,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "wet_hand",
+            "text_key": "hand_lbl",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "evap",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "مثال الإيد المبلولة (TIMELINE n03)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_cloud",
+      "line": "البخار بيطلع لفوق، ولما يقابل برودة السما بيتحوّل نقط صغيرة.",
+      "caption_text": "البرودة بتحوّل البخار نقط ماية صغيرة",
+      "audio": "s06.wav",
+      "duration_ms": 7120,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "panel_left",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "cond",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 2400,
+            "op": "mark",
+            "text_key": "cloud_lbl",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "التكاثف (TIMELINE n04)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَيَّة مَا بْتَخْتَفِيش، هِيَّ بَسِّ بِتْغَيَّر شَكْلَهَا، وِدِي أَهَم حَاجَة فِي الدَّرْس.",
+      "caption_text": "المية بتغير شكلها وما بتختفيش",
+      "audio": "s07.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "الفكرة الرئيسة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_cloud",
+      "line": "النقط بتلمّ نفسها وتبني سحابة، والسحابة بتكبر وتبقى تقيلة.",
+      "caption_text": "النقط بتتجمع وتكوّن سحابة تقيلة",
+      "audio": "s08.wav",
+      "duration_ms": 5880,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "item",
+            "text_key": "cloud_lbl",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1800,
+            "op": "mark",
+            "text_key": "cond",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "تكوّن السحابة (TIMELINE n05)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    },
+    {
+      "id": "s09",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_cloud",
+      "line": "ولما تتقل خالص، الماية بترجع تنزل مطر على الأرض.",
+      "caption_text": "السحابة التقيلة بتنزل مطر",
+      "audio": "s09.wav",
+      "duration_ms": 5400,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "rain",
+            "text_key": "rain_fall",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "path_river",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "المطر (TIMELINE n06)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "خُدِي بَالِك، الْمَطَر مِش نِهَايَة الْحِكَايَة، هُوَّ بَسِّ رَاجِع لِلْأَرْض تَانِي.",
+      "caption_text": "المطر رجوع المية للأرض",
+      "audio": "s10.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "رجوع المية",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "ex_cloud",
+      "line": "المطر يمشي في الشرقات وفي النهر، ويرجع للبحر من حيث بدأ.",
+      "caption_text": "المطر بيمشي في النهر ويرجع للبحر",
+      "audio": "s11.wav",
+      "duration_ms": 5880,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "item",
+            "text_key": "path_river",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "back_sea",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "الرجوع للنهر والبحر (TIMELINE n07)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "ودي اسمها دورة الماء: الشمس ترفع، والسحابة ترجّع، والنهر يوصّل.",
+      "caption_text": "ثلاث خطوات بتعمل دورة كاملة",
+      "audio": "s12.wav",
+      "duration_ms": 8040,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "mind_map",
+            "text_key": "cycle_name",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "cycle_steps",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 2400,
+            "op": "mark",
+            "text_key": "sun_role",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "اسم الدورة (TIMELINE n08)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "تَعَالِي نِرَاجِع الحِكَايَة كُلَّهَا مَرَّة وَاحِدَة، مِنْ غَيْر مَا نِسْتَعْجِل خَالِص.",
+      "caption_text": "مراجعة سريعة لخطوات الدورة",
+      "audio": "s13.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "مراجعة قبل إعادة الشرح",
+        "supports": "extension",
+        "note": "جملة ربط قبل إعادة الشرح"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s14"
+    },
+    {
+      "id": "s14",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_cloud",
+      "line": "خَلَاص، إِحْنَا قُلْنَا السَّحَابَة بْتَرْجِع الْمَيَّة مَطَر، وَالنَّهْر يْوَصِّلْهَا لِلْبَحْر.",
+      "caption_text": "المية بترجع للأرض مطر وبعدين تكمل رحلتها",
+      "audio": "s14.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "summary_card",
+            "text_key": "cycle_steps",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "mark",
+            "text_key": "back_sea",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "إعادة شرح الرجوع",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "طيب لو الشمس اختفت يوم كامل، إيه اللي هيحصل للدورة؟",
+      "caption_text": "إيه اللي يحصل لو الشمس غابت",
+      "audio": "s15.wav",
+      "duration_ms": 5120,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "سؤال الشمس والدورة (TIMELINE n09)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "الدورة تقف",
+            "correct": true,
+            "accept_phrases": [
+              "الدورة تقف",
+              "تقف",
+              "بتقف",
+              "هتقف"
+            ],
+            "next": "s16"
+          },
+          {
+            "id": "c_keep",
+            "label": "الدورة تكمل زي ما هي",
+            "correct": false,
+            "accept_phrases": [
+              "تكمل",
+              "هتكمل",
+              "الدورة تكمل"
+            ],
+            "next": "s18"
+          },
+          {
+            "id": "c_more",
+            "label": "المطر يزيد",
+            "correct": false,
+            "accept_phrases": [
+              "المطر يزيد",
+              "يزيد",
+              "هيزيد"
+            ],
+            "next": "s18"
+          }
+        ],
+        "retry_next": "s19",
+        "timeout_ms": 6000,
+        "timeout_next": "s23",
+        "give_answer_next": "s20",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s16",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "celebrating",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "بَرَافُو يَا أَمِينَة! مَنْ غَيْر شَمْس مَافِيش تَبَخُّر، وَمِنْ غَيْر تَبَخُّر مَافِيش دَوْرَة أَصْلًا.",
+      "caption_text": "الشمس محرّك الدورة كله",
+      "audio": "s16.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "praise_card",
+            "text_key": "sun_role",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "ans_card",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s17"
+    },
+    {
+      "id": "s17",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "إِنْتَي فَهِمْتِي الْفِكْرَة كُلَّهَا، وَدِي أَحْسَن حَاجَة حَصَلَت النَّهَارْدَة.",
+      "caption_text": "فهمت الفكرة كلها",
+      "audio": "s17.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s21"
+    },
+    {
+      "id": "s18",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ لَأ، خُدِي وَقْتِك. الشَّمْس هِيَّ اللِّي بَتَرْفَع الْمَيَّة، مِش حَاجَة تَانْيَة.",
+      "caption_text": "الشمس هي اللي بترفع المية",
+      "audio": "s18.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s19"
+    },
+    {
+      "id": "s19",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، نِجَرِّب تَانِي بِهُدُوء. فَكِّرِي: إِيهْ اللِّي بَيِحْصَل لِلْمَيَّة لَوْ مَافِيش شَمْس؟",
+      "caption_text": "جربي تاني بهدوء",
+      "audio": "s19.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s20",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: لَوِ الشَّمْس غَابَت، الْمَيَّة مَاتِطْلَعْش بُخَار، وَالدَّوْرَة تِقِف خَالِص.",
+      "caption_text": "من غير الشمس الدورة تقف",
+      "audio": "s20.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "answer_card",
+            "text_key": "ans_card",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "stop_cycle",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s17"
+    },
+    {
+      "id": "s23",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "thinking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "خد نفس وفكّر... وبعدين نقول الإجابة مع بعض.",
+      "caption_text": "خدي نفسك وفكري قبل الإجابة",
+      "audio": "s23.wav",
+      "duration_ms": 5080,
+      "visual": {
+        "kind": "pose",
+        "pose": "think",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "وقفة تفكير (TIMELINE n10)",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s20"
+    },
+    {
+      "id": "s21",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "sequence",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر سَوَا: إِحْنَا بَدَأْنَا الْحِكَايَة مِنْ فِين؟",
+      "caption_text": "ابدأ من أول خطوة في الدورة",
+      "audio": "s21.wav",
+      "duration_ms": 4040,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "sequence",
+        "plate": "board/sequence_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "cyc_sea",
+            "method": "sequence"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "cyc_evap",
+            "method": "sequence"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "تذكير بالبداية",
+        "supports": "extension",
+        "note": "سؤال تذكير، مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "scene_id": "s02"
+      },
+      "next": "s22"
+    },
+    {
+      "id": "s22",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+      "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِشُوف الْمَيَّة وَهِيَّ بْتَكَوِّن سَحَابَة قُدَّام عَيْنِيك، سَلَام يَا أَمِينَة.",
+      "caption_text": "نشوف السحابة المرة الجاية",
+      "audio": "s22.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    }
+  ],
+  "duration_target_s": 131.29
+}

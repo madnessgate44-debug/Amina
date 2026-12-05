@@ -1,0 +1,794 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+  "subject": "science",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "أنظمة الأرض: الغلاف المائي والمحيط الحيوي",
+  "role": "full",
+  "method": "comparison",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "sci_g5_u10_l1",
+  "audio_status": "pending",
+  "prop": {
+    "id": "four_spheres",
+    "label": "أربع كرات ملونة لأنظمة الأرض",
+    "kind": "model"
+  },
+  "source": {
+    "book": "كتاب العلوم — الصف الخامس الابتدائي — الفصل الدراسي الثاني",
+    "unit": "الوحدة العاشرة",
+    "lesson_title": "أنظمة الأرض: الغلاف المائي والمحيط الحيوي",
+    "pages": "11-13"
+  },
+  "examples": [
+    {
+      "id": "ex_hydro",
+      "label": "الغلاف المائي يغطي واحد وسبعين في المية من سطح الأرض"
+    },
+    {
+      "id": "ex_inter",
+      "label": "التربة بتدي النبات مغذيات"
+    }
+  ],
+  "strings": {
+    "sys_geo": "الغلاف الصخري",
+    "sys_hydro": "الغلاف المائي",
+    "sys_atmo": "الغلاف الجوي",
+    "sys_bio": "المحيط الحيوي",
+    "bar_water": "سطح الأرض: مية ويابسة",
+    "bar_pct": "المية: واحد وسبعين في المية",
+    "bar_salt": "مالحة: ستة وتسعين ونص في المية",
+    "bar_fresh": "عذبة: تلاتة ونص في المية",
+    "inter_soil": "التربة بتدي النبات مغذيات",
+    "lbl_four": "أربع أنظمة"
+  },
+  "coverage": [
+    {
+      "item": "أنظمة الأرض الأربعة",
+      "scene_ids": [
+        "s02"
+      ],
+      "keywords": [
+        "الغلاف"
+      ]
+    },
+    {
+      "item": "نسبة المية على السطح",
+      "scene_ids": [
+        "s03",
+        "s16"
+      ],
+      "keywords": [
+        "سبعين"
+      ]
+    },
+    {
+      "item": "المية المالحة والعذبة",
+      "scene_ids": [
+        "s04",
+        "s05"
+      ],
+      "keywords": [
+        "مالحة"
+      ]
+    },
+    {
+      "item": "المحيط الحيوي",
+      "scene_ids": [
+        "s06"
+      ],
+      "keywords": [
+        "الحيوي"
+      ]
+    },
+    {
+      "item": "تفاعل الأنظمة",
+      "scene_ids": [
+        "s07",
+        "s10"
+      ],
+      "keywords": [
+        "علاقة"
+      ]
+    }
+  ],
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "أنظمة الأرض",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، كُل حَاجَة حَوَالِينَا فِي الْأَرْض بِيِرْتَبِطُوا بَعْض، وِدِي الْفِكْرَة اللِّي هَنِشُوفْهَا.",
+      "caption_text": "كل حاجة في الأرض مرتبطة ببعض",
+      "audio": "s01.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "general",
+      "line": "الْأَرْض عِنْدَهَا أَرْبَع أَنْظِمَة: الْغِلَاف الصَّخْرِي، وَالْغِلَاف الْمَائِي، وَالْغِلَاف الْجَوِّي، وَالْمُحِيط الْحَيَوِي.",
+      "caption_text": "أنظمة الأرض الأربعة",
+      "audio": "s02.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "four_spheres",
+            "text_key": "sys_geo",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "sys_hydro",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 2800,
+            "op": "item",
+            "text_key": "sys_atmo",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 4200,
+            "op": "item",
+            "text_key": "sys_bio",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "أنظمة الأرض الأربعة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "bar_model",
+      "example_id": "ex_hydro",
+      "line": "الْمَيَّة تِغَطِّي وَاحِد وِسَبْعِين فِي الْمِيَّة مِنْ سَطْح الْأَرْض، وَالْبَاقِي يَابِسَة.",
+      "caption_text": "المية تغطي أغلب سطح الأرض",
+      "audio": "s03.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "bar_model",
+        "plate": "board/bar_model_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "surface_bar",
+            "text_key": "bar_water",
+            "method": "bar_model"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "bar_pct",
+            "method": "bar_model"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "نسبة المية على السطح",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَمِنْ الْمَيَّة دِي كُلَّهَا، سِتَّة وِتِسْعِين وَنُص فِي الْمِيَّة مَالْحَة، وَالْبَاقِي مَيَّة عَذْبَة.",
+      "caption_text": "أغلب مية الأرض مالحة",
+      "audio": "s04.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "المالحة والعذبة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_hydro",
+      "line": "الْمَيَّة الْعَذْبَة تِلَاتَة وَنُص فِي الْمِيَّة بَسِّ، وَأَغْلَبْهَا مُتْجَمِّدَة فِي الْجَلِيد.",
+      "caption_text": "المية العذبة قليلة وأغلبها متجمدة",
+      "audio": "s05.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "ratio_card",
+            "text_key": "bar_salt",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "bar_fresh",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "المية العذبة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "ex_inter",
+      "line": "وَالْمُحِيط الْحَيَوِي هُوَ كُل الْكَائِنَات الْحَيَّة، وِدِي عِنْدَهَا عَلَاقَة مَعَ الْغِلَاف الصَّخْرِي.",
+      "caption_text": "المحيط الحيوي بيتفاعل مع الغلاف الصخري",
+      "audio": "s06.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "system_card",
+            "text_key": "sys_bio",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1500,
+            "op": "item",
+            "text_key": "inter_soil",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "المحيط الحيوي",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمِثَال الْوَاضِح: النَّبَات بِيِخُد مَغْذِيَّات مِنْ التُّرَاب، وَالتُّرَاب جُزْء مِنْ الْغِلَاف الصَّخْرِي.",
+      "caption_text": "النبات والتربة مثال تفاعل",
+      "audio": "s07.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "مثال التفاعل",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَيَّة تِغَطِّي كَام فِي الْمِيَّة مِنْ سَطْح الْأَرْض، تِخْتَارِي إِيهْ؟",
+      "caption_text": "نسبة المية على سطح الأرض",
+      "audio": "s08.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "سؤال النسبة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "واحد وسبعين في المية",
+            "correct": true,
+            "accept_phrases": [
+              "واحد وسبعين"
+            ],
+            "next": "s09"
+          },
+          {
+            "id": "c_21",
+            "label": "واحد وعشرين في المية",
+            "correct": false,
+            "accept_phrases": [
+              "واحد وعشرين"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_50",
+            "label": "خمسين في المية",
+            "correct": false,
+            "accept_phrases": [
+              "خمسين"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_96",
+            "label": "ستة وتسعين ونص في المية",
+            "correct": false,
+            "accept_phrases": [
+              "ستة وتسعين"
+            ],
+            "next": "s14"
+          }
+        ],
+        "retry_next": "s15",
+        "timeout_ms": 6000,
+        "timeout_next": "s15",
+        "give_answer_next": "s16",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "celebrating",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "صَح! الْمَيَّة تِغَطِّي وَاحِد وِسَبْعِين فِي الْمِيَّة، وَمِنْهَا سِتَّة وِتِسْعِين وَنُص مَالْحَة.",
+      "caption_text": "المية بتغطي أغلب السطح",
+      "audio": "s09.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "praise_card",
+            "text_key": "bar_pct",
+            "method": "text_card"
+          },
+          {
+            "t_ms": 1400,
+            "op": "item",
+            "text_key": "bar_salt",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "comparison",
+      "example_id": "ex_inter",
+      "line": "نِفْهَمْهَا تَانِي: لَمَّا النَّبَات يِخُد مَيَّة مِنْ التُّرَاب، دِي عَلَاقَة بَيْن الْغِلَاف الْمَائِي وَالْحَيَوِي.",
+      "caption_text": "علاقة بين الغلاف المائي والحيوي",
+      "audio": "s10.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "comparison",
+        "plate": "board/comparison_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "two_panels",
+            "text_key": "sys_hydro",
+            "method": "comparison"
+          },
+          {
+            "t_ms": 1600,
+            "op": "item",
+            "text_key": "sys_bio",
+            "method": "comparison"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "إعادة شرح التفاعل",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "بَرَافُو، إِنْتَي عَرَفْتِي الْأَنْظِمَة الْأَرْبَعَة وَعَرَفْتِي إِزَّاي بِيِرْتَبْطُوا.",
+      "caption_text": "عرفتي الأنظمة الأربعة",
+      "audio": "s11.wav",
+      "duration_ms": 4040,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "text_card",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر: أَكْبَر جُزْء مِنْ مَيَّة الْأَرْض اسْمَه إِيهْ؟",
+      "caption_text": "تذكير بأكبر جزء من المية",
+      "audio": "s12.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "bar_salt",
+            "method": "text_card"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "تذكير",
+        "supports": "extension",
+        "note": "سؤال تذكير مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "scene_id": "s05"
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِشُوف الْغِلَاف الْجَوِّي وَإِزَّاي بِيِحْمِي الْأَرْض، سَلَام يَا أَمِينَة.",
+      "caption_text": "الغلاف الجوي المرة الجاية",
+      "audio": "s13.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ، الرَّقْم دَه بَعِيد. الْمَيَّة تِغَطِّي أَكْثَر مِنْ نُص السَّطْح، جَرِّبِي تَانِي بِهُدُوء.",
+      "caption_text": "المية بتغطي أكثر من نص السطح",
+      "audio": "s14.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، فَكِّرِي فِي الشَّكْل اللِّي شُفْنَاه عَلَى الْبُورْد، وَقُولِي الرَّقْم.",
+      "caption_text": "فكري في الشكل على البورد",
+      "audio": "s15.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s16",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "science-g5-t2-u10-l1-earth-systems_c1",
+      "kb_ref": "science-g5-t2-u10-l1-earth-systems",
+      "noor_state": "talking",
+      "display_method": "bar_model",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: الْمَيَّة تِغَطِّي وَاحِد وِسَبْعِين فِي الْمِيَّة مِنْ سَطْح الْأَرْض.",
+      "caption_text": "الجواب واحد وسبعين في المية",
+      "audio": "s16.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "bar_model",
+        "plate": "board/bar_model_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "surface_bar",
+            "text_key": "bar_water",
+            "method": "bar_model"
+          },
+          {
+            "t_ms": 1400,
+            "op": "mark",
+            "text_key": "bar_pct",
+            "method": "bar_model"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "science-g5-t2-u10-l1-earth-systems",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    }
+  ],
+  "duration_target_s": 88.29
+}
