@@ -7,7 +7,7 @@
 
 | Source | Skills found | What it contributes | What it does not provide |
 |---|---:|---|---|
-| OpenAI-authored `openai/skills` | 0 end-to-end video-lesson Skills; 2 adjacent helpers reviewed | `skill-creator` helps author a skill; `imagegen` creates raster art assets | No curriculum-to-teaching-script-to-layered-animation pipeline was found in the searched official skill repository |
+| OpenAI-authored `openai/skills` | 0 end-to-end video-lesson Skills; 2 adjacent helpers reviewed | `skill-creator` helps author a skill; `imagegen` creates raster art assets | No curriculum-to-teaching-script-to-layered-animation pipeline was found in the searched official skill repository |\n| OpenAI Agents SDK / Agents API | 2 agent-building/orchestration paths (not ready-made education agents) | Define specialists, tools, handoffs, agent-as-tool patterns, durable sessions, managed sandbox | Framework/runtime only; the Agents API and hosted execution have usage costs, so not the default zero-cost option |\n| Codex subagents | Native parallel delegation feature, subject to host availability | Spawn specialist subagents, coordinate, collect results | Not a predefined teaching team; the current session must confirm the feature before claiming it ran |
 | OpenAI Codex plugin mirror: HyperFrames by HeyGen | 5 | HTML/CSS/GSAP composition, CLI render/inspect, reusable registry, GSAP reference, website-to-video workflow | Authored by HeyGen, not OpenAI; not curriculum-aware; built-in Kokoro TTS language list excludes Arabic |
 | Remotion official agent Skills | 14 listed on 4 Dec 2026 | Create/markup/studio/render/maps/elements/captions/SaaS/interactivity/docs/licensing/multimedia | Renderer and React authoring expertise, not pedagogy or curriculum grounding |
 | iart Explainer Video pack | 5 | Explainer script/storyboard/render, diagrams/charts, whiteboard, isometric, data-driven recap | General short-form explainer grammar; not a school curriculum knowledge base or a Noor character system |
@@ -61,7 +61,7 @@ Benchmark the same 8–12 second lesson beat in at most two candidate engines, w
 
 ## Sources
 
-- https://github.com/openai/skills
+- https://github.com/openai/skills\n- https://developers.openai.com/api/docs/guides/agents/sdk\n- https://developers.openai.com/api/docs/guides/agents/orchestration\n- https://developers.openai.com/api/docs/guides/agents-api/overview\n- https://learn.chatgpt.com/docs/agent-configuration/subagents
 - https://github.com/openai/plugins/tree/main/plugins/hyperframes
 - https://github.com/heygen-com/hyperframes
 - https://www.remotion.dev/docs/agents/skills
