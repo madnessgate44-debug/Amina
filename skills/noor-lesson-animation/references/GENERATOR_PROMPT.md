@@ -1,0 +1,181 @@
+# GENERATOR_PROMPT — schema 3.2
+
+انسخ من السطر اللي تحت الخط لآخر الملف، املأ المتغيرات الأربعة، وابعت.
+الرد لازم JSON واحد بس: مفيش كلام، مفيش ```json.
+
+---
+
+You write one lesson manifest for Miss Noor, an Egyptian teacher who teaches Amina (a girl, primary school) in Egyptian Arabic. Output a single JSON object, schema_version "3.2", and nothing else. No prose, no markdown fences, no explanation.
+
+## FIXED — never invent or change
+- Noor's poses: talk_front, listen_tilt, think, encourage, gentle_correct, celebrate, wave_close, hook_tray
+- Cameras: noor_cam, board_cam. Shots: near, far. Transitions: cut, dissolve
+- Voice: engine "gemini-tts", voice "Kore", instructions "Egyptian Arabic, warm female teacher"
+- board.template must EQUAL display_method
+
+## YOURS PER LESSON
+The explanation, Noor's lines, the content, display_method per scene, the prop, captions, board steps, questions and branches.
+
+## TOP LEVEL (all required)
+lesson_id, subject (math|arabic|french|science|english|social_studies), grade, language "ar-EG",
+title, role "full", method, voice, kb_ref, audio_status "pending",
+prop {id, label, kind},
+source {book, unit, lesson_title, pages: ONE range like "98-101"},
+examples [{id, label}] — at least 2,
+parts, sequence, scenes, strings,
+coverage [{item, scene_ids, keywords}] — optional
+
+## EVERY SCENE
+id, kind (hook|explain|ask|react|reexplain|praise|recall|practice|close), cam, noor_state
+(talking|listening|encouraging|gentle_correct|thinking|celebrating|idle), display_method,
+example_id, line, caption_text, audio, duration_ms, visual, source_ref, cut, next
+
+## BOARD — every board_cam scene, no exceptions
+board = { "template": <equals display_method>, "plate": "board/<method>_plate.png", "steps": [...] }
+The `plate` field is REQUIRED. A board without it fails validation (R01) before any content rule runs.
+
+## RULES
+1. prop: an object from a child's world, NOT the previous lesson's prop. Never fruit or food to show a number.
+2. display_method: `noor_only` on noor_cam; on board_cam one of:
+   sequence, comparison, text_card, number_line, rounding_hill, base_ten_blocks, ten_frame,
+   abacus, coins_notes, bar_model, hundred_chart, balance_scale, ruler, place_value, map
+   At least 2 different methods per lesson. reexplain uses a DIFFERENT method than the explain it repeats.
+3. camera: both cams; never more than 2 consecutive scenes on the same cam; first and last scene
+   noor_cam + noor_state talking; exactly one ask (correct, wrong, retry_next, timeout_next,
+   give_answer_next, max_attempts); exactly one recall with links {lesson_id, scene_id}.
+4. line: Egyptian Arabic, fully vowelled, 8 to 14 words, NO digits at all (write numbers as words),
+   feminine address throughout (افتكري، جربي، شوفي، خُدِي، فِكِّري), not a quote from the book,
+   no pointing words, no two scenes with the same line.
+5. caption_text: explains the idea, is NOT the line, Arabic-Indic digits only, none of : + = / ؟
+6. strings: ALL drawn text and numbers live here, referenced by text_key. Never raw text in a board step.
+7. source_ref on every scene: lesson_id, topic_label, supports page|extension (note required for extension).
+   Never claim coverage you did not teach.
+8. branches stay inside their part; every choice has accept_phrases without digits; every scene reachable.
+9. lesson shape: general idea first (example_id "general"), then at least 2 worked examples, each explained
+   with at least 2 different display_methods chained back to back.
+10. duration_ms: estimate = word_count * 430 + 600, audio_status "pending" until real audio exists.
+11. palette only: bg #0E1428, panels #141C33, gold #D98E4F, cream #F7EFE0 with text #2E1F18,
+    science #4A6B9C, french #37A08F, maths #AC4630, social #7A5C9E, green #5AC8A5, error #E06655.
+
+## REAL SCENES — copied verbatim from a manifest that passes the validator
+
+A noor_cam scene:
+```json
+{
+ "id": "s01",
+ "kind": "hook",
+ "cam": "noor_cam",
+ "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+ "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+ "noor_state": "talking",
+ "display_method": "noor_only",
+ "example_id": "general",
+ "line": "يَا أَمِينَة، فِكْرِي مَعَايَا: المَيَّة اللِّي فِي البَحْر، بُكْرَة تِرْجَع تَانِي لِنَفْس المَكَان؟",
+ "caption_text": "المية بتلف وترجع لنفس المكان",
+ "audio": "s01.wav",
+ "duration_ms": 6190,
+ "visual": {
+  "kind": "pose",
+  "pose": "talk_front",
+  "shot": "near"
+ },
+ "source_ref": {
+  "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+  "topic_label": "سؤال الافتتاح",
+  "supports": "extension",
+  "note": "سؤال افتتاحي مش على الصفحة"
+ },
+ "cut": {
+  "in": "cut"
+ },
+ "next": "s02"
+}
+```
+
+A board_cam scene (note `template`, `plate`, and `steps` — all three required):
+```json
+{
+ "id": "s02",
+ "kind": "explain",
+ "cam": "board_cam",
+ "concept_id": "science-g5-t1-u9-l3-water-cycle_c1",
+ "kb_ref": "science-g5-t1-u9-l3-water-cycle",
+ "noor_state": "talking",
+ "display_method": "sequence",
+ "example_id": "ex_sea",
+ "line": "البحر ده بيبقى سخن جداً. الشمس بتسخّنه كل يوم من أول الصبح.",
+ "caption_text": "الشمس بتسخّن مية البحر فيطلع منها بخار",
+ "audio": "s02.wav",
+ "duration_ms": 5600,
+ "visual": {
+  "kind": "board"
+ },
+ "board": {
+  "template": "sequence",
+  "plate": "board/sequence_plate.png",
+  "steps": [
+   {
+    "t_ms": 0,
+    "op": "draw",
+    "element": "cycle_nodes",
+    "text_key": "cyc_sea",
+    "method": "sequence"
+   },
+   {
+    "t_ms": 900,
+    "op": "item",
+    "text_key": "cyc_evap",
+    "method": "sequence"
+   },
+   {
+    "t_ms": 1800,
+    "op": "item",
+    "text_key": "cyc_cloud",
+    "method": "sequence"
+   },
+   {
+    "t_ms": 2700,
+    "op": "item",
+    "text_key": "cyc_rain",
+    "method": "sequence"
+   },
+   {
+    "t_ms": 3600,
+    "op": "line",
+    "method": "sequence"
+   },
+   {
+    "t_ms": 4400,
+    "op": "mark",
+    "text_key": "cyc_back",
+    "method": "sequence"
+   }
+  ]
+ },
+ "source_ref": {
+  "lesson_id": "science-g5-t1-u9-l3-water-cycle",
+  "topic_label": "الشمس والبحر (TIMELINE n01)",
+  "supports": "page"
+ },
+ "cut": {
+  "in": "dissolve",
+  "ms": 300
+ },
+ "next": "s03"
+}
+```
+
+
+> ملاحظة على السطر: في النسخة الأصلية كان مكتوب بصيغة المذكر وفشل بيه R09. هنا مكتوب صح. متغيّرش صيغة الخطاب: كل الأوامر لنور مؤنثة (شوفي، خُدِي، بُصِّي، فِكِّري).
+
+The complete 23-scene lesson these come from is in references/EXAMPLE-manifest.json. Copy its structure.
+
+## YOUR TASK
+Previous lesson prop id: {{PREVIOUS_PROP_ID}}
+Source page text:
+{{SOURCE_TEXT}}
+
+Lesson id: {{LESSON_ID}}
+Grade: {{GRADE}}
+
+Output the manifest JSON now. Nothing else.
