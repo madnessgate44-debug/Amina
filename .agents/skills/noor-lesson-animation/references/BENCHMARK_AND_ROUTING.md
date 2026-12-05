@@ -12,7 +12,7 @@
 | Codex subagents | Native parallel delegation feature where the host supports it | Start specialist subagents, coordinate work, collect results | Not a prebuilt teaching team; current host availability must be confirmed |
 | Project-local lessonkit on main | 1 schema 3.2 + 1 validator (R01–R21) | Existing lesson structure, board plates/steps, camera/pose rules, teaching lines, branching, methods/examples, coverage, audio-duration checks | Does not implement three independently replaceable tracks or prove actual rendered pixel movement/audio quality |
 | OpenAI Codex plugin mirror: HyperFrames by HeyGen | 5 Skills | HTML/CSS/GSAP composition, CLI render/inspect, reusable registry, GSAP animation, website-to-video | Authored by HeyGen, not OpenAI; not curriculum-aware; documented Kokoro languages do not include Arabic |
-| Remotion | 14 documented Skills | Composition, markup, studio, rendering, maps, elements, captions, SaaS, interactivity, docs, licensing, upgrades, multimedia | Strong render framework, not pedagogy or curriculum grounding |
+| Remotion | 14 documented Skills | Composition, markup, studio, rendering, maps, elements, captions, SaaS, interactivity, docs, licensing, upgrades, multimedia | Strong render framework, not pedagogy or curriculum grounding. Free License can cover eligible individuals/teams up to three; larger automated video products may incur $0.01/render with a $100/month minimum |
 | iart Explainer Video pack | 5 Skills | Explainer script/storyboard/render, diagrams/charts, whiteboard, isometric, data-driven recap | General explainer grammar; not Noor's character or curriculum method |
 | iart Manim pack | 1 Skill | Mathematics, geometry, functions, physics/CS scenes | Specialist visual engine, not a complete teacher/video compositor |
 | Givemotion | 1 Skill + MIT engine | HTML/CSS/SVG/canvas/WebGL, media clips, frame-exact timeline, check/review/render, UI motion and partial rerender | Does not create Noor footage or derive the lesson's teaching method |
@@ -120,7 +120,7 @@ Repository: https://github.com/givemotion/givemotion
 
 ### 5. Remotion and Motion Canvas
 
-- Remotion is a credible deterministic React video renderer; assess current licensing before any commercial use.
+- Remotion is a credible deterministic React video renderer with 14 agent Skills. Its current Free License includes creation and automation for eligible individuals and teams of up to three; the separate Automators pricing lists $0.01/render with a $100/month minimum for entities outside that free eligibility. Confirm the actual operator/entity qualifies before choosing it.
 - PR #224 exports the existing Motion Canvas renderer. It remains a separate open Draft PR on the check date. Reproduce the fixture from its exact head and inspect the frames/audio before adopting it.
 
 ## Recommendation
@@ -145,6 +145,8 @@ Benchmark no more than two renderers on identical script, voice, approved Noor c
 - https://github.com/heygen-com/hyperframes
 - https://www.remotion.dev/docs/agents/skills
 - https://www.remotion.dev/docs/license/pricing
+- https://convert.remotion.dev/docs/license/faq
+- https://learn.chatgpt.com/docs/build-skills?kbid=111697
 - https://github.com/iart-ai/explainer-video-skills
 - https://github.com/iart-ai/manim-skills
 - https://github.com/givemotion/givemotion
