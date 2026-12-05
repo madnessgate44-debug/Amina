@@ -197,19 +197,22 @@
             "t_ms": 1400,
             "op": "item",
             "text_key": "sys_hydro",
-            "method": "comparison"
+            "method": "comparison",
+            "element": "sys_hydro"
           },
           {
             "t_ms": 2800,
             "op": "item",
             "text_key": "sys_atmo",
-            "method": "comparison"
+            "method": "comparison",
+            "element": "sys_atmo"
           },
           {
             "t_ms": 4200,
             "op": "item",
             "text_key": "sys_bio",
-            "method": "comparison"
+            "method": "comparison",
+            "element": "sys_bio"
           }
         ]
       },
@@ -255,7 +258,8 @@
             "t_ms": 1600,
             "op": "item",
             "text_key": "bar_pct",
-            "method": "bar_model"
+            "method": "bar_model",
+            "element": "bar_pct"
           }
         ]
       },
@@ -329,7 +333,8 @@
             "t_ms": 1500,
             "op": "item",
             "text_key": "bar_fresh",
-            "method": "text_card"
+            "method": "text_card",
+            "element": "bar_fresh"
           }
         ]
       },
@@ -375,7 +380,8 @@
             "t_ms": 1500,
             "op": "item",
             "text_key": "inter_soil",
-            "method": "text_card"
+            "method": "text_card",
+            "element": "inter_soil"
           }
         ]
       },
@@ -523,7 +529,8 @@
             "t_ms": 1400,
             "op": "item",
             "text_key": "bar_salt",
-            "method": "text_card"
+            "method": "text_card",
+            "element": "bar_salt"
           }
         ]
       },
@@ -569,7 +576,8 @@
             "t_ms": 1600,
             "op": "item",
             "text_key": "sys_bio",
-            "method": "comparison"
+            "method": "comparison",
+            "element": "sys_bio"
           }
         ]
       },
@@ -637,7 +645,8 @@
             "t_ms": 0,
             "op": "mark",
             "text_key": "bar_salt",
-            "method": "text_card"
+            "method": "text_card",
+            "element": "bar_salt"
           }
         ]
       },
@@ -774,7 +783,8 @@
             "t_ms": 1400,
             "op": "mark",
             "text_key": "bar_pct",
-            "method": "bar_model"
+            "method": "bar_model",
+            "element": "bar_pct"
           }
         ]
       },
