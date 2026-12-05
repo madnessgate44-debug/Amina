@@ -80,7 +80,7 @@ export function camTransform(cam: string | undefined, p: number): string {
 
 type SR = { new (): { lang: string; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; stop: () => void } };
 
-export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () => void }> = ({ manifest, onClose }) => {
+export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: boolean; onClose?: () => void }> = ({ manifest, autoStart, onClose }) => {
   const problems = useMemo(() => manifestProblems(manifest), [manifest]);
   const isAr = manifest.language.startsWith('ar');
   const graph = useMemo(() => (problems.length ? null : toGraph(manifest)), [manifest, problems]);
@@ -96,7 +96,15 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
       void img.decode?.().catch(() => undefined);
     }
   }, [manifest]);
-  const [cursor, setCursor] = useState<Cursor | null>(null);
+  // `autoStart` is for the lesson the learner just tapped: it opens on the whole
+  // lesson from the first scene instead of the part picker. The picker still comes
+  // back at the end, and the capture aid (?scene=s08) still opens at that scene.
+  const [cursor, setCursor] = useState<Cursor | null>(() => {
+    if (!autoStart || !graph) return null;
+    const c = start(graph);
+    const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('scene') : null;
+    return at && c.graph.scenes[at] ? { ...c, current: at } : c;
+  });
   const [playing, setPlaying] = useState(true);
   const [t, setT] = useState(0);
   const [audioDone, setAudioDone] = useState(false);
@@ -117,8 +125,22 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     const a = audioRef.current;
     if (!a || !scene) return undefined;
     a.currentTime = 0;
-    if (playing) void a.play().catch(() => undefined);
     let raf = 0;
+    // -1 means the voice is driving time; a timestamp means this scene is timing
+    // itself (its audio is missing, or the browser refused to play it).
+    let silentFrom = -1;
+    const startSilentClock = () => { if (silentFrom < 0) silentFrom = performance.now(); };
+    // The tap that opened the lesson is not always still fresh when this runs, and
+    // iOS refuses play() then. The picture keeps time on the scene's own clock and the
+    // next touch anywhere turns the voice back on, so the lesson never sits frozen.
+    let resumeOnTap: (() => void) | null = null;
+    if (playing) {
+      void a.play().catch(() => {
+        startSilentClock();
+        resumeOnTap = () => { void a.play().then(() => { silentFrom = -1; }).catch(() => undefined); };
+        document.addEventListener('pointerdown', resumeOnTap, { once: true });
+      });
+    }
     // The mouth follows the voice that is playing, not a loop: an analyser reads the same audio
     // element that carries the narration, and its loudness drives the mouth for this scene only.
     let analyser: AnalyserNode | null = null;
@@ -133,9 +155,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
       analyser.connect(ctx.destination);
     } catch { analyser = null; }
     // A lesson whose audio is not recorded yet runs silent on its own duration clock.
-    let silentFrom = -1;
     let ended = false;
-    const onErr = () => { if (silentFrom < 0) silentFrom = performance.now(); };
+    const onErr = () => startSilentClock();
     a.addEventListener('error', onErr);
     if (a.error) onErr();
     const tick = () => {
@@ -159,6 +180,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     return () => {
       cancelAnimationFrame(raf);
       a.removeEventListener('error', onErr);
+      if (resumeOnTap) document.removeEventListener('pointerdown', resumeOnTap);
       try { srcNode?.disconnect(); analyser?.disconnect(); } catch { /* already gone */ }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -252,8 +274,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
 
   return (
     <div className={baseLook ? 'relative h-full w-full overflow-hidden bg-[#f6ead2] text-slate-900' : 'mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900'} dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
-      <div className={baseLook ? 'hidden' : 'flex items-center justify-between px-4 py-3'}>
-        <h1 className="text-base font-black">{manifest.title}</h1>
+      <div className={baseLook ? 'hidden' : 'flex items-center justify-between gap-2 overflow-hidden px-4 py-3'}>
+        <h1 className="min-w-0 flex-1 truncate text-base font-black">{manifest.title}</h1>
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
 
