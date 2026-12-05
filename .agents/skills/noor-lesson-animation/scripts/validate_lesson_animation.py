@@ -58,9 +58,9 @@ def refs_exist(values, ref_ids, label, errors):
     if not isinstance(values, list) or not values:
         errors.append(f"{label}: at least one source reference is required")
         return
-    missing = {value for value in values if value not in ref_ids}
+    missing = [value for value in values if not isinstance(value, str) or value not in ref_ids]
     if missing:
-        errors.append(f"{label}: unknown source refs {sorted(map(str, missing))}")
+        errors.append(f"{label}: unknown or non-string source refs {sorted(map(str, missing))}")
 
 def validate(data, require_ready=False):
     errors = []
@@ -160,7 +160,7 @@ def validate(data, require_ready=False):
             continue
         label = f"narration segment {segment.get('id','?')}"
         times = time_range(segment, duration, label, errors)
-        if segment.get("concept_id") not in concept_ids:
+        if not isinstance(segment.get("concept_id"), str) or segment.get("concept_id") not in concept_ids:
             errors.append(f"{label}: unknown concept_id")
         refs_exist(segment.get("source_refs"), ref_ids, label, errors)
         words = segment.get("word_timings", [])
@@ -188,7 +188,8 @@ def validate(data, require_ready=False):
             continue
         if cue.get("source_type") != "approved_generated_video_clip":
             errors.append(f"Noor cue {cue.get('id','?')}: only approved generated video clips are allowed")
-        asset = asset_map.get(cue.get("asset_id"))
+        asset_id = cue.get("asset_id")
+        asset = asset_map.get(asset_id) if isinstance(asset_id, str) else None
         if not asset:
             errors.append(f"Noor cue {cue.get('id','?')}: asset is missing from assets[]")
         else:
@@ -208,10 +209,10 @@ def validate(data, require_ready=False):
         if not isinstance(scene, dict):
             continue
         sid = scene.get("id", "?")
-        if scene.get("concept_id") not in concept_ids:
+        if not isinstance(scene.get("concept_id"), str) or scene.get("concept_id") not in concept_ids:
             errors.append(f"educational scene {sid}: unknown concept_id")
         method = scene.get("method")
-        if method not in METHODS:
+        if not isinstance(method, str) or method not in METHODS:
             errors.append(f"educational scene {sid}: unknown method {method!r}")
         else:
             methods.add(method)
@@ -259,7 +260,7 @@ def validate(data, require_ready=False):
             errors.append(f"narration segment {segment.get('id','?')}: no overlapping educational visual for its concept")
 
     for cue in layer_items["text_reference"]:
-        if isinstance(cue, dict) and cue.get("source_ref") not in ref_ids:
+        if isinstance(cue, dict) and (not isinstance(cue.get("source_ref"), str) or cue.get("source_ref") not in ref_ids):
             errors.append(f"text-reference cue {cue.get('id','?')}: unknown source_ref")
 
     if data.get("status") == "VERIFIED":
