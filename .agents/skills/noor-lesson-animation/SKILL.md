@@ -181,7 +181,7 @@ After rendering, verify the actual video, not just the build log:
 - The educational object changes state visibly. Provide frame-difference or start/middle/end image evidence for every major educational action.
 - Noor footage comes from an approved generated clip; face and mouth are not code-animated.
 - App/interface movement has a clear purpose and does not obscure the teaching visual or Noor.
-- Three motion layers use one timeline and their cue ranges overlap as intended; changing one layer must not require regenerating the other two.
+- Within each scene, all three motion layers use the same scene-local clock and overlap as intended; the renderer adds path offsets when composing the chosen branch. Changing one layer must not require regenerating the other two.
 - Audio, narration, captions, and word highlights are aligned to measured timing. No silent audio placeholder is allowed for a real lesson.
 - The lesson remains understandable muted.
 - No static slideshow, still textbook page, camera shake over a still, lip-moving portrait, meaningless moving particles, illegible labels, or unsupported factual claim.
