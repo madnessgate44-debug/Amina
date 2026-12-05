@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Noor three-layer animation sidecar",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "lesson_id",
+    "manifest_path",
+    "status",
+    "timeline",
+    "tracks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "lesson_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "ASSET_BLOCKED",
+        "RENDER_BLOCKED",
+        "RENDERED_UNVERIFIED",
+        "VERIFIED"
+      ]
+    },
+    "timeline": {
+      "type": "object",
+      "required": [
+        "duration_ms",
+        "fps",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "required": [
+        "application_motion",
+        "noor_performance",
+        "educational_visuals",
+        "text_reference"
+      ],
+      "properties": {
+        "application_motion": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "scene_id",
+              "target_id",
+              "purpose",
+              "action",
+              "from_state",
+              "to_state",
+              "start_ms",
+              "end_ms"
+            ]
+          }
+        },
+        "noor_performance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "scene_id",
+              "asset_path",
+              "source_type",
+              "canonical_character_ref",
+              "approval_ref",
+              "performance_state",
+              "start_ms",
+              "end_ms"
+            ]
+          }
+        },
+        "educational_visuals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "scene_id",
+              "concept_id",
+              "method",
+              "primary_mover",
+              "visual_intent",
+              "action",
+              "from_state",
+              "to_state",
+              "start_ms",
+              "end_ms",
+              "proof"
+            ]
+          }
+        },
+        "text_reference": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "scene_id",
+              "source_ref",
+              "text",
+              "start_ms",
+              "end_ms"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
