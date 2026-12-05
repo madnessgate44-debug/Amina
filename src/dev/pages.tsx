@@ -230,9 +230,26 @@ const MindMapPage: React.FC<{ t: number; t0: number; t1: number; params: MindPar
     const p = clamp((t - t0) / (t1 - t0));
     const startAt = params.startAt ?? 0.04;
     const step = params.step ?? 0.11;
+    // The branch positions are the plan's, and the plan's box did not use the board: the map sat
+    // high and left the space above the caption empty. Fit the whole map into the band between the
+    // chip and the caption, scaled as far as the band allows, so every plan fills it the same way.
+    const CX = 540; const CY = 880; const R = 205; const HALF_W = 168; const HALF_H = 58;
+    const minX = Math.min(CX - R, ...params.branches.map((b) => b.x - HALF_W));
+    const maxX = Math.max(CX + R, ...params.branches.map((b) => b.x + HALF_W));
+    const minY = Math.min(CY - R, ...params.branches.map((b) => b.y - HALF_H));
+    const maxY = Math.max(CY + R, ...params.branches.map((b) => b.y + HALF_H));
+    const BAND_TOP = 200; const BAND_BOTTOM = 1510; const PAD = 40;
+    const fit = Math.min(
+      (W - 2 * PAD) / Math.max(1, maxX - minX),
+      (BAND_BOTTOM - BAND_TOP) / Math.max(1, maxY - minY),
+      1.2,
+    );
+    const shiftX = W / 2 - ((minX + maxX) / 2) * fit;
+    const shiftY = (BAND_TOP + BAND_BOTTOM) / 2 - ((minY + maxY) / 2) * fit;
     return (
       <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>
         <rect x={0} y={0} width={W} height={H} fill={NIGHT} />
+        <g transform={`translate(${shiftX} ${shiftY}) scale(${fit})`}>
         {params.branches.map((b, i) => {
           const start = startAt + i * step;
           const a = seg(p, start, start + 0.14);
@@ -256,6 +273,7 @@ const MindMapPage: React.FC<{ t: number; t0: number; t1: number; params: MindPar
               fontSize={54} fontWeight={900} fill={NIGHT} fontFamily={FA} direction="rtl">{line}</text>
           ))}
         </g>
+        </g>
       </svg>
     );
   };
@@ -272,27 +290,39 @@ const AskPage: React.FC<{ t: number; t0: number; t1: number; params: AskParams }
     const q0 = t0 + (params.questionAt ?? 0);
     const q = seg(t, q0, q0 + 0.8);
     const a = seg(t, t0 + (params.answerAt ?? 5.4), t0 + (params.answerAt ?? 5.4) + 0.8);
+    // A card is as tall as its content, and the group of cards is centred in the band between the
+    // chip and the caption. A card stretched to fill the band is a large empty box with a border
+    // that draws the eye to the emptiness. The answer card joins the group on the same fade it
+    // already used, so the pair settles with the voice and no timing value changes.
+    const TOP = 200; const BOTTOM = 1510; const GAP = 40;
+    const n = params.question.length;
+    const m = params.answer.lines.length;
+    const qH = 194 + (n - 1) * 84 + 60;
+    const aH = 190 + (m - 1) * 74 + (params.answer.note ? 100 : 52);
+    const groupH = qH + (GAP + aH) * a;
+    const qY = (TOP + BOTTOM) / 2 - groupH / 2;
+    const aY = qY + qH + GAP;
     return (
       <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>
         <rect x={0} y={0} width={W} height={H} fill={NIGHT} />
         <g opacity={q}>
-          <rect x={90} y={430} width={900} height={420} rx={40} fill={PANEL} stroke={GOLD} strokeWidth={5} />
-          {label(540, 560, 'سؤال', 40, GOLD)}
+          <rect x={90} y={qY} width={900} height={qH} rx={40} fill={PANEL} stroke={GOLD} strokeWidth={5} />
+          {label(540, qY + 102, 'سؤال', 40, GOLD)}
           {params.question.map((line, i) => (
-            <text key={i} x={540} y={660 + i * 80} textAnchor="middle" fontSize={46} fontWeight={900}
-              fill={WHITE} fontFamily={FA} direction="rtl">{line}</text>
+            <text key={i} x={540} y={qY + 194 + i * 84} textAnchor="middle" fontSize={56}
+              fontWeight={900} fill={WHITE} fontFamily={FA} direction="rtl">{line}</text>
           ))}
         </g>
         {a > 0.01 && (
           <g opacity={a} transform={`translate(0 ${(1 - a) * 24})`}>
-            <rect x={90} y={940} width={900} height={300} rx={40} fill={PANEL2} stroke={GREEN} strokeWidth={5} />
-            {label(540, 1040, params.answer.title, 38, GREEN)}
+            <rect x={90} y={aY} width={900} height={aH} rx={40} fill={PANEL2} stroke={GREEN} strokeWidth={5} />
+            {label(540, aY + 100, params.answer.title, 38, GREEN)}
             {params.answer.lines.map((line, i) => (
-              <text key={i} x={540} y={1130 + i * 70} textAnchor="middle" fontSize={44} fontWeight={900}
+              <text key={i} x={540} y={aY + 190 + i * 74} textAnchor="middle" fontSize={44} fontWeight={900}
                 fill={LABEL} fontFamily={FA} direction="rtl">{line}</text>
             ))}
             {params.answer.note && (
-              <text x={540} y={1200} textAnchor="middle" fontSize={34} fontWeight={700} fill={SECOND}
+              <text x={540} y={aY + 190 + (m - 1) * 74 + 56} textAnchor="middle" fontSize={34} fontWeight={700} fill={SECOND}
                 fontFamily={FA} direction="rtl">{params.answer.note}</text>
             )}
           </g>
