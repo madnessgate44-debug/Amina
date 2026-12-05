@@ -31,6 +31,8 @@ Each cue has a target, explicit purpose, action, from/to state, scene ID, and ex
 - Missing approved footage is ASSET_BLOCKED, not permission to substitute a still.
 - For every core noor_cam scene, the core visual must be kind clip and a corresponding sidecar performance cue must exist.
 
+The core schema 3.2 and its validator allow pose visuals, which is why the current nine corpus sample manifests can pass the core lesson structure gate while still failing this stricter Noor media contract. In the checked 5 December 2026 snapshot, all nine sample manifests used pose visuals for every Noor-camera scene. Treat them as draft teaching/storyboard examples, not approved character footage. Do not downgrade this sidecar rule to make the samples pass.
+
 ## Track C — educational_visuals
 
 Every educational cue references a schema 3.2 board_cam scene and specifies:
@@ -39,7 +41,7 @@ Every educational cue references a schema 3.2 board_cam scene and specifies:
 - action, from/to state, and time range;
 - before/after sample times that can be inspected.
 
-Every board_cam scene must have at least one educational cue with a primary mover. A plate/background alone does not count as movement. The actual learning object must move or transform in a way that teaches the concept.
+Every board_cam scene must have at least one educational cue with a primary mover. A plate/background alone does not count as movement. The actual learning object must move or transform in a way that teaches the concept. A sequence of draw/item/mark reveal operations alone is not sufficient unless it produces an explicit, concept-relevant state change of the instructional object. Require before/after frame evidence and measured frame difference on the primary mover.
 
 ## Separate text-reference/highlight track
 
