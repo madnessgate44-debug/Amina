@@ -282,7 +282,16 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
       </div>
       <div className={baseLook ? 'absolute inset-0 overflow-hidden bg-[#f6ead2]' : 'relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg'} data-testid="scene-frame">
         <style>{'@keyframes cam-in{from{transform:scale(1.015)}to{transform:scale(1)}}'}</style>
-        <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
+        <div
+          key={scene.id}
+          className="absolute inset-0"
+          data-cam={scene.cam}
+          style={baseLook
+            // Full-bleed scenes never sit still: a slow push and drift runs for the whole scene, so
+            // a plate or a portrait keeps moving between beats and no frame holds.
+            ? { transform: `scale(${(1.05 + 0.07 * stillP).toFixed(4)}) translate(${(0.9 * Math.sin(stillP * Math.PI * 2)).toFixed(3)}%, ${(0.7 * Math.sin(stillP * Math.PI * 2 + 1.1)).toFixed(3)}%)`, transition: 'transform 90ms linear' }
+            : { animation: `${cutMs}ms ease-out cam-in` }}
+        >
         {isBoard ? (
           <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} sceneId={scene.id} />
         ) : scene.visual.kind === 'clip' ? (
