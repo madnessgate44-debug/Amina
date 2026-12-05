@@ -227,7 +227,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         }))).map((pz) => <img key={pz} src={`/${POSE_SRC(pz)}`} alt="" decoding="sync" />)}
       </div>
       <div className="relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg" data-testid="scene-frame">
-        <style>{'@keyframes cam-in{from{opacity:0}to{opacity:1}}'}</style>
+        <style>{'@keyframes cam-in{from{transform:scale(1.015)}to{transform:scale(1)}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
           <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} sceneId={scene.id} />
