@@ -111,9 +111,18 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
   const { beats, pages, speechEnd, total } = useMemo(() => timePlan(plan), [plan]);
   const [t, setT] = useState(0);
   const [scale, setScale] = useState(1);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const grain = useMemo(makeGrain, []);
+  // Fit inside BOTH dimensions. Scaling by width alone put a 9:16 board in the top of a 9:19.5
+  // phone and left a dead band under it. The board is scaled to the smaller of the two ratios and
+  // centred in whatever box the player gives it.
   useEffect(() => {
-    const fit = () => setScale(window.innerWidth / W);
+    const fit = () => {
+      const box = stageRef.current?.getBoundingClientRect();
+      const w = box?.width || window.innerWidth;
+      const h = box?.height || window.innerHeight;
+      setScale(Math.min(w / W, h / H));
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -158,10 +167,10 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
   const Comp = PAGES[page.type];
   const end = plan.end ?? { title: 'خلصنا الدرس!', sub: plan.chip };
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: NIGHT }}>
+    <div ref={stageRef} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: NIGHT }}>
       <audio ref={audioRef} preload="auto" style={{ display: 'none' }} />
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H,
-        transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: W, height: H,
+        transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center center' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H,
         transform: `scale(${1 + 0.05 * (t / total)}) translateY(${-24 * (t / total)}px)`,
         transformOrigin: 'center center' }}>
