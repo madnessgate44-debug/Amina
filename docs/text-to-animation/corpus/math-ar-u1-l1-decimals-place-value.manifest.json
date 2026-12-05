@@ -1,0 +1,802 @@
+{
+  "schema_version": "3.2",
+  "lesson_id": "math-ar-u1-l1-decimals-place-value",
+  "subject": "math",
+  "grade": "5",
+  "language": "ar-EG",
+  "title": "الكسور العشرية حتى الجزء من ألف",
+  "role": "full",
+  "method": "place_value",
+  "voice": {
+    "engine": "gemini-tts",
+    "voice": "Kore",
+    "instructions": "Egyptian Arabic, warm female teacher"
+  },
+  "kb_ref": "math_g5_u1_l1",
+  "audio_status": "pending",
+  "prop": {
+    "id": "bird_scale",
+    "label": "ميزان صغير لوزن الطيور",
+    "kind": "model"
+  },
+  "source": {
+    "book": "كتاب الرياضيات — الصف الخامس الابتدائي — الفصل الدراسي الأول",
+    "unit": "الوحدة الأولى",
+    "lesson_title": "الكسور العشرية حتى الجزء من ألف",
+    "pages": "3-6"
+  },
+  "examples": [
+    {
+      "id": "ex_bird1",
+      "label": "وزن الطير الأول خمسة وستين من المية كيلو"
+    },
+    {
+      "id": "ex_bird3",
+      "label": "وزن الطير التالت تمنمية وخمسة وسبعين من الألف كيلو"
+    }
+  ],
+  "strings": {
+    "pv_table": "جدول القيمة المكانية",
+    "pv_units": "الوحدات",
+    "pv_tenths": "أجزاء من عشرة",
+    "pv_hundredths": "أجزاء من مئة",
+    "pv_thousandths": "أجزاء من ألف",
+    "num_065": "٠٫٦٥",
+    "num_127": "١٫٢٧",
+    "num_875": "٠٫٨٧٥",
+    "lbl_bird1": "الطير الأول",
+    "lbl_bird2": "الطير التاني",
+    "lbl_bird3": "الطير التالت",
+    "lbl_qarun": "بحيرة قارون",
+    "lbl_read": "نقرأ الرقم من مكانه"
+  },
+  "coverage": [
+    {
+      "item": "قراءة العدد العشري",
+      "scene_ids": [
+        "s02",
+        "s06"
+      ],
+      "keywords": [
+        "فاصلة"
+      ]
+    },
+    {
+      "item": "القيمة المكانية",
+      "scene_ids": [
+        "s05"
+      ],
+      "keywords": [
+        "أجزاء"
+      ]
+    },
+    {
+      "item": "خانة الأجزاء من ألف",
+      "scene_ids": [
+        "s06",
+        "s16"
+      ],
+      "keywords": [
+        "الألف"
+      ]
+    },
+    {
+      "item": "أوزان طيور بحيرة قارون",
+      "scene_ids": [
+        "s01",
+        "s02"
+      ],
+      "keywords": [
+        "قارون"
+      ]
+    },
+    {
+      "item": "الوزن على خط الأعداد",
+      "scene_ids": [
+        "s03"
+      ],
+      "keywords": [
+        "أقرب"
+      ]
+    }
+  ],
+  "sequence": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "الكسور العشرية حتى الجزء من ألف",
+      "scene_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "kind": "hook",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "يَا أَمِينَة، فِي بُحَيْرَة قَارُون فِي الْفَيُّوم بِيِيجُوا طُيُور كَتِيرَة، وَنِقِيس وِزْنَهَا بِالْكِيلُو.",
+      "caption_text": "طيور بحيرة قارون وأوزانها",
+      "audio": "s01.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "سؤال الافتتاح",
+        "supports": "extension",
+        "note": "سؤال افتتاحي مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s02"
+    },
+    {
+      "id": "s02",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "place_value",
+      "example_id": "ex_bird1",
+      "line": "الْوَزْن خَمْسَة وِسِتِّين مِنْ الْمِيَّة كِيلُو، بِنِكْتُبُه بِفَاصِلَة عَشْرِيَّة صِفْر فَاصِلَة سِتَّة خَمْسَة.",
+      "caption_text": "الوزن مكتوب بفاصلة عشرية",
+      "audio": "s02.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "pv_table",
+            "text_key": "pv_table",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 1200,
+            "op": "number",
+            "text_key": "num_065",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 2600,
+            "op": "mark",
+            "text_key": "pv_hundredths",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "كتابة العدد العشري",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s03"
+    },
+    {
+      "id": "s03",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "number_line",
+      "example_id": "ex_bird1",
+      "line": "عَلَى خَط الْأَعْدَاد، خَمْسَة وِسِتِّين مِنْ الْمِيَّة أَقْرَب لِلْوَاحِد مِنْهَا لِلصِّفْر.",
+      "caption_text": "الوزن قريب من واحد كيلو",
+      "audio": "s03.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "number_line",
+        "plate": "board/line_plate2.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "number_line",
+            "text_key": "num_065",
+            "method": "number_line"
+          },
+          {
+            "t_ms": 1600,
+            "op": "mark",
+            "text_key": "lbl_bird1",
+            "method": "number_line"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "الوزن على خط الأعداد",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s04"
+    },
+    {
+      "id": "s04",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَالْخَانَة اللِّي بَعْد الْفَاصِلَة لَهَا اسْم، وِدِي اللِّي هَنِتْعَلَّمْهَا النَّهَارْدَة.",
+      "caption_text": "أسماء الخانات بعد الفاصلة",
+      "audio": "s04.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "talk_front",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "أسماء الخانات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s05"
+    },
+    {
+      "id": "s05",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "place_value",
+      "example_id": "general",
+      "line": "بَعْد الْفَاصِلَة أَجْزَاء مِنْ عَشَرَة، وَبَعْدِهَا أَجْزَاء مِنْ مِيَّة، وَفِي الْآخِر أَجْزَاء مِنْ أَلْف.",
+      "caption_text": "ترتيب الخانات بعد الفاصلة",
+      "audio": "s05.wav",
+      "duration_ms": 6620,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "pv_table",
+            "text_key": "pv_tenths",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 1200,
+            "op": "item",
+            "text_key": "pv_hundredths",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 2400,
+            "op": "item",
+            "text_key": "pv_thousandths",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "أسماء الخانات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s06"
+    },
+    {
+      "id": "s06",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "place_value",
+      "example_id": "ex_bird3",
+      "line": "الطَّيْر التَّالِت وَزْنُه تُمْنُمِيَّة وَخَمْسَة وِسَبْعِين مِنْ الْأَلْف، الرَّقْم الْأَخِير فِي خَانَة الْأَلْف.",
+      "caption_text": "الرقم الأخير في خانة الألف",
+      "audio": "s06.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "pv_table",
+            "text_key": "lbl_bird3",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 1200,
+            "op": "number",
+            "text_key": "num_875",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 2600,
+            "op": "mark",
+            "text_key": "pv_thousandths",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "خانة الأجزاء من ألف",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s07"
+    },
+    {
+      "id": "s07",
+      "kind": "explain",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "وَعَشَان كِدَه، لَمَّا نِقْرَأ الرَّقْم بِنِعْرَف قِيمَة كُل رَقْم فِيه مِنْ مَكَانُه.",
+      "caption_text": "قيمة الرقم من مكانه",
+      "audio": "s07.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "قيمة كل رقم",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s08",
+      "kind": "ask",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "listening",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الرَّقْم صِفْر فَاصِلَة تُمْنُمِيَّة خَمْسَة وِسَبْعِين، إِيهْ الرَّقْم اللِّي فِي خَانَة الْأَلْف؟",
+      "caption_text": "رقم خانة الألف في الوزن",
+      "audio": "s08.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "listen_tilt",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "سؤال الخانة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "expect": {
+        "surface": "chips",
+        "mode": "tap_or_voice",
+        "choices": [
+          {
+            "id": "c_ok",
+            "label": "خمسة",
+            "correct": true,
+            "accept_phrases": [
+              "خمسة"
+            ],
+            "next": "s09"
+          },
+          {
+            "id": "c_8",
+            "label": "تمنية",
+            "correct": false,
+            "accept_phrases": [
+              "تمنية"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_7",
+            "label": "سبعة",
+            "correct": false,
+            "accept_phrases": [
+              "سبعة"
+            ],
+            "next": "s14"
+          },
+          {
+            "id": "c_0",
+            "label": "صفر",
+            "correct": false,
+            "accept_phrases": [
+              "صفر"
+            ],
+            "next": "s14"
+          }
+        ],
+        "retry_next": "s15",
+        "timeout_ms": 6000,
+        "timeout_next": "s15",
+        "give_answer_next": "s16",
+        "max_attempts": 2
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "react",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "celebrating",
+      "display_method": "place_value",
+      "example_id": "general",
+      "line": "صَح! الرَّقْم خَمْسَة هُوَّ اللِّي فِي خَانَة الْأَلْف، لِأَنَّهَا تَالْتَة خَانَة بَعْد الْفَاصِلَة.",
+      "caption_text": "خانة الألف هي التالتة بعد الفاصلة",
+      "audio": "s09.wav",
+      "duration_ms": 6190,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "pv_thousandths",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 1400,
+            "op": "number",
+            "text_key": "num_875",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "تأكيد الإجابة",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s10"
+    },
+    {
+      "id": "s10",
+      "kind": "reexplain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "number_line",
+      "example_id": "ex_bird3",
+      "line": "نِشُوفْهَا عَلَى خَط الْأَعْدَاد: تُمْنُمِيَّة وَخَمْسَة وِسَبْعِين مِنْ الْأَلْف قَرِيبَة مِنْ وَاحِد.",
+      "caption_text": "قريب جدا من واحد كيلو",
+      "audio": "s10.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "number_line",
+        "plate": "board/line_plate2.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "number_line",
+            "text_key": "num_875",
+            "method": "number_line"
+          },
+          {
+            "t_ms": 1600,
+            "op": "mark",
+            "text_key": "lbl_bird3",
+            "method": "number_line"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "إعادة الشرح على خط الأعداد",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s11"
+    },
+    {
+      "id": "s11",
+      "kind": "praise",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "celebrating",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "إِنْتَي عَرَفْتِي تِقْرَأي الرَّقْم وَتُحَدِّدِي قِيمَة كُل رَقْم فِيه، بَرَافُو.",
+      "caption_text": "قراءة الرقم وتحديد القيم",
+      "audio": "s11.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "celebrate",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "مدح",
+        "supports": "extension",
+        "note": "جملة مدح مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s12"
+    },
+    {
+      "id": "s12",
+      "kind": "recall",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "place_value",
+      "example_id": "general",
+      "line": "خَلِّينَا نِفْتَكِر: أَوَّل خَانَة بَعْد الْفَاصِلَة اسْمَهَا إِيهْ؟",
+      "caption_text": "تذكير بأول خانة بعد الفاصلة",
+      "audio": "s12.wav",
+      "duration_ms": 4040,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "mark",
+            "text_key": "pv_tenths",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "تذكير",
+        "supports": "extension",
+        "note": "سؤال تذكير مش على الصفحة"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "links": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "scene_id": "s05"
+      },
+      "next": "s13"
+    },
+    {
+      "id": "s13",
+      "kind": "close",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "الْمَرَّة الْجَايَة نِجْمَع وَنِطْرَح الْأَعْدَاد الْعَشَرِيَّة، سَلَام يَا أَمِينَة.",
+      "caption_text": "الجمع والطرح المرة الجاية",
+      "audio": "s13.wav",
+      "duration_ms": 4470,
+      "visual": {
+        "kind": "pose",
+        "pose": "wave_close",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "خاتمة",
+        "supports": "extension",
+        "note": "خاتمة الدرس مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "gentle_correct",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "لَأ، خُدِي وَقْتِك. عُدِّي الْخَانَات بَعْد الْفَاصِلَة وَاحِدَة وَاحِدَة، وَالْأَخِيرَة خَانَة الْأَلْف.",
+      "caption_text": "عدي الخانات بعد الفاصلة",
+      "audio": "s14.wav",
+      "duration_ms": 5760,
+      "visual": {
+        "kind": "pose",
+        "pose": "gentle_correct",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "تصحيح لطيف",
+        "supports": "extension",
+        "note": "فرع إجابة غلط، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s15"
+    },
+    {
+      "id": "s15",
+      "kind": "react",
+      "cam": "noor_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "encouraging",
+      "display_method": "noor_only",
+      "example_id": "general",
+      "line": "مِش مُشْكِلَة، نِجَرِّب تَانِي. شُوفِي الرَّقْم كَام رَقْم بَعْد الْفَاصِلَة؟",
+      "caption_text": "جربي تاني بهدوء",
+      "audio": "s15.wav",
+      "duration_ms": 4900,
+      "visual": {
+        "kind": "pose",
+        "pose": "encourage",
+        "shot": "near"
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "إعادة المحاولة",
+        "supports": "extension",
+        "note": "فرع إعادة المحاولة، مش على الصفحة"
+      },
+      "cut": {
+        "in": "cut"
+      },
+      "next": "s08"
+    },
+    {
+      "id": "s16",
+      "kind": "explain",
+      "cam": "board_cam",
+      "concept_id": "math-ar-u1-l1-decimals-place-value_c1",
+      "kb_ref": "math-ar-u1-l1-decimals-place-value",
+      "noor_state": "talking",
+      "display_method": "place_value",
+      "example_id": "general",
+      "line": "أَنَا أَقُولْهَا: خَانَة الْأَلْف هِيَّ التَّالْتَة بَعْد الْفَاصِلَة، وَالرَّقْم فِيهَا خَمْسَة.",
+      "caption_text": "خانة الألف تالتة بعد الفاصلة",
+      "audio": "s16.wav",
+      "duration_ms": 5330,
+      "visual": {
+        "kind": "board"
+      },
+      "board": {
+        "template": "place_value",
+        "plate": "board/pv_plate.png",
+        "steps": [
+          {
+            "t_ms": 0,
+            "op": "draw",
+            "element": "pv_table",
+            "text_key": "pv_table",
+            "method": "place_value"
+          },
+          {
+            "t_ms": 1400,
+            "op": "mark",
+            "text_key": "pv_thousandths",
+            "method": "place_value"
+          }
+        ]
+      },
+      "source_ref": {
+        "lesson_id": "math-ar-u1-l1-decimals-place-value",
+        "topic_label": "الإجابة بعد المحاولات",
+        "supports": "page"
+      },
+      "cut": {
+        "in": "dissolve",
+        "ms": 300
+      },
+      "next": "s09"
+    }
+  ],
+  "duration_target_s": 88.29
+}
