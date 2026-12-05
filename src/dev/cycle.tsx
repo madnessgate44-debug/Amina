@@ -9,6 +9,7 @@ import '../index.css';
 import { W, H, NIGHT, PANEL, GOLD, LIGHT, CARD_INK, SECOND, LABEL, clamp } from './scene';
 import { LessonPlan, timePlan, pageAt } from './plan';
 import { PAGES } from './pages';
+import { beatAudioUrl } from './plans/audio/water-cycle';
 
 // The grain, generated in code. A binary tile is one more asset to lose and a patch cannot carry it.
 function makeGrain(): string {
@@ -111,9 +112,18 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
   const { beats, pages, speechEnd, total } = useMemo(() => timePlan(plan), [plan]);
   const [t, setT] = useState(0);
   const [scale, setScale] = useState(1);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const grain = useMemo(makeGrain, []);
+  // Fit inside BOTH dimensions. Scaling by width alone put a 9:16 board in the top of a 9:19.5
+  // phone and left a dead band under it. The board is scaled to the smaller of the two ratios and
+  // centred in whatever box the player gives it.
   useEffect(() => {
-    const fit = () => setScale(window.innerWidth / W);
+    const fit = () => {
+      const box = stageRef.current?.getBoundingClientRect();
+      const w = box?.width || window.innerWidth;
+      const h = box?.height || window.innerHeight;
+      setScale(Math.min(w / W, h / H));
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -140,13 +150,20 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
       setT(now);
       const beat = [...beats].reverse().find((b) => now >= b.t);
       const el = audioRef.current;
-      if (beat?.audio && audioBase && el) {
-        const src = audioBase + beat.audio;
-        if (!el.src.endsWith(beat.audio)) {
-          el.src = src;
-          el.currentTime = Math.max(0, now - beat.t);
-          void el.play().catch(() => {});
-        }
+      // A beat's sound comes from the base64 library when it has one: beatAudioUrl decodes each
+      // beat once and caches the blob URL. Otherwise it stays what it was, audioBase joined to the
+      // beat's file path, so any lesson whose audio really is a file keeps working.
+      // The element is re-pointed only when the beat changes. Comparing src strings every frame
+      // would re-assign a blob URL and restart the file on each frame, and the voice would slide
+      // away from the picture; the dataset mark is the element the clock reads, kept in step.
+      const src = beat
+        ? beatAudioUrl(beat.id) ?? (audioBase && beat.audio ? audioBase + beat.audio : undefined)
+        : undefined;
+      if (beat && src && el && el.dataset.beat !== beat.id) {
+        el.dataset.beat = beat.id;
+        el.src = src;
+        el.currentTime = Math.max(0, now - beat.t);
+        void el.play().catch(() => {});
       }
       if (now >= total) { el?.pause(); onEnd?.(); return; }
       raf = requestAnimationFrame(tick);
@@ -158,10 +175,10 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
   const Comp = PAGES[page.type];
   const end = plan.end ?? { title: 'خلصنا الدرس!', sub: plan.chip };
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: NIGHT }}>
+    <div ref={stageRef} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: NIGHT }}>
       <audio ref={audioRef} preload="auto" style={{ display: 'none' }} />
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H,
-        transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: W, height: H,
+        transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center center' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H,
         transform: `scale(${1 + 0.05 * (t / total)}) translateY(${-24 * (t / total)}px)`,
         transformOrigin: 'center center' }}>

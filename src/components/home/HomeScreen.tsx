@@ -19,6 +19,12 @@ import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import { NoorPassageOrAi } from '../session/NoorPassageOrAi';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
 import { buildCatalog } from '../../services/lessons/lessonCatalog';
+import { manifestPathFor } from '../../lessons/manifestIndex';
+import { planFor } from '../../lessons/planIndex';
+import { LessonRenderer } from '../cycle/renderer';
+import type { LessonRendererProps } from '../cycle/renderer';
+import type { LessonManifest } from '../../lessons/manifest';
+import { ManifestPlayer } from '../curriculum/ManifestPlayer';
 import { SCIENCE_FR_CURRICULUM_2026_LESSONS } from '../../data/curriculum/scienceFrCurriculum2026';
 import { NoorCheckIn } from './NoorCheckIn';
 import { TodayTrail } from './TodayTrail';
@@ -121,6 +127,40 @@ export const HomeScreen: React.FC = () => {
   }, [catalog]);
 
   const pickedBook = bookLesson ? catalog.find((l) => l.id === bookLesson) : undefined;
+
+  // A lesson that has a manifest plays it in this same overlay, so the tile the
+  // learner tapped turns into the explanation without another screen or choice.
+  const bookManifestPath = lessonPick === 'book' ? manifestPathFor(bookLesson) : null;
+  const [bookManifest, setBookManifest] = useState(null as LessonManifest | null);
+  const [bookManifestFailed, setBookManifestFailed] = useState(false);
+  useEffect(() => {
+    setBookManifest(null);
+    setBookManifestFailed(false);
+    if (!bookManifestPath) return undefined;
+    let live = true;
+    void fetch(bookManifestPath)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((m) => { if (live) setBookManifest(m as LessonManifest); })
+      .catch(() => { if (live) setBookManifestFailed(true); });
+    return () => { live = false; };
+  }, [bookManifestPath]);
+
+  // A lesson with a cycle plan plays the explanation renderer; the manifest player below
+  // stays as the fallback for every lesson that has no plan yet.
+  const bookPlan = lessonPick === 'book' ? planFor(bookLesson) : null;
+  const [bookPlanData, setBookPlanData] = useState(null as LessonRendererProps['plan'] | null);
+  const [bookPlanFailed, setBookPlanFailed] = useState(false);
+  useEffect(() => {
+    setBookPlanData(null);
+    setBookPlanFailed(false);
+    if (!bookPlan) return undefined;
+    let live = true;
+    void fetch(bookPlan.planPath)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((p) => { if (live) setBookPlanData(p as LessonRendererProps['plan']); })
+      .catch(() => { if (live) setBookPlanFailed(true); });
+    return () => { live = false; };
+  }, [bookPlan]);
   const [showReconstructionModal, setShowReconstructionModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -301,15 +341,17 @@ export const HomeScreen: React.FC = () => {
                 </button>
               ))}
           </div>
-          <button
-            type="button"
-            onClick={() => setBookOpen((v) => !v)}
-            aria-expanded={bookOpen}
-            aria-label={isArabic ? 'دروس الكتاب' : 'Leçons du livre'}
-            className="absolute top-2 start-[6.25rem] z-50 w-9 h-9 flex items-center justify-center rounded-full bg-[#12403F] text-white"
-          >
-            <BookOpen className="w-4 h-4" />
-          </button>
+          {!bookManifest && !bookPlanData && (
+            <button
+              type="button"
+              onClick={() => setBookOpen((v) => !v)}
+              aria-expanded={bookOpen}
+              aria-label={isArabic ? 'دروس الكتاب' : 'Leçons du livre'}
+              className="absolute top-2 start-[6.25rem] z-50 w-9 h-9 flex items-center justify-center rounded-full bg-[#12403F] text-white"
+            >
+              <BookOpen className="w-4 h-4" />
+            </button>
+          )}
           {bookOpen && (
             <div
               className="absolute inset-x-3 top-[max(38%,330px)] bottom-24 z-50 flex flex-col rounded-[1.25rem] bg-white shadow-2xl border border-slate-200 overflow-hidden"
@@ -370,13 +412,17 @@ export const HomeScreen: React.FC = () => {
               </div>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => setNoorSessionOpen(false)}
-            className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold"
-          >
-            {isArabic ? 'الرئيسية' : 'Accueil'}
-          </button>
+          {/* The player carries its own close control, and this floating one sits on top of
+              its title; so it steps aside while a manifest lesson is on screen. */}
+          {!bookManifest && !bookPlanData && (
+            <button
+              type="button"
+              onClick={() => setNoorSessionOpen(false)}
+              className="absolute top-2 start-2 z-50 px-3 py-1.5 rounded-full bg-black/45 text-white text-[12px] font-bold"
+            >
+              {isArabic ? 'الرئيسية' : 'Accueil'}
+            </button>
+          )}
           {typeof window !== 'undefined' &&
           window.location.search.includes('legacySession') ? (
             <NoorSession onShowHome={() => setNoorSessionOpen(false)} />
@@ -386,6 +432,38 @@ export const HomeScreen: React.FC = () => {
           ) : typeof window !== 'undefined' &&
             window.location.search.includes('concept=c') ? (
             <ConceptC />
+          ) : lessonPick === 'book' && bookPlan && bookPlanData ? (
+            <div className="relative h-full w-full">
+              <LessonRenderer
+                plan={bookPlanData}
+                audioBase={bookPlan.audioBase}
+                autoplay
+                onEnd={() => setNoorSessionOpen(false)}
+              />
+              {/* The renderer owns no chrome of its own, so the way out lives here. */}
+              <button
+                type="button"
+                onClick={() => setNoorSessionOpen(false)}
+                aria-label={isArabic ? 'إغلاق الدرس' : 'Fermer la leçon'}
+                className="absolute top-3 start-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-lg font-black text-white"
+              >
+                ✕
+              </button>
+            </div>
+          ) : lessonPick === 'book' && bookPlan && !bookPlanFailed ? (
+            <div className="flex h-full items-center justify-center px-6 text-center text-sm font-bold text-[#12403F]">
+              {isArabic ? 'بنجهّز الدرس…' : isFrench ? 'On prépare la leçon…' : 'Preparing the lesson…'}
+            </div>
+          ) : lessonPick === 'book' && bookManifest ? (
+            <ManifestPlayer
+              manifest={bookManifest}
+              autoStart
+              onClose={() => setNoorSessionOpen(false)}
+            />
+          ) : lessonPick === 'book' && bookManifestPath && !bookManifestFailed ? (
+            <div className="flex h-full items-center justify-center px-6 text-center text-sm font-bold text-[#12403F]">
+              {isArabic ? 'بنجهّز الدرس…' : isFrench ? 'On prépare la leçon…' : 'Preparing the lesson…'}
+            </div>
           ) : lessonPick === 'book' && pickedBook?.ppcm ? (
             <NoorPpcmLesson
               spec={pickedBook.ppcm}
