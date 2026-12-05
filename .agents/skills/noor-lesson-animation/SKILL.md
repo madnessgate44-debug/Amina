@@ -178,7 +178,7 @@ If the host platform supports real sub-agent delegation, assign bounded, non-ove
 - Motion Engineer: renderer adapter and educational object animation.
 - Independent QA Critic: reviews the rendered frames and audio against the acceptance gates.
 
-These are role descriptions, not evidence that agents exist. If the host cannot delegate, execute the same roles sequentially in one agent. Do not split shared scene files across agents or claim parallel work that did not run.
+These are role descriptions, not evidence that agents exist. Prefer the host's native Codex subagents only when the current runtime confirms that delegation is available. OpenAI's Agents SDK and Agents API are frameworks/runtimes for building and orchestrating agents, not a prebuilt Noor-teaching agent team; the Agents API and its hosted sandbox carry usage costs, so do not use them by default under the zero-cost constraint. If the host cannot delegate, execute the same roles sequentially in one agent. Do not split shared scene files across agents or claim parallel work that did not run.
 
 ## Output and handoff
 
