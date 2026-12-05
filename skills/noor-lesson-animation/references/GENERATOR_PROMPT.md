@@ -171,6 +171,69 @@ A board_cam scene (note `template`, `plate`, and `steps` — all three required)
 The complete 23-scene lesson these come from is in references/EXAMPLE-manifest.json. Copy its structure.
 
 
+
+
+## شكل الـask والـrecall — أخطاء بتفشل أول محاولة
+
+أربع مانيفستات اتولّدت وفشلوا كلهم في نفس الحاجات دي. متكررهاش:
+
+- **ask:** كل مشهد `ask` لازم يكون فيه `expect` فيها `surface` (`chips` أو `board_tap`)، و`mode`
+  (`tap` أو `voice` أو `tap_or_voice`)، و`choices` فيها خيار `correct: true` وخيار `correct: false`،
+  وكل خيار ليه `next`. وكمان لازم `retry_next` و`timeout_next` و`give_answer_next` و`max_attempts`
+  جوّه `expect`. وممنوع أي رقم في `accept_phrases`، عربي أو لاتيني: لو الإجابة رقم اكتبها كلمة
+  (الأربعين، عشرين) وسيب الرقم في `label` بس.
+- **recall:** `links` على مستوى المشهد نفسه: `"links": {"lesson_id": "...", "scene_id": "..."}`.
+  لو حطيتها جوّه `"recall": {"links": [...]}` الفاليديتور بيقول recall has no links.
+- **الكاميرا:** ممنوع تلات مشاهد ورا بعض بنفس الكاميرا. الـask على `noor_cam` بـ`chips` هو الشكل
+  اللي بيمشي، وأي مشهد board_cam زيادة بيكسر السلسلة.
+- **R16:** كل مثال (`examples`) لازم يتشرح بطريقتين لوحة مختلفتين على الأقل. مشهد `noor_only`
+  مش بيتحسب طريقة شرح.
+
+## حقول المانيفست 3.2 — الصح
+
+المطلوب في السكيما على المستوى الأعلى (١٢): `schema_version`, `lesson_id`, `subject`, `language`, `title`,
+`method`, `voice`, `prop`, `source`, `parts`, `sequence`, `scenes`. و`strings` و`coverage` بيستخدموا
+بس مش إلزاميين في السكيما.
+
+المطلوب في كل مشهد (١١): `id`, `kind`, `cam`, `display_method`, `example_id`, `source_ref`, `line`,
+`caption_text`, `audio`, `duration_ms`, `visual`. و`noor_state` و`cut` و`next` مش إلزاميين في السكيما
+بس القواعد بتفرضهم: R06 محتاج `noor_state: "talking"` في أول وآخر مشهد، وR04 محتاج `next` أو فرع.
+
+مفيش في 3.2 حقول اسمها `shot` ولا `transition`. لو البرومت فيه `near/far` أو `cut/dissolve`
+كحقول، الفاليديتور مش هيعرفهم، فمتضيفهمش.
+
+`subject` من: `math`, `arabic`, `french`, `science`, `english`, `social_studies`.
+`kind` من: `hook`, `explain`, `ask`, `react`, `reexplain`, `praise`, `recall`, `practice`, `close`.
+`noor_state` من: `talking`, `listening`, `encouraging`, `gentle_correct`, `thinking`, `celebrating`, `idle`.
+الـposes: `talk_front`, `listen_tilt`, `think`, `encourage`, `gentle_correct`, `celebrate`, `wave_close`, `hook_tray`.
+
+## طرق الشرح — البلَيت والبدايل
+
+عشر طرق ليها بلَيت وبتترسم فعلاً. خمس طرق أسماؤها في الريجستري بس ملهاش بلَيت، وأي مشهد
+لوحة يستخدمها يفشل R01 (template X has no painted plate): `ten_frame`, `abacus`,
+`hundred_chart`, `balance_scale`, `ruler`.
+
+| display_method | البلَيت بالظبط | بدايل |
+|---|---|---|
+| `sequence` | `board/sequence_plate.png` | `comparison`, `text_card` |
+| `comparison` | `board/comparison_plate.png` | `sequence` |
+| `text_card` | `board/text_card_plate.png` | `sequence` (وللخريطة الذهنية) |
+| `number_line` | `board/line_plate2.png` | `rounding_hill` |
+| `rounding_hill` | `board/hill_plate.png` | `number_line` |
+| `base_ten_blocks` | `board/base_ten_blocks_plate.png` | `place_value` |
+| `place_value` | `board/pv_plate.png` | `base_ten_blocks` |
+| `coins_notes` | `board/coins_plate.png` | `bar_model`, `place_value` |
+| `bar_model` | `board/bar_model_plate.png` | `comparison`, `text_card` |
+| `map` | `board/map_plate.png` | `sequence`, `text_card` |
+| `noor_only` | مفيش لوحة (كاميرا على نور) | — |
+| `ten_frame` | مفيش بلَيت | `base_ten_blocks` |
+| `abacus` | مفيش بلَيت | `place_value` |
+| `hundred_chart` | مفيش بلَيت | `number_line` |
+| `balance_scale` | مفيش بلَيت | `comparison` |
+| `ruler` | مفيش بلَيت | `number_line` |
+
+قاعدة: البلَيت لازم يطابق الطريقة بالظبط زي الجدول. أي اسم تاني = R01 FAIL، مش تحذير.
+
 ## خطوات اللوحة — الـ17 op
 
 الخطوة مطلوب فيها `t_ms` و`op`. المسموح في السكيما زيادة `text_key` و`method` بس،
@@ -207,6 +270,12 @@ The complete 23-scene lesson these come from is in references/EXAMPLE-manifest.j
 بيظهر `element`، ويتكتب عليه label من `text_key`، ويتحدد عدّاده `count`.
 اللي بيترسم فعلاً بيجي من `board.template` مش من اسم الـop، يعني `draw` على `number_line`
 مش زي `draw` على `map`.
+
+
+بدايل الـops، لما تحتاج نفس المعنى بطريقة تانية: `item` ← `draw`؛ `mark` ← `pulse` أو `caption_card`؛
+`number` ← `item`؛ `marker` ← `move` أو `mark`؛ `line` ← `arrow`؛ `arrow` ← `line`؛ `move` ← `marker`؛
+`caption_card` ← `mark` أو `rule`؛ `title` ← `draw` بـ`text_key`؛ `blocks` ← `base_ten_blocks`؛
+`ghost` ← `draw`؛ `chip` ← `item`؛ `pulse` ← `mark`؛ `erase` ← مشهد جديد؛ `hold` ← `t_ms` بتاع الخطوة اللي بعدها.
 
 أضمن طريق: خد خطوات اللوحة من مثال شغال بنفس الـtemplate (`references/EXAMPLE-manifest.json`)
 وبدّل النصوص، متخترعش ops ولا حقول.
