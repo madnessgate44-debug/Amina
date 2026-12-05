@@ -182,3 +182,4 @@ export const LessonRenderer: React.FC<LessonRendererProps> = ({ plan, audioBase,
     </div>
   );
 };
+
