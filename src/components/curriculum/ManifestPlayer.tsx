@@ -16,6 +16,18 @@ import { NoorStage } from './NoorStage';
 /** The approved pose bank. Every pose is 720x1280 from the canonical face. */
 const POSE_SRC = (pose: string | undefined) => `noor/poses/${pose ?? 'talk_front'}.png`;
 
+/** The pose she moves into and back from in a scene: her hands and shoulders change, not just her lips. */
+const GESTURE_BEATS: Record<string, string[]> = {
+  talk_front: ['encourage', 'gentle_correct'],
+  listen_tilt: ['encourage', 'talk_front'],
+  gentle_correct: ['encourage', 'talk_front'],
+  encourage: ['gentle_correct', 'talk_front'],
+  celebrate: ['encourage', 'talk_front'],
+  wave_close: ['encourage', 'talk_front'],
+  think: ['encourage', 'talk_front'],
+};
+const gesturesFor = (pose: string | undefined) => GESTURE_BEATS[pose ?? 'talk_front'] ?? GESTURE_BEATS.talk_front;
+
 const COUNT_STEP_MS = 100;
 const FLASH_MS = 1400;
 const toIndic = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -150,7 +162,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         <h1 className="text-lg font-black">{manifest.title}</h1>
         {finished && (
           <div className="overflow-hidden rounded-2xl border border-[#ead9bd] bg-[#fff7e8]" data-testid="lesson-finished-card">
-            <img src="/noor/happy.webp" alt="" className="mx-auto h-64 w-auto object-contain pt-3" />
+            <img src="/noor/poses/celebrate.png" alt="" className="mx-auto h-64 w-auto object-contain object-top pt-3" />
             <p className="px-4 py-2 text-center text-sm font-black text-[#8a4a12]">{isAr ? 'خلصنا الدرس!' : 'Lesson finished!'}</p>
             <p className="px-4 pb-3 text-center text-xs font-bold text-[#8a4a12]">{manifest.parts.map((p) => p.title).join(' · ')}</p>
           </div>
@@ -209,7 +221,9 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
       <div aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" data-testid="pose-preload">
         {Array.from(new Set(manifest.scenes.flatMap((sc) => {
           const vis = sc.visual as { kind?: string; pose?: string } | undefined;
-          return vis && vis.kind === 'pose' ? [vis.pose ?? 'talk_front'] : [];
+          if (!vis || vis.kind !== 'pose') return [];
+          const p = vis.pose ?? 'talk_front';
+          return [p, ...gesturesFor(p)];
         }))).map((pz) => <img key={pz} src={`/${POSE_SRC(pz)}`} alt="" decoding="sync" />)}
       </div>
       <div className="relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg" data-testid="scene-frame">
@@ -224,6 +238,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             key={scene.id}
             pose={scene.visual.pose ?? 'talk_front'}
             src={`/${POSE_SRC(scene.visual.pose)}`}
+            gestures={gesturesFor(scene.visual.pose)}
             t={t}
             talking={playing && !audioDone}
             transform={stillTransform}
@@ -239,7 +254,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         ) : (
           // A scene that names no picture still gets Noor talking: an empty cream frame above the
           // question chips is the failure this replaces.
-          <NoorStage key={scene.id} pose={'talk_front'} src={`/${POSE_SRC('talk_front')}`} t={t} talking={playing && !audioDone} transform={stillTransform} />
+          <NoorStage key={scene.id} pose={'talk_front'} src={`/${POSE_SRC('talk_front')}`} gestures={gesturesFor('talk_front')} t={t} talking={playing && !audioDone} transform={stillTransform} />
         )}
         {!isBoard && (scene.objects ?? []).map((o) => {
           const s = states[o.id];

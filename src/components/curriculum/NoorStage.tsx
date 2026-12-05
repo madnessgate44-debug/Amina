@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Noor in a lesson noor_cam scene, alive: the portrait keeps its push-in and drift, and on top
- * of that she breathes, blinks and her mouth moves while her line plays.
+ * of that she breathes, blinks, moves her head and shoulders, and her mouth moves while her line
+ * plays. She also changes posture: the scene's own pose is the home pose, and every few seconds
+ * she moves into a gesture pose from the same bank and back, so her hands and shoulders move
+ * rather than only her lips.
  *
  * The movement is made from the portrait's own pixels: a soft-masked copy of the same image is
- * squashed at the mouth box while she talks and at each eye box for a blink. Nothing foreign is
- * pasted on her face, so nothing can slide off it and no patch colour can disagree with the art.
+ * squashed at the mouth box while she talks and at each eye box for a blink. The gesture beats are
+ * other portraits from the same bank, shot in the same room, so they line up frame to frame.
  *
  * Feature boxes are measured on the 720x1280 pose bank and verified on screen per pose.
  */
@@ -54,13 +57,35 @@ const BLINK_MS = 150;
 const BLINK_EVERY_MS = 4200;
 const TALK_HZ = 4.5;
 
+/** Gesture beats: home pose, then one gesture pose, then home, then the next gesture. */
+const GESTURE_CYCLE_MS = 3600;
+const GESTURE_FADE_MS = 300;
+
+const smooth = (v: number) => {
+  const x = Math.min(1, Math.max(0, v));
+  return x * x * (3 - 2 * x);
+};
+
+/** How strongly a gesture pose is on screen at scene time t (ms), 0..1. */
+export const gestureWeight = (t: number, index: number, count: number) => {
+  if (!count) return 0;
+  const slot = Math.floor(t / GESTURE_CYCLE_MS) % (count + 1);
+  if (slot === 0 || slot !== index + 1) return 0;
+  const local = t % GESTURE_CYCLE_MS;
+  const inW = smooth(local / GESTURE_FADE_MS);
+  const outW = smooth((GESTURE_CYCLE_MS - local) / GESTURE_FADE_MS);
+  return Math.min(inW, outW);
+};
+
 export const NoorStage: React.FC<{
   pose: string;
   src: string;
   t: number;
   talking: boolean;
   transform: string;
-}> = ({ pose, src, t, talking, transform }) => {
+  /** Other poses from the same bank she moves into and back from, in order. */
+  gestures?: string[];
+}> = ({ pose, src, t, talking, transform, gestures }) => {
   const box = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -74,73 +99,77 @@ export const NoorStage: React.FC<{
     return () => ro.disconnect();
   }, []);
 
-  const fit = POSE_FIT[pose] ?? POSE_FIT.talk_front;
-  const scale = size.w > 0 && size.h > 0 ? Math.max(size.w / IMG_W, size.h / IMG_H) : 0;
-  const offX = (size.w - IMG_W * scale) / 2;
-  const offY = (size.h - IMG_H * scale) / 2;
-
   // Breathing: the whole portrait rises and settles from the bottom of the frame.
   const breath = 1 + BREATH_AMPLITUDE * Math.sin((t / BREATH_MS) * Math.PI * 2);
-
-  // Talking: the mouth box opens and closes while her line plays.
-  const syl = Math.abs(Math.sin((t / 1000) * Math.PI * TALK_HZ)) * (0.65 + 0.35 * Math.sin((t / 1000) * 2.1));
-  const talk = talking ? 1 + 0.6 * syl : 1;
-
-  // Blinking: a short squash of both eye boxes every few seconds, offset per pose so she does not
-  // blink in lockstep with herself across scenes.
-  const phase = (Object.keys(POSE_FIT).indexOf(pose) + 1) * 900;
-  const blink = (t + phase) % BLINK_EVERY_MS < BLINK_MS ? 0.1 : 1;
-
-  // Her head is the box around the eyes: wide enough to carry the jaw, tall enough to carry the hair
-  // that moves with a tilt. Derived from the eye boxes so every pose gets one without new data.
-  const head: NoorFeature = {
-    cx: (fit.eyes[0].cx + fit.eyes[1].cx) / 2,
-    cy: (fit.eyes[0].cy + fit.eyes[1].cy) / 2 - 55,
-    w: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 2.9,
-    h: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 3.6,
-  };
-
-  // She moves with her head and shoulders, not only her lips: a slow tilt and turn of the head on
-  // top of a body that leans and shifts its weight, and a small nod while her line plays.
-  const tilt = 1.6 * Math.sin((t / 2600) * Math.PI * 2 + (phase / 900));
-  const turn = 0.9 * Math.sin((t / 3700) * Math.PI * 2 + 1.1);
-  const nod = talking ? 0.5 * Math.sin((t / 1000) * Math.PI * 2 * 1.1) : 0;
   const lean = 0.5 * Math.sin((t / 5200) * Math.PI * 2);
   const shift = 0.4 * Math.sin((t / 4300) * Math.PI * 2 + 0.7);
 
-  const feature = (f: NoorFeature, key: string, squash: number, feather: number) => {
-    const cx = offX + f.cx * scale;
-    const cy = offY + f.cy * scale;
-    const rx = (f.w / 2) * scale;
-    const ry = (f.h / 2) * scale;
-    if (!rx || !ry) return null;
+  const srcFor = (name: string) => src.replace(/\/poses\/[^/]+\.png$/, `/poses/${name}.png`);
+
+  /** One full Noor: portrait, head layer, mouth and eyes, all driven by the same scene clock. */
+  const layer = (name: string, image: string, opacity: number, key: string) => {
+    const fit = POSE_FIT[name] ?? POSE_FIT.talk_front;
+    const scale = size.w > 0 && size.h > 0 ? Math.max(size.w / IMG_W, size.h / IMG_H) : 0;
+    const offX = (size.w - IMG_W * scale) / 2;
+    const offY = (size.h - IMG_H * scale) / 2;
+
+    // Talking: the mouth box opens and closes while her line plays.
+    const syl = Math.abs(Math.sin((t / 1000) * Math.PI * TALK_HZ)) * (0.65 + 0.35 * Math.sin((t / 1000) * 2.1));
+    const talk = talking ? 1 + 0.6 * syl : 1;
+
+    // Blinking: a short squash of both eye boxes every few seconds, offset per pose so she does not
+    // blink in lockstep with herself across scenes.
+    const phase = (Object.keys(POSE_FIT).indexOf(name) + 1) * 900;
+    const blink = (t + phase) % BLINK_EVERY_MS < BLINK_MS ? 0.1 : 1;
+
+    // Her head is the box around the eyes: wide enough to carry the jaw, tall enough to carry the
+    // hair that moves with a tilt. Derived from the eye boxes so every pose gets one without new data.
+    const head: NoorFeature = {
+      cx: (fit.eyes[0].cx + fit.eyes[1].cx) / 2,
+      cy: (fit.eyes[0].cy + fit.eyes[1].cy) / 2 - 55,
+      w: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 2.9,
+      h: Math.abs(fit.eyes[1].cx - fit.eyes[0].cx) * 3.6,
+    };
+
+    // She moves with her head and shoulders, not only her lips: a slow tilt and turn of the head on
+    // top of a body that leans and shifts its weight, and a small nod while her line plays.
+    const tilt = 1.6 * Math.sin((t / 2600) * Math.PI * 2 + (phase / 900));
+    const turn = 0.9 * Math.sin((t / 3700) * Math.PI * 2 + 1.1);
+    const nod = talking ? 0.5 * Math.sin((t / 1000) * Math.PI * 2 * 1.1) : 0;
+
+    const feature = (f: NoorFeature, fkey: string, squash: number, feather: number) => {
+      const cx = offX + f.cx * scale;
+      const cy = offY + f.cy * scale;
+      const rx = (f.w / 2) * scale;
+      const ry = (f.h / 2) * scale;
+      if (!rx || !ry) return null;
+      return (
+        <div
+          key={fkey}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            transform: `scaleY(${squash.toFixed(3)})`,
+            transformOrigin: `${cx}px ${cy}px`,
+            maskImage: `radial-gradient(ellipse ${rx * feather}px ${ry * feather}px at ${cx}px ${cy}px, #000 58%, rgba(0,0,0,0) 100%)`,
+            WebkitMaskImage: `radial-gradient(ellipse ${rx * feather}px ${ry * feather}px at ${cx}px ${cy}px, #000 58%, rgba(0,0,0,0) 100%)`,
+            willChange: 'transform',
+          }}
+        >
+          <img src={image} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
+        </div>
+      );
+    };
+
     return (
       <div
         key={key}
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          transform: `scaleY(${squash.toFixed(3)})`,
-          transformOrigin: `${cx}px ${cy}px`,
-          maskImage: `radial-gradient(ellipse ${rx * feather}px ${ry * feather}px at ${cx}px ${cy}px, #000 58%, rgba(0,0,0,0) 100%)`,
-          WebkitMaskImage: `radial-gradient(ellipse ${rx * feather}px ${ry * feather}px at ${cx}px ${cy}px, #000 58%, rgba(0,0,0,0) 100%)`,
-          willChange: 'transform',
-        }}
+        data-pose={name}
+        data-opacity={opacity.toFixed(2)}
+        style={{ position: 'absolute', inset: 0, opacity, transform, transformOrigin: 'left center', transition: 'opacity 90ms linear' }}
       >
-        <img src={src} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
-      </div>
-    );
-  };
-
-  return (
-    <div
-      ref={box}
-      className="absolute inset-0"
-      style={{ transform: `translateX(${shift.toFixed(2)}%) rotate(${lean.toFixed(2)}deg) scaleY(${breath.toFixed(4)})`, transformOrigin: 'center bottom', transition: 'transform 120ms linear' }}
-    >
-      <div className="absolute inset-0" style={{ transform, transformOrigin: 'left center', transition: 'transform 120ms linear' }}>
-        <img src={src} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={image} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
         {size.w > 0 && (() => {
           const cx = offX + head.cx * scale;
           const cy = offY + head.cy * scale;
@@ -161,7 +190,7 @@ export const NoorStage: React.FC<{
                 willChange: 'transform',
               }}
             >
-              <img src={src} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
+              <img src={image} alt="" draggable={false} decoding="sync" className="h-full w-full object-cover" />
             </div>
           );
         })()}
@@ -169,6 +198,23 @@ export const NoorStage: React.FC<{
         {size.w > 0 && feature(fit.eyes[0], 'eye-l', blink, 1.5)}
         {size.w > 0 && feature(fit.eyes[1], 'eye-r', blink, 1.5)}
       </div>
+    );
+  };
+
+  const beats = (gestures ?? []).filter((g) => g !== pose && POSE_FIT[g]).slice(0, 2);
+  const home = layer(pose, src, 1, `home-${pose}`);
+
+  return (
+    <div
+      ref={box}
+      className="absolute inset-0"
+      style={{ transform: `translateX(${shift.toFixed(2)}%) rotate(${lean.toFixed(2)}deg) scaleY(${breath.toFixed(4)})`, transformOrigin: 'center bottom', transition: 'transform 120ms linear' }}
+    >
+      {home}
+      {beats.map((g, i) => {
+        const w = gestureWeight(t, i, beats.length);
+        return w > 0.001 ? layer(g, srcFor(g), w, `gesture-${g}`) : null;
+      })}
     </div>
   );
 };
