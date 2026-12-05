@@ -27,7 +27,10 @@ def validate(sidecar, manifest, require_ready=False):
     scenes = manifest.get("scenes") or []
     by_id = {s.get("id"): s for s in scenes if isinstance(s, dict) and s.get("id")}
     sequence = manifest.get("sequence") or []
-    if not isinstance(sequence, list) or len(set(sequence)) != len(sequence) or any(x not in by_id for x in sequence):
+    if not isinstance(sequence, list):
+        errors.append("core sequence must be an array of scene IDs")
+        sequence = []
+    elif any(not isinstance(x, str) for x in sequence) or len(set(sequence)) != len(sequence) or any(x not in by_id for x in sequence):
         errors.append("core sequence must contain unique, known scene IDs; branch scenes may be reachable outside the default sequence")
 
     # The core manifest is a scene graph: sequence is the default route and
