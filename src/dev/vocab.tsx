@@ -194,10 +194,11 @@ export const Card: React.FC<{ x: number; y: number; w: number; h: number; lines:
   );
 
 export const Text: React.FC<{ x: number; y: number; text: string; size?: number; fill?: string;
-  weight?: number; anchor?: 'start' | 'middle' | 'end'; opacity?: number }> =
-  ({ x, y, text, size = 44, fill = LABEL, weight = 900, anchor = 'middle', opacity = 1 }) => (
+  weight?: number; anchor?: 'start' | 'middle' | 'end'; opacity?: number; halo?: boolean }> =
+  ({ x, y, text, size = 44, fill = LABEL, weight = 900, anchor = 'middle', opacity = 1, halo = false }) => (
     <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={fill}
-      fontFamily={FA} direction="rtl" opacity={opacity}>{text}</text>
+      fontFamily={FA} direction="rtl" opacity={opacity}
+      {...(halo ? { stroke: NIGHT, strokeWidth: size * 0.22, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {})}>{text}</text>
   );
 
 // ---- assemblies: primitives already arranged, so pages never redraw them ------
