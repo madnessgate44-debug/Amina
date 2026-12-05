@@ -56,7 +56,8 @@
           "type": "integer",
           "minimum": 1
         }
-      }
+      },
+      "additionalProperties": false
     },
     "tracks": {
       "type": "object",
@@ -71,6 +72,45 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to_state": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
             "required": [
               "id",
               "scene_id",
@@ -88,6 +128,51 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "asset_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_type": {
+                "const": "approved_generated_video_clip"
+              },
+              "canonical_character_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approval_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "performance_state": {
+                "enum": [
+                  "talking",
+                  "listening",
+                  "thinking",
+                  "gentle_correct",
+                  "encouraging",
+                  "celebrating",
+                  "wave_close"
+                ]
+              }
+            },
             "required": [
               "id",
               "scene_id",
@@ -105,6 +190,83 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "concept_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "primary_mover": {
+                "type": "string",
+                "minLength": 1
+              },
+              "visual_intent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to_state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "proof": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "before_ms",
+                  "after_ms"
+                ],
+                "properties": {
+                  "before_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "after_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "before_frame": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "after_frame": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "frame_difference_evidence": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
             "required": [
               "id",
               "scene_id",
@@ -125,6 +287,59 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "highlight_words": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "word",
+                    "start_ms",
+                    "end_ms"
+                  ],
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "start_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end_ms": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            },
             "required": [
               "id",
               "scene_id",
@@ -135,7 +350,9 @@
             ]
           }
         }
-      }
+      },
+      "additionalProperties": false
     }
-  }
+  },
+  "additionalProperties": false
 }
