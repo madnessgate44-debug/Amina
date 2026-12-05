@@ -27,32 +27,40 @@ def validate(sidecar, manifest, require_ready=False):
     scenes = manifest.get("scenes") or []
     by_id = {s.get("id"): s for s in scenes if isinstance(s, dict) and s.get("id")}
     sequence = manifest.get("sequence") or []
-    if len(sequence) != len(by_id) or len(set(sequence)) != len(sequence) or any(x not in by_id for x in sequence):
-        errors.append("core sequence must reference every scene exactly once for the shared linear video timeline")
+    if not isinstance(sequence, list) or len(set(sequence)) != len(sequence) or any(x not in by_id for x in sequence):
+        errors.append("core sequence must contain unique, known scene IDs; branch scenes may be reachable outside the default sequence")
 
+    # The core manifest is a scene graph: sequence is the default route and
+    # expect/next edges can add retry, timeout, answer, and re-explain branches.
+    # Sidecar cue times are therefore local to each scene, not one false linear
+    # timeline that would omit alternate branches.
     ranges = {}
-    cursor = 0
-    for scene_id in sequence:
-        scene = by_id.get(scene_id)
-        if not scene:
-            continue
+    expected_durations = {}
+    for scene_id, scene in by_id.items():
         duration = scene.get("duration_ms")
         if not isinstance(duration, (int, float)) or isinstance(duration, bool) or duration <= 0:
             errors.append(f"scene {scene_id}: duration_ms must be positive")
             continue
-        end = cursor + int(round(duration))
-        ranges[scene_id] = (cursor, end)
-        cursor = end
+        local_duration = int(round(duration))
+        ranges[scene_id] = (0, local_duration)
+        expected_durations[scene_id] = local_duration
 
     timeline = sidecar.get("timeline")
     if not isinstance(timeline, dict):
         errors.append("timeline must be an object")
         timeline = {}
-    total = timeline.get("duration_ms")
-    if not isinstance(total, int) or total <= 0:
-        errors.append("timeline.duration_ms must be a positive integer")
-    elif cursor and abs(total - cursor) > 1:
-        errors.append(f"sidecar duration {total}ms differs from core sequence total {cursor}ms")
+    if timeline.get("clock") != "scene_local_ms":
+        errors.append("timeline.clock must be 'scene_local_ms' for branched scene graphs")
+    declared_durations = timeline.get("scene_durations_ms")
+    if not isinstance(declared_durations, dict):
+        errors.append("timeline.scene_durations_ms must be an object keyed by every core scene ID")
+    else:
+        if set(declared_durations) != set(expected_durations):
+            errors.append("timeline.scene_durations_ms keys must match all core scene IDs, including branch scenes")
+        for scene_id, expected in expected_durations.items():
+            value = declared_durations.get(scene_id)
+            if not isinstance(value, int) or value != expected:
+                errors.append(f"timeline.scene_durations_ms[{scene_id!r}] must equal core scene duration {expected}ms")
     for field in ("fps", "width", "height"):
         value = timeline.get(field)
         if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
