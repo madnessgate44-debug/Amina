@@ -170,6 +170,24 @@ A board_cam scene (note `template`, `plate`, and `steps` — all three required)
 
 The complete 23-scene lesson these come from is in references/EXAMPLE-manifest.json. Copy its structure.
 
+
+## خطوات اللوحة — الـ17 op
+
+الخطوة مطلوب فيها `t_ms` و`op`، والمسموح زيادة `text_key` و`method`. التطبيق بيقرا كمان
+`element` و`count` و`text` و`from_key` و`to_key` و`to` و`id` و`stagger_ms`.
+
+أربعة ops بس ليها سلوك خاص في الكود: `title` بتحط العنوان، `move` بتنقل العنصر يمين/شمال،
+`rule` بتضيف سطر قاعدة، `blocks` بترسم بلوكات متتابعة بـ`id` و`count` و`stagger_ms`.
+
+الباقي كله عنصر واحد generic: بيظهر عنصر اسمه `element`، ويتكتب عليه label من `text_key`،
+ويتحدد عدّاده `count`. اللي بيترسم فعلاً بيجي من `board.template` مش من اسم الـop.
+
+المستخدم فعلاً في المانيفستات الشغالة: `draw` و`item` و`mark` (أغلب الخطوات)،
+و`number` و`marker` و`line` و`arrow` و`move` و`caption_card` (قليل).
+مش مستخدم في أي مانيفست شغال: `title` و`blocks` و`ghost` و`chip` و`rule` و`pulse` و`erase` و`hold`.
+
+أي op برّه السبعتاشر = R14 FAIL. وخد خطوات اللوحة من مثال شغال بنفس الـtemplate، متخترعش ops.
+
 ## YOUR TASK
 Previous lesson prop id: {{PREVIOUS_PROP_ID}}
 Source page text:
