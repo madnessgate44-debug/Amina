@@ -83,7 +83,9 @@ export const NoorStage: React.FC<{
   transform: string;
   /** Other poses from the same bank she moves into and back from, in order. */
   gestures?: string[];
-}> = ({ pose, src, t, talking, transform, gestures }) => {
+  /** Mouth opening measured from the narration that is playing, 0..1. Overrides the fallback loop. */
+  mouth?: number;
+}> = ({ pose, src, t, talking, transform, gestures, mouth }) => {
   const box = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -113,7 +115,9 @@ export const NoorStage: React.FC<{
 
     // Talking: the mouth box opens and closes while her line plays.
     const syl = Math.abs(Math.sin((t / 1000) * Math.PI * TALK_HZ)) * (0.65 + 0.35 * Math.sin((t / 1000) * 2.1));
-    const talk = talking ? 1 + 0.6 * syl : 1;
+    // The voice that is playing decides the mouth; the loop is only a fallback for a scene whose
+    // audio has not been recorded yet, so a silent lesson never pretends to speak.
+    const talk = talking ? 1 + 0.6 * (typeof mouth === 'number' ? mouth : syl) : 1;
 
     // Blinking: a short squash of both eye boxes every few seconds, offset per pose so she does not
     // blink in lockstep with herself across scenes.

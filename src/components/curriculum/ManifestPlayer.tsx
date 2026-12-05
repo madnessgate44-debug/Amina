@@ -14,6 +14,13 @@ import { BoardCam } from './BoardCam';
 import { NoorStage } from './NoorStage';
 
 /** The approved pose bank. Every pose is 720x1280 from the canonical face. */
+/** One AudioContext for the player; the analyser must share it with every scene's element. */
+let audioCtx: AudioContext | null = null;
+const getAudioContext = () => {
+  if (!audioCtx) audioCtx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+  return audioCtx;
+};
+
 const POSE_SRC = (pose: string | undefined) => `noor/poses/${pose ?? 'talk_front'}.png`;
 
 /** The pose she moves into and back from in a scene: her hands and shoulders change, not just her lips. */
@@ -95,6 +102,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
   const [audioDone, setAudioDone] = useState(false);
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
+  // Mouth opening measured from the narration that is actually playing, 0..1.
+  const [mouth, setMouth] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const onEndedRef = useRef<() => void>(() => undefined);
@@ -110,6 +119,19 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     a.currentTime = 0;
     if (playing) void a.play().catch(() => undefined);
     let raf = 0;
+    // The mouth follows the voice that is playing, not a loop: an analyser reads the same audio
+    // element that carries the narration, and its loudness drives the mouth for this scene only.
+    let analyser: AnalyserNode | null = null;
+    let srcNode: MediaElementAudioSourceNode | null = null;
+    try {
+      const ctx = getAudioContext();
+      void ctx.resume();
+      srcNode = ctx.createMediaElementSource(a);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      srcNode.connect(analyser);
+      analyser.connect(ctx.destination);
+    } catch { analyser = null; }
     // A lesson whose audio is not recorded yet runs silent on its own duration clock.
     let silentFrom = -1;
     let ended = false;
@@ -121,11 +143,24 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         const el = performance.now() - silentFrom;
         setT(Math.min(el, scene.duration_ms));
         if (el >= scene.duration_ms && !ended) { ended = true; onEndedRef.current(); return; }
-      } else setT(a.currentTime * 1000);
+      } else {
+        setT(a.currentTime * 1000);
+        if (analyser) {
+          const buf = new Uint8Array(analyser.fftSize);
+          analyser.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i += 1) { const d = (buf[i] - 128) / 128; sum += d * d; }
+          setMouth(Math.min(1, Math.sqrt(sum / buf.length) * 4.5));
+        } else setMouth(0);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); a.removeEventListener('error', onErr); };
+    return () => {
+      cancelAnimationFrame(raf);
+      a.removeEventListener('error', onErr);
+      try { srcNode?.disconnect(); analyser?.disconnect(); } catch { /* already gone */ }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cursor?.current]);
 
@@ -149,6 +184,12 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
 
   // Capture aid: ?scene=s08 opens the lesson at that scene. Nothing else about the run changes.
   const startScene = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('scene') : null;
+  // Baseline look: the Dec 4 seated clip, full-bleed, no card, no caption bar, no page dots, and no
+  // lip animation anywhere. The voice is narration over her; she works with her hands.
+  const baseLook = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('look') === 'baseline' : false;
+  // The seated clip stands in for her scenes only when asked for; it is a canned loop, so it is
+  // never the default. Without it she is drawn and driven by the narration that is playing.
+  const seatClip = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('noor') === 'seat' : false;
   const begin = (partId?: string) => {
     const c = start(graph, partId);
     setCursor(startScene && c.graph.scenes[startScene] ? { ...c, current: startScene } : c);
@@ -210,8 +251,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
     : camTransform(scene.visual.camera, stillP);
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900" dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
-      <div className="flex items-center justify-between px-4 py-3">
+    <div className={baseLook ? 'relative h-full w-full overflow-hidden bg-[#f6ead2] text-slate-900' : 'mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900'} dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
+      <div className={baseLook ? 'hidden' : 'flex items-center justify-between px-4 py-3'}>
         <h1 className="text-base font-black">{manifest.title}</h1>
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
@@ -226,19 +267,31 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
           return [p, ...gesturesFor(p)];
         }))).map((pz) => <img key={pz} src={`/${POSE_SRC(pz)}`} alt="" decoding="sync" />)}
       </div>
-      <div className="relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg" data-testid="scene-frame">
+      <div className={baseLook ? 'absolute inset-0 overflow-hidden bg-[#f6ead2]' : 'relative mx-3 min-h-[240px] flex-1 overflow-hidden rounded-3xl bg-[#f6ead2] shadow-lg'} data-testid="scene-frame">
         <style>{'@keyframes cam-in{from{transform:scale(1.015)}to{transform:scale(1)}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
           <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} sceneId={scene.id} />
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
+        ) : scene.visual.kind === 'pose' && seatClip ? (
+          <video
+            key={scene.id}
+            src="/noor/seat-beat.mp4"
+            muted
+            playsInline
+            autoPlay
+            loop
+            className="absolute inset-0 h-full w-full object-cover"
+            data-testid="seat-clip"
+          />
         ) : scene.visual.kind === 'pose' ? (
           <NoorStage
             key={scene.id}
             pose={scene.visual.pose ?? 'talk_front'}
             src={`/${POSE_SRC(scene.visual.pose)}`}
             gestures={gesturesFor(scene.visual.pose)}
+            mouth={mouth}
             t={t}
             talking={playing && !audioDone}
             transform={stillTransform}
@@ -254,7 +307,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
         ) : (
           // A scene that names no picture still gets Noor talking: an empty cream frame above the
           // question chips is the failure this replaces.
-          <NoorStage key={scene.id} pose={'talk_front'} src={`/${POSE_SRC('talk_front')}`} gestures={gesturesFor('talk_front')} t={t} talking={playing && !audioDone} transform={stillTransform} />
+          <NoorStage key={scene.id} pose={'talk_front'} src={`/${POSE_SRC('talk_front')}`} gestures={gesturesFor('talk_front')} mouth={mouth} t={t} talking={playing && !audioDone} transform={stillTransform} />
         )}
         {!isBoard && (scene.objects ?? []).map((o) => {
           const s = states[o.id];
@@ -276,10 +329,10 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
 
       <audio key={scene.id} ref={audioRef} src={`/${scene.audio.includes('/') ? scene.audio : `lessons/${manifest.lesson_id}/audio/${scene.audio}`}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
-      <div className="px-4 pb-4 pt-3">
-        <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>
+      <div className={baseLook ? 'absolute inset-x-0 bottom-0 p-3' : 'px-4 pb-4 pt-3'}>
+        {!baseLook && <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>}
         {isAsk && audioDone && (
-          <div className="mt-2 space-y-2" data-testid="ask-choices">
+          <div className={baseLook ? 'space-y-2 rounded-2xl bg-[#fff7e8]/95 p-2' : 'mt-2 space-y-2'} data-testid="ask-choices">
             {scene.expect!.choices.map((c) => (
               <button key={c.id} type="button" onClick={() => pick(c.id)} className="w-full rounded-2xl border border-[#ead9bd] bg-[#fff7e8] px-4 py-3 text-start text-[15px] font-bold">{c.label}</button>
             ))}
@@ -291,7 +344,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; onClose?: () =
             {heard === '' && <p className="text-xs font-bold text-[#8a4a12]">{isAr ? 'معرفتش سمعتك، اختاري من هنا.' : 'I did not catch that. Tap an answer.'}</p>}
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between">
+        <div className={baseLook ? 'hidden' : 'mt-2 flex items-center justify-between'}>
           <div className="flex gap-1">
             {cursor.order.map((id) => (
               <span key={id} className={`h-1.5 rounded-full ${id === scene.id ? 'w-5 bg-[#d98e4f]' : 'w-1.5 bg-[#d98e4f]/40'}`} />
