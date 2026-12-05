@@ -173,20 +173,43 @@ The complete 23-scene lesson these come from is in references/EXAMPLE-manifest.j
 
 ## خطوات اللوحة — الـ17 op
 
-الخطوة مطلوب فيها `t_ms` و`op`، والمسموح زيادة `text_key` و`method`. التطبيق بيقرا كمان
-`element` و`count` و`text` و`from_key` و`to_key` و`to` و`id` و`stagger_ms`.
+الخطوة مطلوب فيها `t_ms` و`op`. المسموح في السكيما زيادة `text_key` و`method` بس،
+والتطبيق (`src/lessons/manifest.ts` → `BoardStep`) بيقرا كمان:
+`element`, `count`, `text`, `from_key`, `to_key`, `to`, `id`, `stagger_ms`.
 
-أربعة ops بس ليها سلوك خاص في الكود: `title` بتحط العنوان، `move` بتنقل العنصر يمين/شمال،
-`rule` بتضيف سطر قاعدة، `blocks` بترسم بلوكات متتابعة بـ`id` و`count` و`stagger_ms`.
+أي `op` برّه السبعتاشر = R14 FAIL.
 
-الباقي كله عنصر واحد generic: بيظهر عنصر اسمه `element`، ويتكتب عليه label من `text_key`،
-ويتحدد عدّاده `count`. اللي بيترسم فعلاً بيجي من `board.template` مش من اسم الـop.
+| op | يرسم إيه | حقوله | إمتى تستخدمه | استخدامه في الكوربس |
+|---|---|---|---|---|
+| `draw` | بيرسم عنصر جديد على اللوحة: مسار، شريط، تعبئة | `element`, `from_key`/`to_key`, `count`, `text_key` | البناء الأساسي للشرح، أول حاجة بتحصل في المشهد | ٨٣ خطوة، ٩ templates |
+| `item` | بيظهر عنصر مستقل بلافته | `text_key` | عنصر ثابت زي بطاقة أو صندوق، من غير حركة | ٦٣ |
+| `mark` | بيعلّم على عنصر ظاهر أصلاً: تظليل، صح، لافتة | `text_key`, `element` | بعد ما العنصر يظهر، عشان تلفت النظر لليه | ٤٠ |
+| `number` | بيكتب رقم جوّه عمود | `text_key` | في `place_value` بس | ٣ |
+| `marker` | علامة على مسار أو تلة | `element`, `text_key` | `number_line` و`rounding_hill` | ٣ |
+| `line` | خط بين نقطتين | `from_key`, `to_key`, `element` | `map` و`sequence`، لما تربط مكانين | ٣ |
+| `arrow` | سهم اتجاه | `element` | `sequence`، لما الترتيب يهم | ٢ |
+| `move` | بينقل العنصر يمين أو شمال | `element`, `to: left\|right` | `rounding_hill`، لما الكورة تنزل على الأقرب | ٢ |
+| `caption_card` | كارت شرح على اللوحة | `text_key`, `method` | `sequence`، لما الكلام نفسه هو المطلوب | ١ |
+| `title` | عنوان اللوحة | `text_key` | بداية مشهد فيه لوحة | ٠ |
+| `blocks` | بلوكات متتابعة | `id`, `count`, `stagger_ms` | قيمة مكانية ببلوكات، وله بديل `base_ten_blocks` | ٠ |
+| `rule` | سطر قاعدة | `text_key` | قاعدة ثابتة تحت العنوان | ٠ |
+| `ghost` | نسخة شبح من عنصر | — | مقارنة قبل/بعد | ٠ |
+| `chip` | شريحة صغيرة | `text_key` | خيارات على اللوحة | ٠ |
+| `pulse` | نبضة تنبيه | `element` | تلفيت النظر لحاجة موجودة | ٠ |
+| `erase` | بيمسح عنصر | `element` | تصحيح على اللوحة | ٠ |
+| `hold` | بيثبّت العنصر | `element` | لما العنصر لازم يفضل مكانه | ٠ |
 
-المستخدم فعلاً في المانيفستات الشغالة: `draw` و`item` و`mark` (أغلب الخطوات)،
-و`number` و`marker` و`line` و`arrow` و`move` و`caption_card` (قليل).
-مش مستخدم في أي مانيفست شغال: `title` و`blocks` و`ghost` و`chip` و`rule` و`pulse` و`erase` و`hold`.
+التمانينات اللي تحت الخط هي القيم اللي في الـenum بس، مفيش مثال شغال ليها في أي مانيفست.
+لو محتاجها، استخدم بديلها الشغال (`base_ten_blocks` بدل `blocks`) أو اكتب الشرح بـ`draw` و`item` و`mark`.
 
-أي op برّه السبعتاشر = R14 FAIL. وخد خطوات اللوحة من مثال شغال بنفس الـtemplate، متخترعش ops.
+**أربعة ops بس ليها سلوك خاص في الكود:** `title` بتحط العنوان، `move` بتنقل العنصر،
+`rule` بتضيف سطر قاعدة، `blocks` بترسم بلوكات متتابعة. الباقي كله عنصر واحد generic:
+بيظهر `element`، ويتكتب عليه label من `text_key`، ويتحدد عدّاده `count`.
+اللي بيترسم فعلاً بيجي من `board.template` مش من اسم الـop، يعني `draw` على `number_line`
+مش زي `draw` على `map`.
+
+أضمن طريق: خد خطوات اللوحة من مثال شغال بنفس الـtemplate (`references/EXAMPLE-manifest.json`)
+وبدّل النصوص، متخترعش ops ولا حقول.
 
 ## YOUR TASK
 Previous lesson prop id: {{PREVIOUS_PROP_ID}}
