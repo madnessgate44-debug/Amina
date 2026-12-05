@@ -117,6 +117,8 @@ def validate(sidecar, manifest, require_ready=False):
             continue
         cue_id = cue.get("id", "?")
         scene_id = cue.get("scene_id")
+        if scene_id not in noor_scenes:
+            errors.append(f"Noor cue {cue_id}: must reference a noor_cam scene")
         if isinstance(scene_id, str):
             noor_cued.add(scene_id)
         if cue.get("source_type") != "approved_generated_video_clip":
@@ -204,12 +206,18 @@ def validate(sidecar, manifest, require_ready=False):
         for cue in items["educational_visuals"]:
             if isinstance(cue, dict):
                 proof = cue.get("proof") if isinstance(cue.get("proof"), dict) else {}
-                if not proof.get("frame_difference_evidence"):
-                    errors.append(f"educational cue {cue.get('id','?')}: --require-ready needs frame_difference_evidence")
+                for field in ("before_frame", "after_frame", "frame_difference_evidence"):
+                    evidence_path = proof.get(field)
+                    if not evidence_path:
+                        errors.append(f"educational cue {cue.get('id','?')}: --require-ready needs {field}")
+                    elif not str(evidence_path).startswith(("http://", "https://")) and not Path(evidence_path).is_file():
+                        errors.append(f"educational cue {cue.get('id','?')}: proof file does not exist: {evidence_path}")
         for cue in noor_track:
-            if isinstance(cue, dict) and cue.get("asset_path") and not str(cue["asset_path"]).startswith(("http://", "https://")):
-                if not Path(cue["asset_path"]).is_file():
-                    errors.append(f"Noor cue {cue.get('id','?')}: clip file does not exist at asset_path")
+            if isinstance(cue, dict):
+                for field in ("asset_path", "approval_ref"):
+                    asset_path = cue.get(field)
+                    if asset_path and not str(asset_path).startswith(("http://", "https://")) and not Path(asset_path).is_file():
+                        errors.append(f"Noor cue {cue.get('id','?')}: {field} file does not exist: {asset_path}")
     if status == "VERIFIED" and not require_ready:
         errors.append("use --require-ready when validating a VERIFIED sidecar")
     return errors
