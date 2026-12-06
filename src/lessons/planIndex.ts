@@ -22,6 +22,14 @@ export interface LessonPlanRef {
    * plays this: a file cannot drop frames, drift from its narration or start late.
    */
   videoPath?: string;
+  /**
+   * A lesson drawn as a crayon page instead of a file: the empty plate, the finished page, and the
+   * stroke list that reveals the page's own pixels through an SVG mask on the narration's clock.
+   * Takes precedence over videoPath when all three are present.
+   */
+  platePath?: string;
+  pagePath?: string;
+  strokesPath?: string;
   /** What was compared on both sides, kept so the pairing can be re-checked. */
   evidence: string;
 }
@@ -34,10 +42,12 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
   off_scifr_2026_u9_l3: {
     planPath: '/lessons/water-cycle/plan.json',
     audioBase: '/lessons/water-cycle/',
-    // The night-look water-cycle lesson, encoded by the renderer: 126.56 s, 720x1280,
-    // h264 + aac mono. A file plays from a link without a gesture, so this is what the
-    // demo link opens.
+    // The page the app draws itself: the plate, the finished page and the stroke list, on the
+    // narration's own clock. It takes precedence over videoPath, which stays as the fallback.
     videoPath: '/lessons/water-cycle/lesson.mp4',
+    platePath: '/lessons/water-cycle/page/wc_page_plate.webp',
+    pagePath: '/lessons/water-cycle/page/wc_page.webp',
+    strokesPath: '/lessons/water-cycle/page/wc_strokes.json',
     evidence: 'U9 L3 · plan end card «إلى أين يذهب الماء؟ · دورة الماء» matches the lesson title',
   },
 

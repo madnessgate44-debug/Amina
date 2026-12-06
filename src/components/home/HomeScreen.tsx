@@ -34,6 +34,7 @@ import { ConfirmedDayRecordCard } from '../dayRecord/ConfirmedDayRecordCard';
 import { MissionRunnerModal } from '../missions/MissionRunnerModal';
 import { LessonPlayer } from '../lesson/LessonPlayer';
 import { LessonVideo } from '../lesson/LessonVideo';
+import { PageDrawLesson } from '../lesson/PageDrawLesson';
 import { MissionList } from '../missions/MissionList';
 import { DailyReviewModal } from './DailyReviewModal';
 import { getEffectiveTimeOfDay } from '../../utils/time';
@@ -93,10 +94,14 @@ export const HomeScreen: React.FC = () => {
     const raw = new URLSearchParams(window.location.search).get('lesson');
     return raw ? resolvePlanLessonId(raw) : null;
   }, []);
-  const linkedVideo = linkedLesson ? planFor(linkedLesson)?.videoPath ?? null : null;
+  const linkedPlan = linkedLesson ? planFor(linkedLesson) : null;
+  const linkedVideo = linkedPlan?.videoPath ?? null;
+  const linkedPage = linkedPlan?.pagePath && linkedPlan?.platePath && linkedPlan?.strokesPath ? linkedPlan : null;
+  // A page lesson opens from a link the same way a file does: both have something to show.
+  const linkedPlayable = Boolean(linkedVideo || linkedPage);
 
-  const [noorSessionOpen, setNoorSessionOpen] = useState(!!linkedVideo);
-  const [lessonPick, setLessonPick] = useState((linkedVideo ? 'book' : 'muscles') as 'muscles' | 'os' | 'graines' | 'arrondi' | 'book');
+  const [noorSessionOpen, setNoorSessionOpen] = useState(!!linkedPlayable);
+  const [lessonPick, setLessonPick] = useState((linkedPlayable ? 'book' : 'muscles') as 'muscles' | 'os' | 'graines' | 'arrondi' | 'book');
   const lessonSpecs = React.useMemo(() => {
     const mk = (lid: string) => {
       const l: any = SCIENCE_FR_CURRICULUM_2026_LESSONS.find((x: any) => x.id === lid);
@@ -119,9 +124,9 @@ export const HomeScreen: React.FC = () => {
   const catalog = React.useMemo(() => buildCatalog(language === 'ar' ? 'ar' : 'fr'), [language]);
   const [bookOpen, setBookOpen] = useState(false);
   const [bookSubject, setBookSubject] = useState(null as string | null);
-  const [bookLesson, setBookLesson] = useState((linkedVideo ? linkedLesson : null) as string | null);
+  const [bookLesson, setBookLesson] = useState((linkedPlayable ? linkedLesson : null) as string | null);
   // True while the lesson on screen was opened by a link and has not been started by a tap yet.
-  const [videoGate, setVideoGate] = useState(!!linkedVideo);
+  const [videoGate, setVideoGate] = useState(!!linkedPlayable);
 
   // Library hand-off: a lesson picked in Bibliothèque opens straight in Noor's scene.
   useEffect(() => {
@@ -464,6 +469,13 @@ export const HomeScreen: React.FC = () => {
           ) : typeof window !== 'undefined' &&
             window.location.search.includes('concept=c') ? (
             <ConceptC />
+          ) : lessonPick === 'book' && bookPlan?.pagePath && bookPlan?.platePath && bookPlan?.strokesPath ? (
+            <PageDrawLesson
+              plateSrc={bookPlan.platePath}
+              pageSrc={bookPlan.pagePath}
+              strokesPath={bookPlan.strokesPath}
+              gate={videoGate}
+            />
           ) : lessonPick === 'book' && bookPlan?.videoPath ? (
             <LessonVideo
               src={bookPlan.videoPath}
