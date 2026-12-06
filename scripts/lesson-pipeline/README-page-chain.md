@@ -57,14 +57,47 @@ gets a slot inside the assigned window, each stroke lasting a little longer than
 does not blink between passes. It refuses to write if a group has no beat, a beat is not in the
 narration, or a stroke would land outside it.
 
-The tracer's groups are connected crayon objects, not the named elements the narration talks about.
-On the water-cycle page the tracer finds 11 groups where the hand-built file had 7 named ones, and
-the mapping by pixel overlap is: c01+c02 = sun, c03+c04+c05 = title, c06+c09 = arrow_up, c07 = cloud,
-c08 = rain, c10 = arrow_down, c11 = sea. So a named element can be several groups, and the mapping
-file is where a lesson's judgement goes.
+### Worked example: the tracer's groups against the named elements
 
-Trace the lossless sheet pair, not the app's WebP. On the shipped water-cycle pair (WebP, quality 92)
-the tracer still reaches 100% coverage with correct geometry, but it reports 18,988 strokes and a
-3.6 MB file instead of the 9,174 paths measured on the lossless originals, because the compression
-noise differs between the two images and reads as crayon. Re-encoding that pair to PNG does not help
-(20,159 strokes); only the lossless pair does.
+The tracer's groups are connected crayon objects, not the named elements the narration talks about.
+On the water-cycle page it finds 11 groups where the hand-built file had 7 named ones. Measured by
+pixel overlap, each tracer group with the named group it mostly sits inside:
+
+| tracer group | strokes | named element | share of its pixels inside |
+| --- | --- | --- | --- |
+| c01 | 197 | sun | 98% |
+| c02 | 1,146 | sun | 81% |
+| c03 | 664 | title | 70% |
+| c04 | 124 | title | 99% |
+| c05 | 699 | title | 74% |
+| c06 | 1,489 | arrow_up | 59% |
+| c09 | 901 | arrow_up | 59% |
+| c07 | 4,289 | cloud | 77% |
+| c08 | 269 | rain | 90% |
+| c10 | 656 | arrow_down | 39% |
+| c11 | 8,554 | sea | 94% |
+
+So one named element can be several groups (the title is three, the sun two, the up arrow two), and
+the map file is where a lesson's judgement goes: group to the beat that talks about it, then retime.
+
+The gate's unit is the named element, not the tracer group: several groups may be drawn in the same
+beat, and a beat may draw nothing at all (the water-cycle's first beat is talking only).
+
+### Trace the lossless sheet pair, never the shipped WebP
+
+On the shipped water-cycle pair (WebP, quality 92) the tracer still reports 100% coverage and
+correct geometry, so the report looks healthy, and the file is wrong. Measured on that pair:
+18,988 strokes and a 3.58 MB file, against 9,174 paths on the lossless originals. Re-encoding the
+same pair to PNG does not help (20,159 strokes), so it is the lossiness, not the container.
+
+The symptom is visible, and it is the one to look for: **pale rectangular or soft bands on the
+half-drawn page**, a vertical smear beside an object or a wash across the middle, where the
+finished page has plain paper. They are there because a lossy pair differs in more than the crayon:
+paper texture and the light gradient between the two shots clear the difference threshold and get
+traced as faint crayon. On the water-cycle pair, 22.6% of everything the tracer called crayon is a
+difference of only 18 to 25 levels out of 255, which is exactly where paper and light live.
+
+**Report spill next to coverage, always.** Coverage says the page completes; spill says how much of
+what you drew was not crayon. On the lossy water-cycle pair: coverage 100%, spill 69.4%. On a
+lossless pair the two numbers should look very different, and if spill stays high while the picture
+looks clean, the pair is still not the same photograph.
