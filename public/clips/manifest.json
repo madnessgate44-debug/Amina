@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "character": "Mademoiselle Noor",
+  "format": "mp4 h264, 9:16",
+  "clips": [
+    {
+      "file": "noor_board_talk.mp4",
+      "state": "standing_at_paper_explaining",
+      "description": "Standing at the torn paper on the wall, explaining to the child.",
+      "duration_s": 7.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "route": "Google Flow, Veo 3.1 Lite, image-to-video from approved Noor reference still, free daily credits",
+      "status": "approved"
+    },
+    {
+      "file": "noor_seated_laugh.mp4",
+      "state": "seated_laughing",
+      "description": "Seated beside the child, laughing warmly.",
+      "duration_s": 7.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "route": "Google Flow, Veo 3.1 Lite, image-to-video from approved Noor reference still, free daily credits",
+      "status": "approved"
+    },
+    {
+      "file": "noor_gentle_correct.mp4",
+      "state": "leaning_in_pointing_at_work",
+      "description": "Seated, leaning in and pointing at the child's work while explaining. Boy seated at the desk.",
+      "duration_s": 7.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "route": "Google Flow, Veo 3.1 Lite, image-to-video from approved Noor reference still, free daily credits",
+      "status": "approved"
+    },
+    {
+      "file": "noor_celebrate_clap.mp4",
+      "state": "seated_clapping_pleased",
+      "description": "Seated, pleased, small gentle claps near her chest, looking at the child, soft nod.",
+      "duration_s": 7.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "route": "Google Flow, Veo 3.1 Lite, image-to-video from approved Noor reference still, free daily credits",
+      "status": "approved"
+    }
+  ]
+}
