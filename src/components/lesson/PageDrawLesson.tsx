@@ -136,9 +136,19 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     }
   };
 
+  // The last stroke's window closing is the end of the drawing. From then on the page is shown
+  // whole, with no mask at all, so a stroke that ends a millisecond early can never leave a piece
+  // of the drawing missing at the end.
+  const lastT1 = useMemo(
+    () => (sheet ? sheet.strokes.reduce((m, s) => (s.t1 > m ? s.t1 : m), 0) : 0),
+    [sheet],
+  );
+  const finished = Boolean(sheet) && now >= lastT1;
+
   const w = sheet?.w ?? 1080;
   const h = sheet?.h ?? 1920;
   const maskId = useMemo(() => `page-ink-${Math.random().toString(36).slice(2, 9)}`, []);
+  const softId = useMemo(() => `page-soft-${Math.random().toString(36).slice(2, 9)}`, []);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0E1428]" data-testid="page-draw-lesson">
@@ -172,8 +182,13 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         aria-hidden="true"
       >
         <defs>
+          {/* A soft edge, so a wide stroke blooms onto the paper instead of stamping a hard band. */}
+          <filter id={softId} x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
           <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>
             <rect x="0" y="0" width={w} height={h} fill="#000" />
+            <g filter={`url(#${softId})`}>
             {(sheet?.strokes ?? []).map((s, i) => {
               const p = clamp01((now - s.t0) / Math.max(1, s.t1 - s.t0));
               return (
@@ -191,9 +206,15 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
                 />
               );
             })}
+            </g>
           </mask>
         </defs>
-        <image href={pageSrc} x="0" y="0" width={w} height={h} mask={`url(#${maskId})`} preserveAspectRatio="xMidYMid meet" />
+        <image
+          href={pageSrc}
+          x="0" y="0" width={w} height={h}
+          preserveAspectRatio="xMidYMid meet"
+          {...(finished ? {} : { mask: `url(#${maskId})` })}
+        />
       </svg>
 
       {audioSrc && <audio ref={audioRef} src={audioSrc} preload="auto" playsInline />}
