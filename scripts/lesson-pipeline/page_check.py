@@ -26,7 +26,10 @@ def parse_path(d):
     while i < len(parts):
         tok = parts[i]
         if tok in ("M", "L", "Z", "z"):
-            if cur:
+            # Only M and Z end a polyline. Splitting at L as well turned every "M a b L c d" into two
+            # one-point polylines, drawn as two dots instead of a line, so long thin strokes (a title
+            # underline, a thin circle outline) came out as dashes.
+            if tok != "L" and cur:
                 pts.append(cur)
                 cur = []
             i += 1
@@ -44,16 +47,22 @@ def parse_path(d):
 
 
 def mask_of(strokes, size, upto=None):
+    """Paint each stroke the way the tracer does: a rectangle of the stroke's width along every segment."""
     m = Image.new("L", size, 0)
     d = ImageDraw.Draw(m)
     for s in strokes:
         if upto is not None and s.get("t0_ms", 0) > upto:
             continue
-        w = max(1, int(round(s.get("width", 4))))
+        w = float(s.get("width", 4))
         for line in parse_path(s["path"]):
-            if len(line) >= 2:
-                d.line(line, fill=255, width=w, joint="curve")
-            elif len(line) == 1:
+            for (x0, y0), (x1, y1) in zip(line, line[1:]):
+                vx, vy = x1 - x0, y1 - y0
+                n = (vx * vx + vy * vy) ** 0.5
+                if n < 1e-6:
+                    continue
+                nx, ny = -vy / n * w / 2, vx / n * w / 2
+                d.polygon([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], fill=255)
+            if len(line) == 1:
                 x, y = line[0]
                 d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=255)
     return m
