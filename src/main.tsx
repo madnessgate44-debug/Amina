@@ -5,6 +5,7 @@ import './index.css';
 import { installAiGate } from './utils/aiGate';
 import { ManifestPlayer } from './components/curriculum/ManifestPlayer';
 import { maybeSeedDevLearner } from './dev/seedLearner';
+import VisualLab from './dev/VisualLab';
 
 installAiGate();
 
@@ -16,6 +17,15 @@ const start = () => {
     void fetch(manifestPath)
       .then((r) => r.json())
       .then((m) => root.render(<StrictMode><div className="h-[100dvh]"><ManifestPlayer manifest={m} /></div></StrictMode>));
+    return;
+  }
+  if (new URLSearchParams(window.location.search).has('visuals')) {
+    // Preview page for the visual teaching templates. No learner data, no lesson route.
+    root.render(
+      <StrictMode>
+        <VisualLab />
+      </StrictMode>,
+    );
     return;
   }
   root.render(
