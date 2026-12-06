@@ -7,50 +7,39 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=block">
 <style>
   html, body { margin: 0; background: #1a1a2e; height: 100%; overflow: hidden; }
-  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  #out { display: block; width: 100%; height: auto; max-height: 100%; background: #F3EBDC; }
+  #out { display: block; width: 100%; height: auto; max-height: 100vh; margin: auto; background: #F3EBDC; }
   .p5Canvas { display: none !important; }
-  #line {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
-    font-family: 'Cairo', system-ui, sans-serif; font-weight: 700;
-    font-size: clamp(17px, 4.4vw, 34px); line-height: 1.55; text-align: center;
-    color: #2B2233; background: linear-gradient(to top, rgba(243,235,220,.97) 55%, rgba(243,235,220,0));
-    opacity: 0; transition: opacity .35s ease;
-    text-shadow: 0 1px 0 rgba(255,255,255,.6);
-  }
+  #line { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    font-family: 'Cairo', system-ui, sans-serif; font-weight: 700; font-size: clamp(17px, 4.4vw, 34px); line-height: 1.55;
+    text-align: center; color: #2B2233; background: linear-gradient(to top, rgba(243,235,220,.97) 55%, rgba(243,235,220,0));
+    opacity: 0; transition: opacity .3s ease; }
   #line.on { opacity: 1; }
-  #fps { position: fixed; top: 8px; left: 8px; font: 12px ui-monospace, monospace; color: #fff8; display: none; }
+  #fps { position: fixed; top: 8px; left: 8px; font: 12px ui-monospace, monospace; color: #fff9; display: none; }
   #hint { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-          font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 20px; color: #fff; background: rgba(26,26,46,.55); }
+          font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 20px; color: #fff; background: rgba(26,26,46,.45); }
 </style>
 <script src="vendor/p5.min.js"></script>
 <script src="vendor/p5.brush.js"></script>
 </head>
 <body>
-<div id="stage"><canvas id="out" width="1920" height="1080"></canvas></div>
-<div id="line"></div>
-<div id="fps"></div>
-<div id="hint">اضغط للتشغيل</div>
-
-<!-- the engine, unchanged, in its own load order -->
+<canvas id="out" width="1920" height="1080"></canvas>
+<div id="line"></div><div id="fps"></div><div id="hint">اضغط للتشغيل</div>
 <script src="config.js"></script>
 <script src="core.js"></script>
 <script src="clawd.js"></script>
 <script src="timeline.js"></script>
-<!-- the lesson: six lines, six cue windows, one continuous page -->
 <script src="cues.js"></script>
 <script src="nile.js"></script>
 <script>
-(() => {
+(async () => {
   const q = new URLSearchParams(location.search);
   const DUR = window.NILE_DUR;
-  const frozen = q.has('t') ? parseFloat(q.get('t')) : null;   // stills: ?t=6.2
-  const stats = q.has('stats');
+  const frozen = q.has('t') ? parseFloat(q.get('t')) : null;
   const lineEl = document.getElementById('line');
   const fpsEl = document.getElementById('fps');
-  if (stats) fpsEl.style.display = 'block';
-
+  const hint = document.getElementById('hint');
+  if (q.has('stats')) fpsEl.style.display = 'block';
+  for (let i = 0; i < 200 && !window.ready; i++) await new Promise((r) => setTimeout(r, 100));
   let shown = -1;
   function updateLine(t) {
     const i = window.NILE_CUES.findIndex((c) => t >= c.t0 && t < c.t1);
@@ -60,35 +49,37 @@
     lineEl.textContent = window.NILE_CUES[i].ar;
     lineEl.classList.add('on');
   }
-
-  // The clock. Narration files are optional: if /runtime/audio/line1.wav (etc.)
-  // exists it drives the clock, otherwise wall time does. Same contract as the
-  // lesson player: a page with no audio still plays.
-  const audio = new Audio();
-  let audioReady = false;
-  fetch('audio/line1.wav', { method: 'HEAD' }).then((r) => { audioReady = r.ok; }).catch(() => {});
-
-  let frames = 0, tSum = 0, fpsT = performance.now(), busy = false;
-  const t0 = performance.now();
-
-  async function frame() {
-    requestAnimationFrame(frame);
-    if (!window.ready || busy) return;
-    busy = true;
-    const now = performance.now();
-    const t = frozen != null ? frozen : ((now - t0) / 1000) % DUR;
-    const f0 = performance.now();
-    try { await window.renderAt(t, 'image/jpeg', 0.9); updateLine(t); }
-    catch (e) { console.error(e); }
-    const dt = performance.now() - f0;
-    frames++; tSum += dt;
-    if (stats && now - fpsT > 1000) {
-      fpsEl.textContent = (1000 / (tSum / frames)).toFixed(1) + ' fps · ' + (tSum / frames).toFixed(0) + ' ms/frame · t=' + t.toFixed(1);
-      frames = 0; tSum = 0; fpsT = now;
-    }
-    busy = false;
+  function drawAt(t) {
+    T = t; LETTERS = []; CAM = LAST_CAM = null;
+    push(); translate(-W / 2, -H / 2);
+    BOILN = Math.floor(T * BOIL); CLAWD_N = 0; boilSeed('frame'); noiseSeed(77);
+    image(paperG, 0, 0);
+    drawWorld(T);
+    pop();
+    composite(t);
+    updateLine(t);
   }
-  requestAnimationFrame(frame);
+  const audio = new Audio('audio/all.wav');
+  audio.preload = 'auto';
+  let audioReady = false;
+  audio.addEventListener('canplaythrough', () => { audioReady = true; });
+  const startAudio = () => audio.play().then(() => { hint.style.display = 'none'; }).catch(() => { hint.style.display = 'flex'; });
+  hint.addEventListener('click', startAudio);
+  setTimeout(() => audio.load(), 300);
+  const t0 = performance.now();
+  let frames = 0, tSum = 0, fpsT = t0;
+  function loop() {
+    const f0 = performance.now();
+    const t = frozen != null ? frozen : (audioReady && !audio.paused ? audio.currentTime : (f0 - t0) / 1000) % DUR;
+    try { drawAt(t); } catch (e) { console.error('frame', e); }
+    frames++; tSum += performance.now() - f0;
+    if (q.has('stats') && performance.now() - fpsT > 1000) {
+      fpsEl.textContent = (1000 / (tSum / frames)).toFixed(1) + ' fps · ' + (tSum / frames).toFixed(0) + ' ms/frame';
+      frames = 0; tSum = 0; fpsT = performance.now();
+    }
+    if (frozen == null) requestAnimationFrame(loop);
+  }
+  loop();
 })();
 </script>
 </body>
