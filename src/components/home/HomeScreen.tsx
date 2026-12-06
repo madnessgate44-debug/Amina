@@ -377,7 +377,7 @@ export const HomeScreen: React.FC = () => {
                 </button>
               ))}
           </div>
-          {!bookManifest && !bookPlanData && !bookPlan?.videoPath && (
+          {!bookManifest && !bookPlanData && !bookPlan?.videoPath && !bookPlan?.pagePath && (
             <button
               type="button"
               onClick={() => setBookOpen((v) => !v)}
