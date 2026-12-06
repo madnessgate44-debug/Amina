@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amina.local/schemas/word.schema.json",
+  "title": "WORD script - one field, the term written into it, the definition part by part, one example",
+  "description": "Field names follow SCRIPT_FORMAT_V2.md, including its glyph names. No cast, no camera, no chain: a key from another method is a rejection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template", "language", "method_rule", "source", "runtime_s", "caption", "lines", "field", "word", "definition", "example"],
+  "properties": {
+    "template": { "const": "WORD" },
+    "language": {
+      "enum": ["ar", "en", "fr"],
+      "description": "Narration language. Must equal the language of the source paragraph."
+    },
+    "method_rule": {
+      "type": "string", "minLength": 10, "maxLength": 240,
+      "description": "One sentence: what in the text made it choose this method."
+    },
+    "source": { "$ref": "#/$defs/source" },
+    "runtime_s": { "type": "number", "minimum": 15, "maximum": 25 },
+    "caption": {
+      "type": "string", "maxLength": 80,
+      "description": "Empty, or one sentence of the source paragraph, its own wording. It may not repeat the definition."
+    },
+    "lines": {
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "field": { "$ref": "#/$defs/field" },
+    "word": { "$ref": "#/$defs/word" },
+    "definition": { "$ref": "#/$defs/definition" },
+    "example": { "$ref": "#/$defs/example" }
+  },
+  "x_grounding": {
+    "note": "Grounding rules the validator applies. A script can pass the shape and still be rejected here.",
+    "entity_rule": "The word, the definition and the example must each appear in the source paragraph, compared on normalized text. The definition is the paragraph's own wording, not a rewrite; the example is a sentence of the paragraph.",
+    "parts_rule": "Every definition.parts[].text must appear inside definition.text, and the parts must occur there in the order they are listed. A part that is not in the definition is a rejection.",
+    "glyph_rule": "glyph names a pen mark from the closed set. A glyph names no entity, so it needs no paragraph grounding; the same glyph may not be used twice in one definition.",
+    "caption_rule": "caption is empty or one sentence of the source paragraph, in its own wording. It may not repeat the definition: that is the caption card he caught at 390 px.",
+    "line_rule": "Narration is spoken, not quoted: a line may rephrase the paragraph into the paragraph's spoken language, but it must keep at least two consecutive words of the paragraph, so a line that drifts to another lesson is caught.",
+    "window_rule": "Every timed thing carries its window: a line its t0 and t1, a word, definition, example or part its at, and the reveal its own seconds. Every time must fall inside 0..runtime_s, lines must not overlap and each line must last at least 1.0 s.",
+    "language_rule": "language must equal the language the source paragraph is written in, and template must equal the method the selector picks from that paragraph."
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "unit", "lesson", "pages"],
+      "properties": {
+        "book": { "type": "string", "minLength": 2 },
+        "unit": { "type": "string" },
+        "lesson": { "type": "string", "minLength": 2 },
+        "pages": {
+          "type": "string",
+          "pattern": "^[0-9\u0660-\u0669]{1,3}([-\u2013][0-9\u0660-\u0669]{1,3})?$"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t0", "t1", "text"],
+      "properties": {
+        "t0": { "type": "number", "minimum": 0 },
+        "t1": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir", "s"],
+      "description": "How the field draws itself in: direction and seconds.",
+      "properties": {
+        "dir": { "enum": ["rtl", "ltr", "top", "center"] },
+        "s": { "type": "number", "minimum": 0.4, "maximum": 6 }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "world", "reveal"],
+      "properties": {
+        "kind": {
+          "enum": ["map", "grid"],
+          "description": "map is the doc's simple map, drawn with the latitude and longitude marks the lesson names. grid is the plain field."
+        },
+        "world": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["w", "h"],
+          "properties": {
+            "w": { "type": "integer", "minimum": 1280, "maximum": 8000 },
+            "h": { "type": "integer", "const": 720 }
+          }
+        },
+        "reveal": { "$ref": "#/$defs/reveal" }
+      }
+    },
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "draw", "at"],
+      "properties": {
+        "text": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "draw": { "enum": ["pen", "none"] },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "parts", "at"],
+      "properties": {
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 },
+        "parts": {
+          "type": "array", "minItems": 0, "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "glyph", "at"],
+            "properties": {
+              "text": { "type": "string", "minLength": 2, "maxLength": 40 },
+              "glyph": {
+                "enum": ["pin", "longitude_lines", "latitude_circles", "clock", "dot"],
+                "description": "The doc's names: pin for a place, longitude_lines for lines of longitude, latitude_circles for circles of latitude, clock for time, dot for a point."
+              },
+              "at": { "type": "number", "minimum": 0, "maximum": 25 }
+            }
+          }
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "at"],
+      "properties": {
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 }
+      }
+    }
+  }
+}
