@@ -72,6 +72,16 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
     evidence: 'U1 L2 · p. 8-11 · «La structure des os», the sheet in public/lessons/1-2',
   },
 
+  // Sciences en français 5e, Unité 1 Leçon 3: «Le squelette complet» — 720x1080, 8,265 strokes
+  // against a 41.22 s narration. Mostly thin pencil lettering again, so the same loose mask around
+  // the labels as 1-2.
+  off_scifr_2026_u1_l3: {
+    platePath: '/lessons/1-3/page/plate.webp',
+    pagePath: '/lessons/1-3/page/page.webp',
+    strokesPath: '/lessons/1-3/page/strokes.json',
+    evidence: 'U1 L3 · p. 12-13 · «Le squelette complet», the sheet in public/lessons/1-3',
+  },
+
   // اللغة العربية, الوحدة الأولى, الدرس الأول: «سر الحياة» — manifest folder ar-g5-u1-01.
   // Its explanation is a rendered video, so the render agent only has to drop the file at this
   // path: the app plays whatever sits there.
