@@ -282,9 +282,9 @@ export const OnboardingFlow: React.FC = () => {
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {([
-                  ['ar', 'العربية 🇪🇬'],
-                  ['en', 'English 🇬🇧'],
-                  ['fr', 'Français 🇫🇷'],
+                  ['ar', 'العربية'],
+                  ['en', 'English'],
+                  ['fr', 'Français'],
                 ] as const).map(([code, label]) => (
                   <button
                     key={code}
