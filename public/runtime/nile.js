@@ -15,6 +15,13 @@
     const n = Math.max(2, Math.round(P.length * clamp(p)));
     return P.slice(0, n);
   }
+  // A drawn line: a very thin ribbon through the points, outlined by the ink brush.
+  // (brush.spline, which inkLine uses, lays down nothing in this build.)
+  function stroke(P, w, col, sw = 0.9) {
+    if (P.length < 2) return;
+    paint(ribbon(P, w, w), { ink: col, sw });
+  }
+
   function ripple(y, x0, x1, ph, amp = 7, step = 90) {
     const P = [];
     for (let x = x0; x <= x1; x += step) P.push([x, y + Math.sin(x * 0.004 + ph) * amp]);
@@ -39,12 +46,12 @@
     paint(rectPts(-200, HOR, W + 400, BED - HOR + 60), { wash: PAL.sky, washOp: 150 * p, ink: null });
     paint(rectPts(-200, BED - 150, W + 400, 150), { wash: PAL.teal, washOp: 70 * p, ink: null });
     boilSeed('shore');
-    inkLine(partial(ripple(HOR, W + 120, -120, 0.6, 10, 70), p), 1.15, PAL.indigo, 'ink', 0.7);
-    inkLine(partial(ripple(BED, W + 120, -120, 2.1, 8, 70), p), 1.0, PAL.indigo, 'ink', 0.7);
+    stroke(partial(ripple(HOR, W + 120, -120, 0.6, 10, 70), p), 5, PAL.indigo, 0.9);
+    stroke(partial(ripple(BED, W + 120, -120, 2.1, 8, 70), p), 4, PAL.indigo, 0.8);
     for (let k = 0; k < 3; k++) {
       boilSeed('cur' + k);
       const y = HOR + 110 + k * 120, ph = t * (0.5 + k * 0.2) + k * 2;
-      inkLine(partial(ripple(y, W + 60, 260, ph, 6, 110), seg(t, 1.2 + k * 0.5, 6.5)), 0.6, mixCol(PAL.sky, PAL.indigo, 0.55), 'inkfine', 0.6);
+      stroke(partial(ripple(y, W + 60, 260, ph, 6, 110), seg(t, 1.2 + k * 0.5, 6.5)), 3, mixCol(PAL.sky, PAL.indigo, 0.5), 0.6);
     }
   }
 
@@ -60,7 +67,7 @@
         const u = k / 6;
         P.push([x + Math.sin(u * 2.2 + i) * 22 + sway * u * u, BED - 10 - h * u]);
       }
-      paint(ribbon(P, 20 + hash(i + 7) * 12, 6), { wash: PAL.sap, washOp: 210 * p, ink: PAL.ink, sw: 0.7, curv: 0.7 });
+      paint(ribbon(P, 20 + hash(i + 7) * 12, 6), { wash: PAL.sap, washOp: 210 * p, ink: PAL.ink, sw: 0.7 });
     }
   }
 
@@ -94,7 +101,7 @@
       const flap = Math.sin(t * 8 + i * 1.7) * 18;
       const s = 1 - i * 0.12;
       const P = [[x - 54 * s, y + flap], [x - 22 * s, y - 16 * s], [x, y + 4 * s], [x + 22 * s, y - 16 * s], [x + 54 * s, y + flap]];
-      inkLine(partial(P, born), 1.3, PAL.ink, 'ink', 0.55);
+      stroke(partial(P, born), 6, PAL.ink, 0.9);
     }
   }
 
@@ -119,7 +126,7 @@
     for (let i = 0; i < 6; i++) {
       boilSeed('tooth' + i);
       const tx = x - 400 * g + i * 22 * g;
-      inkLine([[tx, y + 6], [tx + 7, y + 16], [tx + 14, y + 6]], 0.7, PAL.ink, 'inkfine', 0.3);
+      stroke([[tx, y + 6], [tx + 7, y + 16], [tx + 14, y + 6]], 3, PAL.ink, 0.6);
     }
   }
 
