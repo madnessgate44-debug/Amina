@@ -135,13 +135,14 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     audioDeadRef.current = true;
     fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
   }, []);
-  // The sheet runs past the photograph. The page is 2:3 and a phone is taller, so the paper itself is
-  // carried above and below it: the plate is drawn again, mirrored across the page's own top and
-  // bottom edge. The reflection starts on the page's edge pixels, so there is no seam at the edge and
-  // the grain keeps its scale; nothing drawn is cropped, scaled or repeated sideways.
+  // The sheet runs past the photograph. The page is 2:3 and a phone is taller, so the bands above and
+  // below it are painted the page's own paper colour, the sheet's top and bottom edges are feathered
+  // into it, and one noise layer covers the whole player so the flat paper and the photograph read as
+  // one sheet. No bitmap is copied to do it: a stretched webp shows its block edges as a grid.
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [backdrop, setBackdrop] = useState<string | null>(null);
+  const [sheetSize, setSheetSize] = useState<{ w: number; h: number } | null>(null);
+  const [paperTone, setPaperTone] = useState<string | null>(null);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -159,48 +160,71 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    if (!box.w || !box.h) return;
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
       if (cancelled) return;
-      const natW = img.naturalWidth;
-      const natH = img.naturalHeight;
-      if (!natW || !natH) return;
-      const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+      const W = img.naturalWidth;
+      const H = img.naturalHeight;
+      if (!W || !H) return;
+      setSheetSize({ w: W, h: H });
+      // The paper's own colour: the median of four corner patches, so neither crayon nor the sheet's
+      // edge can pull it.
       const c = document.createElement('canvas');
-      c.width = Math.round(box.w * dpr);
-      c.height = Math.round(box.h * dpr);
-      const g = c.getContext('2d');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
       if (!g) return;
-      g.scale(dpr, dpr);
-      const scale = Math.min(box.w / natW, box.h / natH);
-      const pw = natW * scale;
-      const ph = natH * scale;
-      const px = (box.w - pw) / 2;
-      const py = (box.h - ph) / 2;
-      const sheet = (clipY: number, clipH: number, flipAt: number) => {
-        if (clipH <= 0) return;
-        g.save();
-        g.beginPath();
-        g.rect(0, clipY, box.w, clipH);
-        g.clip();
-        g.translate(0, flipAt * 2);
-        g.scale(1, -1);
-        g.drawImage(img, px, py, pw, ph);
-        g.restore();
+      g.drawImage(img, 0, 0);
+      const P = 12;
+      const corners: Array<[number, number]> = [
+        [2, 2],
+        [W - P - 2, 2],
+        [2, H - P - 2],
+        [W - P - 2, H - P - 2],
+      ];
+      const vals: number[][] = [[], [], []];
+      for (const [x, y] of corners) {
+        let data: ImageData;
+        try {
+          data = g.getImageData(x, y, P, P);
+        } catch {
+          return;
+        }
+        for (let i = 0; i < data.data.length; i += 4) {
+          vals[0].push(data.data[i]);
+          vals[1].push(data.data[i + 1]);
+          vals[2].push(data.data[i + 2]);
+        }
+      }
+      const med = (a: number[]) => {
+        a.sort((q, r) => q - r);
+        return a[Math.floor(a.length / 2)];
       };
-      // The paper under the sheet, then its reflection above and below it.
-      g.drawImage(img, px, py, pw, ph);
-      sheet(0, py, py);
-      sheet(py + ph, box.h - (py + ph), py + ph);
-      setBackdrop(c.toDataURL('image/png'));
+      setPaperTone(`rgb(${med(vals[0])},${med(vals[1])},${med(vals[2])})`);
     };
-    img.src = plateSrc;
+    img.src = pageSrc;
     return () => {
       cancelled = true;
     };
-  }, [plateSrc, box.w, box.h]);
+  }, [pageSrc]);
+
+  // The sheet's own rectangle inside the player, so the feather sits on the page's edge and not on the
+  // player's.
+  const pageBox =
+    sheetSize && box.w && box.h
+      ? (() => {
+          const sc = Math.min(box.w / sheetSize.w, box.h / sheetSize.h);
+          const pw = sheetSize.w * sc;
+          const ph = sheetSize.h * sc;
+          return { left: (box.w - pw) / 2, top: (box.h - ph) / 2, width: pw, height: ph };
+        })()
+      : null;
+
+  // 32 px of alpha at each end of the sheet: the paper fades into the flat colour instead of ending on
+  // a line. The drawing keeps 30 px of margin, so nothing drawn is softened.
+  const feather =
+    'linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,1) 32px, rgba(0,0,0,1) calc(100% - 32px), rgba(0,0,0,0) 100%)';
 
   const [needsTap, setNeedsTap] = useState(gate);
   const [finished, setFinished] = useState(false);
@@ -248,6 +272,7 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
 
   const idBase = useMemo(() => `page-ink-${Math.random().toString(36).slice(2, 9)}`, []);
   const softId = `${idBase}-soft`;
+  const grainId = `${idBase}-grain`;
 
   const w = sheet?.w ?? 1080;
   const h = sheet?.h ?? 1920;
@@ -437,16 +462,24 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
       ref={boxRef}
       className="relative h-full w-full overflow-hidden"
       data-testid="page-draw-lesson"
-      style={{
-        // The page is 2:3 and a phone is taller, so the sheet's own paper is carried edge to edge
-        // behind it by reflection, not by a tile.
-        backgroundColor: '#EFEADA',
-        backgroundImage: backdrop ? `url(${backdrop})` : undefined,
-        backgroundSize: backdrop ? `${box.w}px ${box.h}px` : undefined,
-        backgroundRepeat: 'no-repeat',
-      }}
+      style={{ backgroundColor: paperTone ?? '#EDE4CF' }}
     >
-
+      {/* The sheet, with its top and bottom edges feathered into the paper colour. */}
+      <div
+        className="absolute"
+        style={
+          pageBox
+            ? {
+                left: pageBox.left,
+                top: pageBox.top,
+                width: pageBox.width,
+                height: pageBox.height,
+                WebkitMaskImage: feather,
+                maskImage: feather,
+              }
+            : { inset: 0 }
+        }
+      >
       {/* The empty plate: paper and wood, no crayon. */}
       <img
         src={plateSrc}
@@ -484,6 +517,21 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         {tileNodes}
       </svg>
       )}
+
+      </div>
+
+      {/* One grain over the whole player: the flat paper and the photograph read as one sheet. At 0.04
+          it does not touch the crayon. */}
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        style={{ opacity: 0.04 }}
+      >
+        <filter id={grainId}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter={`url(#${grainId})`} />
+      </svg>
 
       {audioSrc && (
         <audio
