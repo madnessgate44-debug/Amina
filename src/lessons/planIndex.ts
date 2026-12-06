@@ -52,13 +52,24 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
   },
 
   // Sciences en français 5e, Unité 1 Leçon 1: «العظام والعضلات في حركة الذراع» — the sheet the
-  // pipeline traced at 720x1080. There is no narration for this lesson yet, so the sheet carries
-  // the lesson's total duration and no audio file, and the player draws it on wall time.
+  // pipeline traced at 720x1080, drawn on the clock of its own narration (45.40 s). The audio path
+  // is resolved against the strokes file's own folder, so narration.m4a sits beside it.
   off_scifr_2026_u1_l1: {
     platePath: '/lessons/1-1/page/plate.webp',
     pagePath: '/lessons/1-1/page/page.webp',
     strokesPath: '/lessons/1-1/page/strokes.json',
     evidence: 'U1 L1 · p. 6-7 · «العظام والعضلات في حركة الذراع», the sheet in public/lessons/1-1',
+  },
+
+  // Sciences en français 5e, Unité 1 Leçon 2: «La structure des os» — the second sheet, 720x1080,
+  // 8,916 strokes against a 42.80 s narration. Its page is mostly thin pencil lettering, so the
+  // tracer's mask spills further past the ink than 1-1's did (46.7% against 23%): the reveal is
+  // expected to be a little looser around the labels than on 1-1.
+  off_scifr_2026_u1_l2: {
+    platePath: '/lessons/1-2/page/plate.webp',
+    pagePath: '/lessons/1-2/page/page.webp',
+    strokesPath: '/lessons/1-2/page/strokes.json',
+    evidence: 'U1 L2 · p. 8-11 · «La structure des os», the sheet in public/lessons/1-2',
   },
 
   // اللغة العربية, الوحدة الأولى, الدرس الأول: «سر الحياة» — manifest folder ar-g5-u1-01.
