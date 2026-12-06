@@ -557,11 +557,11 @@ export const HomeScreen: React.FC = () => {
           />
           <div className="relative mt-1 flex justify-center">
             <img
-              src="/noor/cut/portrait.png"
+              src="/noor/canonical/portrait.png"
               alt={isArabic ? 'مادموزيل نور' : 'Mademoiselle Noor'}
               draggable={false}
-              className="h-[16.5rem] w-auto object-contain object-bottom drop-shadow-[0_18px_30px_rgba(40,20,8,0.45)]"
-              style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)' }}
+              className="h-[16.5rem] w-auto rounded-[1.75rem] object-cover object-top ring-1 ring-white/15 shadow-[0_18px_30px_rgba(40,20,8,0.45)]"
+              style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)' }}
             />
           </div>
         </section>
@@ -607,7 +607,7 @@ export const HomeScreen: React.FC = () => {
         <section>
           <div className="rounded-3xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/12 px-4 py-4 flex items-center gap-4">
             <img
-              src="/noor/cut/portrait.png"
+              src="/noor/canonical/portrait.png"
               alt=""
               aria-hidden="true"
               draggable={false}

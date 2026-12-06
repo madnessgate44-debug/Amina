@@ -540,7 +540,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
                 >
                   <span className="block w-full h-full rounded-full overflow-hidden">
                     <img
-                      src="/noor/cut/portrait.png"
+                      src="/noor/canonical/portrait.png"
                       alt=""
                       className="w-full h-full object-cover"
                     />

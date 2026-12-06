@@ -154,7 +154,7 @@ export const ProfileScreen: React.FC = () => {
         <div className="p-4 rounded-3xl bg-[#2E1E14] shadow-lg shadow-black/20">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <img src="/noor/cut/portrait.png" alt="" aria-hidden="true" draggable={false} className="w-14 h-14 rounded-full object-cover object-top bg-[#6B4A36] ring-2 ring-[#FFC478]/60 shrink-0 shadow-inner" />
+              <img src="/noor/canonical/portrait.png" alt="" aria-hidden="true" draggable={false} className="w-14 h-14 rounded-full object-cover object-top bg-[#6B4A36] ring-2 ring-[#FFC478]/60 shrink-0 shadow-inner" />
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-white truncate">
                   {studentName}
