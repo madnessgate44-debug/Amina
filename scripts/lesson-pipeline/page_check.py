@@ -8,6 +8,8 @@ and prints how much of the crayon is visible at that moment. --at 0 shows the ba
 duration shows the finished page, so a mid-frame is the interesting one: it should read as a page
 half drawn, never as a rectangle of paper filling in.
 """
+# Paths are read as M/L coordinate pairs, which is what the tracer emits. A curved path would draw
+# fine in the app and be misread here.
 import argparse
 import json
 import re

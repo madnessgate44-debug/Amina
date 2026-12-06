@@ -33,6 +33,8 @@ back inside the muscle.
 It fails when more than --max-unassigned percent of the strokes match no part, because that means the
 palette is wrong, not the drawing, and it fails when a declared part gets no strokes at all.
 """
+# Paths are read as M/L coordinate pairs, which is what the tracer emits. A curved path would draw
+# fine in the app and be misread here.
 import argparse
 import colorsys
 import json

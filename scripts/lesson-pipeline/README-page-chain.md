@@ -17,6 +17,10 @@ In order:
 lesson's names can go straight to `retime_strokes.py`, and a part that fills evenly does not need
 re-ordering. Everything else is required.
 
+`order_passes.py` has to run **before** `retime_strokes.py`. Run on an already-timed file it changes
+nothing a learner sees: every time is kept and the frame at any moment is identical, because the app
+decides what is visible from `t0_ms` alone and the order only decides which pass gets which slot.
+
 The tracer draws in its own clock: on the water-cycle page it spaces the objects over 13.2 s, while
 the lesson's narration runs 77.55 s. Shipped as they come out, the page would finish drawing in the
 first fifth of the lesson and then sit still, so the strokes are retimed into the narration windows
@@ -180,6 +184,13 @@ The water-cycle's real order is `sun, sea, arrow_up, rain, cloud, arrow_down, ti
 from 30.5 s and the cloud from 44.6 s, which is not the order the parts read in on the page. Both the
 shipped file and the re-ordered file pass the gate with that order, which is the check that ordering
 passes does not disturb the assignment.
+
+## A note on the parsers
+
+`name_parts.py` and `page_check.py` read path data as M/L coordinate pairs, which is what the tracer
+emits (`M x y L x y`). A tracer that emitted curves would still draw correctly in the app - SVG
+renders them - while these two scripts would silently misread the geometry. Check the path commands
+before trusting either on a new tracer.
 
 ## 8. Measured on the 1-1 sheet
 
