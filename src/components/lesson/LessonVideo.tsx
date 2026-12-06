@@ -20,6 +20,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({ src, gate, onClose, st
   const ref = useRef<HTMLVideoElement | null>(null);
   const [needsTap, setNeedsTap] = useState(gate);
   const [failed, setFailed] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
 
   // The in-app path mounts this inside the tap that opened the lesson, so the browser already has
   // the gesture sound needs and the voice starts with the picture. A link has no tap, so it stays
@@ -34,9 +35,46 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({ src, gate, onClose, st
     if (started && typeof started.catch === 'function') started.catch(() => setNeedsTap(true));
   }, [gate, src]);
 
+  // The poster shows the file's own first frame instead of a blank sheet, because the link is what
+  // a school sees first and a blank cream screen reads as unfinished. Metadata alone does not make
+  // the browser decode a frame, so the frame is painted by starting the file muted (muted playback
+  // needs no gesture) and pausing it again immediately, behind the poster, with the sound restored.
+  // Until a frame really exists the poster keeps its plain cream, so it never flashes black.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !needsTap) return undefined;
+    let cancelled = false;
+    const paint = () => {
+      if (cancelled) return;
+      const wasMuted = v.muted;
+      v.muted = true;
+      const settle = () => {
+        if (cancelled) return;
+        try {
+          v.pause();
+          v.currentTime = 0.04;
+        } catch {
+          /* the file may already be gone; the plain cream poster stays */
+        }
+        v.muted = wasMuted;
+        setFrameReady(true);
+      };
+      const started = v.play();
+      if (started && typeof started.then === 'function') started.then(settle).catch(settle);
+      else settle();
+    };
+    if (v.readyState >= 1) paint();
+    else v.addEventListener('loadedmetadata', paint, { once: true });
+    return () => {
+      cancelled = true;
+      v.removeEventListener('loadedmetadata', paint);
+    };
+  }, [needsTap, src]);
+
   const start = () => {
     const v = ref.current;
     if (!v) return;
+    v.currentTime = 0; // the frame the poster showed is a hair past zero; the lesson starts at zero
     const started = v.play();
     if (started && typeof started.then === 'function') {
       started.then(() => setNeedsTap(false)).catch(() => setNeedsTap(true));
@@ -68,7 +106,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({ src, gate, onClose, st
           type="button"
           onClick={start}
           aria-label={startLabel}
-          className="absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-6 bg-[#f6efe3]"
+          className={`absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-6 ${frameReady ? 'bg-[#f6efe3]/55' : 'bg-[#f6efe3]'}`}
         >
           <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[#12403F] shadow-lg">
             <svg viewBox="0 0 24 24" className="h-11 w-11 fill-[#FFD25E]" aria-hidden="true">
