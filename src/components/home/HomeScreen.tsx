@@ -478,7 +478,10 @@ export const HomeScreen: React.FC = () => {
               // The start button speaks the lesson's language, not the interface's: a French-track
               // sheet says Commencer, an Arabic one says ابدأ الدرس.
               startLabel={
-                pickedBook?.rtl ? 'ابدأ الدرس' : isFrench ? 'Commencer' : 'Start'
+                // The lesson's script wins: an Arabic sheet says ابدأ الدرس, a Latin-script one says
+                // Commencer - the right word for an Arabic or French reader of a French lesson. Only
+                // an English interface gets the English word.
+                pickedBook?.rtl ? 'ابدأ الدرس' : isArabic || isFrench ? 'Commencer' : 'Start'
               }
             />
           ) : lessonPick === 'book' && bookPlan?.videoPath ? (
