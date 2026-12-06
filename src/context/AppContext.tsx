@@ -411,7 +411,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const nowIso = new Date().toISOString();
             const presetStudent: Student = {
               id: 'student_link_' + Date.now(),
-              name: '',
+              name: 'ياسمين',
               age: 10,
               grade: 'الصف الخامس الابتدائي (Grade 5)',
               country: 'مصر (Egypt)',
@@ -423,8 +423,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               interviewAnswers: {
                 enjoyMost: '',
                 hardest: '',
-                learningStyle: '',
-                sessionDuration: '',
+                learningStyle: 'visual',
+                sessionDuration: '15min',
                 upcomingExams: '',
               },
               addressForm: 'f',

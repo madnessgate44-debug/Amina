@@ -34,6 +34,10 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
   off_scifr_2026_u9_l3: {
     planPath: '/lessons/water-cycle/plan.json',
     audioBase: '/lessons/water-cycle/',
+    // The night-look water-cycle lesson, encoded by the renderer: 126.56 s, 720x1280,
+    // h264 + aac mono. A file plays from a link without a gesture, so this is what the
+    // demo link opens.
+    videoPath: '/lessons/water-cycle/lesson.mp4',
     evidence: 'U9 L3 · plan end card «إلى أين يذهب الماء؟ · دورة الماء» matches the lesson title',
   },
 
