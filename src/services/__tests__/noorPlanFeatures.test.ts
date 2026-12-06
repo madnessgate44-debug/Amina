@@ -83,7 +83,7 @@ test('nav follows the Figma design: Noor is the Accueil surface itself, shell ke
   const home = readFileSync(new URL('../../components/home/HomeScreen.tsx', import.meta.url), 'utf8');
   // She used to float over Accueil as a summon button; HOME is now her own room,
   // so the rule is that she is present on Accueil (and only Accueil), not a chip.
-  assert.ok(home.includes('/noor/canonical/portrait.png'));
+  assert.ok(home.includes('/noor/cut/portrait.png'));
   assert.ok(!home.includes('Floating Noor Avatar Button'));
   const nav = readFileSync(new URL('../../components/layout/BottomNav.tsx', import.meta.url), 'utf8');
   for (const id of ["'home'", "'feed'", "'learn'", "'profile'"]) assert.ok(nav.includes(`id: ${id}`));

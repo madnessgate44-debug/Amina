@@ -23,7 +23,7 @@ export const ConceptC: React.FC = () => {
         <p className="mt-2 text-[12px] opacity-80">{ar ? 'حرّكي الدراع وشوفي العضلة بتتغيّر' : 'Bouge le bras, vois le muscle changer'}</p>
       </div>
       <div className="absolute bottom-24 inset-x-0 px-3 flex items-end gap-2">
-        <img src="/noor/canonical/face-encouraging.png" alt="" className="w-[30%] max-w-[120px] rounded-3xl border-4 border-white/90 shadow-xl object-cover object-top h-36" draggable={false} />
+        <img src="/noor/encouraging.webp" alt="" className="w-[30%] max-w-[120px] rounded-3xl border-4 border-white/90 shadow-xl object-cover object-top h-36" draggable={false} />
         <div className="relative mb-3 flex-1 rounded-3xl rounded-es-none bg-white/95 text-slate-900 px-4 py-3 text-[15px] font-extrabold leading-snug shadow-xl">
           {ar ? 'شوفتي؟ لما بتثني الكوع الأحمر بيتقلص. جربي بنفسك!' : 'Tu vois ? Quand tu plies le coude, le rouge se contracte. À toi d’essayer !'}
         </div>
