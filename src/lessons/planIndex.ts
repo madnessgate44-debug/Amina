@@ -10,11 +10,18 @@
  * subject). A lesson that is not here falls back to its manifest, and then to the old lesson
  * path, so adding an entry is always additive.
  */
+import { MANIFEST_LESSONS } from './manifestIndex';
+
 export interface LessonPlanRef {
-  /** plan.json path, relative to the site root. */
-  planPath: string;
+  /** plan.json path, relative to the site root. Omitted when the lesson ships as a video. */
+  planPath?: string;
   /** Prefix joined with each beat's audio file name. Omit when the plan has no narration. */
   audioBase?: string;
+  /**
+   * A rendered mp4 of the whole lesson, played full screen instead of the live renderer. The demo
+   * plays this: a file cannot drop frames, drift from its narration or start late.
+   */
+  videoPath?: string;
   /** What was compared on both sides, kept so the pairing can be re-checked. */
   evidence: string;
 }
@@ -29,6 +36,25 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
     audioBase: '/lessons/water-cycle/',
     evidence: 'U9 L3 · plan end card «إلى أين يذهب الماء؟ · دورة الماء» matches the lesson title',
   },
+
+  // اللغة العربية, الوحدة الأولى, الدرس الأول: «سر الحياة» — manifest folder ar-g5-u1-01.
+  // Its explanation is a rendered video, so the render agent only has to drop the file at this
+  // path: the app plays whatever sits there.
+  off_ar_2026_u1_l1: {
+    videoPath: '/lessons/ar-g5-u1-01/lesson.mp4',
+    evidence: 'U1 L1 · p. 7-8 · same title (manifest ar-g5-u1-01)',
+  },
+};
+
+/**
+ * Resolve the lesson id a link names to the id this map is keyed by. Both spaces are accepted,
+ * because a link may carry the curriculum id or the manifest slug the folder is named after.
+ */
+export const resolvePlanLessonId = (raw: string): string => {
+  const id = raw.trim();
+  if (PLAN_LESSONS[id]) return id;
+  const byManifest = Object.entries(MANIFEST_LESSONS).find(([, m]) => m.manifestId === id);
+  return byManifest ? byManifest[0] : id;
 };
 
 /** Plan for an official lesson id, or null when that lesson has none yet. */
