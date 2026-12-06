@@ -474,28 +474,34 @@ def main() -> int:
         with open(args.scene_windows, encoding="utf-8") as handle:
             document["scene_windows"] = json.load(handle)
 
-    with open(args.out, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, ensure_ascii=False, indent=1)
-
-    if args.proof:
-        cv2.imwrite(args.proof, np.hstack([page, composite]))
-
-    seconds = time.time() - started
+    payload = json.dumps(document, ensure_ascii=False, indent=1)
     report = {
         "page": args.page, "plate": args.plate, "out": args.out,
         "crayon_px": crayon_px, "coverage": round(coverage, 5), "spill": round(spill, 4),
         "strokes": len(out_strokes), "groups": len(plan),
-        "file_bytes": os.path.getsize(args.out), "final_diff_px": diff_px,
-        "seconds": round(seconds, 1), "duration_ms": duration_ms,
+        "file_bytes": len(payload.encode("utf-8")), "final_diff_px": diff_px,
+        "seconds": round(time.time() - started, 1), "duration_ms": duration_ms,
     }
+
+    if coverage < args.min_coverage:
+        print(json.dumps(report, indent=1))
+        if args.json_report:
+            with open(args.json_report, "w", encoding="utf-8") as handle:
+                json.dump(report, handle, indent=1)
+        print(f"FAIL: the mask reaches {coverage:.2%} of the crayon, below {args.min_coverage:.2%}. "
+              f"Nothing written to {args.out}.", file=sys.stderr)
+        return 1
+
+    with open(args.out, "w", encoding="utf-8") as handle:
+        handle.write(payload)
+
+    if args.proof:
+        cv2.imwrite(args.proof, np.hstack([page, composite]))
+
     print(json.dumps(report, indent=1))
     if args.json_report:
         with open(args.json_report, "w", encoding="utf-8") as handle:
             json.dump(report, handle, indent=1)
-    if coverage < args.min_coverage:
-        print(f"FAIL: the mask reaches {coverage:.2%} of the crayon, below {args.min_coverage:.2%}",
-              file=sys.stderr)
-        return 1
     return 0
 
 

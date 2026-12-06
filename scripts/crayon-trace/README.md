@@ -25,6 +25,32 @@ you can look at what the app will end on; `--duration-ms` sets the drawing lengt
 (default 1200 ms per drawn object); `--audio NAME` and `--scene-windows FILE` copy
 the lesson-side keys into the same file; `--json-report FILE` saves the report.
 
+## Command line and exit behaviour
+
+This is the exact string to wire in, with absolute paths:
+
+```
+python3 scripts/crayon-trace/trace_page.py --page <page.png> --plate <plate.png> --out <strokes.json>
+```
+
+**Exit 0**: `--out` is written and one JSON report is printed on stdout.
+**Exit 1**: nothing is written to `--out`. The reason is on stderr, and the run
+fails in one of these ways:
+
+| exit | stderr | when |
+|---|---|---|
+| 1 | `cannot read page image: ...` | the page path is wrong or not an image |
+| 1 | `cannot read plate image: ...` | the plate path is wrong or not an image |
+| 1 | `page and plate are identical: nothing is drawn on the page` | the two files are the same shot |
+| 1 | `page is WxH and plate is WxH; the two photographs must share an aspect ratio ...` | different framing; the plate is not stretched to fit |
+| 1 | `the difference covers N% of the frame, so page and plate are not registered ...` | different sheet, different light, or a different camera position |
+| 1 | `FAIL: the mask reaches N% of the crayon, below 99%. Nothing written to <out>.` | the trace ran but missed crayon |
+
+A run that exits 1 leaves no partial file behind, so a caller can treat the exit
+code as the whole contract: `0` means `--out` exists and passed the gate. The
+report is printed on stdout in every case except the four guards, which stop
+before tracing and print only the message.
+
 ## What the two photographs must satisfy
 
 The mask is the pixel difference between page and plate, so anything that differs
