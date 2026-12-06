@@ -3,6 +3,20 @@
 The chain is: sheet (page + plate) -> tracer -> strokes -> **these stages** -> the four files the app
 loads. Nothing here draws and nothing here invents an object.
 
+In order:
+
+| stage | what it does | needs |
+| --- | --- | --- |
+| `name_parts.py` | gives each stroke the name of the part it belongs to | the sheet's palette and page |
+| `order_passes.py` | orders each part's passes along the crayon | nothing |
+| `retime_strokes.py` | puts the strokes on the narration's clock | narration windows, group-to-beat map |
+| `assign_groups.py` | checks the assignment before anything ships | narration windows, the sheet's draw order |
+| `build_page_chain.py` | runs the chain and emits the four files | all of the above |
+
+`name_parts.py` and `order_passes.py` are optional: a sheet whose tracer groups already carry the
+lesson's names can go straight to `retime_strokes.py`, and a part that fills evenly does not need
+re-ordering. Everything else is required.
+
 The tracer draws in its own clock: on the water-cycle page it spaces the objects over 13.2 s, while
 the lesson's narration runs 77.55 s. Shipped as they come out, the page would finish drawing in the
 first fifth of the lesson and then sit still, so the strokes are retimed into the narration windows
@@ -101,3 +115,83 @@ difference of only 18 to 25 levels out of 255, which is exactly where paper and 
 what you drew was not crayon. On the lossy water-cycle pair: coverage 100%, spill 69.4%. On a
 lossless pair the two numbers should look very different, and if spill stays high while the picture
 looks clean, the pair is still not the same photograph.
+
+## 5. name_parts.py: the parts by name, not by connected crayon
+
+    python3 name_parts.py --strokes traced.json --parts parts.json --page page.png --out named.json
+
+The tracer groups by connected crayon. On the 1-1 sheet ("العظام والعضلات في حركة الذراع") that gave
+four groups for the title's four words and **one** group holding the arm, the muscle and the arrow
+together, because on that sheet they touch. Grouping by connection cannot separate them, so the names
+come from the sheet's own palette: each part declares its colours and, where two parts share one, a
+region in page fractions.
+
+The colour comes from the page, not from the stroke. A thin crayon strand is mostly paper, so the
+tracer's own sample of it drifts light and grey, and light grey sits closer to blue than to pencil: on
+the first run of this sheet that put 1,512 arrow strokes into the muscle, and the arrow started
+drawing itself in the middle of the muscle's window. Reading the most saturated inked pixel beside the
+stroke instead, and comparing colours in hue-saturation-value so a dark ochre strand is not mistaken
+for pencil, fixed it. Same stage, same inputs, 3,600 strokes in the muscle and none of them on the
+arrow.
+
+Measured on the 1-1 sheet at 720x1080: title 1,170 strokes, arm 22,609, muscle 3,600, arrows 381,
+nothing unassigned. It fails above 2% unassigned strokes, and it fails if a declared part gets no
+strokes at all, because either means the palette does not describe the sheet.
+
+## 6. order_passes.py: fill a part the way a hand fills it
+
+    python3 order_passes.py --strokes named.json --out ordered.json --cell 24 --start top-left
+
+The tracer emits passes in the order of its own traversal, so a filled area revealed on the clock
+shows holes that close later: at 25 s the 1-1 muscle was patchy while the arm was continuous. Two
+cheap re-orderings were tried first and both looked worse than the tracer's own order: a banded sweep
+left a white hole inside the arm where the sweep had passed but the fill passes had not, and a
+Hilbert curve order split the arm with a vertical white gap.
+
+What works is a greedy nearest-neighbour chain inside each part: start at the part's top-left corner,
+then always take the nearest pass not yet drawn, so consecutive passes are close and the part fills in
+a compact region that grows. It changes order only: same strokes, same geometry, widths, colours and
+times; the stroke multiset is checked and the stage refuses to write if it changed.
+
+Measured on the shipped water-cycle page, 7,184 strokes in 0.14 s, mean jump between consecutive
+passes before and after:
+
+| part | strokes | mean jump before | after | worst before | after |
+| --- | --- | --- | --- | --- | --- |
+| sea | 2,341 | 39.1 px | 7.7 px | 660 px | 616 px |
+| cloud | 1,310 | 23.7 | 8.7 | 252 | 196 |
+| title | 1,190 | 33.4 | 12.1 | 555 | 445 |
+| arrow_up | 890 | 25.2 | 9.0 | 357 | 174 |
+| sun | 790 | 30.4 | 9.9 | 367 | 187 |
+| rain | 384 | 24.3 | 12.4 | 171 | 233 |
+| arrow_down | 279 | 31.2 | 11.2 | 216 | 165 |
+
+The worst jump stays large for parts with disconnected lobes (the sea wraps the page), which is
+honest: a chain that visits every pass of a part must cross the gap between its lobes once.
+
+## 7. The draw-order gate
+
+The first version of the gate required the title to be drawn in the last beat, which was true of the
+water-cycle page and false of the 1-1 sheet, where the title is written first. It now takes the
+sheet's own draw order (`--draw-order title,arm,muscle,arrows`) and fails only when the beats draw a
+later part before an earlier one, or leave a part undrawn.
+
+The water-cycle's real order is `sun, sea, arrow_up, rain, cloud, arrow_down, title`: rain is drawn
+from 30.5 s and the cloud from 44.6 s, which is not the order the parts read in on the page. Both the
+shipped file and the re-ordered file pass the gate with that order, which is the check that ordering
+passes does not disturb the assignment.
+
+## 8. Measured on the 1-1 sheet
+
+The same chain, run on the new centred 1-1 pair at 720x1080, one pass, lossless:
+
+- tracer: 27,760 strokes, coverage 100%, spill 23.1%, 7 groups, 10.7 s, 5.19 MB of stroke JSON
+- name_parts: title 1,170, arm 22,609, muscle 3,600, arrows 381, nothing unassigned
+- order_passes: mean jump between passes, arm 156.1 -> 1.5 px, muscle 50.3 -> 1.7, title 26.5 -> 3.0,
+  arrows 35.8 -> 4.0
+- gate: pass, with the sheet's draw order `title,arm,muscle,arrows` and the assignment
+  title b1, arm b2-b3, muscle b4-b5, arrows b6, b7 talking only
+- the four files: strokes.json 3.84 MB, gzip 474 KB; page.webp 151 KB; plate.webp 33 KB; about 660 KB
+  transferred
+- frames: 25 s shows the title and the arm finished and the muscle a fifth drawn, 36 s the muscle
+  nearly solid, the end frame the whole sheet at 99.8% of the crayon visible
