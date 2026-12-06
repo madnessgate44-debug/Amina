@@ -125,6 +125,10 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
   const pathRefs = useRef<Array<SVGPathElement[] | undefined>>([]);
   const [sheet, setSheet] = useState<PageStrokes | null>(null);
   const [failed, setFailed] = useState(false);
+  // A track that will not load must not stop the page: the drawing moves to wall time instead.
+  const audioDeadRef = useRef(false);
+  const fallbackRef = useRef<{ wall: number; ms: number } | null>(null);
+  const lastMsRef = useRef(0);
   const [needsTap, setNeedsTap] = useState(gate);
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
@@ -252,7 +256,9 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     [tiles, windows, idBase, pageSrc, softId, w, h],
   );
 
-  // The clock. Audio when there is audio, wall time otherwise, so a silent page still draws.
+  // The clock. Audio when there is audio, wall time otherwise, so a silent page still draws - and
+  // wall time too when the track errors or never starts, so a missing file degrades instead of
+  // freezing the page on currentTime 0.
   // It writes the dash offset straight onto the open paths: no state, no render, no frame cost
   // that grows with the number of strokes on the page.
   useEffect(() => {
@@ -263,7 +269,20 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     const startedAt = performance.now();
     const tick = () => {
       const audio = audioRef.current;
-      const ms = audio && audioSrc ? audio.currentTime * 1000 : performance.now() - startedAt;
+      let ms: number;
+      if (audio && audioSrc && !audioDeadRef.current) {
+        ms = audio.currentTime * 1000;
+        // A missing file reports an error, and a track that never reaches its first frame does not
+        // move the clock at all: both fall back to wall time rather than sitting at zero.
+        const stuck = ms <= 0 && performance.now() - startedAt > 3000 && audio.readyState < 2;
+        if (audio.error || stuck) audioDeadRef.current = true;
+      } else if (audio && audioSrc && audioDeadRef.current) {
+        if (!fallbackRef.current) fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
+        ms = fallbackRef.current.ms + (performance.now() - fallbackRef.current.wall);
+      } else {
+        ms = performance.now() - startedAt;
+      }
+      lastMsRef.current = ms;
       while (head < windows.length && windows[head].t0 <= ms) {
         active.push(head);
         head += 1;
@@ -296,7 +315,7 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
   const begin = () => {
     setNeedsTap(false);
     const audio = audioRef.current;
-    if (audio && audioSrc) {
+    if (audio && audioSrc && !audioDeadRef.current) {
       const started = audio.play();
       if (started && typeof started.catch === 'function') {
         // A refusal lands back on the plate, never on a silent drawing.
@@ -358,7 +377,15 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
       </svg>
       )}
 
-      {audioSrc && <audio ref={audioRef} src={audioSrc} preload="auto" playsInline />}
+      {audioSrc && (
+        <audio
+          ref={audioRef}
+          src={audioSrc}
+          preload="auto"
+          playsInline
+          onError={() => { audioDeadRef.current = true; }}
+        />
+      )}
 
       {failed && (
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm font-bold text-[#F7EFE0]">
