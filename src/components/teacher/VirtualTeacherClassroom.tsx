@@ -1359,7 +1359,7 @@ export const VirtualTeacherClassroom: React.FC = () => {
             aria-label={isArabic ? 'مادموزيل نور' : 'Miss Noor'}
             className="shrink-0 cursor-pointer"
           >
-            <img src="/noor/canonical/face-normal.png" alt="" draggable={false} className="h-10 w-10 rounded-full border-2 border-amber-400/40 bg-[#161E34] object-cover object-[50%_18%]" />
+            <img src="/noor/normal.webp" alt="" draggable={false} className="h-10 w-10 rounded-full border-2 border-amber-400/40 bg-[#161E34] object-cover object-[50%_18%]" />
           </button>
           <div className="min-w-0 flex-1 rounded-2xl rounded-es-md border border-white/10 bg-[#161E34] p-3 shadow-xs">
             <p className="text-xs sm:text-sm font-bold leading-relaxed text-white">{teacherSpeech}</p>

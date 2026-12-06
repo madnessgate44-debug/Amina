@@ -35,7 +35,7 @@ export const ConceptB: React.FC = () => {
         </div>
       ))}
       <div className="absolute bottom-24 inset-x-0 px-3 flex items-end gap-2">
-        <img src="/noor/canonical/face-proud.png" alt="" className="w-[38%] max-w-[150px] rounded-3xl border-4 border-white shadow-xl object-cover object-top h-44" draggable={false} />
+        <img src="/noor/proud.webp" alt="" className="w-[38%] max-w-[150px] rounded-3xl border-4 border-white shadow-xl object-cover object-top h-44" draggable={false} />
         <div className="relative mb-6 flex-1 rounded-3xl rounded-es-none bg-white text-slate-900 px-4 py-3 text-[15px] font-extrabold leading-snug shadow-xl">
           {ar ? 'يلا نكمّل مغامرة الكوع! اضغطي على العضلات وأنا هشرحلك.' : 'On continue l’aventure du coude ! Touche les muscles, je t’explique.'}
         </div>
