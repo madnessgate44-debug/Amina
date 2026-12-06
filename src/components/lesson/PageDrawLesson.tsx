@@ -135,6 +135,116 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     audioDeadRef.current = true;
     fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
   }, []);
+  // The sheet runs past the photograph. The page is 2:3 and a phone is taller, so the paper itself is
+  // continued above and below it: a patch of the page's own paper, mirrored into a seamless tile at
+  // the same grain scale, sits behind the sheet. Nothing drawn is cropped or scaled to fit.
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [paper, setPaper] = useState<{ url: string; tile: number; tone: string; natW: number; natH: number } | null>(null);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (cancelled) return;
+      const W = img.naturalWidth;
+      const H = img.naturalHeight;
+      if (!W || !H) return;
+      const src = document.createElement('canvas');
+      src.width = W;
+      src.height = H;
+      const g = src.getContext('2d', { willReadFrequently: true });
+      if (!g) return;
+      g.drawImage(img, 0, 0);
+      let px: Uint8ClampedArray;
+      try {
+        px = g.getImageData(0, 0, W, H).data;
+      } catch {
+        return;
+      }
+      const lum = (i: number) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      // The paper's own tone: the middle of the luminance histogram.
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < px.length; i += 4) hist[Math.round(lum(i))] += 1;
+      let acc = 0;
+      let mid = 235;
+      const half = (W * H) / 2;
+      for (let v = 0; v < 256; v += 1) {
+        acc += hist[v];
+        if (acc >= half) {
+          mid = v;
+          break;
+        }
+      }
+      // The flattest square of paper: lowest spread, and close to the page's tone.
+      const P = 64;
+      let best = { x: Math.floor((W - P) / 2), y: Math.floor((H - P) / 2), score: Infinity };
+      for (let y = 8; y + P <= H - 8; y += 24) {
+        for (let x = 8; x + P <= W - 8; x += 24) {
+          let s = 0;
+          let s2 = 0;
+          let n = 0;
+          for (let yy = y; yy < y + P; yy += 2) {
+            for (let xx = x; xx < x + P; xx += 2) {
+              const v = lum((yy * W + xx) * 4);
+              s += v;
+              s2 += v * v;
+              n += 1;
+            }
+          }
+          const mean = s / n;
+          const sd = Math.sqrt(Math.max(0, s2 / n - mean * mean));
+          const score = sd + Math.abs(mean - mid) * 2;
+          if (score < best.score) best = { x, y, score };
+        }
+      }
+      // Mirror the patch into a 2x2 tile: every edge meets its own reflection, so the tile repeats
+      // with no seam and the grain keeps its scale.
+      const tile = document.createElement('canvas');
+      tile.width = P * 2;
+      tile.height = P * 2;
+      const tg = tile.getContext('2d');
+      if (!tg) return;
+      const put = (dx: number, dy: number, sx: number, sy: number) => {
+        tg.save();
+        tg.translate(dx + (sx < 0 ? P * 2 : 0), dy + (sy < 0 ? P * 2 : 0));
+        tg.scale(sx, sy);
+        tg.drawImage(src, best.x, best.y, P, P, 0, 0, P, P);
+        tg.restore();
+      };
+      put(0, 0, 1, 1);
+      put(P, 0, -1, 1);
+      put(0, P, 1, -1);
+      put(P, P, -1, -1);
+      const cx = (best.y + P / 2) * W + best.x + P / 2;
+      const tone = `rgb(${px[cx * 4]},${px[cx * 4 + 1]},${px[cx * 4 + 2]})`;
+      setPaper({ url: tile.toDataURL('image/png'), tile: P * 2, tone, natW: W, natH: H });
+    };
+    img.src = plateSrc;
+    return () => {
+      cancelled = true;
+    };
+  }, [plateSrc]);
+
+  // The paper behind the sheet is drawn at the sheet's own scale, so the grain does not jump at the edge.
+  const paperScale =
+    paper && box.w && box.h ? Math.min(box.w / paper.natW, box.h / paper.natH) : 0;
+
   const [needsTap, setNeedsTap] = useState(gate);
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
@@ -366,19 +476,17 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0E1428]" data-testid="page-draw-lesson">
-      {/*
-        The paper is 9:16 and a phone is taller, so fitting the whole sheet leaves a band above and below.
-        The plate photograph fills those bands instead of a bar: the same table, out of focus, running
-        edge to edge behind the sheet. Nothing drawn is cropped to do it.
-      */}
-      <img
-        src={plateSrc}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-75"
-      />
+    <div
+      ref={boxRef}
+      className="relative h-full w-full overflow-hidden"
+      data-testid="page-draw-lesson"
+      style={{
+        // The page is 2:3 and a phone is taller, so the sheet's own paper runs edge to edge behind it.
+        backgroundColor: paper?.tone ?? '#EFEADA',
+        backgroundImage: paper ? `url(${paper.url})` : undefined,
+        backgroundSize: paper && paperScale ? `${paper.tile * paperScale}px ${paper.tile * paperScale}px` : undefined,
+      }}
+    >
 
       {/* The empty plate: paper and wood, no crayon. */}
       <img
