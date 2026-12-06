@@ -23,7 +23,7 @@
  * a full-page mask held 21 fps and the same mask split sixteen ways holds 60.
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /** One stroke: an SVG path in the page's own coordinate space, its width, and when it is drawn. */
 export type PageStroke = { d: string; w: number; t0: number; t1: number };
@@ -126,9 +126,15 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
   const [sheet, setSheet] = useState<PageStrokes | null>(null);
   const [failed, setFailed] = useState(false);
   // A track that will not load must not stop the page: the drawing moves to wall time instead.
+  // The switch happens in the error handler itself, so it costs one frame, not a stall.
   const audioDeadRef = useRef(false);
   const fallbackRef = useRef<{ wall: number; ms: number } | null>(null);
   const lastMsRef = useRef(0);
+  const markAudioDead = useCallback(() => {
+    if (audioDeadRef.current) return;
+    audioDeadRef.current = true;
+    fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
+  }, []);
   const [needsTap, setNeedsTap] = useState(gate);
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
@@ -275,7 +281,10 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         // A missing file reports an error, and a track that never reaches its first frame does not
         // move the clock at all: both fall back to wall time rather than sitting at zero.
         const stuck = ms <= 0 && performance.now() - startedAt > 3000 && audio.readyState < 2;
-        if (audio.error || stuck) audioDeadRef.current = true;
+        if (audio.error || stuck) {
+          markAudioDead();
+          ms = fallbackRef.current ? fallbackRef.current.ms + (performance.now() - fallbackRef.current.wall) : ms;
+        }
       } else if (audio && audioSrc && audioDeadRef.current) {
         if (!fallbackRef.current) fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
         ms = fallbackRef.current.ms + (performance.now() - fallbackRef.current.wall);
@@ -306,11 +315,18 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         endedRef.current = true;
         onEnd?.();
       }
-      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    // The loop re-arms in a finally: one bad frame must not stop the drawing for good.
+    const step = () => {
+      try {
+        tick();
+      } finally {
+        raf = requestAnimationFrame(step);
+      }
+    };
+    raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [needsTap, sheet, windows, audioSrc, endAt, onEnd]);
+  }, [needsTap, sheet, windows, audioSrc, endAt, onEnd, markAudioDead]);
 
   const begin = () => {
     setNeedsTap(false);
@@ -383,7 +399,7 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
           src={audioSrc}
           preload="auto"
           playsInline
-          onError={() => { audioDeadRef.current = true; }}
+          onError={markAudioDead}
         />
       )}
 
