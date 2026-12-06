@@ -82,6 +82,15 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
     evidence: 'U1 L3 · p. 12-13 · «Le squelette complet», the sheet in public/lessons/1-3',
   },
 
+  // Sciences en français 5e, Unité 1 Leçon 4: «Le corps des animaux» — 720x1080, 12,156 strokes
+  // against a 42.8 s narration: a human, a dog and a rabbit skeleton, then a muscle on a bone.
+  off_scifr_2026_u1_l4: {
+    platePath: '/lessons/1-4/page/plate.webp',
+    pagePath: '/lessons/1-4/page/page.webp',
+    strokesPath: '/lessons/1-4/page/strokes.json',
+    evidence: 'U1 L4 · p. 14-15 · «Le corps des animaux», the sheet in public/lessons/1-4',
+  },
+
   // اللغة العربية, الوحدة الأولى, الدرس الأول: «سر الحياة» — manifest folder ar-g5-u1-01.
   // Its explanation is a rendered video, so the render agent only has to drop the file at this
   // path: the app plays whatever sits there.

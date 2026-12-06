@@ -192,7 +192,7 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         }
       }
       // The flattest square of paper: lowest spread, and close to the page's tone.
-      const P = 64;
+      const P = 96;
       let best = { x: Math.floor((W - P) / 2), y: Math.floor((H - P) / 2), score: Infinity };
       for (let y = 8; y + P <= H - 8; y += 24) {
         for (let x = 8; x + P <= W - 8; x += 24) {
@@ -213,8 +213,50 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
           if (score < best.score) best = { x, y, score };
         }
       }
-      // Mirror the patch into a 2x2 tile: every edge meets its own reflection, so the tile repeats
-      // with no seam and the grain keeps its scale.
+      // Flatten the patch's own lighting before mirroring it. The paper carries a faint broad
+      // gradient, and a mirrored tile of that gradient reads as a checkerboard; the grain around a
+      // constant tone is what repeats as paper.
+      const rowMean = new Float64Array(P);
+      const colMean = new Float64Array(P);
+      for (let j2 = 0; j2 < P; j2 += 1) {
+        for (let i2 = 0; i2 < P; i2 += 1) {
+          const v = lum(((best.y + j2) * W + best.x + i2) * 4);
+          rowMean[j2] += v / P;
+          colMean[i2] += v / P;
+        }
+      }
+      const slopeOf = (means: Float64Array) => {
+        let num = 0;
+        let den = 0;
+        for (let k = 0; k < P; k += 1) {
+          const x = k - P / 2;
+          num += x * means[k];
+          den += x * x;
+        }
+        return den > 0 ? num / den : 0;
+      };
+      const rowSlope = slopeOf(rowMean);
+      const colSlope = slopeOf(colMean);
+      const flat = document.createElement('canvas');
+      flat.width = P;
+      flat.height = P;
+      const fg = flat.getContext('2d');
+      if (!fg) return;
+      const pdat = fg.createImageData(P, P);
+      for (let j2 = 0; j2 < P; j2 += 1) {
+        for (let i2 = 0; i2 < P; i2 += 1) {
+          const o = ((best.y + j2) * W + best.x + i2) * 4;
+          const d = -(rowSlope * (j2 - P / 2) + colSlope * (i2 - P / 2));
+          const q = (j2 * P + i2) * 4;
+          pdat.data[q] = Math.max(0, Math.min(255, px[o] + d));
+          pdat.data[q + 1] = Math.max(0, Math.min(255, px[o + 1] + d));
+          pdat.data[q + 2] = Math.max(0, Math.min(255, px[o + 2] + d));
+          pdat.data[q + 3] = 255;
+        }
+      }
+      fg.putImageData(pdat, 0, 0);
+      // Mirror the flattened patch into a 2x2 tile: every edge meets its own reflection, so the
+      // tile repeats with no seam and the grain keeps its scale.
       const tile = document.createElement('canvas');
       tile.width = P * 2;
       tile.height = P * 2;
@@ -224,7 +266,7 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
         tg.save();
         tg.translate(dx + (sx < 0 ? P * 2 : 0), dy + (sy < 0 ? P * 2 : 0));
         tg.scale(sx, sy);
-        tg.drawImage(src, best.x, best.y, P, P, 0, 0, P, P);
+        tg.drawImage(flat, 0, 0, P, P, 0, 0, P, P);
         tg.restore();
       };
       put(0, 0, 1, 1);
