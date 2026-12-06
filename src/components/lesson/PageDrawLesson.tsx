@@ -328,6 +328,31 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     return () => cancelAnimationFrame(raf);
   }, [needsTap, sheet, windows, audioSrc, endAt, onEnd, markAudioDead]);
 
+  // Mounted without the gate there is no button to press, so the page has to start itself. Try the
+  // track on mount; if the browser refuses it, or the clock has not moved within half a second,
+  // show the button instead. No route may ever land on a blank sheet with no way in.
+  useEffect(() => {
+    if (needsTap || !sheet || !audioSrc || audioDeadRef.current) return undefined;
+    const audio = audioRef.current;
+    if (!audio) return undefined;
+    let cancelled = false;
+    const started = audio.play();
+    if (started && typeof started.catch === 'function') {
+      started.catch(() => {
+        if (!cancelled) setNeedsTap(true);
+      });
+    }
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      const el = audioRef.current;
+      if (el && !audioDeadRef.current && (el.paused || el.currentTime <= 0)) setNeedsTap(true);
+    }, 500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [needsTap, sheet, audioSrc]);
+
   const begin = () => {
     setNeedsTap(false);
     const audio = audioRef.current;
