@@ -10,15 +10,15 @@ const DISMISS_DURATION_MS = 250;
 const AUTO_DISMISS_MS = 3000;
 
 /**
- * The cover is a sheet of paper: the same object the lesson opens on, so the app starts in the
- * world it teaches in. The portrait covers (splash-ar/en/fr.png) stay in the repo untouched; when
- * the hand-lettered crayon cover arrives it comes back as one file per language, the way those did,
- * and only the path in this map changes.
+ * The cover is the same sheet of paper the lessons are drawn on, with her name hand-lettered in
+ * pencil: the torn page on the wooden table, a crayon sun and cloud. One file for every language
+ * for now; the map stays so a per-language cover can drop in with only a path change. The portrait
+ * covers (splash-ar/en/fr.png) stay in the repo untouched.
  */
 const COVERS: Record<string, string> = {
-  ar: '/design/splash-paper.webp',
-  fr: '/design/splash-paper.webp',
-  en: '/design/splash-paper.webp',
+  ar: '/design/splash-cover.webp',
+  fr: '/design/splash-cover.webp',
+  en: '/design/splash-cover.webp',
 };
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismissed }) => {
