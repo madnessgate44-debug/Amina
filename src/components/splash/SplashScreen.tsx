@@ -9,16 +9,23 @@ interface SplashScreenProps {
 const DISMISS_DURATION_MS = 250;
 const AUTO_DISMISS_MS = 3000;
 
+/**
+ * The cover is a sheet of paper: the same object the lesson opens on, so the app starts in the
+ * world it teaches in. The portrait covers (splash-ar/en/fr.png) stay in the repo untouched; when
+ * the hand-lettered crayon cover arrives it comes back as one file per language, the way those did,
+ * and only the path in this map changes.
+ */
+const COVERS: Record<string, string> = {
+  ar: '/design/splash-paper.webp',
+  fr: '/design/splash-paper.webp',
+  en: '/design/splash-paper.webp',
+};
+
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismissed }) => {
   const { language } = useApp();
   const [isClosing, setIsClosing] = useState(false);
 
-  const imageSrc =
-    language === 'ar'
-      ? '/design/splash-ar.png'
-      : language === 'fr'
-      ? '/design/splash-fr.png'
-      : '/design/splash-en.png';
+  const imageSrc = COVERS[language] ?? COVERS.en;
 
   const triggerDismiss = useCallback(() => {
     setIsClosing((prev) => (prev ? prev : true));
