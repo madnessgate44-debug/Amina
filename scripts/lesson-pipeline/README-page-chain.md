@@ -1,7 +1,12 @@
-# The two stages I own in the page chain
+# The stages I own in the page chain
 
-The chain is: sheet (page + plate + group list) -> tracer -> strokes -> **these two stages** -> the
-four files the app loads. Nothing here draws and nothing here invents an object.
+The chain is: sheet (page + plate) -> tracer -> strokes -> **these stages** -> the four files the app
+loads. Nothing here draws and nothing here invents an object.
+
+The tracer draws in its own clock: on the water-cycle page it spaces the objects over 13.2 s, while
+the lesson's narration runs 77.55 s. Shipped as they come out, the page would finish drawing in the
+first fifth of the lesson and then sit still, so the strokes are retimed into the narration windows
+before they ship.
 
 ## 1. join_narration.py: one track, one clock
 
@@ -41,3 +46,25 @@ The gate fails loudly on: a group on the sheet that is never drawn, a group that
 stopping, a group assigned that is not on the sheet's list, a title that is not last, overlapping
 windows, and strokes outside the lesson's whole span. The shipped page passes; five broken variants
 of it each fail with exit 1.
+
+## 4. retime_strokes.py: put the tracer's strokes on the narration's clock
+
+    python3 retime_strokes.py --strokes traced.json --narration narration.json --map map.json --out strokes.json
+
+`map.json` says which beat talks about which drawn group: `{"groups": {"c11": "s03", "c07": ["s07","s08"]}}`.
+A group may span several beats. Every stroke keeps its place in its group's own drawing order and
+gets a slot inside the assigned window, each stroke lasting a little longer than its slot so the pen
+does not blink between passes. It refuses to write if a group has no beat, a beat is not in the
+narration, or a stroke would land outside it.
+
+The tracer's groups are connected crayon objects, not the named elements the narration talks about.
+On the water-cycle page the tracer finds 11 groups where the hand-built file had 7 named ones, and
+the mapping by pixel overlap is: c01+c02 = sun, c03+c04+c05 = title, c06+c09 = arrow_up, c07 = cloud,
+c08 = rain, c10 = arrow_down, c11 = sea. So a named element can be several groups, and the mapping
+file is where a lesson's judgement goes.
+
+Trace the lossless sheet pair, not the app's WebP. On the shipped water-cycle pair (WebP, quality 92)
+the tracer still reaches 100% coverage with correct geometry, but it reports 18,988 strokes and a
+3.6 MB file instead of the 9,174 paths measured on the lossless originals, because the compression
+noise differs between the two images and reads as crayon. Re-encoding that pair to PNG does not help
+(20,159 strokes); only the lossless pair does.
