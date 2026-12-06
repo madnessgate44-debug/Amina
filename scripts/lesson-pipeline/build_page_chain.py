@@ -96,6 +96,7 @@ def main():
     ap.add_argument("--beats-dir", help="folder of per-beat wav files")
     ap.add_argument("--beats-json")
     ap.add_argument("--narration", help="an existing narration.json from join_narration.py")
+    ap.add_argument("--draw-order", help="the sheet's own draw order, comma separated")
     ap.add_argument("--out", required=True)
     ap.add_argument("--lead-ms", type=int, default=1500)
     ap.add_argument("--gap-ms", type=int, default=450)
@@ -145,9 +146,11 @@ def main():
         narration_path = work / "narration.json"
         narration_wav = work / "narration.wav"
 
-    run([sys.executable, str(HERE / "assign_groups.py"), "--from-strokes", args.strokes,
-         "--narration", str(narration_path), "--out", str(out / "assignment.json")],
-        "assign groups to beats")
+    assign_cmd = [sys.executable, str(HERE / "assign_groups.py"), "--from-strokes", args.strokes,
+                  "--narration", str(narration_path), "--out", str(out / "assignment.json")]
+    if args.draw_order:
+        assign_cmd += ["--draw-order", args.draw_order]
+    run(assign_cmd, "assign groups to beats")
 
     files = emit_assets(args.page or "", args.plate or "", narration_wav, strokes, out)
 

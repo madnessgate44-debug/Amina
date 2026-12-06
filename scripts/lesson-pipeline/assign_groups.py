@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--from-strokes")
     ap.add_argument("--from-map")
     ap.add_argument("--narration", required=True)
+    ap.add_argument("--draw-order", help="the sheet's own draw order, comma separated, e.g. title,arm,muscle,arrows")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -140,8 +141,20 @@ def main():
             drawn = ", ".join(beats[i]["id"] for i in idx)
             problems.append(f"group '{g}' is drawn, stops, then comes back: {drawn}")
 
-    if "title" in groups_in_sheet and beats and "title" not in beats[-1]["groups"]:
-        problems.append("the sheet has a title group but the last beat does not draw it")
+    if args.draw_order:
+        order = [g.strip() for g in args.draw_order.split(",") if g.strip()]
+        firsts = {}
+        for i, b in enumerate(beats):
+            for g in b["groups"]:
+                firsts.setdefault(g, i)
+        seen = [(g, firsts[g]) for g in order if g in firsts]
+        for (g1, i1), (g2, i2) in zip(seen, seen[1:]):
+            if i2 < i1:
+                problems.append(f"the sheet draws {g1} before {g2}, but the beats draw {g2} first "
+                                f"({beats[i2]['id']} against {beats[i1]['id']})")
+        undrawn = [g for g in order if g not in firsts]
+        if undrawn:
+            problems.append(f"in the sheet's draw order but never drawn: {', '.join(undrawn)}")
     for a, b in zip(beats, beats[1:]):
         if b["t0"] < a["t1"]:
             problems.append(f"windows overlap: {a['id']} ends {a['t1']} but {b['id']} starts {b['t0']}")
