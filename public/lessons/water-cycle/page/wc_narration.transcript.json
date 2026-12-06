@@ -1,0 +1,162 @@
+{
+ "lesson_id": "water-cycle",
+ "audio": "wc_narration.m4a",
+ "duration_ms": 77550,
+ "sentence_count": 14,
+ "language": "ar-EG",
+ "how_this_was_made": "The words are a machine transcription of the shipped wc_narration.m4a, not a script supplied by whoever recorded it. The sentence boundaries were placed by aligning the transcription to the audio itself: candidate boundaries at every local minimum of the 20 ms RMS envelope below 0.05, then a dynamic programme that holds the speaking rate as close to the recording average as the candidates allow. The result is a constant rate of 8.4 to 9.1 characters per second against an average of 8.8, which is the evidence that the boundaries sit on real pauses. Expect about 150 ms of slack per boundary. Treat the wording as machine transcription and confirm it against the recording before quoting it as the lesson script.",
+ "sentences": [
+  {
+   "i": 1,
+   "t0_ms": 0,
+   "t1_ms": 2360,
+   "text": "يا أمينة، فكري معايا.",
+   "chars_per_s": 8.9,
+   "groups_drawing": []
+  },
+  {
+   "i": 2,
+   "t0_ms": 2360,
+   "t1_ms": 7840,
+   "text": "المية اللي في البحر بكرة ترجع تاني لنفس المكان؟",
+   "chars_per_s": 8.6,
+   "groups_drawing": [
+    "sun"
+   ]
+  },
+  {
+   "i": 3,
+   "t0_ms": 7840,
+   "t1_ms": 13700,
+   "text": "الشمس بتسخن مية البحر كل يوم من أول ما تطلع الصبح.",
+   "chars_per_s": 8.5,
+   "groups_drawing": [
+    "sun",
+    "sea"
+   ]
+  },
+  {
+   "i": 4,
+   "t0_ms": 13700,
+   "t1_ms": 19060,
+   "text": "المية اللي فوق بتطلع بخار خفيف ومش بنشوفه خالص.",
+   "chars_per_s": 8.8,
+   "groups_drawing": [
+    "sea",
+    "arrow_up"
+   ]
+  },
+  {
+   "i": 5,
+   "t0_ms": 19060,
+   "t1_ms": 25180,
+   "text": "خلينا نمشي مع المية خطوة خطوة من لحظة ما الشمس تلمسها.",
+   "chars_per_s": 8.8,
+   "groups_drawing": [
+    "sea",
+    "arrow_up"
+   ]
+  },
+  {
+   "i": 6,
+   "t0_ms": 25180,
+   "t1_ms": 32300,
+   "text": "زي إيدك المبلولة لما تنشف في الهوا، المية ما اختفتش، بقت بخار.",
+   "chars_per_s": 8.7,
+   "groups_drawing": [
+    "sea",
+    "rain"
+   ]
+  },
+  {
+   "i": 7,
+   "t0_ms": 32300,
+   "t1_ms": 39060,
+   "text": "البخار بيطلع لفوق ولما يقابل برودة السما بيتحول لنقط صغيرة.",
+   "chars_per_s": 8.7,
+   "groups_drawing": [
+    "sea",
+    "rain"
+   ]
+  },
+  {
+   "i": 8,
+   "t0_ms": 39060,
+   "t1_ms": 46020,
+   "text": "المية عمرها ما بتختفي، هي بس بتغير شكلها ودي أهم حاجة في الدرس.",
+   "chars_per_s": 9.1,
+   "groups_drawing": [
+    "sea",
+    "rain",
+    "cloud"
+   ]
+  },
+  {
+   "i": 9,
+   "t0_ms": 46020,
+   "t1_ms": 52560,
+   "text": "النقط بتلم نفسها وبتبني سحابة والسحابة بتكبر وبتبقى تقيلة.",
+   "chars_per_s": 8.9,
+   "groups_drawing": [
+    "sea",
+    "rain",
+    "cloud",
+    "arrow_down"
+   ]
+  },
+  {
+   "i": 10,
+   "t0_ms": 52560,
+   "t1_ms": 57800,
+   "text": "ولما تتقل خالص المية بترجع تنزل مطر على الأرض.",
+   "chars_per_s": 8.8,
+   "groups_drawing": [
+    "sea",
+    "rain"
+   ]
+  },
+  {
+   "i": 11,
+   "t0_ms": 57800,
+   "t1_ms": 64220,
+   "text": "خدي بالك، المطر مش نهاية الحكاية، هو بس راجع للأرض تاني.",
+   "chars_per_s": 8.7,
+   "groups_drawing": [
+    "sea",
+    "rain"
+   ]
+  },
+  {
+   "i": 12,
+   "t0_ms": 64220,
+   "t1_ms": 71120,
+   "text": "المطر بيمشي في الشريعات وفي النهر وبيرجع للبحر من حيث بدأ.",
+   "chars_per_s": 8.4,
+   "groups_drawing": [
+    "sea",
+    "rain",
+    "title"
+   ]
+  },
+  {
+   "i": 13,
+   "t0_ms": 71120,
+   "t1_ms": 73420,
+   "text": "ودي اسمها دورة المية.",
+   "chars_per_s": 9.1,
+   "groups_drawing": [
+    "title"
+   ]
+  },
+  {
+   "i": 14,
+   "t0_ms": 73420,
+   "t1_ms": 77550,
+   "text": "الشمس ترفع والسحابة ترجع والنهر يوصل.",
+   "chars_per_s": 9.0,
+   "groups_drawing": [
+    "title"
+   ]
+  }
+ ]
+}
