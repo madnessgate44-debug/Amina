@@ -44,16 +44,44 @@ interface WarmupResult {
   correct: boolean;
 }
 
+/**
+ * Onboarding is four screens, so a reload halfway through must not send the
+ * child back to step 1. The answers are kept as a local draft and cleared the
+ * moment the profile is saved. Nothing here is a student record.
+ */
+const DRAFT_KEY = 'noor_onboarding_draft_v1';
+
+type Draft = {
+  step?: 1 | 2 | 3 | 4;
+  name?: string;
+  addressForm?: AddressForm | null;
+  age?: number | null;
+  warmupIndex?: number;
+  warmupCorrect?: boolean[];
+  likedSubjects?: string[];
+  learningStyles?: LearningStylePreference[];
+  sessionLength?: SessionLengthMinutes | null;
+};
+
+const readDraft = (): Draft => {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as Draft) : {};
+  } catch {
+    return {};
+  }
+};
+
 export const OnboardingFlow: React.FC = () => {
   const { t, language, setLanguage, saveStudent, recordEvidence, currentDayRecord } = useApp();
   const isArabic = language === 'ar';
   const isFrench = language === 'fr';
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(() => readDraft().step || 1);
 
-  const [name, setName] = useState('');
-  const [addressForm, setAddressForm] = useState<AddressForm | null>(null);
-  const [age, setAge] = useState<number | null>(null);
+  const [name, setName] = useState(() => readDraft().name || '');
+  const [addressForm, setAddressForm] = useState<AddressForm | null>(() => readDraft().addressForm ?? null);
+  const [age, setAge] = useState<number | null>(() => readDraft().age ?? null);
   const canContinueStep1 = Boolean(name.trim() && addressForm && age !== null);
 
   // Rebuild warm-up questions when the language changes so prompts follow it.
@@ -61,13 +89,39 @@ export const OnboardingFlow: React.FC = () => {
     () => buildWarmupQuestions(language, 3, 1),
     [language]
   );
-  const [warmupIndex, setWarmupIndex] = useState(0);
+  const [warmupIndex, setWarmupIndex] = useState(() => readDraft().warmupIndex ?? 0);
   const [pickedOption, setPickedOption] = useState<number | null>(null);
-  const [warmupResults, setWarmupResults] = useState<WarmupResult[]>([]);
+  const [warmupResults, setWarmupResults] = useState<WarmupResult[]>(() =>
+    (readDraft().warmupCorrect || [])
+      .map((correct, i) => ({ question: warmupQuestions[i], correct }))
+      .filter((r): r is WarmupResult => Boolean(r.question))
+  );
 
-  const [likedSubjects, setLikedSubjects] = useState<string[]>([]);
-  const [learningStyles, setLearningStyles] = useState<LearningStylePreference[]>([]);
-  const [sessionLength, setSessionLength] = useState<SessionLengthMinutes | null>(null);
+  const [likedSubjects, setLikedSubjects] = useState<string[]>(() => readDraft().likedSubjects || []);
+  const [learningStyles, setLearningStyles] = useState<LearningStylePreference[]>(() => readDraft().learningStyles || []);
+  const [sessionLength, setSessionLength] = useState<SessionLengthMinutes | null>(() => readDraft().sessionLength ?? null);
+
+  // Keep the draft current so a reload resumes where the child left off.
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          step,
+          name,
+          addressForm,
+          age,
+          warmupIndex,
+          warmupCorrect: warmupResults.map((r) => r.correct),
+          likedSubjects,
+          learningStyles,
+          sessionLength,
+        })
+      );
+    } catch {
+      // A full or blocked storage must never stop onboarding.
+    }
+  }, [step, name, addressForm, age, warmupIndex, warmupResults, likedSubjects, learningStyles, sessionLength]);
 
   const [isSaving, setIsSaving] = useState(false);
 
@@ -150,6 +204,11 @@ export const OnboardingFlow: React.FC = () => {
       };
 
       await saveStudent(newStudent);
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Nothing to clear if storage is unavailable.
+      }
 
       // Warm-up evidence needs a student id. `saveStudent` has just persisted
       // the profile but the context's `student` state has not flushed, so we

@@ -37,6 +37,10 @@ export const AppShell: React.FC = () => {
   } = useApp();
 
   const [splashDismissed, setSplashDismissed] = useState(false);
+  // A demo link that names a lesson opens that lesson: no intro tap in the way.
+  const lessonLink = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('lesson')
+    : null;
   const [isOffline, setIsOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
 
   useEffect(() => {
@@ -99,7 +103,7 @@ export const AppShell: React.FC = () => {
     );
   }
 
-  const showSplash = !splashDismissed;
+  const showSplash = !splashDismissed && !lessonLink;
   const showOnboarding = !student || !student.isOnboarded;
 
   // On the feed the reel is the whole screen: the header would steal 65px and

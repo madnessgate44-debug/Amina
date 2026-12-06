@@ -387,6 +387,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } else {
           // Genuinely empty installation: No student exists.
           // Do NOT create a learner automatically. Onboarding will be displayed.
+          //
+          // The one exception is a demo link that names a lesson (?lesson=<id>):
+          // that link has to open the lesson, not a signup flow, so it gets a
+          // preset learner with no name (greetings fall back to "يا قمر") and
+          // skips onboarding entirely. The plain URL is untouched.
+          const linkedLessonId =
+            typeof window !== 'undefined'
+              ? new URLSearchParams(window.location.search).get('lesson')
+              : null;
           setTimetable(null);
           setCurrentDayRecord(null);
           setMasteryRecords({});
@@ -397,6 +406,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setParentAccount(null);
           setGamification(null);
           setExamCalendar(null);
+
+          if (linkedLessonId) {
+            const nowIso = new Date().toISOString();
+            const presetStudent: Student = {
+              id: 'student_link_' + Date.now(),
+              name: '',
+              age: 10,
+              grade: 'الصف الخامس الابتدائي (Grade 5)',
+              country: 'مصر (Egypt)',
+              curriculum: 'French Track — Egyptian National + French Curriculum',
+              academicYear: '2026 – 2027',
+              curriculumTrack: 'french_bilingual',
+              preferredLanguage: effectiveSettings.language || 'ar',
+              subjects: [],
+              interviewAnswers: {
+                enjoyMost: '',
+                hardest: '',
+                learningStyle: '',
+                sessionDuration: '',
+                upcomingExams: '',
+              },
+              addressForm: 'f',
+              onboarding: {},
+              isOnboarded: true,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            };
+            await storageService.saveStudent(presetStudent);
+            setStudent(presetStudent);
+            const linkCollections = await ensureDefaultCollections(presetStudent.id, storageService);
+            setCollections(linkCollections);
+            const linkGamification = await getOrInitGamification(presetStudent.id, storageService);
+            setGamification(linkGamification);
+          }
         }
       } catch (err) {
         console.error('Failed to load initial data:', err);
