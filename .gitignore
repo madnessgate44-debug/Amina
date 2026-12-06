@@ -21,3 +21,7 @@ public/local-asr/
 
 # Lesson pipeline output (videos, audio, QA frames) is scratch space; CI uploads it as a run artifact.
 artifacts/lesson-pipeline/
+
+# Python bytecode from the lesson pipeline scripts
+__pycache__/
+*.pyc
