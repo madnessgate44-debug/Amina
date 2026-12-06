@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amina.local/schemas/journey.schema.json",
+  "title": "JOURNEY script - one field, one camera, a cast that travels, the chain the paragraph describes",
+  "description": "Field names follow SCRIPT_FORMAT_V2.md. Every action is named here and closed: a script that uses anything not in these enums is rejected by name, not rendered.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template", "language", "method_rule", "source", "runtime_s", "caption", "lines", "field", "cast", "camera", "chain"],
+  "properties": {
+    "template": { "const": "JOURNEY" },
+    "language": {
+      "enum": ["ar", "en", "fr"],
+      "description": "Narration language. Must equal the language of the source paragraph; the paragraph decides, not the lesson file."
+    },
+    "method_rule": {
+      "type": "string", "minLength": 10, "maxLength": 240,
+      "description": "One sentence: what in the text made it choose this method. The rule id and the selector's evidence live in the provenance file beside the script."
+    },
+    "source": { "$ref": "#/$defs/source" },
+    "runtime_s": { "type": "number", "minimum": 15, "maximum": 25 },
+    "caption": {
+      "type": "string", "maxLength": 80,
+      "description": "Empty, or one sentence of the source paragraph, its own wording. Never invented."
+    },
+    "lines": {
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "field": { "$ref": "#/$defs/field" },
+    "cast": {
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": { "$ref": "#/$defs/cast_member" }
+    },
+    "camera": {
+      "type": "array", "minItems": 2, "maxItems": 12,
+      "items": { "$ref": "#/$defs/camera_key" }
+    },
+    "chain": {
+      "type": "array", "minItems": 2, "maxItems": 3,
+      "items": { "$ref": "#/$defs/chain_link" }
+    }
+  },
+  "x_grounding": {
+    "note": "Grounding rules the validator applies. A script can pass the shape and still be rejected here.",
+    "entity_rule": "A cast or chain label must name something the source paragraph names. Comparison is on normalized text: case, Arabic diacritics, alef and hamza forms, ta marbuta, alef maqsura, accents, Arabic-Indic digits and punctuation are ignored, and plural or definite-article variants are allowed. A label with no match is rejected by name.",
+    "field_rule": "field.kind is grounded by a place word in the paragraph: river (river, nile, nahr, fleuve, riviere), desert (desert, sahara), sea (sea, bahr, mer, ocean). kind 'path' is the neutral field: it draws a line and names no place, so it is always allowed.",
+    "caption_rule": "caption is empty or exactly one sentence of the source paragraph, in its own wording. A fragment or a paraphrase is a rejection.",
+    "line_rule": "Narration is spoken, not quoted: a line may rephrase the paragraph into the paragraph's spoken language, but it must keep at least two consecutive words of the paragraph, so a line that drifts to another lesson is caught.",
+    "camera_rule": "Camera keys are strictly increasing in t, start at t=0, end at or before runtime_s, and satisfy 0 <= x <= world.w - 1280/scale. The camera position must change between consecutive narration beats: a beat that starts at the previous beat's position is a frozen picture.",
+    "cast_rule": "Roles are ordered producer, middle, top in the cast array, with exactly one producer and exactly one top. 'eats' names an earlier cast member: the chain is what eats what, in order.",
+    "chain_rule": "chain labels are cast labels in cast order, numerals in sequence: the arabic-indic 1, 2, 3.",
+    "window_rule": "Every timed thing carries its window: a line its t0 and t1, a camera key its t, a cast member, chain link or the reveal its own time. Every time must fall inside 0..runtime_s, lines must not overlap and each line must last at least 1.0 s.",
+    "language_rule": "language must equal the language the source paragraph is written in, and template must equal the method the selector picks from that paragraph."
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "unit", "lesson", "pages"],
+      "properties": {
+        "book": { "type": "string", "minLength": 2 },
+        "unit": { "type": "string" },
+        "lesson": { "type": "string", "minLength": 2 },
+        "pages": {
+          "type": "string",
+          "pattern": "^[0-9\u0660-\u0669]{1,3}([-\u2013][0-9\u0660-\u0669]{1,3})?$",
+          "description": "ASCII or Arabic-Indic digits; a hyphen or an en dash between pages, as the book prints it."
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t0", "t1", "text"],
+      "properties": {
+        "t0": { "type": "number", "minimum": 0 },
+        "t1": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir", "s"],
+      "description": "How the field draws itself in: direction and seconds. Two fields, because the pen needs both and a sentence with the seconds inside it cannot be executed.",
+      "properties": {
+        "dir": { "enum": ["rtl", "ltr", "top", "center"] },
+        "s": { "type": "number", "minimum": 0.4, "maximum": 6 }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "world", "path", "reveal"],
+      "properties": {
+        "kind": { "enum": ["river", "desert", "sea", "path"] },
+        "world": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["w", "h"],
+          "properties": {
+            "w": { "type": "integer", "minimum": 1280, "maximum": 8000 },
+            "h": { "type": "integer", "const": 720 }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["shape", "y", "amp", "wavelength"],
+          "properties": {
+            "shape": { "enum": ["sine", "straight"] },
+            "y": { "type": "number", "minimum": 200, "maximum": 600 },
+            "amp": { "type": "number", "minimum": 0, "maximum": 80 },
+            "wavelength": { "type": "number", "minimum": 400, "maximum": 4000 }
+          }
+        },
+        "reveal": { "$ref": "#/$defs/reveal" }
+      }
+    },
+    "cast_member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "role", "shape", "at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]{2,24}$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "role": { "enum": ["producer", "middle", "top"] },
+        "shape": { "enum": ["fish", "bird", "croc", "plant", "insect", "lizard", "snake", "camel", "boat", "generic"] },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 },
+        "x": { "type": "number", "minimum": 0, "maximum": 8000 },
+        "dy": { "type": "number", "minimum": -40, "maximum": 40 },
+        "speed": { "type": "number", "minimum": 0, "maximum": 400 },
+        "dir": { "enum": [-1, 1] },
+        "scale": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "eats": { "type": "string", "pattern": "^[a-z0-9_]{2,24}$" },
+        "strikes_at": { "type": "number", "minimum": 0, "maximum": 25 }
+      }
+    },
+    "camera_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "x", "scale"],
+      "properties": {
+        "t": { "type": "number", "minimum": 0, "maximum": 25 },
+        "x": { "type": "number", "minimum": 0, "maximum": 8000 },
+        "scale": { "type": "number", "minimum": 0.5, "maximum": 1.4 }
+      }
+    },
+    "chain_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numeral", "label", "at"],
+      "properties": {
+        "numeral": { "enum": ["\u0661", "\u0662", "\u0663"] },
+        "label": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 }
+      }
+    }
+  }
+}

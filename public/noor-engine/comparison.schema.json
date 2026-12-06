@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amina.local/schemas/comparison.schema.json",
+  "title": "COMPARISON script - two things on one field, one visible difference",
+  "description": "Block names follow SCRIPT_FORMAT_V2.md: field, side_a, side_b, shared. No camera, no cast, no chain, no cards: the two sides share one field, and the difference is drawn, not boxed. Two bases: a stated connective, or two sides that each carry their own predicate. SCRIPT_FORMAT_V2.md marks this method as not built yet.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template", "language", "method_rule", "source", "runtime_s", "caption", "lines", "field", "side_a", "side_b", "shared"],
+  "properties": {
+    "template": { "const": "COMPARISON" },
+    "language": { "enum": ["ar", "en", "fr"] },
+    "contrast_basis": {
+      "enum": ["connective", "parallel_predicate"],
+      "default": "connective",
+      "description": "How the paragraph sets the two sides against each other. 'connective' = a stated contrast word (بينما، في حين ...). 'parallel_predicate' = no connective, but each side carries its own predicate in the same sentence structure, which is a contrast the paragraph does state. The script must say which, so the choice is visible in the artefact."
+    },
+    "method_rule": { "type": "string", "minLength": 10, "maxLength": 240 },
+    "source": { "$ref": "#/$defs/source" },
+    "runtime_s": { "type": "number", "minimum": 15, "maximum": 25 },
+    "caption": { "type": "string", "maxLength": 80 },
+    "lines": {
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "field": { "$ref": "#/$defs/field" },
+    "side_a": { "$ref": "#/$defs/side" },
+    "side_b": { "$ref": "#/$defs/side" },
+    "shared": { "$ref": "#/$defs/shared" }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["contrast_basis"], "properties": { "contrast_basis": { "const": "parallel_predicate" } } },
+      "then": { "properties": {
+        "side_a": { "required": ["predicate"] },
+        "side_b": { "required": ["predicate"] },
+        "shared": { "required": ["at"] }
+      } },
+      "else": { "properties": {
+        "side_a": { "required": ["value"] },
+        "side_b": { "required": ["value"] },
+        "shared": { "required": ["measure", "unit_word", "at"] }
+      } }
+    }
+  ],
+  "x_grounding": {
+    "note": "Grounding rules the validator applies. A script can pass the shape and still be rejected here.",
+    "contrast_rule": "The paragraph must itself set two things against each other, in one of two ways. (a) contrast_basis='connective': it contains a strong contrast connective (while, whereas, compared, unlike, بينما, في حين, على العكس, tandis que, alors que, par contre). (b) contrast_basis='parallel_predicate': it contains no connective, but two sides in the same sentence structure each carry their own predicate ('X does A, Y does B'). Each side's predicate must be the paragraph's own words, and the two must differ. A comparison script on a paragraph with neither is a rejection: the method has no basis in the text. The script must state its basis; omitting contrast_basis means the connective rule applies, so nothing is loosened by default.",
+    "entity_rule": "side_a.label and side_b.label must each name something the paragraph names, on normalized text with plural, article and Arabic proclitic variants allowed. The field kind is grounded by a place or surface word, as in JOURNEY.",
+    "field_rule": "field.kind must be a place or surface the paragraph itself names, from the closed set above. A field kind the text does not name is a rejection, not a stylistic choice: the drawing would stand on something the lesson never mentions.",
+    "measure_rule": "connective mode only: shared.measure is one dimension and shared.unit_word is the paragraph's own word for it; the word must appear in the paragraph. parallel_predicate mode has no shared measure by construction, because each side is measured on its own predicate, so the shared object carries only the moment the two are held against each other.",
+    "difference_rule": "The two sides must differ: two identical values in connective mode, or two identical predicates in parallel_predicate mode, are nothing to compare.",
+    "order_rule": "The comparison builds in order: side_a.at before side_b.at before shared.at, each inside runtime_s. The change between beats is the second side appearing and the difference arriving.",
+    "caption_rule": "caption is empty or exactly one sentence of the source paragraph, in its own wording.",
+    "line_rule": "Narration is spoken, not quoted: a line may rephrase the paragraph into its spoken language, but it must keep at least two consecutive words of the paragraph.",
+    "window_rule": "Every timed thing carries its window, and every time falls inside 0..runtime_s. Lines do not overlap and each lasts at least 1.0 s.",
+    "language_rule": "language must equal the language of the source paragraph, and template must equal the method the selector picks from it.",
+    "spec_decision": "2026-12-06: parallel_predicate mode added deliberately, at the library owner's instruction, because the connective requirement rejected a real lesson contrast (خطوط الطول تحدد الزمن، ودوائر العرض تحدد المناخ) whose content is a genuine contrast with no connective. The connective rule is kept for the default mode, so no existing script changes verdict. Same date: field.kind widened from ground/water/sky to a general set, each value earned by a subject whose paragraph names it. 'board' was considered and left out: the board is our medium, not the lesson's content, and no paragraph names it."
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "unit", "lesson", "pages"],
+      "properties": {
+        "book": { "type": "string", "minLength": 2 },
+        "unit": { "type": "string" },
+        "lesson": { "type": "string", "minLength": 2 },
+        "pages": { "type": "string", "pattern": "^[0-9\u0660-\u0669]{1,3}([-\u2013][0-9\u0660-\u0669]{1,3})?$" }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t0", "t1", "text"],
+      "properties": {
+        "t0": { "type": "number", "minimum": 0 },
+        "t1": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir", "s"],
+      "properties": {
+        "dir": { "enum": ["rtl", "ltr", "top", "center"] },
+        "s": { "type": "number", "minimum": 0.4, "maximum": 6 }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "world", "reveal"],
+      "properties": {
+        "kind": {
+          "enum": ["ground", "water", "sky", "map", "table", "diagram"],
+          "description": "The one field both sides are drawn on. No halves, no boxes. Each value earns its place by a subject whose paragraph names it: ground = soil, agriculture, geology (تربة، أرض); water = rivers, seas, the water cycle (نهر، بحر، ماء); sky = atmosphere, weather, astronomy (سماء، هواء); map = geography, location, borders, coordinates, direction (خريطة، موقع، خطوط الطول، دوائر العرض); table = a lesson whose own text prints a table (جدول، أعمدة); diagram = a lesson that points at a printed figure (شكل، رسم، مخطط). 'board' is deliberately absent: the board is our medium, not the lesson's content."
+        },
+        "world": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["w", "h"],
+          "properties": {
+            "w": { "type": "integer", "minimum": 1280, "maximum": 8000 },
+            "h": { "type": "integer", "const": 720 }
+          }
+        },
+        "reveal": { "$ref": "#/$defs/reveal" }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "shape", "at", "x", "scale"],
+      "properties": {
+        "label": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "shape": { "enum": ["fish", "bird", "croc", "plant", "insect", "lizard", "snake", "camel", "boat", "generic"] },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 },
+        "x": { "type": "number", "minimum": 0, "maximum": 8000 },
+        "scale": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "value": {
+          "type": "number", "minimum": 0, "maximum": 100,
+          "description": "connective mode only: the side's value on the one shared measure, relative. Only the difference is drawn."
+        },
+        "predicate": {
+          "type": "string", "minLength": 2, "maxLength": 60,
+          "description": "parallel_predicate mode only: what this side does or is, in the paragraph's own words. The two predicates must differ; that difference is the thing drawn."
+        }
+      }
+    },
+    "shared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at"],
+      "properties": {
+        "measure": { "enum": ["height", "length", "speed", "weight", "count", "size", "temperature"] },
+        "unit_word": {
+          "type": "string", "minLength": 2, "maxLength": 30,
+          "description": "connective mode: the paragraph's own word for the measure, so the drawing is labelled with the text's word, not ours."
+        },
+        "at": { "type": "number", "minimum": 0, "maximum": 25 }
+      }
+    }
+  }
+}

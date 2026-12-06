@@ -1,0 +1,314 @@
+{
+ "lesson": {
+  "id": "social-g5-u1-l1",
+  "subject": "الدراسات الاجتماعية",
+  "grade": 5,
+  "title_ar": "الموقع الفلكى: من الكلمة للمقارنة",
+  "pages": "٩–١٤"
+ },
+ "paragraph_used": "الموقع الفلكى هو موقع المكان بالنسبة لخطوط الطول ودوائر العرض. تقع مصر بين دائرتي عرض ٢٢ و٣٢ شمالاً، وبين خطي طول ٢٥ و٣٦ شرقاً. خطوط الطول تحدد الزمن، ودوائر العرض تحدد المناخ. يمر مدار السرطان في جنوب مصر.",
+ "plan": {
+  "concepts": [
+   "الموقع الفلكى: موقع المكان بالنسبة لخطوط الطول ودوائر العرض",
+   "خطوط الطول تحدد الزمن",
+   "دوائر العرض تحدد المناخ"
+  ],
+  "order": "The term first, because both systems are named inside its definition. Then the two systems held against each other, because each one only means something once the other is named.",
+  "segments": [
+   {
+    "n": 1,
+    "delivers": "the term, what it is made of, and one example from the book"
+   },
+   {
+    "n": 2,
+    "delivers": "what each of the two systems determines, side by side on one map"
+   }
+  ],
+  "must_not_repeat": [
+   "the defining sentence is spoken once, in segment 1",
+   "خطوط الطول and دوائر العرض are introduced in segment 1 and reused in segment 2 as known labels: no second definition, no re-drawing of the glyph",
+   "the numbers ٢٢ و٣٢ و٢٥ و٣٦ appear once, in segment 1"
+  ],
+  "tone": "Egyptian spoken narration, فصحى on the board, Noor asking rather than telling. Steady pace, no urgency, no exclamation."
+ },
+ "beats": [
+  {
+   "n": 1,
+   "text_ar": "الموقع الفلكى هو موقع المكان بالنسبة لخطوط الطول ودوائر العرض.",
+   "kind": "definition"
+  },
+  {
+   "n": 2,
+   "text_ar": "تقع مصر بين دائرتي عرض ٢٢ و٣٢ شمالاً، وبين خطي طول ٢٥ و٣٦ شرقاً.",
+   "kind": "example"
+  },
+  {
+   "n": 3,
+   "text_ar": "خطوط الطول تحدد الزمن، ودوائر العرض تحدد المناخ.",
+   "kind": "fact"
+  },
+  {
+   "n": 4,
+   "text_ar": "يمر مدار السرطان في جنوب مصر.",
+   "kind": "fact"
+  }
+ ],
+ "segments": [
+  {
+   "n": 1,
+   "start_s": 0.0,
+   "end_s": 24.6,
+   "cuts": [
+    1,
+    2
+   ],
+   "method": "WORD",
+   "shots": 7,
+   "note": "opens the lesson on A with Noor talking"
+  },
+  {
+   "n": 2,
+   "start_s": 24.6,
+   "end_s": 46.4,
+   "cuts": [
+    3,
+    4,
+    5
+   ],
+   "method": "COMPARISON",
+   "shots": 6,
+   "note": "closes the lesson on A with Noor talking"
+  }
+ ],
+ "cuts": [
+  {
+   "n": 1,
+   "start_s": 0.0,
+   "end_s": 3.4,
+   "speaker": "noor",
+   "camera": "A",
+   "words_ar": "تعالى نبدأ من أول كلمة في الدرس.",
+   "clip": {
+    "state": "talking",
+    "id": null
+   }
+  },
+  {
+   "n": 2,
+   "start_s": 3.4,
+   "end_s": 24.6,
+   "speaker": "narrator",
+   "camera": "B",
+   "method": "WORD",
+   "style": {
+    "slug": "whiteboard",
+    "arabic_score": 3,
+    "reason": "The beat is a term, its defining sentence, a two-part decomposition and one example from the book: four regions written in order on one board. This style fills a board region by region with the pen leading the camera, and one region is 15-30 s, which is this cut's 21.2 s. marker-paper was the more obvious pick and lost: it is built for a problem with a known and an unknown, and this scene has neither.",
+    "numerals": "arabic-indic. ٢٢ و٣٢ و٢٥ و٣٦ hand-written inside the example region; no other number on the board.",
+    "brand": "Roles: ground, ink, structure (the term), given (the two labels), answer (the defining sentence, held to the end of the cut). Type: the board is a hand authored in Arabic, so Cairo Bold 44 px sets only the burned subtitle label. No hexes."
+   },
+   "style_fields": {
+    "the explanation and its regions": "Three regions, filled right to left: الكلمة on the right third, التعريف in the middle with the two-part split inside it, المثال on the left third.",
+    "the three marker meanings": "Structure (#615bff): the term and the arrows into its two parts. Given (dark ink): the labels خطوط الطول and دوائر العرض. Answer (#ff6b6b): the defining sentence, written last and held red to the end of the cut.",
+    "the derivation order": "١ the term, ٢ the defining sentence under it, ٣ the sentence split into its two parts with a glyph each, ٤ the book's example in the left region with Arabic-Indic digits."
+   },
+   "script": {
+    "template": "WORD",
+    "language": "ar",
+    "method_rule": "أول جملة: مصطلح + هو + تعريف. مفيش سلسلة ولا مقارنة ولا دورة في النص.",
+    "source": {
+     "book": "الدراسات الاجتماعية، الصف الخامس",
+     "unit": "الوحدة الأولى",
+     "lesson": "الدرس الأول",
+     "pages": "٩–١٤"
+    },
+    "runtime_s": 21.2,
+    "field": {
+     "kind": "map",
+     "world": {
+      "w": 1280,
+      "h": 720
+     },
+     "reveal": {
+      "dir": "top",
+      "s": 2.5
+     }
+    },
+    "word": {
+     "text": "الموقع الفلكى",
+     "draw": "pen",
+     "at": 1.2
+    },
+    "definition": {
+     "text": "موقع المكان بالنسبة لخطوط الطول ودوائر العرض",
+     "at": 4.0,
+     "parts": [
+      {
+       "text": "المكان",
+       "glyph": "pin",
+       "at": 5.0
+      },
+      {
+       "text": "خطوط الطول",
+       "glyph": "longitude_lines",
+       "at": 7.4
+      },
+      {
+       "text": "دوائر العرض",
+       "glyph": "latitude_circles",
+       "at": 9.6
+      }
+     ]
+    },
+    "example": {
+     "text": "تقع مصر بين دائرتي عرض ٢٢ و٣٢ شمالاً، وبين خطي طول ٢٥ و٣٦ شرقاً",
+     "at": 12.4
+    },
+    "caption": "",
+    "lines": [
+     {
+      "t0": 1.2,
+      "t1": 5.0,
+      "text": "الموقع الفلكى يعني إيه؟"
+     },
+     {
+      "t0": 5.0,
+      "t1": 7.4,
+      "text": "هو موقع المكان بالنسبة لخطوط الطول ودوائر العرض."
+     },
+     {
+      "t0": 7.4,
+      "t1": 11.2,
+      "text": "خطوط الطول بتحدد الزمن، ودوائر العرض بتحدد المناخ."
+     },
+     {
+      "t0": 11.2,
+      "t1": 15.0,
+      "text": "ومصر بتقع بين دائرتي عرض ٢٢ و٣٢ شمالاً، وبين خطي طول ٢٥ و٣٦ شرقاً."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "start_s": 24.6,
+   "end_s": 42.6,
+   "speaker": "narrator",
+   "camera": "B",
+   "method": "COMPARISON",
+   "style": {
+    "slug": "two-sides-one-map",
+    "arabic_score": 5,
+    "reason": "The beat holds two systems against each other on one surface: خطوط الطول fixing الزمن and دوائر العرض fixing المناخ. This is the only style in the index built for exactly that shape, it stands on a map field the paragraph names, and its type system is Arabic-first, so the two predicates render as Arabic rather than as a rebuilt Latin layout. Every other COMPARISON style is built for quantities, data, people or scale.",
+    "numerals": "arabic-indic. ٢٢ و٣٢ و٢٥ و٣٦ on the graticule; the labels and predicates carry no numbers.",
+    "brand": "Roles: side A structure, side B accent, the difference warm, on ground and ink. Three roles on the plate at most. Type: Cairo throughout, Arabic-Indic figures, right-to-left label flow. No hexes."
+   },
+   "style_fields": {
+    "the two sides and their labels": "Side A خطوط الطول on the right of the frame, side B دوائر العرض on the left. Each label is a pin with a leader, set in Cairo Bold 36 px, running right to left from the pin.",
+    "each side's predicate, in the paragraph's words": "A: تحدد الزمن. B: تحدد المناخ. Cairo Regular 28 px, one line each.",
+    "the map extent and its projection": "The box the paragraph itself gives: ٢٢ to ٣٢ north, ٢٥ to ٣٦ east. Equirectangular, declared in the scene data. Egypt inside it, drawn flat, labelled schematic.",
+    "the difference device": "The graticule reveal: latitude circles draw first and side B attaches to them, then longitude lines draw and side A attaches. A bracket then closes between the two families carrying both predicates, so the difference is drawn before the narration names it."
+   },
+   "script": {
+    "template": "COMPARISON",
+    "language": "ar",
+    "method_rule": "الفقرة بتعرض نظامين متوازيين، كل واحد بيحدد حاجة مختلفة: خطوط الطول بتحدد الزمن، ودوائر العرض بتحدد المناخ.",
+    "source": {
+     "book": "الدراسات الاجتماعية، الصف الخامس",
+     "unit": "الوحدة الأولى",
+     "lesson": "الدرس الأول",
+     "pages": "٩–١٤"
+    },
+    "runtime_s": 18.0,
+    "caption": "",
+    "contrast_basis": "parallel_predicate",
+    "lines": [
+     {
+      "t0": 0.5,
+      "t1": 5.0,
+      "text": "خطوط الطول بتحدد الزمن."
+     },
+     {
+      "t0": 5.0,
+      "t1": 10.0,
+      "text": "ودوائر العرض بتحدد المناخ."
+     },
+     {
+      "t0": 10.0,
+      "t1": 14.0,
+      "text": "خطوط الطول ودوائر العرض، كل واحدة ليها شغلتها."
+     }
+    ],
+    "field": {
+     "kind": "map",
+     "world": {
+      "w": 1280,
+      "h": 720
+     },
+     "reveal": {
+      "dir": "center",
+      "s": 2.0
+     }
+    },
+    "side_a": {
+     "label": "خطوط الطول",
+     "shape": "generic",
+     "at": 4.0,
+     "x": 100,
+     "scale": 1.0,
+     "predicate": "تحدد الزمن"
+    },
+    "side_b": {
+     "label": "دوائر العرض",
+     "shape": "generic",
+     "at": 9.0,
+     "x": 460,
+     "scale": 1.0,
+     "predicate": "تحدد المناخ"
+    },
+    "shared": {
+     "at": 13.0
+    }
+   }
+  },
+  {
+   "n": 4,
+   "start_s": 42.6,
+   "end_s": 45.2,
+   "speaker": "noor",
+   "camera": "A",
+   "words_ar": "بقى عندك فكرة؟ يلا نجرب.",
+   "clip": {
+    "state": "talking",
+    "id": null
+   }
+  },
+  {
+   "n": 5,
+   "start_s": 45.2,
+   "end_s": 46.4,
+   "speaker": "none",
+   "camera": "C",
+   "app_state": "the lesson sheet closes and the practice question opens",
+   "words_ar": ""
+  }
+ ],
+ "dropped": [
+  {
+   "beat": 4,
+   "why": "يمر مدار السرطان في جنوب مصر is a separate fact that earns no scene of its own in this lesson. It belongs to the next lesson, not this one."
+  }
+ ],
+ "warnings": [
+  "The source block supplied with this paragraph (English Student Book, Primary 5 / Life Along The Nile / pages 8-10) does not match the Arabic social-studies text. The lesson text is used as truth; the source block is الدراسات الاجتماعية، الصف الخامس، الوحدة الأولى، الدرس الأول، ٩–١٤.",
+  "The paragraph says تقع مصر بين دائرتي عرض ٢٢ و٣٢ شمالاً. Egypt's southern boundary is usually given as 22°N, which is the Sudan border, so the figure is the book's rounding and is kept as printed.",
+  "Both segments land just under the 25 s floor (24.6 and 21.8). The paragraph is four sentences; reaching 25 s would mean padding. Segments are read as roughly 25-35 s.",
+  "Beat 3 is a COMPARISON of two coordinate families, so the lesson is two segments, not one overlong reel.",
+  "Segment 1 already introduces خطوط الطول and دوائر العرض inside the definition, so segment 2 reuses them as known labels rather than introducing them again. The plan's must_not_repeat is what catches this; without it the lesson would define the same two terms twice in 46 seconds."
+ ],
+ "assumptions": {
+  "camera_A": "4 of an 18-clip performance library exist. The two Noor cuts name a state (talking) and a null clip id; ids are assigned when the library lands.",
+  "camera_B": "Not built. whiteboard is a specification, and two-sides-one-map is a specification authored today with no demo and no engine. Nothing here has been rendered.",
+  "camera_C": "Exists in the app but is not recorded or measured. The 1.2 s is an estimate."
+ }
+}
