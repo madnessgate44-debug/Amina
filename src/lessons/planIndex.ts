@@ -51,6 +51,16 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
     evidence: 'U9 L3 · plan end card «إلى أين يذهب الماء؟ · دورة الماء» matches the lesson title',
   },
 
+  // Sciences en français 5e, Unité 1 Leçon 1: «العظام والعضلات في حركة الذراع» — the sheet the
+  // pipeline traced at 720x1080. There is no narration for this lesson yet, so the sheet carries
+  // the lesson's total duration and no audio file, and the player draws it on wall time.
+  off_scifr_2026_u1_l1: {
+    platePath: '/lessons/1-1/page/plate.webp',
+    pagePath: '/lessons/1-1/page/page.webp',
+    strokesPath: '/lessons/1-1/page/strokes.json',
+    evidence: 'U1 L1 · p. 6-7 · «العظام والعضلات في حركة الذراع», the sheet in public/lessons/1-1',
+  },
+
   // اللغة العربية, الوحدة الأولى, الدرس الأول: «سر الحياة» — manifest folder ar-g5-u1-01.
   // Its explanation is a rendered video, so the render agent only has to drop the file at this
   // path: the app plays whatever sits there.
