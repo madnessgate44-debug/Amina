@@ -136,11 +136,12 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     fallbackRef.current = { wall: performance.now(), ms: lastMsRef.current };
   }, []);
   // The sheet runs past the photograph. The page is 2:3 and a phone is taller, so the paper itself is
-  // continued above and below it: a patch of the page's own paper, mirrored into a seamless tile at
-  // the same grain scale, sits behind the sheet. Nothing drawn is cropped or scaled to fit.
+  // carried above and below it: the plate is drawn again, mirrored across the page's own top and
+  // bottom edge. The reflection starts on the page's edge pixels, so there is no seam at the edge and
+  // the grain keeps its scale; nothing drawn is cropped, scaled or repeated sideways.
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [paper, setPaper] = useState<{ url: string; tile: number; tone: string; natW: number; natH: number } | null>(null);
+  const [backdrop, setBackdrop] = useState<string | null>(null);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -158,134 +159,48 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
 
   useEffect(() => {
     let cancelled = false;
+    if (!box.w || !box.h) return;
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
       if (cancelled) return;
-      const W = img.naturalWidth;
-      const H = img.naturalHeight;
-      if (!W || !H) return;
-      const src = document.createElement('canvas');
-      src.width = W;
-      src.height = H;
-      const g = src.getContext('2d', { willReadFrequently: true });
+      const natW = img.naturalWidth;
+      const natH = img.naturalHeight;
+      if (!natW || !natH) return;
+      const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+      const c = document.createElement('canvas');
+      c.width = Math.round(box.w * dpr);
+      c.height = Math.round(box.h * dpr);
+      const g = c.getContext('2d');
       if (!g) return;
-      g.drawImage(img, 0, 0);
-      let px: Uint8ClampedArray;
-      try {
-        px = g.getImageData(0, 0, W, H).data;
-      } catch {
-        return;
-      }
-      const lum = (i: number) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      // The paper's own tone: the middle of the luminance histogram.
-      const hist = new Uint32Array(256);
-      for (let i = 0; i < px.length; i += 4) hist[Math.round(lum(i))] += 1;
-      let acc = 0;
-      let mid = 235;
-      const half = (W * H) / 2;
-      for (let v = 0; v < 256; v += 1) {
-        acc += hist[v];
-        if (acc >= half) {
-          mid = v;
-          break;
-        }
-      }
-      // The flattest square of paper: lowest spread, and close to the page's tone.
-      const P = 96;
-      let best = { x: Math.floor((W - P) / 2), y: Math.floor((H - P) / 2), score: Infinity };
-      for (let y = 8; y + P <= H - 8; y += 24) {
-        for (let x = 8; x + P <= W - 8; x += 24) {
-          let s = 0;
-          let s2 = 0;
-          let n = 0;
-          for (let yy = y; yy < y + P; yy += 2) {
-            for (let xx = x; xx < x + P; xx += 2) {
-              const v = lum((yy * W + xx) * 4);
-              s += v;
-              s2 += v * v;
-              n += 1;
-            }
-          }
-          const mean = s / n;
-          const sd = Math.sqrt(Math.max(0, s2 / n - mean * mean));
-          const score = sd + Math.abs(mean - mid) * 2;
-          if (score < best.score) best = { x, y, score };
-        }
-      }
-      // Flatten the patch's own lighting before mirroring it. The paper carries a faint broad
-      // gradient, and a mirrored tile of that gradient reads as a checkerboard; the grain around a
-      // constant tone is what repeats as paper.
-      const rowMean = new Float64Array(P);
-      const colMean = new Float64Array(P);
-      for (let j2 = 0; j2 < P; j2 += 1) {
-        for (let i2 = 0; i2 < P; i2 += 1) {
-          const v = lum(((best.y + j2) * W + best.x + i2) * 4);
-          rowMean[j2] += v / P;
-          colMean[i2] += v / P;
-        }
-      }
-      const slopeOf = (means: Float64Array) => {
-        let num = 0;
-        let den = 0;
-        for (let k = 0; k < P; k += 1) {
-          const x = k - P / 2;
-          num += x * means[k];
-          den += x * x;
-        }
-        return den > 0 ? num / den : 0;
+      g.scale(dpr, dpr);
+      const scale = Math.min(box.w / natW, box.h / natH);
+      const pw = natW * scale;
+      const ph = natH * scale;
+      const px = (box.w - pw) / 2;
+      const py = (box.h - ph) / 2;
+      const sheet = (clipY: number, clipH: number, flipAt: number) => {
+        if (clipH <= 0) return;
+        g.save();
+        g.beginPath();
+        g.rect(0, clipY, box.w, clipH);
+        g.clip();
+        g.translate(0, flipAt * 2);
+        g.scale(1, -1);
+        g.drawImage(img, px, py, pw, ph);
+        g.restore();
       };
-      const rowSlope = slopeOf(rowMean);
-      const colSlope = slopeOf(colMean);
-      const flat = document.createElement('canvas');
-      flat.width = P;
-      flat.height = P;
-      const fg = flat.getContext('2d');
-      if (!fg) return;
-      const pdat = fg.createImageData(P, P);
-      for (let j2 = 0; j2 < P; j2 += 1) {
-        for (let i2 = 0; i2 < P; i2 += 1) {
-          const o = ((best.y + j2) * W + best.x + i2) * 4;
-          const d = -(rowSlope * (j2 - P / 2) + colSlope * (i2 - P / 2));
-          const q = (j2 * P + i2) * 4;
-          pdat.data[q] = Math.max(0, Math.min(255, px[o] + d));
-          pdat.data[q + 1] = Math.max(0, Math.min(255, px[o + 1] + d));
-          pdat.data[q + 2] = Math.max(0, Math.min(255, px[o + 2] + d));
-          pdat.data[q + 3] = 255;
-        }
-      }
-      fg.putImageData(pdat, 0, 0);
-      // Mirror the flattened patch into a 2x2 tile: every edge meets its own reflection, so the
-      // tile repeats with no seam and the grain keeps its scale.
-      const tile = document.createElement('canvas');
-      tile.width = P * 2;
-      tile.height = P * 2;
-      const tg = tile.getContext('2d');
-      if (!tg) return;
-      const put = (dx: number, dy: number, sx: number, sy: number) => {
-        tg.save();
-        tg.translate(dx + (sx < 0 ? P * 2 : 0), dy + (sy < 0 ? P * 2 : 0));
-        tg.scale(sx, sy);
-        tg.drawImage(flat, 0, 0, P, P, 0, 0, P, P);
-        tg.restore();
-      };
-      put(0, 0, 1, 1);
-      put(P, 0, -1, 1);
-      put(0, P, 1, -1);
-      put(P, P, -1, -1);
-      const cx = (best.y + P / 2) * W + best.x + P / 2;
-      const tone = `rgb(${px[cx * 4]},${px[cx * 4 + 1]},${px[cx * 4 + 2]})`;
-      setPaper({ url: tile.toDataURL('image/png'), tile: P * 2, tone, natW: W, natH: H });
+      // The paper under the sheet, then its reflection above and below it.
+      g.drawImage(img, px, py, pw, ph);
+      sheet(0, py, py);
+      sheet(py + ph, box.h - (py + ph), py + ph);
+      setBackdrop(c.toDataURL('image/png'));
     };
     img.src = plateSrc;
     return () => {
       cancelled = true;
     };
-  }, [plateSrc]);
-
-  // The paper behind the sheet is drawn at the sheet's own scale, so the grain does not jump at the edge.
-  const paperScale =
-    paper && box.w && box.h ? Math.min(box.w / paper.natW, box.h / paper.natH) : 0;
+  }, [plateSrc, box.w, box.h]);
 
   const [needsTap, setNeedsTap] = useState(gate);
   const [finished, setFinished] = useState(false);
@@ -523,10 +438,12 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
       className="relative h-full w-full overflow-hidden"
       data-testid="page-draw-lesson"
       style={{
-        // The page is 2:3 and a phone is taller, so the sheet's own paper runs edge to edge behind it.
-        backgroundColor: paper?.tone ?? '#EFEADA',
-        backgroundImage: paper ? `url(${paper.url})` : undefined,
-        backgroundSize: paper && paperScale ? `${paper.tile * paperScale}px ${paper.tile * paperScale}px` : undefined,
+        // The page is 2:3 and a phone is taller, so the sheet's own paper is carried edge to edge
+        // behind it by reflection, not by a tile.
+        backgroundColor: '#EFEADA',
+        backgroundImage: backdrop ? `url(${backdrop})` : undefined,
+        backgroundSize: backdrop ? `${box.w}px ${box.h}px` : undefined,
+        backgroundRepeat: 'no-repeat',
       }}
     >
 
