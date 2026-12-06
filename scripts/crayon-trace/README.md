@@ -50,6 +50,30 @@ Two checks run before tracing: an identical pair fails with "nothing is drawn on
 the page", and a difference covering more than 55% of the frame fails with "page
 and plate are not registered".
 
+## The trap: a reshoot that moves the paper
+
+The guards above catch a pair that is obviously wrong. They do not catch the
+common one. If the paper sits in a different place in the two shots, or the plate
+is a different sheet, the difference stops being the crayon and becomes the torn
+edge of the paper, the grain and the shadow. The tracer cannot tell the
+difference: it still reaches 100% of what it was given, the gate passes, the
+report looks healthy, and the file is wrong. On the water-cycle sheet a
+half-resolution plate was enough to do this.
+
+Two checks catch it before anyone wires the file:
+
+- **Look at a mid-frame, not the end.** Render the strokes up to half the
+  duration and look at it. A correct trace shows part of the drawing. A
+  misregistered one shows a rectangle of the sheet's edge filling in first, which
+  is unmistakable once you look and invisible in the report.
+- **Compare the mask's pixel count with the same pair at matched resolution.**
+  The measured signature is a factor of 5.6: 31,535 px when the plate was half
+  the page's resolution, 5,618 px for the same page at matched resolution. A
+  sparse drawing reporting tens of thousands of crayon pixels is telling you the
+  two photographs disagree, not that the drawing is rich.
+
+The report prints `crayon_px` for exactly this comparison.
+
 ## Output
 
 ```json
