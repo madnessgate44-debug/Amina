@@ -1,0 +1,185 @@
+{
+  "_source": {
+    "repo": "github.com/madnessgate44-debug/Amina",
+    "files": [
+      "src/components/visuals/brand.ts (the code of record; every visual template reads from it)",
+      "docs/NOOR_TEACHING_LIBRARY.md, section BRAND SYSTEM",
+      "docs/NOOR_VISUAL_SYSTEM.md, section Palette",
+      "docs/noor-teaching-and-animation-rules.md, sections A and B (shot spec, motion tokens)",
+      "docs/noor-canonical-face.md"
+    ],
+    "note": "Nothing here is invented. Where the repo does not define a value, it is listed under _undefined rather than filled."
+  },
+  "palette": {
+    "_swap": "One block to swap. Nothing else in this file, and nothing in the index, names a hex. Every style binds to a ROLE (see style_binding), and a role resolves against active_set. Changing the winner is a one-line edit: set active_set to the other name. No style entry, no prompt and no renderer needs to change.",
+    "active_set": "brand",
+    "sets": {
+      "brand": {
+        "primary": "#615bff",
+        "accent": "#ff6b6b",
+        "warm": "#ffd93d",
+        "cool": "#6bcb77",
+        "neutral": "#f8f9fa",
+        "dark": "#1a1a2e",
+        "white": "#ffffff"
+      },
+      "production": {
+        "ground": "#FFF7EC",
+        "ink": "#14263F",
+        "blue": "#17679E",
+        "teal": "#5ED0C0",
+        "amber": "#FFC24B",
+        "coral": "#FF7A59",
+        "paper": "#F2E7D5",
+        "edge": "#E0CFB4"
+      }
+    },
+    "sets_note": {
+      "brand": "From src/components/visuals/brand.ts, the code of record. Seven roles, each with a stated job.",
+      "production": "From docs/noor-teaching-and-animation-rules.md section B. Eight colours with its own names, and that file says in Arabic that this set still needs an official match with the brand identity. Recorded, not chosen."
+    },
+    "production_to_brand_roles": {
+      "_status": "provisional. This mapping is mine, not the repo's. It exists so the swap is mechanical if the warm set wins; it is not an approval of the match.",
+      "white": "ground",
+      "neutral": "paper",
+      "dark": "ink",
+      "primary": "blue",
+      "cool": "teal",
+      "warm": "amber",
+      "accent": "coral",
+      "edge": "edge (no brand role: the production set has an edge colour the brand set does not)"
+    }
+  },
+  "style_binding": {
+    "_what": "Every style in the index has a `brand` line naming which of its own colours get replaced. This is the role each replacement resolves to, so a style never carries a hex.",
+    "ground": "white",
+    "ink": "dark",
+    "structure": "primary",
+    "given": "neutral",
+    "answer": "accent",
+    "example": "warm",
+    "result": "cool",
+    "_rule": "A style that needs a colour outside these seven roles takes the nearest role and says so in its own brand line. No style keeps its own palette."
+  },
+  "type": {
+    "arabic": "Cairo",
+    "arabic_fallback": "Tajawal",
+    "numerals": "Poppins",
+    "rule": "Board text is Cairo. Numerals are Poppins. Nothing else may be substituted without asking."
+  },
+  "numerals": {
+    "script": "arabic-indic",
+    "digits": "٠١٢٣٤٥٦٧٨٩",
+    "rule": "Arabic-Indic always. Latin digits 1 2 3 are forbidden on the board.",
+    "selector_consequence": "A scene that carries a number needs a style whose numerals field is arabic-indic, or cost with the missing Arabic figure named. numerals=no is a rejection for any scene with a number."
+  },
+  "board": {
+    "w": 1280,
+    "h": 720,
+    "direction": "rtl",
+    "background": "#ffffff"
+  },
+  "motion_tokens": {
+    "micro": 140,
+    "standard": 300,
+    "scene": 850,
+    "easing_standard": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "easing_enter": "cubic-bezier(0, 0, 0.2, 1)",
+    "easing_gentle": "cubic-bezier(0.45, 0, 0.55, 1)",
+    "teaching_emphasis_ms": [
+      450,
+      900
+    ],
+    "idle_cycle_s": [
+      3.5,
+      5.0
+    ],
+    "gestures_ms": [
+      450,
+      850
+    ]
+  },
+  "motion_forbidden": [
+    "transition: all",
+    "a full rotation",
+    "bounce",
+    "continuous motion",
+    "a flash",
+    "any motion that covers a label",
+    "overshoot on a teaching element"
+  ],
+  "layout_rules": [
+    "First step of any template: the lesson title, primary colour, hero size.",
+    "Last step of any template: a caption card with the main concept, neutral background, primary text.",
+    "One primary mover per visual region.",
+    "One camera move per shot: static, push_in, pull_out, pan_x or tilt_y.",
+    "A lesson is 6-9 shots, 25-35 s.",
+    "A shot lasts 2.5-5.0 s."
+  ],
+  "text_rules": {
+    "board": {
+      "register": "فصحى مختصرة",
+      "max_words_per_element": 5
+    },
+    "narration": {
+      "register": "Egyptian, a child of 8-12",
+      "max_words_per_step": 15
+    },
+    "noor_voice": "Gemini Kore, Egyptian Arabic. Asks more than she tells, never reads from the board, never uses textbook register."
+  },
+  "noor": {
+    "face": "assets/noor/canonical-face.png (720x1280), locked: every asset derives from it, it is never regenerated",
+    "states": [
+      "idle",
+      "talking",
+      "listening",
+      "thinking",
+      "encouraging",
+      "celebrating",
+      "gentle_correct"
+    ],
+    "rule": "First and last shot of a lesson are talking; the rest are listening (attentive stillness, a slight head tilt, a blink, never a bounce).",
+    "in_the_lesson": "Camera A. Full-frame performance clips, cut in as their own shots. She is never composited inside the explanation frame."
+  },
+  "three_cameras": {
+    "A": "Noor: pre-made performance clips, full frame.",
+    "B": "The explanation scene: the only camera a lemo style is assigned to.",
+    "C": "The app's own motion: button presses, state changes, transitions."
+  },
+  "speaker_to_camera": {
+    "noor": "A",
+    "narrator": "B",
+    "both": "A then B, or B then A: the cut lands where the voice changes hands, and the words are split at that point."
+  },
+  "_undefined": [
+    "The safe area on the 1280x720 board: no margin or title-safe rectangle is defined anywhere in the repo I read.",
+    "Corner radius for board elements. Only the 1080x1920 caption panel specifies 24 px.",
+    "Line weight for board strokes.",
+    "Title and caption-card type sizes at 1280x720. The library names 'hero size' without a number.",
+    "Noor's on-screen size and placement inside a camera A clip: defined by the clip library, not by the board."
+  ],
+  "_conflict_to_settle": {
+    "what": "Two palettes are in the repo, and one of them says it is not yet reconciled.",
+    "brand_palette": [
+      "#615bff",
+      "#ff6b6b",
+      "#ffd93d",
+      "#6bcb77",
+      "#f8f9fa",
+      "#1a1a2e",
+      "#ffffff"
+    ],
+    "production_render_palette": [
+      "#FFF7EC",
+      "#14263F",
+      "#17679E",
+      "#5ED0C0",
+      "#FFC24B",
+      "#FF7A59",
+      "#F2E7D5",
+      "#E0CFB4"
+    ],
+    "evidence": "docs/noor-teaching-and-animation-rules.md section B says of the second set: 'لسه محتاج مطابقة رسمية مع هوية البراند قبل أي رندر نهائي' (still needs an official match with the brand identity before any final render).",
+    "consequence": "The style index records how each lemo style bends to the brand palette, so whichever palette wins, the mapping is the same shape. Which set of hexes is canonical is a decision, not a lookup."
+  }
+}
