@@ -79,7 +79,7 @@ export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'lib
     return (
       <div className="space-y-2.5" data-testid="noor-checkin">
         <div className="flex items-end gap-2">
-          <img src="/noor/normal.webp" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
+          <img src="/noor/canonical/face-normal.png" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
           <div className="rounded-2xl rounded-es-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold leading-relaxed text-slate-900">{QUESTION[lang]}</div>
         </div>
         {!r ? (
@@ -93,7 +93,7 @@ export const NoorCheckIn: React.FC<{ lang?: CheckInLang; onGo: (a: 'feed' | 'lib
         ) : (
           <div className="space-y-2">
             <div className="flex items-end gap-2">
-              <img src="/noor/proud.webp" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
+              <img src="/noor/canonical/face-proud.png" alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border-2 border-amber-300 object-cover object-[50%_18%]" />
               <div className="rounded-2xl rounded-es-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold leading-relaxed text-slate-900">{r.reply}</div>
             </div>
             <div className="ps-12">
