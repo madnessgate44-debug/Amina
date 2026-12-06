@@ -29,6 +29,28 @@ export type PageStrokes = {
   strokes: PageStroke[];
 };
 
+/**
+ * The render side ships `{page:{width,height}, audio:{file,total_ms}, strokes:[{path,width,t0_ms,t1_ms}]}`;
+ * the app wants the flat shape above. Read both, so the asset file is used exactly as it arrives.
+ */
+export const readSheet = (raw: any): PageStrokes => {
+  const w = Number(raw?.w ?? raw?.page?.width ?? 1080);
+  const h = Number(raw?.h ?? raw?.page?.height ?? 1920);
+  const audio = typeof raw?.audio === 'string' ? raw.audio : raw?.audio?.file;
+  const list: any[] = Array.isArray(raw?.strokes) ? raw.strokes : [];
+  const strokes: PageStroke[] = list
+    .map((s: any) => ({
+      d: String(s?.d ?? s?.path ?? ''),
+      w: Number(s?.w ?? s?.width ?? 4),
+      t0: Number(s?.t0 ?? s?.t0_ms ?? 0),
+      t1: Number(s?.t1 ?? s?.t1_ms ?? 0),
+    }))
+    .filter((s) => s.d.length > 0);
+  const last = strokes.reduce((m, s) => (s.t1 > m ? s.t1 : m), 0);
+  const durationMs = Number(raw?.durationMs ?? raw?.audio?.total_ms ?? 0) || last;
+  return { w, h, audio: typeof audio === 'string' && audio ? audio : undefined, durationMs, strokes };
+};
+
 export interface PageDrawLessonProps {
   /** The empty paper and wood, with no crayon on it. */
   plateSrc: string;
@@ -64,8 +86,10 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
     let cancelled = false;
     fetch(strokesPath)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: PageStrokes) => {
-        if (!cancelled) setSheet(data);
+      .then((data: any) => {
+        const sheetIn = readSheet(data);
+        if (!sheetIn.strokes.length) throw new Error('no strokes');
+        if (!cancelled) setSheet(sheetIn);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -118,6 +142,19 @@ export const PageDrawLesson: React.FC<PageDrawLessonProps> = ({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0E1428]" data-testid="page-draw-lesson">
+      {/*
+        The paper is 9:16 and a phone is taller, so fitting the whole sheet leaves a band above and below.
+        The plate photograph fills those bands instead of a bar: the same table, out of focus, running
+        edge to edge behind the sheet. Nothing drawn is cropped to do it.
+      */}
+      <img
+        src={plateSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-75"
+      />
+
       {/* The empty plate: paper and wood, no crayon. */}
       <img
         src={plateSrc}
