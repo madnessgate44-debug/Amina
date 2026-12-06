@@ -81,3 +81,12 @@ It emits WebP at quality 92 and AAC 64k mono, and rewrites the stroke file's own
 needs ffmpeg on PATH and it is not part of the build.
 
 A lesson that weighs: 1.19 MB transferred, against 8.1 MB for the same page as PNG and wav.
+
+## The words that are spoken
+
+`wc_narration.transcript.json` beside the audio holds the sentence-by-sentence text with its
+time window, and `wc_narration.transcript.md` is the same as a readable table. The wording is a
+machine transcription of the shipped recording, not a script from the session that recorded it,
+and the boundaries were placed by aligning it to the audio's own pauses (constant speaking rate
+8.4-9.1 characters per second against an average of 8.8, so about 150 ms of slack per boundary).
+Confirm the wording against the recording before quoting it as the lesson script.
