@@ -42,10 +42,12 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
   off_scifr_2026_u9_l3: {
     planPath: '/lessons/water-cycle/plan.json',
     audioBase: '/lessons/water-cycle/',
-    // The night-look water-cycle lesson, encoded by the renderer: 126.56 s, 720x1280,
-    // h264 + aac mono. A file plays from a link without a gesture, so this is what the
-    // demo link opens.
+    // The page the app draws itself: the plate, the finished page and the stroke list, on the
+    // narration's own clock. It takes precedence over videoPath, which stays as the fallback.
     videoPath: '/lessons/water-cycle/lesson.mp4',
+    platePath: '/lessons/water-cycle/page/wc_page_plate.webp',
+    pagePath: '/lessons/water-cycle/page/wc_page.webp',
+    strokesPath: '/lessons/water-cycle/page/wc_strokes.json',
     evidence: 'U9 L3 · plan end card «إلى أين يذهب الماء؟ · دورة الماء» matches the lesson title',
   },
 
