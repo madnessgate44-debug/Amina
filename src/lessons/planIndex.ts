@@ -22,6 +22,14 @@ export interface LessonPlanRef {
    * plays this: a file cannot drop frames, drift from its narration or start late.
    */
   videoPath?: string;
+  /**
+   * A lesson drawn as a crayon page instead of a file: the empty plate, the finished page, and the
+   * stroke list that reveals the page's own pixels through an SVG mask on the narration's clock.
+   * Takes precedence over videoPath when all three are present.
+   */
+  platePath?: string;
+  pagePath?: string;
+  strokesPath?: string;
   /** What was compared on both sides, kept so the pairing can be re-checked. */
   evidence: string;
 }
