@@ -475,6 +475,11 @@ export const HomeScreen: React.FC = () => {
               pageSrc={bookPlan.pagePath}
               strokesPath={bookPlan.strokesPath}
               gate={videoGate}
+              // The start button speaks the lesson's language, not the interface's: a French-track
+              // sheet says Commencer, an Arabic one says ابدأ الدرس.
+              startLabel={
+                pickedBook?.rtl ? 'ابدأ الدرس' : isFrench ? 'Commencer' : 'Start'
+              }
             />
           ) : lessonPick === 'book' && bookPlan?.videoPath ? (
             <LessonVideo
