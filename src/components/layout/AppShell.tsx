@@ -23,7 +23,6 @@ import { VirtualTeacherClassroom } from '../teacher/VirtualTeacherClassroom';
 import { SplashScreen } from '../splash/SplashScreen';
 import { Sparkles } from 'lucide-react';
 import { OfflineScreen } from './OfflineScreen';
-import { NourCharacter } from '../stage/NourCharacter';
 
 export const AppShell: React.FC = () => {
   const {
@@ -69,7 +68,33 @@ export const AppShell: React.FC = () => {
           style={{ backgroundImage: "url('/design/night-sky.png')" }}
         />
         <div className="relative z-10 flex flex-col items-center">
-          <NourCharacter state="thinking" size="lg" className="mb-6" />
+          {/* The cut carries her room behind the body, so she stands in that same
+              room inside a rounded frame instead of a hard rectangle on a flat
+              gradient. */}
+          <div
+            role="img"
+            aria-label={isArabic ? 'مادموازيل نور — بتجهّز الدرس' : language === 'fr' ? 'Mlle Noor prépare la leçon' : 'Miss Noor is preparing the lesson'}
+            className="relative mb-6 h-[15.5rem] w-[11.75rem] overflow-hidden rounded-[1.75rem] border border-[#E7D6B4]/25 shadow-[0_18px_40px_rgba(0,0,0,0.4)]"
+          >
+            <img
+              src="/noor/env/room.webp"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-[#3a2416]/25 via-[#5a3a22]/5 to-[#221610]/85"
+            />
+            <img
+              src="/noor/cut/curious.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="noor-character__portrait noor-character--thinking absolute inset-x-0 bottom-0 mx-auto h-full w-auto object-contain object-bottom"
+            />
+          </div>
           <div aria-hidden="true" className="noor-loading-bar mb-6">
             <span />
           </div>

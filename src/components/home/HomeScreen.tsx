@@ -231,6 +231,22 @@ export const HomeScreen: React.FC = () => {
       ? Math.max(15, Math.round((completedMissionsCount / missionsForToday.length) * 100))
       : 65;
 
+  // One real lesson per subject from her own books, so the screen ends on
+  // something she can open instead of empty page below the word of the day.
+  const nextLessons = React.useMemo(() => {
+    const seen = new Set<string>();
+    return curriculumService
+      .getAvailableLessons()
+      .filter((lesson) => {
+        const title = isArabic ? lesson.titleAr : isFrench ? lesson.titleFr || lesson.titleEn : lesson.titleEn;
+        if (!title || title === resumeTitle) return false;
+        if (seen.has(lesson.subjectId)) return false;
+        seen.add(lesson.subjectId);
+        return true;
+      })
+      .slice(0, 6);
+  }, [isArabic, isFrench, resumeTitle]);
+
   React.useEffect(() => {
     if (!noorSessionOpen) return;
     document.body.classList.add('lesson-open');
@@ -516,7 +532,7 @@ export const HomeScreen: React.FC = () => {
       )}
 
       {/* Main Accueil Content */}
-      <div className="relative z-10 max-w-lg mx-auto w-full px-4 sm:px-5 pt-6 pb-28 space-y-6">
+      <div className="relative z-10 max-w-lg mx-auto w-full px-4 sm:px-5 pt-5 pb-24 space-y-4">
         {/* HOME is Miss Noor herself: she greets the child in her room, says what
             the day holds, and offers the one next thing. No dashboard tiles. */}
         <section className="relative -mx-4 sm:-mx-5 -mt-6">
@@ -628,6 +644,50 @@ export const HomeScreen: React.FC = () => {
                   : 'Molten rock that flows from an erupting volcano.'}
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Her own books, one lesson per subject: what she can open next. */}
+        <section data-testid="home-next-lessons">
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="text-[15px] font-black text-[#FFF6E4]">
+              {isArabic ? 'دروس جاية' : isFrench ? 'Prochaines leçons' : 'Next lessons'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setActiveTab('learn')}
+              className="text-[12px] font-black text-[#FFC478]"
+            >
+              {isArabic ? 'كل الدروس' : isFrench ? 'Tout voir' : 'See all'}
+            </button>
+          </div>
+          <div className="-mx-4 sm:-mx-5 px-4 sm:px-5 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {nextLessons.map((lesson) => {
+              const title = isArabic ? lesson.titleAr : isFrench ? lesson.titleFr || lesson.titleEn : lesson.titleEn;
+              const subject = isArabic
+                ? lesson.subjectNameAr
+                : isFrench
+                ? lesson.subjectNameFr || lesson.subjectNameEn
+                : lesson.subjectNameEn;
+              return (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => setReelLessonOpen(lesson)}
+                  className="w-[9.75rem] shrink-0 min-h-[112px] rounded-2xl border border-[#E7D6B4]/25 bg-[#FFF9EF]/10 px-3 py-3 text-start flex flex-col justify-between active:scale-[0.98] transition-all"
+                >
+                  <span className="text-[12px] font-black uppercase tracking-wide text-[#FFC478]">
+                    {subject}
+                  </span>
+                  <span className="mt-2 text-[13px] font-bold leading-snug text-[#FFF6E4] line-clamp-3">
+                    {title}
+                  </span>
+                  <span className="mt-2 text-[12px] font-bold text-[#C9B79A]">
+                    {isArabic ? `وحدة ${lesson.unitNumber} · درس ${lesson.lessonNumber}` : isFrench ? `Unité ${lesson.unitNumber} · Leçon ${lesson.lessonNumber}` : `Unit ${lesson.unitNumber} · Lesson ${lesson.lessonNumber}`}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
