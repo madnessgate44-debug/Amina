@@ -9,7 +9,7 @@
  * removing. Cross-origin requests (fonts) are left to the browser.
  */
 
-const VERSION = 'amina-v2';
+const VERSION = 'amina-v3';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 

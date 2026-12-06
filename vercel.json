@@ -14,7 +14,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!lessons/water-cycle/lesson\\.mp4$).*)",
       "destination": "/index.html"
     }
   ]

@@ -43,8 +43,8 @@ export const PLAN_LESSONS: Record<string, LessonPlanRef> = {
     planPath: '/lessons/water-cycle/plan.json',
     audioBase: '/lessons/water-cycle/',
     // The page the app draws itself: the plate, the finished page and the stroke list, on the
-    // narration's own clock. It takes precedence over videoPath, which stays as the fallback.
-    videoPath: '/lessons/water-cycle/lesson.mp4',
+    // narration's own clock. There is no video path for this lesson any more, and no mp4 in the
+    // repo, so nothing can play a file for it.
     platePath: '/lessons/water-cycle/page/wc_page_plate.webp',
     pagePath: '/lessons/water-cycle/page/wc_page.webp',
     strokesPath: '/lessons/water-cycle/page/wc_strokes.json',
