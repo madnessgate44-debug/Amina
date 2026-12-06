@@ -111,7 +111,7 @@ def targets(s):
     t += [c.get("next") for c in e.get("choices", [])]
     return [x for x in t if x]
 
-def rules(m, prev, audio_dir):
+def rules(m, prev, audio_dir, audio_note=""):
     """Return list of (rule_id, title, status, details)."""
     R = []
     def add(rid, title, errs, status=None):
@@ -348,7 +348,7 @@ def rules(m, prev, audio_dir):
     add("R20", "source_ref: an extension scene carries a note", e)
 
     if not audio_dir:
-        R.append(("R21", "duration_ms within 200 ms of the audio file (needs --audio-dir)", "SKIP", ["no --audio-dir given"]))
+        R.append(("R21", "duration_ms within 200 ms of the audio file (needs rendered audio)", "SKIP", ["no audio folder found for this lesson" + (f" (looked in {audio_note})" if audio_note else "")]))
     else:
         e, checked, skipped = [], 0, []
         for s in scenes:
@@ -371,6 +371,36 @@ def rules(m, prev, audio_dir):
 def load_json(p):
     with open(p, encoding="utf-8") as f: return json.load(f)
 
+def repo_root(start):
+    """Nearest parent of start that contains public/lessons, else None."""
+    d = os.path.abspath(start)
+    while True:
+        if os.path.isdir(os.path.join(d, "public", "lessons")):
+            return d
+        nd = os.path.dirname(d)
+        if nd == d:
+            return None
+        d = nd
+
+def resolve_audio_dir(path, m):
+    """Find the rendered audio folder for this lesson without guessing.
+
+    Only two locations count, both tied to this lesson:
+      1. an audio/ folder beside the manifest;
+      2. <repo>/public/lessons/<lesson_id>/audio, the repo's own layout.
+    Returns (dir or None, searched paths as a short string).
+    """
+    md = os.path.dirname(os.path.abspath(path))
+    cands = [os.path.join(md, "audio")]
+    lid = str(m.get("lesson_id") or "").strip()
+    root = repo_root(md)
+    if lid and root:
+        cands.append(os.path.join(root, "public", "lessons", lid, "audio"))
+    for c in cands:
+        if os.path.isdir(c):
+            return c, ""
+    return None, ", ".join(os.path.relpath(c) for c in cands)
+
 def check_manifest(path, prev, audio_dir, schema):
     label = os.path.relpath(path)
     out = []
@@ -385,8 +415,11 @@ def check_manifest(path, prev, audio_dir, schema):
     if errs or str(sv) != "3.2":
         out.append(("R**", "content rules not run: structure invalid", "FAIL", ["fix S01/S02 first"]))
         return label, out
+    note = ""
+    if audio_dir is None:
+        audio_dir, note = resolve_audio_dir(path, m)
     try:
-        out += rules(m, prev, audio_dir)
+        out += rules(m, prev, audio_dir, note)
     except Exception as ex:
         out.append(("R**", "content rules crashed", "FAIL", [f"{type(ex).__name__}: {ex}"]))
     return label, out
@@ -425,11 +458,7 @@ def main():
         if kind == "nomanifest":
             results.append((os.path.relpath(p), [("S00", "lesson has a manifest (<name>.manifest.json or <name>.json)", "FAIL", ["no manifest found next to this lesson text"])]))
         else:
-            ad = a.audio_dir
-            if ad is None:
-                guess = os.path.join(os.path.dirname(os.path.abspath(p)), "audio")
-                ad = guess if os.path.isdir(guess) else None
-            results.append(check_manifest(p, prev, ad, schema))
+            results.append(check_manifest(p, prev, a.audio_dir, schema))
     bad = 0
     for label, rs in results:
         print(f"== {label}")
