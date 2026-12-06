@@ -18,12 +18,12 @@ import { classify } from '../../services/noorKeyword';
 import { transcribeLocal } from '../../services/localWhisper';
 import { MUSCLE_STEPS, poseFromSlider } from '../animations/MuscleLessonAnimation';
 
-type Face = 'normal' | 'curious' | 'proud' | 'encouraging' | 'talking' | 'laughing' | 'happy' | 'angry';
+type Face = 'normal' | 'curious' | 'proud' | 'encouraging' | 'talking' | 'laughing' | 'happy';
 type Seg = { id: string; ms: number; face: Face; pose: ElbowPose; fr: string; ar: string; listen?: boolean };
 type KeyTarget = 'flex' | 'ext' | 'both';
 
-const ALL_FACES: readonly Face[] = ['normal', 'curious', 'proud', 'encouraging', 'talking', 'laughing', 'happy', 'angry'] as const;
-const NEW_FACE_SET = new Set<Face>(['talking', 'laughing', 'happy', 'angry']);
+const ALL_FACES: readonly Face[] = ['normal', 'curious', 'proud', 'encouraging', 'talking', 'laughing', 'happy'] as const;
+const NEW_FACE_SET = new Set<Face>(['talking', 'laughing', 'happy']);
 
 const P = (i: number) => MUSCLE_STEPS[i].pose;
 const SEGS: Seg[] = [
