@@ -20,7 +20,7 @@ import { NoorPassageOrAi } from '../session/NoorPassageOrAi';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
 import { buildCatalog } from '../../services/lessons/lessonCatalog';
 import { manifestPathFor } from '../../lessons/manifestIndex';
-import { planFor } from '../../lessons/planIndex';
+import { planFor, resolvePlanLessonId } from '../../lessons/planIndex';
 import { LessonRenderer } from '../cycle/renderer';
 import type { LessonRendererProps } from '../cycle/renderer';
 import type { LessonManifest } from '../../lessons/manifest';
@@ -33,6 +33,7 @@ import { EditDayRecordModal } from '../dayRecord/EditDayRecordModal';
 import { ConfirmedDayRecordCard } from '../dayRecord/ConfirmedDayRecordCard';
 import { MissionRunnerModal } from '../missions/MissionRunnerModal';
 import { LessonPlayer } from '../lesson/LessonPlayer';
+import { LessonVideo } from '../lesson/LessonVideo';
 import { MissionList } from '../missions/MissionList';
 import { DailyReviewModal } from './DailyReviewModal';
 import { getEffectiveTimeOfDay } from '../../utils/time';
@@ -84,8 +85,18 @@ export const HomeScreen: React.FC = () => {
   const isArabic = language === 'ar';
   const isFrench = language === 'fr';
 
-  const [noorSessionOpen, setNoorSessionOpen] = useState(false);
-  const [lessonPick, setLessonPick] = useState('muscles' as 'muscles' | 'os' | 'graines' | 'arrondi' | 'book');
+  // A link can name the lesson it wants: ?lesson=<id>, in either id space. A lesson that ships as
+  // a rendered video opens on a poster rather than playing straight away, because a link carries
+  // no tap for the browser to allow sound with; the poster's tap is that gesture.
+  const linkedLesson = React.useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get('lesson');
+    return raw ? resolvePlanLessonId(raw) : null;
+  }, []);
+  const linkedVideo = linkedLesson ? planFor(linkedLesson)?.videoPath ?? null : null;
+
+  const [noorSessionOpen, setNoorSessionOpen] = useState(!!linkedVideo);
+  const [lessonPick, setLessonPick] = useState((linkedVideo ? 'book' : 'muscles') as 'muscles' | 'os' | 'graines' | 'arrondi' | 'book');
   const lessonSpecs = React.useMemo(() => {
     const mk = (lid: string) => {
       const l: any = SCIENCE_FR_CURRICULUM_2026_LESSONS.find((x: any) => x.id === lid);
@@ -108,13 +119,16 @@ export const HomeScreen: React.FC = () => {
   const catalog = React.useMemo(() => buildCatalog(language === 'ar' ? 'ar' : 'fr'), [language]);
   const [bookOpen, setBookOpen] = useState(false);
   const [bookSubject, setBookSubject] = useState(null as string | null);
-  const [bookLesson, setBookLesson] = useState(null as string | null);
+  const [bookLesson, setBookLesson] = useState((linkedVideo ? linkedLesson : null) as string | null);
+  // True while the lesson on screen was opened by a link and has not been started by a tap yet.
+  const [videoGate, setVideoGate] = useState(!!linkedVideo);
 
   // Library hand-off: a lesson picked in Bibliothèque opens straight in Noor's scene.
   useEffect(() => {
     if (!noorSceneLessonId) return;
     setBookLesson(noorSceneLessonId);
     setLessonPick('book');
+    setVideoGate(false);
     setBookOpen(false);
     setNoorSessionOpen(true);
     setNoorSceneLessonId(null);
@@ -153,9 +167,10 @@ export const HomeScreen: React.FC = () => {
   useEffect(() => {
     setBookPlanData(null);
     setBookPlanFailed(false);
-    if (!bookPlan) return undefined;
+    const planPath = bookPlan?.planPath;
+    if (!planPath) return undefined;
     let live = true;
-    void fetch(bookPlan.planPath)
+    void fetch(planPath)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((p) => { if (live) setBookPlanData(p as LessonRendererProps['plan']); })
       .catch(() => { if (live) setBookPlanFailed(true); });
@@ -341,7 +356,7 @@ export const HomeScreen: React.FC = () => {
                 </button>
               ))}
           </div>
-          {!bookManifest && !bookPlanData && (
+          {!bookManifest && !bookPlanData && !bookPlan?.videoPath && (
             <button
               type="button"
               onClick={() => setBookOpen((v) => !v)}
@@ -396,6 +411,7 @@ export const HomeScreen: React.FC = () => {
                           onClick={() => {
                             setBookLesson(l.id);
                             setLessonPick('book');
+                            setVideoGate(false);
                             setBookOpen(false);
                           }}
                           className="block w-full text-start rounded-xl bg-[#FBF4E6] px-3 py-2.5 min-h-[44px] text-[13px] font-bold text-[#12403F]"
@@ -432,6 +448,12 @@ export const HomeScreen: React.FC = () => {
           ) : typeof window !== 'undefined' &&
             window.location.search.includes('concept=c') ? (
             <ConceptC />
+          ) : lessonPick === 'book' && bookPlan?.videoPath ? (
+            <LessonVideo
+              src={bookPlan.videoPath}
+              gate={videoGate}
+              onClose={() => setNoorSessionOpen(false)}
+            />
           ) : lessonPick === 'book' && bookPlan && bookPlanData ? (
             <div className="relative h-full w-full">
               <LessonRenderer
