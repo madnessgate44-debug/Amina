@@ -1,0 +1,186 @@
+{
+ "schema": "noor.cut/1",
+ "status": "cut_of_record",
+ "lesson_id": "off_scifr_2026_u9_l3",
+ "folder": "water-cycle",
+ "title": "إلى أين يذهب الماء؟ دورة الماء",
+ "look": "unspecified. The visual language of these lessons is being re-decided; this file carries timing and text only and must not be read as a picture spec.",
+ "audio": {
+  "path": "page/wc_narration.m4a",
+  "duration_ms": 77550,
+  "duration_s": 77.55,
+  "codec": "aac 64k mono",
+  "language": "ar-EG"
+ },
+ "beats": [
+  {
+   "id": "b01",
+   "t0_ms": 0,
+   "t1_ms": 2360,
+   "dur_s": 2.36,
+   "transcript_line": "يا أمينة، فكري معايا."
+  },
+  {
+   "id": "b02",
+   "t0_ms": 2360,
+   "t1_ms": 7840,
+   "dur_s": 5.48,
+   "transcript_line": "المية اللي في البحر بكرة ترجع تاني لنفس المكان؟"
+  },
+  {
+   "id": "b03",
+   "t0_ms": 7840,
+   "t1_ms": 13700,
+   "dur_s": 5.86,
+   "transcript_line": "الشمس بتسخن مية البحر كل يوم من أول ما تطلع الصبح."
+  },
+  {
+   "id": "b04",
+   "t0_ms": 13700,
+   "t1_ms": 19060,
+   "dur_s": 5.36,
+   "transcript_line": "المية اللي فوق بتطلع بخار خفيف ومش بنشوفه خالص."
+  },
+  {
+   "id": "b05",
+   "t0_ms": 19060,
+   "t1_ms": 25180,
+   "dur_s": 6.12,
+   "transcript_line": "خلينا نمشي مع المية خطوة خطوة من لحظة ما الشمس تلمسها."
+  },
+  {
+   "id": "b06",
+   "t0_ms": 25180,
+   "t1_ms": 32300,
+   "dur_s": 7.12,
+   "transcript_line": "زي إيدك المبلولة لما تنشف في الهوا، المية ما اختفتش، بقت بخار."
+  },
+  {
+   "id": "b07",
+   "t0_ms": 32300,
+   "t1_ms": 39060,
+   "dur_s": 6.76,
+   "transcript_line": "البخار بيطلع لفوق ولما يقابل برودة السما بيتحول لنقط صغيرة."
+  },
+  {
+   "id": "b08",
+   "t0_ms": 39060,
+   "t1_ms": 46020,
+   "dur_s": 6.96,
+   "transcript_line": "المية عمرها ما بتختفي، هي بس بتغير شكلها ودي أهم حاجة في الدرس."
+  },
+  {
+   "id": "b09",
+   "t0_ms": 46020,
+   "t1_ms": 52560,
+   "dur_s": 6.54,
+   "transcript_line": "النقط بتلم نفسها وبتبني سحابة والسحابة بتكبر وبتبقى تقيلة."
+  },
+  {
+   "id": "b10",
+   "t0_ms": 52560,
+   "t1_ms": 57800,
+   "dur_s": 5.24,
+   "transcript_line": "ولما تتقل خالص المية بترجع تنزل مطر على الأرض."
+  },
+  {
+   "id": "b11",
+   "t0_ms": 57800,
+   "t1_ms": 64220,
+   "dur_s": 6.42,
+   "transcript_line": "خدي بالك، المطر مش نهاية الحكاية، هو بس راجع للأرض تاني."
+  },
+  {
+   "id": "b12",
+   "t0_ms": 64220,
+   "t1_ms": 71120,
+   "dur_s": 6.9,
+   "transcript_line": "المطر بيمشي في الشريعات وفي النهر وبيرجع للبحر من حيث بدأ."
+  },
+  {
+   "id": "b13",
+   "t0_ms": 71120,
+   "t1_ms": 73420,
+   "dur_s": 2.3,
+   "transcript_line": "ودي اسمها دورة المية."
+  },
+  {
+   "id": "b14",
+   "t0_ms": 73420,
+   "t1_ms": 77550,
+   "dur_s": 4.13,
+   "transcript_line": "الشمس ترفع والسحابة ترجع والنهر يوصل."
+  }
+ ],
+ "transcript_note": "transcript_line is an unchecked machine transcription of the shipped recording, not a script and not caption copy. It exists so a beat can be identified by what is being said. Do not put it on screen and do not quote it as the lesson's wording. Captions for this lesson have to be written and checked, not lifted from here.",
+ "sources": {
+  "sentences": "page/wc_narration.transcript.json",
+  "draw_windows": "page/wc_strokes.json scene_windows"
+ },
+ "legacy_page_cut": {
+  "note": "how the 77.55 s cut was first drawn. History, not a look contract, and not to be rebuilt.",
+  "page": {
+   "plate": "page/wc_page_plate.webp",
+   "page": "page/wc_page.webp",
+   "strokes": "page/wc_strokes.json",
+   "width": 720,
+   "height": 1280
+  },
+  "draw_windows": {
+   "s01": [
+    0,
+    6080
+   ],
+   "s02": [
+    6530,
+    12250
+   ],
+   "s03": [
+    12700,
+    18380
+   ],
+   "s04": [
+    18830,
+    24030
+   ],
+   "s05": [
+    24480,
+    30040
+   ],
+   "s06": [
+    30490,
+    37090
+   ],
+   "s07": [
+    37540,
+    44180
+   ],
+   "s08": [
+    44630,
+    50950
+   ],
+   "s09": [
+    51400,
+    56360
+   ],
+   "s10": [
+    56810,
+    62290
+   ],
+   "s11": [
+    62740,
+    69380
+   ],
+   "s12": [
+    69830,
+    77550
+   ]
+  }
+ },
+ "superseded": [
+  "plan.json (34.25 s, ten beats n01-n10)",
+  "../../../docs/text-to-animation/TIMELINE-water-cycle.md (65.43 s)",
+  "../../../docs/text-to-animation/corpus/science-g5-t1-u9-l3-water-cycle.manifest.json (131.29 s target, 23 scenes)"
+ ],
+ "decision": "docs/text-to-animation/WATER-CYCLE-CUT.md"
+}
