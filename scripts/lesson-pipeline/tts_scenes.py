@@ -127,6 +127,8 @@ async def main_async(args):
     audio_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if args.rate is None:
+        args.rate = ((manifest.get("voice") or {}).get("rate") or "+0%")
     voice = pick_voice(manifest.get("language"), args.voice)
     scenes = [s for s in manifest.get("scenes", []) if s.get("audio")]
 
@@ -176,7 +178,7 @@ def main():
     ap.add_argument("manifest")
     ap.add_argument("--out", required=True)
     ap.add_argument("--voice")
-    ap.add_argument("--rate", default="+0%")
+    ap.add_argument("--rate", default=None)
     ap.add_argument("--concurrency", type=int, default=3)
     args = ap.parse_args()
     raise SystemExit(asyncio.run(main_async(args)))

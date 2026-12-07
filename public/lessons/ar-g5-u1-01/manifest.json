@@ -7,7 +7,8 @@
  "title": "سر الحياة: الفكرة الرئيسة والمفعول به",
  "role": "full",
  "method": "sequence",
- "voice": {"engine": "edge-tts", "voice": "ar-EG-SalmaNeural", "instructions": "Egyptian Arabic, Cairo accent; rate +12%, pitch +0Hz"},
+ "voice": {"engine": "edge-tts", "voice": "ar-EG-SalmaNeural", "instructions": "Egyptian Arabic, Cairo accent; rate +12%, pitch +0Hz",
+  "rate": "+12%"},
  "kb_ref": "ar_g5_u1_l1",
  "audio_status": "pending",
  "prop": {
