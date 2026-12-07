@@ -190,12 +190,17 @@ export const AnimatedBoard: React.FC<{
     return () => window.clearInterval(id);
   }, [sceneKey, playing, total]);
 
-  // On a clip, the count is a function of where the voice is.
+  // On a clip, the count is a function of where the voice is. It never starts at
+  // zero: a board that waits for the voice opens on an empty glowing panel, which
+  // reads as broken rather than as a pause. The first object is already on the
+  // board from the first frame, and the rest arrive with her voice.
   const onClock = clock != null && countWindow && total > 0;
   const synced = onClock
-    ? Math.max(0, Math.min(total, Math.ceil(((clock - countWindow.start) / (countWindow.end - countWindow.start)) * total)))
+    ? Math.min(total, Math.ceil(((clock - countWindow.start) / (countWindow.end - countWindow.start)) * total))
     : shown;
-  const live = onClock ? synced : shown;
+  // Never an empty board: the first object and its number are on the panel from
+  // the first frame, whether the count is driven by the clip clock or by the timer.
+  const live = total > 0 ? Math.max(1, onClock ? synced : shown) : shown;
 
   const cells = useMemo(() => (mode === 'ambient' ? scatterFor(total) : gridFor(total)), [total, mode]);
   const stars = useMemo(
