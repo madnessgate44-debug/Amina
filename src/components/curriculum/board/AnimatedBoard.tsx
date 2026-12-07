@@ -312,8 +312,8 @@ export const AnimatedBoard: React.FC<{
                   r={c.r * 0.5}
                   fill="none"
                   stroke={glow.orbRim}
-                  strokeOpacity={0.22}
-                  strokeWidth={1.5}
+                  strokeOpacity={0.5}
+                  strokeWidth={2}
                 />
               );
             }
