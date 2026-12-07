@@ -25,7 +25,7 @@ import { buildReelsForConcept, isValidReel, sourceLabelFor } from '../../service
 import { STORYBOARD_BY_LESSON, Storyboard } from '../../data/storyboards/roundingStoryboard';
 import { Language } from '../../types';
 import { displayName } from '../../utils/displayName';
-import { AnimatedBoard, StageBackdrop } from './board/AnimatedBoard';
+import { AnimatedBoard, StageBackdrop, boardNumber } from './board/AnimatedBoard';
 
 /** Which Noor pose belongs to each beat. Poses are the approved cutouts. */
 const POSE_FOR_KIND: Record<ReelKind, string> = {
@@ -448,8 +448,10 @@ const StoryboardStage: React.FC<{
             </button>
           )}
 
+          {/* The app's own beat chip. It was Latin digits, so an Arabic child saw
+              a second counter in the wrong script beside the board's count. */}
           <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white/85">
-            {idx + 1}/{storyboard.length}
+            {boardNumber(idx + 1, language)}/{boardNumber(storyboard.length, language)}
           </span>
         </div>
 

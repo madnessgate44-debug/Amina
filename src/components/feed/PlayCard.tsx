@@ -25,7 +25,16 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
 
   return (
     <section className="h-full snap-start px-5 pt-14 pb-36 relative flex flex-col justify-center" dir={lang === 'ar' ? 'rtl' : 'ltr'} data-testid="play-card" data-kind={card.kind}>
-      <div className="absolute inset-0 feed-stage-bg" />
+      {/* The same world as the lesson: a skit that sits in a flat brown wash
+          reads as a different app from the teal-and-stars lesson. */}
+      <div className="absolute inset-0 overflow-hidden">
+        <img src="/noor/env/space.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(80% 65% at 50% 42%, rgba(6,8,16,0.18) 0%, rgba(6,8,16,0.55) 62%, rgba(6,8,16,0.78) 100%)' }}
+        />
+      </div>
       <div className="relative z-10 max-w-md mx-auto w-full space-y-4 rounded-[2rem] bg-white/10 backdrop-blur border border-white/20 p-5 shadow-2xl text-white feed-rise">
         <div className="inline-block text-[12px] font-black text-slate-900 bg-amber-300 px-3 py-1 rounded-full">{t[card.kind]}</div>
 
@@ -34,7 +43,7 @@ export const PlayCard: React.FC<{ card: PlayBreak; lang?: PlayLang; onDone: () =
             <p className="text-[12px] text-white/70">{t.skitTag}</p>
             <div className="relative h-[200px] mb-1 flex items-end justify-center overflow-hidden">
               {(['normal', 'curious', 'proud', 'encouraging'] as const).map((f) => (
-                <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease', maskImage: 'linear-gradient(to bottom, #000 55%, rgba(0,0,0,0.5) 80%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, rgba(0,0,0,0.5) 80%, transparent 100%)' }} />
+                <img key={f} src={`/noor/cut/${f}.png`} alt="" aria-hidden="true" draggable={false} className="absolute bottom-0 h-[190px] w-auto max-w-none" style={{ opacity: f === card.beats![beat].face ? 1 : 0, transition: 'opacity .3s ease', maskImage: 'radial-gradient(72% 64% at 50% 40%, #000 50%, rgba(0,0,0,0.85) 68%, rgba(0,0,0,0.3) 86%, transparent 98%)', WebkitMaskImage: 'radial-gradient(72% 64% at 50% 40%, #000 50%, rgba(0,0,0,0.85) 68%, rgba(0,0,0,0.3) 86%, transparent 98%)' }} />
               ))}
             </div>
             <p className="relative z-10 mt-3 rounded-[1.25rem] bg-[#FFF9EF] text-[#3A2A18] px-4 py-3 text-lg font-extrabold leading-snug border border-[#E7D6B4]" aria-live="polite">{card.beats[beat].line}</p>
