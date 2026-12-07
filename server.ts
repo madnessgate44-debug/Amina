@@ -342,9 +342,29 @@ app.post('/api/noor-ipa', ipaHandler);
 app.post('/api/noor-scene', noorSceneHandler);
 
 // Non-Gemini TTS for Noor. French: Piper (fr siwis voice, CC-BY 4.0) run locally via
-// NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL. Arabic: Google's public translate_tts voice (gTTS),
-// free and keyless, the voice Ahmad asked for. NOOR_AR_TTS=edge switches Arabic to the
-// Microsoft Edge neural voice (ar-EG-SalmaNeural); NOOR_AR_TTS=off disables Arabic.
+// NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL.
+//
+// Arabic voice switch, NOOR_AR_TTS:
+//   edge   (default) Microsoft Edge neural voice ar-EG-SalmaNeural. Trained on Egyptian
+//          Arabic, which is why it carries the colloquial lines. Rate defaults to +12%:
+//          the slower delivery read as sluggish to the child it was tested on.
+//   google Google Translate's public read-aloud endpoint (translate_tts). Free and
+//          keyless, but it is a Modern Standard Arabic reader, so it mispronounces
+//          colloquial. Kept selectable, off.
+//   off    no Arabic TTS; the client stays silent rather than using the device voice.
+//
+// Gemini TTS stays in the tree behind VITE_ALLOW_GEMINI_TTS / NOOR_ALLOW_GEMINI, off:
+// its Arabic was rejected outright.
+//
+// COST NOTE (for the day a school asks). Prices read from
+// cloud.google.com/text-to-speech/pricing on 2026-12-07, per 1,000,000 characters:
+//   WaveNet/Standard $4 · Neural2 $16 · Chirp 3 HD $30 · Studio $160.
+// A Grade 5 Arabic lesson in this repo is ~1,283 characters over 13 lines, so:
+//   $0.005 (WaveNet) · $0.021 (Neural2) · $0.038 (Chirp 3 HD) · $0.205 (Studio) per lesson,
+//   i.e. about $5, $21, $38, $205 per 1,000 lessons.
+// Google Cloud's Arabic voices are ar-XA = Modern Standard Arabic, NOT Egyptian, so the
+// paid route does not buy the voice this app needs. The edge and google routes here cost
+// nothing and need no key.
 const AR_RATE_RE = /^[-+]?\d{1,3}%$/;
 const AR_PITCH_RE = /^[-+]?\d{1,3}(Hz|st|%)$/;
 
@@ -396,7 +416,7 @@ app.post('/api/noor-tts', async (req, res) => {
   const text = String(req.body?.text || '').replace(/[*#_~`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 450);
   if (!text) return res.status(400).json({ error: 'Missing text' });
   if (lang === 'ar') {
-    const provider = (process.env.NOOR_AR_TTS || 'google').toLowerCase();
+    const provider = (process.env.NOOR_AR_TTS || 'edge').toLowerCase();
     if (provider === 'off') return res.status(501).json({ error: 'noor-tts-unavailable' });
     if (provider === 'google') {
       try {
@@ -405,8 +425,8 @@ app.post('/api/noor-tts', async (req, res) => {
       } catch { return res.status(503).json({ error: 'noor-tts-unavailable' }); }
     }
     const voice = process.env.NOOR_AR_VOICE || 'ar-EG-SalmaNeural';
-    const rate = AR_RATE_RE.test(String(req.body?.rate || '')) ? String(req.body.rate) : process.env.NOOR_AR_RATE || '-8%';
-    const pitch = AR_PITCH_RE.test(String(req.body?.pitch || '')) ? String(req.body.pitch) : process.env.NOOR_AR_PITCH || '-2Hz';
+    const rate = AR_RATE_RE.test(String(req.body?.rate || '')) ? String(req.body.rate) : process.env.NOOR_AR_RATE || '+12%';
+    const pitch = AR_PITCH_RE.test(String(req.body?.pitch || '')) ? String(req.body.pitch) : process.env.NOOR_AR_PITCH || '+0Hz';
     try {
       const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
       const tts = new MsEdgeTTS({ connectionTimeoutMs: 8000, synthesisTimeoutMs: 12000 });
