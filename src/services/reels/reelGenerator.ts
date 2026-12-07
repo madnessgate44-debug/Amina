@@ -163,8 +163,17 @@ function preferExercisesInLanguage(
  * displayed (the `show` field) by `readableByChild`. Such an exercise is skipped
  * rather than shown.
  */
-function readableExercise(options: ReelOption[], lang: Language): boolean {
-  return options.every((o) => readableByChild(o.text, lang));
+export function readableExercise(ex: CurriculumExercise, options: ReelOption[], lang: Language): boolean {
+  if (!options.every((o) => readableByChild(o.text, lang))) return false;
+  // Digits-only choices carry no script at all, so they cannot decide the
+  // language by themselves: a French maths exercise whose choices are 4 200 /
+  // 4,20 / 42,0 / 840 read as neutral and reached an Arabic lesson, where the
+  // separators mean nothing to the child. When every choice is neutral, the
+  // exercise's own question decides.
+  const choicesAreNeutral = options.every((o) => scriptOf(o.text) === 'other');
+  if (!choicesAreNeutral) return true;
+  const question = String(ex.question || '').trim();
+  return question.length > 0 && readableByChild(question, lang);
 }
 
 /** Deterministic id so tests and React keys are stable. */
@@ -212,12 +221,17 @@ export function buildReelsForConcept(
   // under a French prompt), so it is excluded rather than shown: a question with
   // unreadable choices is worse than no question. Exercises in the child's own
   // language come first.
-  const languageExercises = lesson.exercisesByLanguage?.[lang] ?? lesson.exercises;
+  // When a lesson carries a set per language, the child gets their own set and
+  // nothing else: falling back to the other track is how a French exercise
+  // surfaced in an Arabic lesson.
+  const languageExercises = lesson.exercisesByLanguage
+    ? lesson.exercisesByLanguage[lang] ?? []
+    : lesson.exercises;
   const usableExercises = preferExercisesInLanguage(
     languageExercises
       .map((ex) => ({ ex, options: exerciseToOptions(ex) }))
       .filter((x): x is { ex: CurriculumExercise; options: ReelOption[] } => x.options !== null)
-      .filter((x) => readableExercise(x.options, lang)),
+      .filter((x) => readableExercise(x.ex, x.options, lang)),
     lang
   );
 

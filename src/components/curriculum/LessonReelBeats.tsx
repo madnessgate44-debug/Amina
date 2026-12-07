@@ -149,7 +149,9 @@ const StoryboardStage: React.FC<{
   const clipMode = Boolean(clipSrc(idx)) && !clipFailed[idx];
   // The Arabic clips are all on the glass panel plate with the panel empty, so
   // in Arabic the numeral and the count go inside the panel, big and centred.
-  const PANEL = { left: 9.58, top: 15.83, width: 50.8, height: 48.8 };
+  // The board is the subject: it covers the glass and a little more, so the
+  // panel leads and the clip is the room behind it.
+  const PANEL = { left: 4.7, top: 11.2, width: 60.5, height: 58.0 };
   const arClip = isAr && clipMode;
   const surfaceRect = arClip ? PANEL : shot.surface;
   const shotBaked = Boolean(shot.baked) && !isAr;
@@ -295,6 +297,17 @@ const StoryboardStage: React.FC<{
               />
             );
           })}
+
+          {/* The clip is the room, not the lesson: a scrim pushes the galaxy back
+              so the counting on the panel is what the eye lands on first. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(78% 62% at 38% 40%, rgba(6,8,16,0.10) 0%, rgba(6,8,16,0.48) 62%, rgba(6,8,16,0.70) 100%)',
+            }}
+          />
 
           {/* Over the clip, the board is drawn where she left room for it: the
               digits stay exact because they are ours, not the video's. */}
