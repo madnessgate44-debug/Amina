@@ -300,7 +300,10 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
                     {topic && <p dir="auto" className="mt-2 text-[14px] font-bold leading-relaxed text-[#8a4a12]">{topic}</p>}
                   </div>
                   <div className="flex shrink-0 flex-col items-center gap-1.5 pb-1">
-                    <span className="rounded-full bg-[#f0e0c4] px-3 py-1 text-[12px] font-black text-[#8a4a12]">{isAr ? toIndic(clock) : clock}</span>
+                    {/* A clock is read left to right in both languages. Without an explicit LTR
+                        isolate, right-to-left layout puts the minutes after the seconds and the
+                        chip says 1:71 instead of 1:17. */}
+                    <span dir="ltr" style={{ unicodeBidi: 'isolate' }} className="rounded-full bg-[#f0e0c4] px-3 py-1 text-[12px] font-black text-[#8a4a12]">{isAr ? toIndic(clock) : clock}</span>
                     {!onePart && (
                       <span className="rounded-full bg-[#f0e0c4] px-3 py-1 text-[12px] font-black text-[#8a4a12]">
                         {isAr ? `${toIndic(manifest.parts.length)} أجزاء` : `${manifest.parts.length} parts`}
