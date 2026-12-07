@@ -407,6 +407,12 @@ app.post('/api/tts', async (req, res) => {
 
     try {
       const voiceName = tutorVoiceFor(langKey);
+      // The delivery instruction that made the sample Ahmad approved: it goes
+      // with every Arabic request, not just the first. Gemini TTS takes the
+      // style as part of the prompt text, so the line rides after it.
+      const AR_DELIVERY =
+        'Egyptian Arabic, Cairo accent, a young woman teacher speaking warmly and naturally to a ten year old child, not reading aloud.';
+      const promptText = langKey === 'ar' ? `${AR_DELIVERY}\n\n${cleanText}` : cleanText;
       // Walk the TTS chain: the first model that returns audio wins. A missing
       // or gated model must not silently drop Miss Noor's voice to the robotic
       // browser fallback.
@@ -419,7 +425,7 @@ app.post('/api/tts', async (req, res) => {
             contents: [
               {
                 role: 'user',
-                parts: [{ text: cleanText }],
+                parts: [{ text: promptText }],
               },
             ],
             config: {
