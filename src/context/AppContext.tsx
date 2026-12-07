@@ -385,17 +385,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const userExams = await storageService.getExamCalendar(studentId);
           setExamCalendar(userExams);
         } else {
-          // Genuinely empty installation: No student exists.
-          // Do NOT create a learner automatically. Onboarding will be displayed.
-          //
-          // The one exception is a demo link that names a lesson (?lesson=<id>):
-          // that link has to open the lesson, not a signup flow, so it gets a
-          // preset learner with no name (greetings fall back to "يا قمر") and
-          // skips onboarding entirely. The plain URL is untouched.
-          const linkedLessonId =
-            typeof window !== 'undefined'
-              ? new URLSearchParams(window.location.search).get('lesson')
-              : null;
+          // Empty installation. The app opens on content, not on a form: a guest
+          // profile is written on the first launch so lessons, progress and
+          // collections have an owner from the first tap. The child's name is
+          // asked later, in one line, the first time something is saved (see
+          // NameAsk); until then greetings fall back to "يا قمر". Age defaults to
+          // 10 and is changed in the profile rather than asked up front.
           setTimetable(null);
           setCurrentDayRecord(null);
           setMasteryRecords({});
@@ -407,38 +402,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setGamification(null);
           setExamCalendar(null);
 
-          if (linkedLessonId) {
-            const nowIso = new Date().toISOString();
-            const presetStudent: Student = {
-              id: 'student_link_' + Date.now(),
-              name: 'ياسمين',
-              age: 10,
-              grade: 'الصف الخامس الابتدائي (Grade 5)',
-              country: 'مصر (Egypt)',
-              curriculum: 'French Track — Egyptian National + French Curriculum',
-              academicYear: '2026 – 2027',
-              curriculumTrack: 'french_bilingual',
-              preferredLanguage: effectiveSettings.language || 'ar',
-              subjects: [],
-              interviewAnswers: {
-                enjoyMost: '',
-                hardest: '',
-                learningStyle: 'visual',
-                sessionDuration: '15min',
-                upcomingExams: '',
-              },
-              addressForm: 'f',
-              onboarding: {},
-              isOnboarded: true,
-              createdAt: nowIso,
-              updatedAt: nowIso,
-            };
-            await storageService.saveStudent(presetStudent);
-            setStudent(presetStudent);
-            const linkCollections = await ensureDefaultCollections(presetStudent.id, storageService);
-            setCollections(linkCollections);
-            const linkGamification = await getOrInitGamification(presetStudent.id, storageService);
-            setGamification(linkGamification);
+          const nowIso = new Date().toISOString();
+          const guestStudent: Student = {
+            id: 'student_guest_' + Date.now(),
+            name: '',
+            age: 10,
+            grade: 'الصف الخامس الابتدائي (Grade 5)',
+            country: 'مصر (Egypt)',
+            curriculum: 'French Track — Egyptian National + French Curriculum',
+            academicYear: '2026 – 2027',
+            curriculumTrack: 'french_bilingual',
+            preferredLanguage: effectiveSettings.language || 'ar',
+            subjects: [],
+            interviewAnswers: {
+              enjoyMost: '',
+              hardest: '',
+              learningStyle: 'visual',
+              sessionDuration: '15min',
+              upcomingExams: '',
+            },
+            addressForm: 'f',
+            onboarding: {},
+            isOnboarded: true,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+          await storageService.saveStudent(guestStudent);
+          setStudent(guestStudent);
+          const guestCollections = await ensureDefaultCollections(guestStudent.id, storageService);
+          setCollections(guestCollections);
+          const guestGamification = await getOrInitGamification(guestStudent.id, storageService);
+          setGamification(guestGamification);
+          // Today's plan, so the first screen has a real next thing on it. A
+          // planner failure must never keep the app from opening.
+          try {
+            const planned = planDailyMissions({
+              student: guestStudent,
+              dayRecord: null,
+              timetable: null,
+              masteryRecords: {},
+              availableMinutes: 45,
+              language: effectiveSettings.language,
+            });
+            setMissionsForToday(planned.missions);
+            setPlannerExplanation(planned.explanation);
+            await storageService.saveMissions(planned.missions);
+          } catch {
+            setMissionsForToday([]);
           }
         }
       } catch (err) {

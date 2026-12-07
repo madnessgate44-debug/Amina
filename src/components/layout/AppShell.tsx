@@ -17,7 +17,7 @@ import { ProfileScreen } from '../profile/ProfileScreen';
 import { MissionsScreen } from '../missions/MissionsScreen';
 import { CollectionsScreen } from '../collections/CollectionsScreen';
 import { MyBooksScreen } from '../myBooks/MyBooksScreen';
-import { OnboardingFlow } from '../onboarding/OnboardingFlow';
+import { NameAsk } from '../onboarding/NameAsk';
 import { FeedScreen } from '../feed/FeedScreen';
 import { VirtualTeacherClassroom } from '../teacher/VirtualTeacherClassroom';
 import { SplashScreen } from '../splash/SplashScreen';
@@ -129,12 +129,11 @@ export const AppShell: React.FC = () => {
   }
 
   const showSplash = !splashDismissed && !lessonLink;
-  const showOnboarding = !student || !student.isOnboarded;
 
   // On the feed the reel is the whole screen: the header would steal 65px and
   // break the Instagram/TikTok feel. The bottom nav stays, floating as a
   // translucent overlay so the learner can still leave the feed.
-  const isImmersive = !showOnboarding && activeTab === 'feed';
+  const isImmersive = activeTab === 'feed';
 
   return (
     <div className={`min-h-screen bg-[#1B120C] flex flex-col items-center text-slate-100${isImmersive || showSplash ? ' h-screen overflow-hidden' : ''}`}>
@@ -143,7 +142,7 @@ export const AppShell: React.FC = () => {
           <SplashScreen onDismissed={handleSplashDismissed} />
         ) : (
           <>
-            {!showOnboarding && !isImmersive && !['home','learn','profile'].includes(activeTab) && (
+            {!isImmersive && !['home','learn','profile'].includes(activeTab) && (
               <header className="sticky top-0 z-40 bg-[#221610]/90 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-2xl bg-[#D98E4F] text-[#1A2332] flex items-center justify-center shadow-md">
@@ -161,7 +160,7 @@ export const AppShell: React.FC = () => {
               </header>
             )}
 
-            {toastMessage && !showOnboarding && (
+            {toastMessage && (
               <div
                 role="status"
                 aria-live="polite"
@@ -173,10 +172,7 @@ export const AppShell: React.FC = () => {
             )}
 
             <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div key={showOnboarding ? "onboarding" : activeTab} className={"flex min-h-0 flex-1 flex-col" + (isImmersive ? "" : " noor-screen-enter")}>
-              {showOnboarding ? (
-                <OnboardingFlow />
-              ) : (
+              <div key={activeTab} className={"flex min-h-0 flex-1 flex-col" + (isImmersive ? "" : " noor-screen-enter")}>
                 <>
                   {activeTab === 'home' && <HomeScreen />}
                   {activeTab === 'feed' && (isOffline
@@ -194,11 +190,11 @@ export const AppShell: React.FC = () => {
                   {activeTab === 'profile' && <ProfileScreen />}
                   {activeTab === 'settings' && <SettingsScreen />}
                 </>
-              )}
               </div>
             </main>
 
-            {!showOnboarding && <BottomNav overlay={isImmersive} />}
+            <NameAsk />
+            <BottomNav overlay={isImmersive} />
           </>
         )}
       </div>

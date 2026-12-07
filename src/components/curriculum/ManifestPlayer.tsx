@@ -37,7 +37,9 @@ const gesturesFor = (pose: string | undefined) => GESTURE_BEATS[pose ?? 'talk_fr
 
 const COUNT_STEP_MS = 100;
 const FLASH_MS = 1400;
-const toIndic = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+/** The title of the lesson entry page is written on the same paper the board uses. */
+const HAND_TITLE = { fontFamily: "'Aref Ruqaa','Cairo','Tajawal',serif", direction: 'rtl' as const };
+const toIndic = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
 interface ObjState { visible: boolean; count: number; rect?: ManifestRect; flashUntil: number }
 
@@ -237,22 +239,100 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
   const finished = cursor?.done === true;
 
   if (!cursor || finished) {
+    // The page a child sees before the first scene is the lesson itself, not a menu of two
+    // buttons in an empty cream field. Her book line, the lesson's own title, how long it runs,
+    // and one thing to tap. The part list only exists when there is a choice to make.
+    const src = ((manifest as unknown as {
+      source?: { book?: string; unit?: string; pages?: string; lesson_title?: string };
+    }).source) ?? {};
+    const bookTitle = src.lesson_title || manifest.title;
+    // The hand face is an Arabic face. A Latin title set in it falls through to a serif,
+    // so it is chosen by the lesson's own language, not by the interface's.
+    const titleIsAr = /[\u0600-\u06FF]/.test(bookTitle);
+    const topic = src.lesson_title && manifest.title.startsWith(src.lesson_title)
+      ? manifest.title.slice(src.lesson_title.length).replace(/^[\s:：\-–]+/, '')
+      : '';
+    const bookLine = [src.book, src.unit, src.pages ? `${manifest.language.startsWith('ar') ? 'ص' : 'p.'} ${src.pages}` : ''].filter(Boolean).join(' · ');
+    const totalSecs = Math.round(manifest.scenes.reduce((n, s) => n + (s.duration_ms || 0), 0) / 1000);
+    const clock = `${Math.floor(totalSecs / 60)}:${String(totalSecs % 60).padStart(2, '0')}`;
+    const onePart = manifest.parts.length === 1;
     return (
-      <div className={`mx-auto flex h-full w-full max-w-[430px] flex-col gap-3 bg-[#f6ead2] px-4 py-6 text-slate-900 ${finished ? 'justify-center' : ''}`} dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-picker">
-        <h1 className="text-lg font-black">{manifest.title}</h1>
-        {finished && (
-          <div className="overflow-hidden rounded-2xl border border-[#ead9bd] bg-[#fff7e8]" data-testid="lesson-finished-card">
-            <img src="/noor/poses/celebrate.png" alt="" className="mx-auto h-64 w-auto object-contain object-top pt-3" />
-            <p className="px-4 py-2 text-center text-sm font-black text-[#8a4a12]">{isAr ? 'خلصنا الدرس!' : 'Lesson finished!'}</p>
-            <p className="px-4 pb-3 text-center text-xs font-bold text-[#8a4a12]">{manifest.parts.map((p) => p.title).join(' · ')}</p>
+      <div
+        className="relative mx-auto h-full w-full max-w-[430px] overflow-hidden bg-[#2a1a12]"
+        dir={isAr ? 'rtl' : 'ltr'}
+        data-testid="manifest-picker"
+      >
+        {/* She presents the lesson. The cover is Noor at her table, and the sheet in front of her
+            carries the lesson's own title, so the screen has one thing to look at and one to tap. */}
+        <img
+          src={finished ? '/noor/poses/celebrate.png' : '/noor/poses/encourage.png'}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#221610]/55 via-transparent to-[#221610]/85" />
+
+        <div className="relative flex h-full flex-col px-4 pb-5 pt-4">
+          {bookLine && (
+            <p className="self-start rounded-full bg-[#221610]/45 px-3 py-1 text-[11px] font-black text-[#F3E3C8] backdrop-blur">
+              {bookLine}
+            </p>
+          )}
+
+          <div className="flex-1" />
+
+          <div className="rounded-[1.4rem] border border-[#E7D6B4]/70 bg-[#FFF9EF] px-4 py-4 shadow-[0_16px_36px_rgba(30,16,8,0.45)]">
+            {finished ? (
+              <div data-testid="lesson-finished-card" className="text-center">
+                <p className="text-[20px] font-black text-[#8a4a12]">{isAr ? 'خلصنا الدرس!' : 'Lesson finished!'}</p>
+                <p className="mt-1 text-[12px] font-bold text-[#8a4a12]/75">{manifest.parts.map((p) => p.title).join(' · ')}</p>
+              </div>
+            ) : (
+              <>
+                {/* Written on the same paper the lesson draws on. */}
+                <div className="flex items-end justify-between gap-3" dir={titleIsAr ? 'rtl' : 'ltr'}>
+                  <div className="min-w-0">
+                    <h1 dir="auto" className="text-[30px] font-black leading-[1.3] tracking-tight" style={titleIsAr ? HAND_TITLE : undefined}>{bookTitle}</h1>
+                    <svg viewBox="0 0 240 10" className="mt-0.5 h-2 w-36 text-[#B4693A]" aria-hidden="true">
+                      <path d="M2 7c40-5 80-6 118-4 40 2 80 4 118 1" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                    </svg>
+                    {topic && <p dir="auto" className="mt-2 text-[14px] font-bold leading-relaxed text-[#8a4a12]">{topic}</p>}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-center gap-1.5 pb-1">
+                    {/* A clock is read left to right in both languages. Without an explicit LTR
+                        isolate, right-to-left layout puts the minutes after the seconds and the
+                        chip says 1:71 instead of 1:17. */}
+                    <span dir="ltr" style={{ unicodeBidi: 'isolate' }} className="rounded-full bg-[#f0e0c4] px-3 py-1 text-[12px] font-black text-[#8a4a12]">{isAr ? toIndic(clock) : clock}</span>
+                    {!onePart && (
+                      <span className="rounded-full bg-[#f0e0c4] px-3 py-1 text-[12px] font-black text-[#8a4a12]">
+                        {isAr ? `${toIndic(manifest.parts.length)} أجزاء` : `${manifest.parts.length} parts`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {!onePart && (
+                  <div className="mt-3 space-y-2">
+                    {manifest.parts.map((p) => (
+                      <button key={p.id} type="button" onClick={() => begin(p.id)} className="w-full rounded-xl border border-[#ead9bd] bg-white px-3 py-2.5 text-start text-[13px] font-bold text-[#3A2A18]">
+                        {p.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
           </div>
-        )}
-        <button type="button" onClick={() => begin()} className="flex items-center justify-center gap-2 rounded-2xl bg-[#d98e4f] px-4 py-3 text-sm font-black text-white">
-          {finished ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />}{isAr ? 'ابدئي مع نور: الدرس كامل' : 'Start with Miss Noor: whole lesson'}
-        </button>
-        {manifest.parts.map((p) => (
-          <button key={p.id} type="button" onClick={() => begin(p.id)} className="rounded-2xl border border-[#ead9bd] bg-[#fff7e8] px-4 py-3 text-start text-sm font-bold">{p.title}</button>
-        ))}
+
+          <button
+            type="button"
+            onClick={() => begin()}
+            className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#d98e4f] px-4 py-3 text-[16px] font-black text-white shadow-[0_10px_24px_rgba(217,142,79,0.45)]"
+          >
+            {finished ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            {finished ? (isAr ? 'تاني' : 'Again') : (isAr ? 'ابدئي مع نور' : 'Start with Miss Noor')}
+          </button>
+        </div>
       </div>
     );
   }

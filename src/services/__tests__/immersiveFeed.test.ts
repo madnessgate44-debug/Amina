@@ -47,7 +47,9 @@ assert(
   'AppShell derives an immersive mode for the feed tab'
 );
 assert(
-  /!showOnboarding && !isImmersive &&/.test(appShell),
+  // The onboarding gate is gone (the app opens on content), so the header's guard is the
+  // immersive mode itself. The invariant is unchanged: no header over the feed.
+  /!isImmersive && !\['home','learn','profile'\]\.includes\(activeTab\)/.test(appShell),
   'the app header is not rendered while the feed is immersive'
 );
 
