@@ -4,13 +4,20 @@
  *
  * Grade 5 Sciences en français, TERM 2 (second semester).
  *
- * STATUS: PROVISIONAL. The Ministry has not released the 2026-2027 Term 2
- * books. Entries come from the 2025-2026 edition of the Term 2 book
- * (Discovery Education France edition, French medium). Every record carries a
+ * STATUS: PROVISIONAL, because the 2026-2027 Term 2 book is not published (the
+ * Ministry Grade 5 catalogue still lists Term 1 only, checked 2026-12-07), so
+ * this file carries the 2025-2026 Term 2 book and must be swapped when the
+ * 2026-2027 one appears. Entries come from the 2025-2026 edition of the Term 2
+ * book (Discovery Education France edition, French medium). Every record carries a
  * status tag at the start of `sourceRef.notes`:
  *   [VERIFIED-PAGES]  book pages were rendered and checked by eye
  *   [PROVISIONAL]     taken from the book's table of contents only (none left: all 21 are page-verified)
  * Swap each entry when the real Term 2 book appears.
+ *
+ * Source (Egyptian Ministry of Education e-learning content server):
+ * https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026/Primary/Primary5/Term2/StudentBook/Science_FR_prim5_TR2.pdf
+ * "Cinquième Primaire, Sciences, 2ème Semestre, 2025 - 2026", 102 PDF pages.
+ * Printed textbook page = PDF page - 10.
  *
  * Explanations are app-authored teaching adaptations, not an official
  * Ministry teacher guide.
@@ -868,7 +875,7 @@ const T2: Term2Spec[] = [
   },
   {
     concept: '4.2', n: 2, unitNumber: 13, unitFr: U42.fr, unitEn: U42.en, unitAr: U42.ar,
-    page: 75, pages: '75–78', status: 'VERIFIED-PAGES',
+    page: 75, pages: '75–77', status: 'VERIFIED-PAGES',
     fr: 'La rotation de la Terre sur son axe',
     en: 'Earth’s rotation on its axis',
     ar: 'دوران الأرض حول محورها',
@@ -917,7 +924,7 @@ const T2: Term2Spec[] = [
   },
   {
     concept: '4.2', n: 3, unitNumber: 13, unitFr: U42.fr, unitEn: U42.en, unitAr: U42.ar,
-    page: 79, pages: '79–80', status: 'VERIFIED-PAGES',
+    page: 78, pages: '78–80', status: 'VERIFIED-PAGES',
     fr: 'Que veut-on dire par les étoiles ?',
     en: 'What do we mean by the stars?',
     ar: 'ماذا نقصد بالنجوم؟',
@@ -1064,7 +1071,7 @@ const T2: Term2Spec[] = [
   },
   {
     concept: '4.2', n: 6, unitNumber: 13, unitFr: U42.fr, unitEn: U42.en, unitAr: U42.ar,
-    page: 86, pages: '86–90', status: 'VERIFIED-PAGES',
+    page: 86, pages: '86–88', status: 'VERIFIED-PAGES',
     fr: 'L’alternance du jour et de la nuit : synthèse et le cadran solaire',
     en: 'Day and night synthesis and the sundial',
     ar: 'تعاقب الليل والنهار: خلاصة والمزولة الشمسية',
