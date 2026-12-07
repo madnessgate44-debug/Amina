@@ -59,7 +59,9 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; rtl?: boolean; onD
         {Array.from({ length: step + 1 }).map((_, k) => <span key={k} className={`w-2 h-2 rounded-full ${k <= i ? 'bg-amber-300' : 'bg-white/35'}`} />)}
       </div>
 
-      <div className="absolute inset-x-3 rounded-[1.25rem] border-[3px] overflow-y-auto p-2.5 space-y-1.5" style={{ top: 226, height: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }} dir="ltr" lang="fr">
+      {/* The panel fits its text: a fixed height left the lower forty per cent empty teal under
+          four short lines. It still caps at 296px and scrolls if a board ever runs long. */}
+      <div className="absolute inset-x-3 rounded-[1.25rem] border-[3px] overflow-y-auto p-2.5 space-y-1.5" style={{ top: 226, maxHeight: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }} dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'ar' : 'fr'}>
         <p dir={rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr'} className="text-[11px] font-black tracking-wide text-amber-200 uppercase">{spec.title}</p>
         {spec.sentences.map((s, k) => {
           const boardDir = rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr';

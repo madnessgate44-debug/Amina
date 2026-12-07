@@ -24,7 +24,9 @@ const tok = (s: string) => norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const rawWords = (s: string) => s.split(/[\s,;:.!?؟،()«»"]+/).filter(Boolean);
 
 export function splitSentences(text: string): string[] {
-  return (text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?؟])\s+(?=[A-ZÀ-ÖØ-ÞÉÈÊ«"\u0600-\u06FF])/).map((s) => s.trim()).filter((s) => s.length > 8);
+  // A sentence may also start with a digit: Arabic book text runs "…وألف. 0,1 يعني جزء…", and
+  // without this the whole paragraph stayed one line while the French lines split around it.
+  return (text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?؟])\s+(?=[0-9A-ZÀ-ÖØ-ÞÉÈÊ«"\u0600-\u06FF])/).map((s) => s.trim()).filter((s) => s.length > 8);
 }
 
 /**
