@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog, isRtlText, lessonLangOf } from '../lessonCatalog';
+import { isMajorityFrenchLine } from '../lessonLanguage';
 
 test('catalogue lists many official lessons, each with an answerable, checkable board', () => {
   for (const lang of ['fr', 'ar'] as const) {
@@ -27,4 +28,31 @@ test('the sheet language comes from the sheet, not the interface', () => {
   const fr = buildCatalog('fr').find((l) => l.id === 'off_scifr_2026_u1_l3');
   assert.ok(fr);
   assert.equal(fr.lang, 'fr');
+});
+
+// 22.4 — the lesson-content language guard. An Arabic child's board is built from Arabic words
+// only; the French sheet is never a candidate for her, and a French key point never joins her
+// board. Before this, maths lesson 1 showed one Arabic line followed by three French ones and
+// asked her to find «additionnant» — a question with no right answer for the child in front of it.
+test('22.4 an Arabic child never gets a majority-French body line', () => {
+  const ar = buildCatalog('ar');
+  assert.ok(ar.length >= 150, `arabic catalogue shrank to ${ar.length}`);
+  for (const l of ar) {
+    for (const s of l.spec.sentences) {
+      assert.equal(isMajorityFrenchLine(s), false, `${l.id}: ${s}`);
+    }
+  }
+});
+
+// 22.5 — the two lessons a school would open first: maths lesson 1 and science lesson 1 both
+// reach an Arabic child as an Arabic board with an answerable question.
+test('22.5 the maths and science first lessons are Arabic boards', () => {
+  for (const id of ['off_math_u1_l1', 'off_scifr_2026_u1_l1']) {
+    const l = buildCatalog('ar').find((x) => x.id === id);
+    assert.ok(l, `${id} missing from the Arabic catalogue`);
+    assert.equal(l.lang, 'ar', id);
+    assert.ok(l.spec.sentences.length >= 2, `${id}: ${l.spec.sentences.length} lines`);
+    assert.ok(l.spec.sentences[l.spec.target].includes(l.spec.term), id);
+    assert.equal(l.spec.sentences.filter((s) => s.includes(l.spec.term)).length, 1, id);
+  }
 });

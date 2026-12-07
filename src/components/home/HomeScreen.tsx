@@ -18,6 +18,8 @@ import { NoorMultiplesLesson } from '../session/NoorMultiplesLesson';
 import { NoorPassageLesson } from '../session/NoorPassageLesson';
 import { NoorPassageOrAi } from '../session/NoorPassageOrAi';
 import { buildPassageSpec } from '../../services/lessons/passageSpec';
+import { PAGE_DRAW_LESSON_ENABLED } from '../../services/lessons/pageDrawFlag';
+import { passageEntryForLesson } from '../../services/lessons/lessonCatalog';
 import { buildCatalog } from '../../services/lessons/lessonCatalog';
 import { manifestPathFor } from '../../lessons/manifestIndex';
 import { planFor, resolvePlanLessonId } from '../../lessons/planIndex';
@@ -145,7 +147,12 @@ export const HomeScreen: React.FC = () => {
     return [...m.entries()];
   }, [catalog]);
 
-  const pickedBook = bookLesson ? catalog.find((l) => l.id === bookLesson) : undefined;
+  // The library can hand over a lesson that the cached catalogue does not list (its Arabic board
+  // may be built from fields the catalogue's first pass skipped). Build it on demand so the scene
+  // opens that lesson's own book text instead of falling through to the canned lesson.
+  const pickedBook = bookLesson
+    ? catalog.find((l) => l.id === bookLesson) || passageEntryForLesson(bookLesson, language === 'ar' ? 'ar' : 'fr')
+    : undefined;
 
   // A lesson that has a manifest plays it in this same overlay, so the tile the
   // learner tapped turns into the explanation without another screen or choice.
@@ -469,7 +476,7 @@ export const HomeScreen: React.FC = () => {
           ) : typeof window !== 'undefined' &&
             window.location.search.includes('concept=c') ? (
             <ConceptC />
-          ) : lessonPick === 'book' && bookPlan?.pagePath && bookPlan?.platePath && bookPlan?.strokesPath ? (
+          ) : lessonPick === 'book' && PAGE_DRAW_LESSON_ENABLED && bookPlan?.pagePath && bookPlan?.platePath && bookPlan?.strokesPath ? (
             <PageDrawLesson
               plateSrc={bookPlan.platePath}
               pageSrc={bookPlan.pagePath}
@@ -480,6 +487,14 @@ export const HomeScreen: React.FC = () => {
               startLabel={
                 pickedBook?.lang === 'ar' ? 'ابدأ الدرس' : pickedBook?.lang === 'fr' ? 'Commencer' : 'Start'
               }
+            />
+          ) : lessonPick === 'book' && !PAGE_DRAW_LESSON_ENABLED && bookPlan?.pagePath && bookPlan?.platePath && bookPlan?.strokesPath && pickedBook ? (
+            /* The traced sheet is parked, so this lesson opens as the book-text lesson the other
+               subjects use rather than falling through to the manifest or a stuck "preparing". */
+            <NoorPassageOrAi
+              spec={pickedBook.spec}
+              rtl={pickedBook.rtl}
+              onDone={() => setNoorSessionOpen(false)}
             />
           ) : lessonPick === 'book' && bookPlan?.videoPath ? (
             <LessonVideo
@@ -505,7 +520,7 @@ export const HomeScreen: React.FC = () => {
                 ✕
               </button>
             </div>
-          ) : lessonPick === 'book' && bookPlan && !bookPlanFailed ? (
+          ) : lessonPick === 'book' && bookPlan?.planPath && !bookPlanFailed ? (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm font-bold text-[#12403F]">
               {isArabic ? 'بنجهّز الدرس…' : isFrench ? 'On prépare la leçon…' : 'Preparing the lesson…'}
             </div>
