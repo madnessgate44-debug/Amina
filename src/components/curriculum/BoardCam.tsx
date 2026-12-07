@@ -475,6 +475,9 @@ const ARM_SLOT: Rect = ARM_ZONE;
 /* Every Arabic label states its own font and direction: a chip that inherits a font stack without
  * Cairo or Tajawal can fall back to a face that does not join Arabic letters. */
 const ARABIC = { fontFamily: "'Cairo','Tajawal',system-ui,sans-serif", direction: 'rtl' as const };
+/* The words written on the paper are set in a calligraphic Arabic that belongs to torn paper and a
+ * pencil; a heavy sans on this page is what made the card look computer-made. Free, Google Fonts. */
+const ARABIC_HAND = { fontFamily: "'Aref Ruqaa','Cairo','Tajawal',serif", direction: 'rtl' as const };
 
 const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> = ({ r, size = 30, children }) => (
   <foreignObject x={r.x} y={r.y} width={r.w} height={r.h}>
@@ -491,7 +494,7 @@ const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> =
  * It lives in the text_card template, so every lesson that writes on this sheet gets it. */
 const WRITE_MS = 1100;
 /* A sheet line has to sit on one line for the edge to track the letters, so the size follows the length. */
-const fitSize = (s: string) => (s.length <= 14 ? 54 : s.length <= 26 ? 42 : 34);
+const fitSize = (s: string) => (s.length <= 14 ? 96 : s.length <= 26 ? 76 : 58);
 const writeP = (tm: Tm | undefined, el: string, i: number): number => {
   if (!tm) return 1;
   const start = tm.at(el) ?? 1200 * i;
@@ -506,7 +509,7 @@ const PencilRule: React.FC<{ p: number; lift?: number }> = ({ p, lift = 0 }) => 
   return (
     <div style={{ position: 'relative', width: '70%', marginTop: 4 }} data-testid="pencil-rule" data-p={p.toFixed(2)}>
       <svg viewBox="0 0 600 40" style={{ width: '100%', height: 40, display: 'block' }} aria-hidden="true">
-        <path d="M594 22 C 440 8, 150 8, 6 26" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" strokeDasharray={RULE_LEN} strokeDashoffset={RULE_LEN * (1 - p)} />
+        <path d="M594 22 C 540 8, 500 30, 450 20 S 360 6, 310 22 S 220 32, 170 18 S 80 8, 6 22" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.6" strokeDasharray={RULE_LEN} strokeDashoffset={RULE_LEN * (1 - p)} />
       </svg>
     </div>
   );
@@ -564,22 +567,14 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string; tm?: Tm }> = ({ v, tpl, 
     const ruleEnd = tm ? tm.end - 1200 : 1;
     const ruleP = tm ? Math.min(1, Math.max(0, (tm.t - ruleStart) / Math.max(1, ruleEnd - ruleStart))) : 1;
     const lift = tm ? Math.min(1, Math.max(0, (tm.t - ruleEnd) / 1200)) : 1;
-    const sketch = /مصر|نيل|موقع|طول|عرض|مناخ|جغر|خريط/.test(words) ? 'map' : '';
     return (
       <foreignObject x={slots[0].x} y={slots[0].y} width={slots[0].w} height={slots[0].h}>
-        <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: sketch ? 'center' : 'flex-end', gap: 22, paddingTop: 34, paddingBottom: sketch ? 30 : 132, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
+        <div dir="rtl" style={{ ...ARABIC_HAND, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: extra.length > 1 ? 'flex-end' : 'center', gap: 34, paddingTop: extra.length > 1 ? 34 : 84, paddingBottom: extra.length > 1 ? 132 : 0, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 700, lineHeight: 1.45 }}>
           {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
           {extra.map((e, i) => <WrittenLine key={e} label={v.labels[e] ?? ''} size={armEl ? 42 : fitSize(v.labels[e] ?? '')} p={writeP(tm, e, i)} />)}
           {armEl && <div style={{ width: '94%' }}><ArmArt wide flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
-          {!armEl && <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: sketch ? 132 : 44 }}><PencilRule p={ruleP} lift={lift} /></div>}
-          {sketch === 'map' && (
-            <svg viewBox="0 0 100 100" style={{ width: '82%', height: 380 }} aria-hidden="true" data-testid="text-card-sketch">
-              <path d={EGYPT_PATH} fill="rgba(59,42,26,0.06)" stroke={INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
-              <path d={NILE_PATH} fill="none" stroke={C.mint} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={NILE_ROSETTA} fill="none" stroke={C.mint} strokeWidth="2.1" strokeLinecap="round" />
-              <path d={NILE_DAMIETTA} fill="none" stroke={C.mint} strokeWidth="2.1" strokeLinecap="round" />
-            </svg>
-          )}
+          {!armEl && <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: 44 }}><PencilRule p={ruleP} lift={lift} /></div>}
+          
         </div>
       </foreignObject>
     );
