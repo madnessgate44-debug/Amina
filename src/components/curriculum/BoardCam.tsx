@@ -171,7 +171,7 @@ export const BoardCam: React.FC<{ board: BoardSpec; t: number; dur?: number; met
       <img src={`/${shownPlate}`} alt="" aria-hidden="true" draggable={false} decoding="sync" className="pointer-events-none absolute inset-0 h-full w-full object-contain" data-testid="board-plate" />
       {isCardTpl(shownTpl) && (
         <svg viewBox={`0 0 ${PLATE_W} ${PLATE_H}`} preserveAspectRatio="xMidYMid meet" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="plate-slots">
-          <PlateSlots v={v} tpl={shownTpl} />
+          <PlateSlots v={v} tpl={shownTpl} tm={tm} />
         </svg>
       )}
       <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden px-4 py-5" dir="rtl">
@@ -484,7 +484,44 @@ const SlotBox: React.FC<{ r: Rect; size?: number; children: React.ReactNode }> =
   </foreignObject>
 );
 
-const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
+/* ---- The pencil -------------------------------------------------------------------------------
+ * Words on the paper are written, not pasted: each line is revealed from its right end as the pencil
+ * rides the ink edge, so the sheet fills the way a teacher fills it. It is a wipe with a pencil on the
+ * edge, not stroke-order handwriting: Arabic stroke order cannot be recovered from a font outline.
+ * It lives in the text_card template, so every lesson that writes on this sheet gets it. */
+const WRITE_MS = 1100;
+/* A sheet line has to sit on one line for the edge to track the letters, so the size follows the length. */
+const fitSize = (s: string) => (s.length <= 14 ? 54 : s.length <= 26 ? 42 : 34);
+const writeP = (tm: Tm | undefined, el: string, i: number): number => {
+  if (!tm) return 1;
+  const start = tm.at(el) ?? 1200 * i;
+  const end = Math.min(start + WRITE_MS, Math.max(start + 400, tm.end - 200));
+  return Math.min(1, Math.max(0, (tm.t - start) / Math.max(1, end - start)));
+};
+/* After the words, the same pencil draws the rule under them: the sheet keeps moving for the whole
+ * line instead of sitting finished for the last two seconds, which is what the hold gate catches. */
+const RULE_LEN = 620;
+const PencilRule: React.FC<{ p: number; lift?: number }> = ({ p, lift = 0 }) => {
+  const writing = p > 0 && (p < 1 || lift < 1);
+  return (
+    <div style={{ position: 'relative', width: '70%', marginTop: 4 }} data-testid="pencil-rule" data-p={p.toFixed(2)}>
+      <svg viewBox="0 0 600 40" style={{ width: '100%', height: 40, display: 'block' }} aria-hidden="true">
+        <path d="M594 22 C 440 8, 150 8, 6 26" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" strokeDasharray={RULE_LEN} strokeDashoffset={RULE_LEN * (1 - p)} />
+      </svg>
+    </div>
+  );
+};
+
+const WrittenLine: React.FC<{ label: string; size: number; p: number }> = ({ label, size, p }) => {
+  const writing = p > 0 && p < 1;
+  return (
+    <div data-testid="written-line" data-p={p.toFixed(2)} style={{ position: 'relative', width: 'fit-content', maxWidth: '100%', display: 'flex', justifyContent: 'center', opacity: p > 0 ? 1 : 0 }}>
+      <span style={{ display: 'inline-block', whiteSpace: 'nowrap', fontSize: size, fontWeight: 800, clipPath: p >= 1 ? undefined : `inset(0 0 0 ${(1 - p) * 100}%)` }}>{label}</span>
+    </div>
+  );
+};
+
+const PlateSlots: React.FC<{ v: BoardView; tpl: string; tm?: Tm }> = ({ v, tpl, tm }) => {
   const has = (e: string) => seen(v, e);
   const slots = CARD_SLOTS[tpl] ?? [];
   const armEl = ['arm_flex_diagram', 'arm_extend_diagram', 'praise_card'].find(has);
@@ -522,18 +559,19 @@ const PlateSlots: React.FC<{ v: BoardView; tpl: string }> = ({ v, tpl }) => {
     // third, an ink rule under it, then a hand-drawn sketch of what the words are about. A sheet with
     // one small line and two thirds of empty paper is the failure this replaces.
     const words = extra.map((e) => v.labels[e] ?? '').join(' ');
+    const lastStart = tm && extra.length ? (tm.at(extra[extra.length - 1]) ?? 1200 * (extra.length - 1)) : 0;
+    const ruleStart = lastStart + 1600;
+    const ruleEnd = tm ? tm.end - 1200 : 1;
+    const ruleP = tm ? Math.min(1, Math.max(0, (tm.t - ruleStart) / Math.max(1, ruleEnd - ruleStart))) : 1;
+    const lift = tm ? Math.min(1, Math.max(0, (tm.t - ruleEnd) / 1200)) : 1;
     const sketch = /مصر|نيل|موقع|طول|عرض|مناخ|جغر|خريط/.test(words) ? 'map' : '';
     return (
       <foreignObject x={slots[0].x} y={slots[0].y} width={slots[0].w} height={slots[0].h}>
-        <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 34, paddingBottom: 30, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
+        <div dir="rtl" style={{ ...ARABIC, display: 'flex', height: '100%', width: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: sketch ? 'center' : 'flex-end', gap: 22, paddingTop: 34, paddingBottom: sketch ? 30 : 132, paddingLeft: 26, paddingRight: 26, overflow: 'hidden', textAlign: 'center', color: INK, fontWeight: 800, lineHeight: 1.3 }}>
           {armEl && <span style={{ fontSize: 46 }}>{v.labels[armEl]}</span>}
-          {extra.map((e) => <span key={e} style={{ fontSize: armEl ? 42 : 50 }}>{v.labels[e]}</span>)}
+          {extra.map((e, i) => <WrittenLine key={e} label={v.labels[e] ?? ''} size={armEl ? 42 : fitSize(v.labels[e] ?? '')} p={writeP(tm, e, i)} />)}
           {armEl && <div style={{ width: '94%' }}><ArmArt wide flexed showLabels={false} hot="biceps" pull={has('praise_card') || has('highlight_pull')} /></div>}
-          {!armEl && (
-            <svg viewBox="0 0 600 40" style={{ width: '70%', height: 40, marginTop: 4 }} aria-hidden="true">
-              <path d="M6 26 C 150 8, 440 8, 594 22" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.5" />
-            </svg>
-          )}
+          {!armEl && <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: sketch ? 132 : 44 }}><PencilRule p={ruleP} lift={lift} /></div>}
           {sketch === 'map' && (
             <svg viewBox="0 0 100 100" style={{ width: '82%', height: 380 }} aria-hidden="true" data-testid="text-card-sketch">
               <path d={EGYPT_PATH} fill="rgba(59,42,26,0.06)" stroke={INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />

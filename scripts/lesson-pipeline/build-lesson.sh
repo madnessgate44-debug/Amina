@@ -173,6 +173,24 @@ RAW="$OUT/raw.webm"
 STAGE="6 mux"
 echo ""
 echo "=== 6/7 lay the audio on the measured timeline and encode"
+# Every scene that has a line must have been measured in the page. A scene missing here is a
+# sentence missing from the track, and the picture after it drifts by that scene's length while
+# the "ends together" check still passes, because the cut hides the loss at the tail.
+python3 - "$OUT/timeline.json" "$BUILD" "$AUDIO_DIR" <<'PYAUDIO' || fail "a scene with a line was never measured in the page (listed above): its sentence would be missing from the track and every later scene would drift by its length"
+import json, os, sys
+timeline = json.load(open(sys.argv[1]))
+manifest = json.load(open(sys.argv[2]))
+audio_dir = sys.argv[3]
+heard = {os.path.basename(a["src"]) for a in timeline.get("audio", [])}
+played = [s.get("id") for s in timeline.get("scenes", [])]
+missing = [s["id"] for s in manifest["scenes"]
+           if s["id"] in played and s.get("audio")
+           and os.path.exists(os.path.join(audio_dir, os.path.basename(s["audio"])))
+           and os.path.basename(s["audio"]) not in heard]
+if missing:
+    print("    scenes with a line but no measured start: " + ", ".join(missing))
+    sys.exit(1)
+PYAUDIO
 python3 scripts/lesson-pipeline/build_audio_track.py \
   --timeline "$OUT/timeline.json" --manifest "$BUILD" --audio-dir "$AUDIO_DIR" --out "$OUT/audio-track.wav" \
   || fail "could not lay the scene audio on the timeline measured in the page"
@@ -188,9 +206,18 @@ timeline = json.load(open(sys.argv[1]))
 black_end = float(sys.argv[2])
 starts = [float(a["start"]) for a in timeline.get("audio", [])]
 curtain = timeline.get("curtainRemovedAt")
+# Two clocks meet here: black_end is an instant on the video's clock, while
+# (first audio start - curtain removed) is a duration on the page's clock. Adding a
+# duration to an instant is sound; what is not sound is trusting the curtain timestamp
+# blindly. When the curtain was already gone it reads 0 and the duration balloons,
+# which cut 10.28 s off a 60.92 s recording on 2026-12-07. The gap between the curtain
+# lifting and the first line starting is small by construction, so it is clamped.
 delta = 0.0
 if starts and curtain is not None:
     delta = (min(starts) - float(curtain)) / 1000.0
+    if delta < 0 or delta > 1.5:
+        print(f"    WARNING: curtain-to-audio gap {delta:.3f}s is out of range; clamping", file=sys.stderr)
+        delta = min(max(delta, 0.0), 1.5)
 print(f"{max(0.0, black_end + delta):.3f}")
 PY
 )"
@@ -203,6 +230,30 @@ ffmpeg -y -hide_banner -loglevel error -i "$RAW" -i "$OUT/audio-track.wav" \
   -c:a aac -b:a 96k -shortest "$VIDEO" \
   || fail "ffmpeg could not encode $VIDEO"
 echo "    wrote $VIDEO ($(du -h "$VIDEO" | cut -f1))"
+
+# A trim that drifts passes silently: on 2026-12-07 the same code produced a 16/16 file
+# and then a 15/16 one from the same 60.9 s recording. Compare the two track lengths here,
+# where the cause is still visible, instead of leaving it to QA at the end.
+VID_S="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")"
+AUD_S="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/audio-track.wav")"
+# One self-correcting pass: if the picture runs long, trim that much more and re-encode once.
+# The correction is measured from the two files, not assumed, so it cannot drift with the clocks.
+if python3 -c "import sys;sys.exit(0 if abs(float('$VID_S')-float('$AUD_S'))>0.25 and float('$VID_S')>float('$AUD_S') else 1)"; then
+  TRIM2="$(python3 -c "print(round($TRIM + ($VID_S - $AUD_S), 3))")"
+  echo "    picture ran ${VID_S}s against voice ${AUD_S}s: re-cutting from ${TRIM}s to ${TRIM2}s"
+  ffmpeg -y -hide_banner -loglevel error -i "$RAW" -i "$OUT/audio-track.wav" \
+    -map 0:v:0 -map 1:a:0 \
+    -vf "trim=start=${TRIM2},setpts=PTS-STARTPTS,scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=25" \
+    -c:v libx264 -preset medium -crf 25 -pix_fmt yuv420p -movflags +faststart \
+    -c:a aac -b:a 96k -shortest "$VIDEO" || fail "ffmpeg could not re-cut $VIDEO"
+  VID_S="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")"
+fi
+python3 - "$VID_S" "$AUD_S" <<'PYCHECK' || fail "the mux left picture and voice more than 0.25 s apart (video ${VID_S}s, audio ${AUD_S}s)"
+import sys
+v, a = float(sys.argv[1]), float(sys.argv[2])
+print(f"    picture {v:.2f}s vs voice {a:.2f}s (gap {abs(v-a):.2f}s)")
+sys.exit(0 if abs(v - a) <= 0.25 else 1)
+PYCHECK
 
 # ---- 7. qa ------------------------------------------------------------------
 STAGE="7 qa"

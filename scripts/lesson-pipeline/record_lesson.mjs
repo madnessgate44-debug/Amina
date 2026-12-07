@@ -121,6 +121,28 @@ await context.addInitScript(() => {
         window.__rec.curtainRemovedAt = now();
       }
     }
+    // The playing event is not enough on its own: two runs out of three lost one scene's start,
+    // and a lost start is a sentence missing from the track with every later scene drifting by its
+    // length. The element is on screen for the whole scene, so reading it every frame cannot miss.
+    const a = document.querySelector('audio');
+    // One scene in three runs reached the page with its audio still paused at zero and the player
+    // moved on anyway, so the recording lost that sentence. The element is on screen the whole time:
+    // give it a nudge if it has been sitting there unplayed, and record the start when it moves.
+    if (a && a.paused && (a.currentTime || 0) === 0) {
+      const cur = window.__rec.scenes[window.__rec.scenes.length - 1];
+      const key = cur ? cur.id : null;
+      if (key && !window.__rec.nudged) window.__rec.nudged = {};
+      if (key && window.__rec.nudged && now() - cur.t > 400 && (window.__rec.nudged[key] || 0) < 3) {
+        window.__rec.nudged[key] = (window.__rec.nudged[key] || 0) + 1;
+        a.play().catch(() => undefined);
+      }
+    }
+    if (a && (a.currentTime || 0) > 0) {
+      const src = a.currentSrc || a.src || '';
+      if (src && !window.__rec.audio.some((x) => x.src === src)) {
+        window.__rec.audio.push({ src, start: now() - (a.currentTime || 0) * 1000 });
+      }
+    }
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
@@ -204,8 +226,10 @@ while (Date.now() < deadline) {
 }
 if (!finished) console.log(`  last scene seen: ${seen || 'none'}`);
 
-// A short tail so the finished card is not cut mid-paint.
-await page.waitForTimeout(400);
+// A tail so the finished card is not cut mid-paint, and so the encoder does not drop the
+// last second of the closing scene while the recording is being finalised. 400 ms was not
+// enough: the encoded file came out ~2 s shorter than its own audio timeline.
+await page.waitForTimeout(2500);
 const rec = await page.evaluate(() => window.__rec);
 const videoPath = await page.video().path();
 await page.close();

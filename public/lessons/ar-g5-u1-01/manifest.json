@@ -569,32 +569,49 @@
    ]
   },
   {
-   "id": "s09",
-   "cam": "noor_cam",
-   "kind": "close",
-   "concept_id": "ar_g5_u1_l1_c2",
-   "kb_ref": "ar_g5_u1_l1",
-   "noor_state": "talking",
-   "display_method": "noor_only",
-   "line": "رَائِعٌ يَا أَمِينَة، نَلْتَقِي فِي الدَّرْسِ القَادِمِ لِنَكْتَشِفَ المَزِيدَ، مَعَ السَّلَامَةِ.",
-   "caption_text": "ختام الدرس واللقاء القادم",
-   "audio": "s09.wav",
-   "duration_ms": 5832,
-   "visual": {
-    "kind": "pose",
-    "pose": "wave_close",
-    "shot": "near"
-   },
-   "example_id": "general",
-   "source_ref": {
-    "lesson_id": "ar_g5_u1_l1",
-    "topic_label": "خاتمة الدرس",
-    "supports": "page"
-   },
-   "cut": {
-    "in": "cut"
-   }
-  }
+    "id": "s09",
+    "cam": "board_cam",
+    "kind": "close",
+    "concept_id": "ar_g5_u1_l1_c2",
+    "kb_ref": "ar_g5_u1_l1",
+    "noor_state": "talking",
+    "display_method": "text_card",
+    "line": "رَائِعٌ يَا أَمِينَة، نَلْتَقِي فِي الدَّرْسِ القَادِمِ لِنَكْتَشِفَ المَزِيدَ، مَعَ السَّلَامَةِ.",
+    "caption_text": "ختام الدرس واللقاء القادم",
+        "caption_band": false,
+    "audio": "s09.wav",
+    "duration_ms": 5832,
+    "visual": {
+        "kind": "board"
+    },
+    "example_id": "general",
+    "source_ref": {
+        "lesson_id": "ar_g5_u1_l1",
+        "topic_label": "خاتمة الدرس",
+        "supports": "page"
+    },
+    "cut": {
+        "in": "cut"
+    },
+    "board": {
+        "template": "text_card",
+        "plate": "board/text_card_plate.png",
+        "steps": [
+            {
+                "t_ms": 0,
+                "op": "draw",
+                "element": "step_1",
+                "text_key": "closing_title"
+            },
+            {
+                "t_ms": 1400,
+                "op": "draw",
+                "element": "step_2",
+                "text_key": "closing_next"
+            }
+        ]
+    }
+}
  ],
  "strings": {
   "main_idea_title": "الفكرة الرئيسة",
@@ -605,7 +622,7 @@
   "verb_label": "الفعل: زرع",
   "subject_label": "الفاعل: الفلاح",
   "subject_card": "الفلاحُ: فاعل مرفوع",
-  "mafool_card": "القطنَ: مفعول به منصوب"
+  "mafool_card": "القطنَ: مفعول به منصوب", "closing_title": "ختام الدرس", "closing_next": "اللقاء القادم: المزيد عن سر الحياة"
  },
  "coverage": [
   {

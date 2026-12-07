@@ -99,6 +99,7 @@
         },
         "line": { "type": "string", "minLength": 1 },
         "caption_text": { "type": "string", "minLength": 1 },
+        "caption_band": { "type": "boolean" },
         "text_span": { "type": "object", "required": ["book_id", "page", "start", "end"] },
         "hl_words": {
           "type": "array",
