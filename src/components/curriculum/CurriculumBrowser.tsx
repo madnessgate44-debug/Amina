@@ -13,6 +13,7 @@ import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { curriculumService, SubjectCurriculumSummary } from '../../services/curriculum/curriculumService';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../common/Badge';
+import { BookRef } from '../ui/BookRef';
 import { TeachingSessionModal } from '../teaching/TeachingSessionModal';
 import { LessonStudyModal } from './LessonStudyModal';
 import { QuizRunner } from '../missions/QuizRunner';
@@ -469,7 +470,7 @@ export const CurriculumBrowser: React.FC = () => {
                       {/* Bottom Zone (~40% height) */}
                       <div className="px-3.5 pb-3.5 pt-2.5 flex-1 flex flex-col justify-between gap-2 min-h-[84px]">
                         <h2 className="text-[13px] font-bold text-white leading-snug line-clamp-2">
-                          {getBookTitle(b)}
+                          <BookRef text={getBookTitle(b)} />
                         </h2>
 
                         <div className="flex items-center justify-between gap-1.5">
@@ -607,7 +608,7 @@ export const CurriculumBrowser: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-base font-extrabold text-white leading-snug">
-                    {getBookTitle(selectedBookForDetail)}
+                    <BookRef text={getBookTitle(selectedBookForDetail)} />
                   </h2>
                   <p className="text-xs font-semibold text-[#D98E4F] mt-0.5">
                     {getBookSubtitle(selectedBookForDetail)}
@@ -686,7 +687,7 @@ export const CurriculumBrowser: React.FC = () => {
                                   </h4>
                                 )}
                                 <p className="text-xs text-slate-300">
-                                  {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
+                                  <BookRef text={isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn} />
                                 </p>
                               </div>
 
@@ -903,7 +904,7 @@ export const CurriculumBrowser: React.FC = () => {
                             {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
                           </h4>
                           <p className="text-xs text-slate-300">
-                            {isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn}
+                            <BookRef text={isAr ? lesson.sourceRef.bookAr : isFr ? bookLabelFr(lesson.sourceRef.bookEn) : lesson.sourceRef.bookEn} />
                           </p>
                         </div>
 

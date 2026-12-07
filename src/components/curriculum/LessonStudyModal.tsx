@@ -8,6 +8,7 @@ import { titleForLanguage } from '../../services/curriculum/frenchDisplay';
 import React, { useState, useEffect, useMemo } from 'react';
 import { OfficialCurriculumLesson } from '../../types/teachingSession';
 import { useApp } from '../../context/AppContext';
+import { BookRef } from '../ui/BookRef';
 import { displayName } from '../../utils/displayName';
 import { MuscleLessonAnimation, MUSCLE_LESSON_ID } from '../animations/MuscleLessonAnimation';
 import { PageReelScreen } from './PageReelScreen';
@@ -343,7 +344,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
               <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
                 <span>{isAr ? lesson.subjectNameAr : isFr ? (lesson.subjectNameFr || lesson.subjectNameEn) : lesson.subjectNameEn}</span>
                 <span>•</span>
-                <span>{isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}</span>
+                <BookRef text={isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn} />
               </span>
               <h2 className="text-sm sm:text-base font-black leading-tight text-white">
                 {titleForLanguage(lesson, isAr ? 'ar' : isFr ? 'fr' : 'en', lesson.subjectId === 'subj_english')}
@@ -877,7 +878,7 @@ export const LessonStudyModal: React.FC<LessonStudyModalProps> = ({ lesson, onCl
         {/* Bottom Footer Actions */}
         <div className="p-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
           <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-bold">
-            <BookOpen className="h-3.5 w-3.5 shrink-0" /> {isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn}
+            <BookOpen className="h-3.5 w-3.5 shrink-0" /> <BookRef text={isAr ? lesson.sourceRef.bookAr : isFr ? lesson.sourceRef.book : lesson.sourceRef.bookEn} />
           </span>
 
           <div className="flex items-center gap-2">
