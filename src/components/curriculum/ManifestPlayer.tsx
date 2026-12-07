@@ -123,6 +123,19 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
   useEffect(() => {
     setAudioDone(false); setHeard(null); setT(0);
     const a = audioRef.current;
+    // Fixed-clock mode: a capture harness sets window.__fixedT (ms into the scene) and this
+    // component draws that instant and nothing else. No audio element plays and no rAF clock
+    // runs, so a frame sequence is reproducible and the picture cannot drift from the track.
+    if (typeof window !== 'undefined' && (window as unknown as { __fixedT?: number }).__fixedT !== undefined) {
+      // The element must be dead, not merely unplayed: if it plays, its end advances the scene and
+      // the capture walks off the closing card into the completion screen mid-segment.
+      if (a) { a.pause(); a.muted = true; a.removeAttribute('src'); a.load(); }
+      let raf = requestAnimationFrame(function read() {
+        setT((window as unknown as { __fixedT?: number }).__fixedT ?? 0);
+        raf = requestAnimationFrame(read);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
     if (!a || !scene) return undefined;
     a.currentTime = 0;
     let raf = 0;
@@ -209,6 +222,10 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
   // Baseline look: the Dec 4 seated clip, full-bleed, no card, no caption bar, no page dots, and no
   // lip animation anywhere. The voice is narration over her; she works with her hands.
   const baseLook = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('look') === 'baseline' : false;
+  // Capture mode: the frame-sequence renderer sets ?capture=1 and every control a finger would
+  // touch disappears. A lesson video and a demo of the app are two different artifacts: the video
+  // has nothing on it a child cannot press, the demo keeps its chrome. Only the capture sets this.
+  const captureMode = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('capture') === '1' : false;
   // The seated clip stands in for her scenes only when asked for; it is a canned loop, so it is
   // never the default. Without it she is drawn and driven by the narration that is playing.
   const seatClip = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('noor') === 'seat' : false;
@@ -275,7 +292,8 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
   return (
     <div className={baseLook ? 'relative h-full w-full overflow-hidden bg-[#f6ead2] text-slate-900' : 'mx-auto flex h-full w-full max-w-[430px] flex-col bg-[#f6ead2] text-slate-900'} dir={isAr ? 'rtl' : 'ltr'} data-testid="manifest-player" data-scene={scene.id} data-kind={scene.kind} data-cam={scene.cam}>
       <div className={baseLook ? 'hidden' : 'flex items-center justify-between gap-2 overflow-hidden px-4 py-3'}>
-        <h1 className="min-w-0 flex-1 truncate text-base font-black">{manifest.title}</h1>
+        {/* The picture prints the book's own lesson title; the compound internal name stays in manifest.title. */}
+        <h1 className="min-w-0 flex-1 text-[13px] font-semibold leading-snug">{(manifest as any).source?.lesson_title || manifest.title}</h1>
         {onClose && <button type="button" onClick={onClose} className="rounded-xl bg-white/70 px-3 py-1.5 text-xs font-bold">{isAr ? 'إغلاق' : 'Close'}</button>}
       </div>
 
@@ -293,7 +311,13 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
         <style>{'@keyframes cam-in{from{transform:scale(1.015)}to{transform:scale(1)}}'}</style>
         <div key={scene.id} className="absolute inset-0" data-cam={scene.cam} style={{ animation: `${cutMs}ms ease-out cam-in` }}>
         {isBoard ? (
-          <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} sceneId={scene.id} />
+          /* A board scene used to hold the picture whenever its steps had all been drawn: that is
+             the "still with words over it" the lessons were rejected for. The board now carries the
+             same slow push-in and drift a still does, so the page keeps breathing for the whole line
+             and no scene is a frozen frame. */
+          <div className="absolute inset-0" style={{ transform: `scale(${(1.02 + 0.06 * stillE).toFixed(4)}) ${sway}`, transformOrigin: '50% 50%' }}>
+            <BoardCam board={scene.board!} t={t} dur={scene.duration_ms} method={scene.display_method} methods={scene.display_methods} strings={manifest.strings} sceneId={scene.id} />
+          </div>
         ) : scene.visual.kind === 'clip' ? (
           <video ref={videoRef} key={scene.id} src={`/${scene.visual.src}`} poster={scene.visual.poster ? `/${scene.visual.poster}` : undefined} muted playsInline disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" className="absolute inset-0 h-full w-full object-cover" />
         ) : scene.visual.kind === 'pose' && seatClip ? (
@@ -352,7 +376,9 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
       <audio key={scene.id} ref={audioRef} src={`/${scene.audio.includes('/') ? scene.audio : `lessons/${manifest.lesson_id}/audio/${scene.audio}`}`} preload="auto" onEnded={onEnded} onCanPlay={() => { if (playing && !audioDone) void audioRef.current?.play().catch(() => undefined); }} />
 
       <div className={baseLook ? 'absolute inset-x-0 bottom-0 p-3' : 'px-4 pb-4 pt-3'}>
-        {!baseLook && <p className="min-h-[3.2rem] text-[15px] font-bold leading-relaxed">{scene.caption_text ?? scene.line}</p>}
+        {/* The closing beat says its own words on the page, so the band stays quiet there
+            rather than repeating them a second time under the drawing. */}
+        {!baseLook && scene.caption_band !== false && <p className="min-h-[3.2rem] px-5 text-center text-[15px] font-medium leading-relaxed">{scene.caption_text ?? scene.line}</p>}
         {isAsk && audioDone && (
           <div className={baseLook ? 'space-y-2 rounded-2xl bg-[#fff7e8]/95 p-2' : 'mt-2 space-y-2'} data-testid="ask-choices">
             {scene.expect!.choices.map((c) => (
@@ -366,7 +392,7 @@ export const ManifestPlayer: React.FC<{ manifest: LessonManifest; autoStart?: bo
             {heard === '' && <p className="text-xs font-bold text-[#8a4a12]">{isAr ? 'معرفتش سمعتك، اختاري من هنا.' : 'I did not catch that. Tap an answer.'}</p>}
           </div>
         )}
-        <div className={baseLook ? 'hidden' : 'mt-2 flex items-center justify-between'}>
+        <div className={baseLook || captureMode ? 'hidden' : 'mt-2 flex items-center justify-between'} data-testid="player-controls">
           <div className="flex gap-1">
             {cursor.order.map((id) => (
               <span key={id} className={`h-1.5 rounded-full ${id === scene.id ? 'w-5 bg-[#d98e4f]' : 'w-1.5 bg-[#d98e4f]/40'}`} />

@@ -89,6 +89,8 @@ export interface ManifestScene {
   line: string;
   /** Short explanation drawn under the scene. Never a copy of the spoken line. */
   caption_text?: string;
+  /** Set false to keep the caption band quiet on a beat that already says its words on the page. */
+  caption_band?: boolean;
   text_span?: { book_id: string; page: number; start: number; end: number };
   hl_words?: { word: string; t_start_ms: number; t_end_ms: number }[];
   audio: string;
