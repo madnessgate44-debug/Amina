@@ -202,7 +202,11 @@ export const AnimatedBoard: React.FC<{
   // the first frame, whether the count is driven by the clip clock or by the timer.
   const live = total > 0 ? Math.max(1, onClock ? synced : shown) : shown;
 
-  const cells = useMemo(() => (mode === 'ambient' ? scatterFor(total) : gridFor(total)), [total, mode]);
+  const cells = useMemo(() => {
+    const base = mode === 'ambient' ? scatterFor(total) : gridFor(total);
+    // Arabic counts from the right: the first object belongs where the eye lands.
+    return language === 'ar' ? base.map((c) => ({ ...c, x: W - c.x })) : base;
+  }, [total, mode, language]);
   const stars = useMemo(
     () =>
       Array.from({ length: 52 }).map((_, i) => ({
@@ -260,19 +264,59 @@ export const AnimatedBoard: React.FC<{
               {valueText}
             </text>
           ) : null}
-          {/* The count on the panel keeps up with the counting. */}
+          {/* The count on the panel keeps up with the counting. A one-digit count is
+              drawn smaller, because a single Arabic-Indic 1 at 300px is a white bar
+              and reads as a loading stripe rather than as a number. */}
           <text
             x={W / 2}
             y={H * BAND.value + 26}
             textAnchor="middle"
             fill={glow.ink}
-            style={{ font: `900 300px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
+            style={{ font: `900 ${live < 10 ? 104 : 300}px/1 ${NUMBER_FONT(language)}`, filter: `drop-shadow(${glow.inkGlow})` }}
           >
-            {boardNumber(live, language)}
+            {live < 10 && total > 0
+              ? `${boardNumber(live, language)} ${
+                  language === 'ar' ? 'من' : language === 'fr' ? 'sur' : 'of'
+                } ${boardNumber(total, language)}`
+              : boardNumber(live, language)}
           </text>
 
+          {/* What the number is counting towards, so the panel reads as a count
+              from the first frame instead of one lonely numeral. */}
+          {total > 0 && live >= 10 && (
+            <text
+              x={W / 2}
+              y={H * BAND.label + 10}
+              textAnchor="middle"
+              fill={glow.accent}
+              opacity={0.9}
+              style={{ font: `700 40px/1 ${NUMBER_FONT(language)}` }}
+            >
+              {language === 'ar'
+                ? `من ${boardNumber(total, language)}`
+                : language === 'fr'
+                  ? `sur ${total}`
+                  : `of ${total}`}
+            </text>
+          )}
+
           {cells.map((c, i) => {
-            if (i >= live) return null;
+            if (i >= live) {
+              // The rest of the field is already on the board, faint: the frame
+              // reads as counting up rather than one dot in an empty panel.
+              return (
+                <circle
+                  key={`slot-${i}`}
+                  cx={c.x}
+                  cy={c.y}
+                  r={c.r * 0.5}
+                  fill="none"
+                  stroke={glow.orbRim}
+                  strokeOpacity={0.22}
+                  strokeWidth={1.5}
+                />
+              );
+            }
             return <Orange key={`cell-${i}`} cx={c.x} cy={c.y} r={c.r} seed={i} accent={glow.accent} fresh={i === live - 1} />;
           })}
 
