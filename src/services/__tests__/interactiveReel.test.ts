@@ -124,7 +124,17 @@ async function main() {
   //     Arabic, at zero quota. This lesson stores its explanation in French, so
   //     an Arabic child used to fall through to the model; the stored Arabic
   //     rendering now names the misconception in the child's own script. ---
-  const arReels = buildReelsForConcept(lesson, conceptWithMis, 'ar');
+  // A French lesson no longer serves a question reel to an Arabic child (its
+  // choices can be digits only, which used to slip past the guard), so the
+  // Arabic diagnosis path is proven on an Arabic-track lesson.
+  const arLesson = curriculumService.getAllLessons().find((l) =>
+    l.concepts.some((c) => buildReelsForConcept(l, c, 'ar').some((r) => r.options && r.options.length > 1))
+  )!;
+  const arConcept = arLesson.concepts.find((c) =>
+    buildReelsForConcept(arLesson, c, 'ar').some((r) => r.options && r.options.length > 1)
+  )!;
+  check('6.1 a French lesson serves no question reel to an Arabic child', buildReelsForConcept(lesson, conceptWithMis, 'ar').every((r) => !(r.options && r.options.length > 1)));
+  const arReels = buildReelsForConcept(arLesson, arConcept, 'ar');
   const arQuestion = arReels.find((r) => r.options && r.options.length > 1)!;
   const arWrong = arQuestion.options!.find((o) => !o.isCorrect)!;
   const arabicResult = await resolveReelResponse({

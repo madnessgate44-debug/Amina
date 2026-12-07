@@ -14,7 +14,7 @@
  */
 
 import { curriculumService } from '../curriculum/curriculumService';
-import { buildReelsForConcept, exerciseToOptions, isValidReel, sourceLabelFor, buildWinCloser } from '../reels/reelGenerator';
+import { buildReelsForConcept, exerciseToOptions, isValidReel, sourceLabelFor, buildWinCloser, readableExercise } from '../reels/reelGenerator';
 import { buildFeedQueue, buildRetryAfterMistakes } from '../reels/feedQueue';
 import { matchMisconception, misconceptionText } from '../teaching/skills/teachingSkills';
 import { speaksLanguage } from '../reels/reelResponse';
@@ -1020,6 +1020,18 @@ function run() {
       unreadableShown === 0,
       `21.2 [${lang}]: no question reel shows a prompt the child cannot read (${unreadableShown})`
     );
+  }
+
+
+  // 22. A question whose choices are only digits cannot decide its language.
+  // A French maths exercise (4 200 / 4,20 / 42,0 / 840) read as neutral and
+  // reached an Arabic lesson, where the separators mean nothing.
+  {
+    const frEx = { type: 'multiple_choice' as const, question: 'Quel nombre est 420 × 10 ?', options: ['4 200', '4,20', '42,0', '840'], expectedAnswer: '4 200' };
+    const arEx = { type: 'multiple_choice' as const, question: 'ما العدد الذي يساوي ٤٢٠ × ١٠؟', options: ['4 200', '4,20', '42,0', '840'], expectedAnswer: '4 200' };
+    assert(readableExercise(frEx, exerciseToOptions(frEx)!, 'ar') === false, '22.1 a French exercise with digits-only choices is not served to an Arabic child');
+    assert(readableExercise(arEx, exerciseToOptions(arEx)!, 'ar') === true, '22.2 the same digits under an Arabic question are served to an Arabic child');
+    assert(readableExercise(arEx, exerciseToOptions(arEx)!, 'fr') === false, '22.3 and an Arabic question is not served to a French child');
   }
 
   console.log('\n=================================================================');
