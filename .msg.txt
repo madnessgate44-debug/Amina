@@ -1,0 +1,6 @@
+immersive feed test: the header guard is the immersive mode
+
+The suite asserted the old literal that began with the onboarding term,
+which no longer exists now that the app opens on content. The invariant
+it protects is unchanged and still asserted: the app header is not
+rendered over the feed. The regex now matches the guard that is there.
