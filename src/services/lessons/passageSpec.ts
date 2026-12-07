@@ -39,8 +39,18 @@ export function buildPassageSpec(id: string, title: string, text: string, keyPoi
   if (sentences.length < 2) return null;
   const ns = sentences.map(norm);
   const count = (w: string) => Math.max(ns.filter((x) => tok(x).includes(norm(w))).length, ns.filter((x) => x.includes(norm(w))).length);
-  const preferred = new Set(rawWords(`${title} ${keyPoints.join(' ')}`).map(norm));
-  const cands = [...new Set(sentences.flatMap(rawWords))].filter((w) => norm(w).length >= 6 && count(w) === 1);
+  // The answer word is taken from the body only. A word the title already carries is not a
+  // question: a child reads the title, taps it, and is right without reading anything. A word
+  // carrying its و is not a word she can pick out either. Both are excluded, not hand-picked.
+  const titleFlat = norm(title);
+  const preferred = new Set(rawWords(keyPoints.join(' ')).map(norm));
+  // Arabic words are shorter than French ones: «متساوٍ» is five letters and a perfectly good
+  // word to find. Six letters for a Latin word, five for an Arabic one.
+  const minLen = (w: string) => (/[\u0600-\u06FF]/.test(w) ? 5 : 6);
+  const cands = [...new Set(sentences.flatMap(rawWords))]
+    .filter((w) => norm(w).length >= minLen(w) && count(w) === 1)
+    .filter((w) => !titleFlat.includes(norm(w)))
+    .filter((w) => !/^و./.test(w.trim()));
   if (!cands.length) return null;
   cands.sort((a, b) => Number(preferred.has(norm(b))) - Number(preferred.has(norm(a))) || norm(b).length - norm(a).length);
   const term = cands[0];

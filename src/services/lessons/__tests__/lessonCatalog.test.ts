@@ -56,3 +56,17 @@ test('22.5 the maths and science first lessons are Arabic boards', () => {
     assert.equal(l.spec.sentences.filter((s) => s.includes(l.spec.term)).length, 1, id);
   }
 });
+
+// 22.6 — the question must be answerable from the body only. A word the title already carries is
+// not a question: the child taps the title and is right without reading. A word carrying its و is
+// not a word she can pick out either. Asserted over every generated question, not fixed by hand.
+test('22.6 no question asks for a word the title already gives away', () => {
+  for (const lang of ['ar', 'fr'] as const) {
+    for (const l of buildCatalog(lang)) {
+      const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').replace(/[’']/g, ' ');
+      assert.equal(norm(l.spec.title).includes(norm(l.spec.term)), false, `${lang}/${l.id}: term «${l.spec.term}» is in the title «${l.spec.title}»`);
+      assert.equal(/^و./.test(l.spec.term.trim()), false, `${lang}/${l.id}: term «${l.spec.term}» carries its و`);
+      assert.ok(l.spec.sentences[l.spec.target].includes(l.spec.term), l.id);
+    }
+  }
+});
