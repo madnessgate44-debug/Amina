@@ -361,7 +361,7 @@ const StoryboardStage: React.FC<{
               )}
             </div>
           )}
-          {(!clipMode || (isAr && shot.scene?.kind === 'count' && audioStarted)) && shot.scene && !shotBaked && surfaceRect && (
+          {(!clipMode || (isAr && shot.scene?.kind === 'count')) && shot.scene && !shotBaked && surfaceRect && (
             <div
               className="absolute"
               style={{

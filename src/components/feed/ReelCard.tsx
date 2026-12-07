@@ -9,10 +9,10 @@
  * when the user prefers reduced motion.
  */
 
-import { STAGE_ROW_CLASSES, STAGE_CONTENT_CLASSES, STAGE_RAIL_CLASSES } from './stripLayout';
+import { STAGE_ROW_CLASSES, STAGE_ROW_QUIET_CLASSES, STAGE_CONTENT_CLASSES, STAGE_RAIL_CLASSES } from './stripLayout';
 import { focusScrollDelta } from './focusClearance';
 import { reelMediaFrameClasses } from './mediaFrameLayout';
-import { REEL_SCROLL_BOTTOM_PAD } from './reelLayout';
+import { REEL_SCROLL_BOTTOM_PAD, REEL_NAV_CLEARANCE } from './reelLayout';
 import { BOTTOM_FADE_STYLE } from './bottomFade';
 import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
@@ -425,6 +425,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   return (
     <section
       className="h-full snap-start relative text-white flex flex-col overflow-hidden"
+      style={{ paddingBottom: REEL_NAV_CLEARANCE }}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       <div
@@ -465,16 +466,29 @@ export const ReelCard: React.FC<ReelCardProps> = ({
         <div className={`relative z-10 max-w-md mx-auto w-full min-h-full flex flex-col justify-between px-4 pt-2 ${REEL_SCROLL_BOTTOM_PAD}`}>
           {/* Middle stage: media, rail, caption, reaction row, and quiz/answer controls */}
           <div className="my-auto flex flex-col">
-            <div key={reel.id} className={`${STAGE_ROW_CLASSES} ${motion ? 'feed-rise' : ''}`}>
+            <div key={reel.id} className={`${hasArtwork ? STAGE_ROW_CLASSES : STAGE_ROW_QUIET_CLASSES} ${motion ? 'feed-rise' : ''}`}>
               <div className={STAGE_CONTENT_CLASSES}>
                 <div className={`${motion ? 'feed-pop' : ''}`} style={motion ? { animationDelay: '350ms' } : undefined}>
+                  {!hasArtwork ? (
+                    /* A question whose concept has no picture yet: Noor stands in the
+                       media slot, above her line, instead of half a screen of empty
+                       stage with her portrait stranded behind the answers. */
+                    <img
+                      src="/noor/cut/portrait.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="mx-auto h-40 w-auto max-w-none object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]"
+                      style={{ maskImage: 'linear-gradient(to bottom, #000 62%, rgba(0,0,0,0.35) 86%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 62%, rgba(0,0,0,0.35) 86%, transparent 100%)' }}
+                    />
+                  ) : (
                   <div className={reelMediaFrameClasses(Boolean(mediaItem))}>
                     {mediaItem ? (
                       <ReelMedia item={mediaItem} language={language} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none" />
-                    ) : isQuestion ? null : (
+                    ) : (
                       <ReelVisual reel={reel} isAr={isAr} reducedMotion={reducedMotion} className="!mt-0 !border-0 !rounded-none !bg-transparent" />
                     )}
                   </div>
+                  )}
                 </div>
               </div>
 
@@ -563,9 +577,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
             {/* Noor caption & reaction strip */}
             <div className="flex items-end gap-2.5 mt-3">
-              <div className="shrink-0 -mb-1">
-                <NourCharacter state={noorState} outfit="arabic" size="sm" />
-              </div>
+              {hasArtwork && (
+                <div className="shrink-0 -mb-1">
+                  <NourCharacter state={noorState} outfit="arabic" size="sm" />
+                </div>
+              )}
               <div
                 key={shownReaction}
                 className={`flex-1 min-w-0 rounded-2xl rounded-bs-md bg-[#fff7e8] border border-[#ead9bd] text-slate-900 px-3.5 py-2.5 shadow-lg ${motion ? 'noor-caption-enter' : ''}`} style={motion ? { animationDelay: '400ms' } : undefined}
