@@ -59,9 +59,11 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; rtl?: boolean; onD
         {Array.from({ length: step + 1 }).map((_, k) => <span key={k} className={`w-2 h-2 rounded-full ${k <= i ? 'bg-amber-300' : 'bg-white/35'}`} />)}
       </div>
 
-      {/* The panel fits its text: a fixed height left the lower forty per cent empty teal under
-          four short lines. It still caps at 296px and scrolls if a board ever runs long. */}
-      <div className="absolute inset-x-3 rounded-[1.25rem] border-[3px] overflow-y-auto p-2.5 space-y-1.5" style={{ top: 226, maxHeight: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }} dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'ar' : 'fr'}>
+      {/* The card and the question are one column, centred in the space under the portrait: the
+          panel fits its text and the question sits with it, instead of the card hugging the top
+          and the question pinned to the bottom with a dead cream gap between them. */}
+      <div className="absolute inset-x-0 top-[236px] bottom-0 flex flex-col justify-center gap-4 px-3">
+      <div className="rounded-[1.25rem] border-[3px] overflow-y-auto p-2.5 space-y-1.5" style={{ maxHeight: 296, background: 'linear-gradient(180deg,#1a5654 0%, #12403F 70%)', borderColor: '#EADFC9', boxShadow: '0 10px 24px rgba(18,64,63,.28)' }} dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'ar' : 'fr'}>
         <p dir={rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr'} className="text-[11px] font-black tracking-wide text-amber-200 uppercase">{spec.title}</p>
         {spec.sentences.map((s, k) => {
           const boardDir = rtl === undefined ? undefined : rtl ? 'rtl' : 'ltr';
@@ -77,7 +79,7 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; rtl?: boolean; onD
           );
         })}
       </div>
-      <div className="absolute inset-x-0 bottom-0 pb-[88px] px-4 max-w-md mx-auto flex flex-col items-center gap-2 text-center">
+      <div className="px-1 w-full max-w-md mx-auto flex flex-col items-center gap-2 text-center">
         <div className="flex items-end gap-3 w-full">
           <img src={`/noor/${face}.webp`} alt="" draggable={false} className="shrink-0 w-[52px] h-[64px] rounded-[1.25rem] object-cover object-top border-2" style={{ borderColor: '#FFD25E', background: INK }} />
           <p className="flex-1 text-start text-[16px] font-extrabold leading-snug min-h-[3.2rem]" lang={ar ? 'ar' : 'fr'} aria-live="polite">{caption}</p>
@@ -90,6 +92,7 @@ export const NoorPassageLesson: React.FC<{ spec: PassageSpec; rtl?: boolean; onD
         ) : (
           <p className="text-[11px] font-bold opacity-70" role="status">{asking ? (ar ? 'نور مستنية إجابتك…' : 'Noor attend ta réponse…') : (ar ? 'نور بتشرح' : 'Noor lit avec toi')}</p>
         )}
+      </div>
       </div>
     </div>
   );
