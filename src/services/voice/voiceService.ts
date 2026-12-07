@@ -12,7 +12,12 @@ import { MAX_AUDIO_MS } from '../upload/payloadLimits';
 // Set VITE_ALLOW_GEMINI_TTS=1 only for non-child-directed builds. Browser fallback voices are limited to
 // on-device voices so text is not sent to a remote voice service.
 const ALLOW_GEMINI = (import.meta as any).env?.VITE_ALLOW_GEMINI_TTS === '1';
-const TTS_ENDPOINT = ALLOW_GEMINI ? '/api/tts' : '/api/noor-tts';
+// Arabic and English go to Gemini TTS, the pipeline that produced the voice
+// Ahmad approved; French keeps the local Piper route. The server's
+// child-directed gate still decides whether Gemini answers (it fails closed
+// with 503 unless NOOR_ALLOW_GEMINI=1), so this only chooses the endpoint.
+const ttsEndpointFor = (language: string): string =>
+  language === 'fr' && !ALLOW_GEMINI ? '/api/noor-tts' : '/api/tts';
 const localVoices = (): SpeechSynthesisVoice[] => {
   const all = window.speechSynthesis.getVoices();
   return ALLOW_GEMINI ? all : all.filter((v) => v.localService);
@@ -639,7 +644,7 @@ class VoiceService {
       let audioBase64 = this.clientTtsCache.get(cacheKey);
 
       if (!audioBase64) {
-        const resp = await fetch(TTS_ENDPOINT, {
+        const resp = await fetch(ttsEndpointFor(language), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, language }),
