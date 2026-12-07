@@ -341,12 +341,90 @@ app.post('/api/noor-plan', noorPlanHandler);
 app.post('/api/noor-ipa', ipaHandler);
 app.post('/api/noor-scene', noorSceneHandler);
 
-// Non-Gemini TTS for Noor (test). French only: Piper (fr siwis voice, CC-BY 4.0) run locally via NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL.
-// Arabic has no qualified non-Gemini voice: 501, the client shows a visible "voice unavailable" note.
+// Non-Gemini TTS for Noor. French: Piper (fr siwis voice, CC-BY 4.0) run locally via
+// NOOR_PIPER_BIN + NOOR_PIPER_FR_MODEL. Arabic: Google's public translate_tts voice (gTTS),
+// free and keyless, the voice Ahmad asked for. NOOR_AR_TTS=edge switches Arabic to the
+// Microsoft Edge neural voice (ar-EG-SalmaNeural); NOOR_AR_TTS=off disables Arabic.
+const AR_RATE_RE = /^[-+]?\d{1,3}%$/;
+const AR_PITCH_RE = /^[-+]?\d{1,3}(Hz|st|%)$/;
+
+/** gTTS rejects long input, so split on sentence ends, then spaces, under 180 chars. */
+function splitForGoogleTts(text: string, max = 180): string[] {
+  const out: string[] = [];
+  const sentences = text.match(/[^.!?؟]+[.!?؟]+|[^.!?؟]+$/g) || [text];
+  for (const raw of sentences) {
+    let s = raw.trim();
+    if (!s) continue;
+    while (s.length > max) {
+      let cut = s.lastIndexOf(' ', max);
+      if (cut < 40) cut = max;
+      out.push(s.slice(0, cut).trim());
+      s = s.slice(cut).trim();
+    }
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+async function googleTtsArabic(text: string): Promise<Buffer> {
+  const parts = splitForGoogleTts(text);
+  const chunks: Buffer[] = [];
+  for (const part of parts) {
+    const u = new URL('https://translate.google.com/translate_tts');
+    u.searchParams.set('ie', 'UTF-8');
+    u.searchParams.set('q', part);
+    u.searchParams.set('tl', 'ar');
+    u.searchParams.set('client', 'tw-ob');
+    const r = await fetch(u, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        Referer: 'https://translate.google.com/',
+      },
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!r.ok) throw new Error('google-tts ' + r.status);
+    const b = Buffer.from(await r.arrayBuffer());
+    if (b.length < 200) throw new Error('google-tts empty');
+    chunks.push(b);
+  }
+  return Buffer.concat(chunks);
+}
+
 app.post('/api/noor-tts', async (req, res) => {
   const lang = req.body?.language === 'fr' ? 'fr' : req.body?.language === 'ar' ? 'ar' : 'other';
   const text = String(req.body?.text || '').replace(/[*#_~`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 450);
   if (!text) return res.status(400).json({ error: 'Missing text' });
+  if (lang === 'ar') {
+    const provider = (process.env.NOOR_AR_TTS || 'google').toLowerCase();
+    if (provider === 'off') return res.status(501).json({ error: 'noor-tts-unavailable' });
+    if (provider === 'google') {
+      try {
+        const mp3 = await googleTtsArabic(text);
+        return res.json({ audioBase64: mp3.toString('base64'), audioMime: 'audio/mpeg', voice: 'google-ar' });
+      } catch { return res.status(503).json({ error: 'noor-tts-unavailable' }); }
+    }
+    const voice = process.env.NOOR_AR_VOICE || 'ar-EG-SalmaNeural';
+    const rate = AR_RATE_RE.test(String(req.body?.rate || '')) ? String(req.body.rate) : process.env.NOOR_AR_RATE || '-8%';
+    const pitch = AR_PITCH_RE.test(String(req.body?.pitch || '')) ? String(req.body.pitch) : process.env.NOOR_AR_PITCH || '-2Hz';
+    try {
+      const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+      const tts = new MsEdgeTTS({ connectionTimeoutMs: 8000, synthesisTimeoutMs: 12000 });
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      const chunks: Buffer[] = [];
+      await new Promise<void>((ok, bad) => {
+        const { audioStream } = tts.toStream(text, { rate, pitch });
+        const kill = setTimeout(() => { try { tts.close(); } catch {} bad(new Error('timeout')); }, 15000);
+        audioStream.on('data', (d: Buffer) => chunks.push(Buffer.from(d)));
+        audioStream.on('end', () => { clearTimeout(kill); ok(); });
+        audioStream.on('error', (e: Error) => { clearTimeout(kill); bad(e); });
+      });
+      try { tts.close(); } catch {}
+      const mp3 = Buffer.concat(chunks);
+      if (mp3.length < 500) return res.status(503).json({ error: 'noor-tts-empty' });
+      return res.json({ audioBase64: mp3.toString('base64'), audioMime: 'audio/mpeg', voice, rate, pitch });
+    } catch { return res.status(503).json({ error: 'noor-tts-unavailable' }); }
+  }
   const bin = process.env.NOOR_PIPER_BIN; const model = process.env.NOOR_PIPER_FR_MODEL;
   if (lang !== 'fr' || !bin || !model) return res.status(501).json({ error: 'noor-tts-unavailable' });
   try {

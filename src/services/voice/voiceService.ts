@@ -16,8 +16,12 @@ const ALLOW_GEMINI = (import.meta as any).env?.VITE_ALLOW_GEMINI_TTS === '1';
 // Ahmad approved; French keeps the local Piper route. The server's
 // child-directed gate still decides whether Gemini answers (it fails closed
 // with 503 unless NOOR_ALLOW_GEMINI=1), so this only chooses the endpoint.
-const ttsEndpointFor = (language: string): string =>
-  language === 'fr' && !ALLOW_GEMINI ? '/api/noor-tts' : '/api/tts';
+// Arabic goes to the free Google route (/api/noor-tts, gTTS). Gemini is kept for the
+// other languages only: Ahmad rejected its Arabic outright. French stays on Piper.
+const ttsEndpointFor = (language: string): string => {
+  if (language === 'ar') return '/api/noor-tts';
+  return language === 'fr' && !ALLOW_GEMINI ? '/api/noor-tts' : '/api/tts';
+};
 const localVoices = (): SpeechSynthesisVoice[] => {
   const all = window.speechSynthesis.getVoices();
   return ALLOW_GEMINI ? all : all.filter((v) => v.localService);
@@ -531,6 +535,13 @@ class VoiceService {
       return;
     }
 
+    // Arabic never uses the device voice: that fallback is what Ahmad has been
+    // hearing instead of Miss Noor. If the server route fails, stay silent.
+    if (language === 'ar') {
+      onEnd?.();
+      return;
+    }
+
     // 2. Fallback to Local Web Speech Synthesis if server TTS unavailable or offline
     if (this.isSpeechSynthesisSupported()) {
       await this.speakWithWebSpeech(cleanText, language, onStart, onEnd, onError);
@@ -642,6 +653,7 @@ class VoiceService {
     try {
       const cacheKey = `${language}:${text}`;
       let audioBase64 = this.clientTtsCache.get(cacheKey);
+      let audioMime = 'audio/wav';
 
       if (!audioBase64) {
         const resp = await fetch(ttsEndpointFor(language), {
@@ -660,6 +672,7 @@ class VoiceService {
         }
 
         audioBase64 = data.audioBase64;
+        audioMime = data.audioMime || 'audio/wav';
         this.clientTtsCache.set(cacheKey, audioBase64!);
       }
 
@@ -669,7 +682,7 @@ class VoiceService {
         return true;
       }
 
-      const audioUrl = `data:audio/wav;base64,${audioBase64}`;
+      const audioUrl = `data:${audioMime};base64,${audioBase64}`;
       // Reuse the caller's element when given (so the reel can show and replay
       // the real audio), otherwise play through a throwaway one.
       const audio = element || new Audio();
